@@ -38,6 +38,14 @@ jobs:
           restore-keys: date-
       - name: Teste
         run: python -m unittest discover -s tests
+      - name: Restaurare din copia de pe hosting (dacă cache-ul GitHub lipsește sau e incomplet)
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.copie_baza restaureaza
+
       - name: Verificarea bazei
         id: baza
         run: |
@@ -117,7 +125,7 @@ jobs:
     needs: [pregatire, ocr]
     if: ${{ always() && needs.pregatire.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -149,6 +157,12 @@ jobs:
       - name: Registre de urbanism (tabele din PDF)
         run: python -m monitor_colector urbanism
         continue-on-error: true
+      - name: Adresele din registrele de urbanism pe hartă (OpenStreetMap, o cerere pe secundă)
+        if: always()
+        run: python -m monitor_colector geocodare --minute 60
+        continue-on-error: true
+        timeout-minutes: 70
+
       - name: Documente Word
         run: python -m monitor_colector word
         continue-on-error: true
@@ -161,6 +175,15 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python tools/publica.py
+      - name: Copia bazei pe hosting (în afara cache-ului GitHub; doar dacă baza e completă)
+        if: always()
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.copie_baza salveaza
+
       - name: Salvare date pentru rulările următoare
         if: always()
         uses: actions/cache/save@v4

@@ -46,6 +46,14 @@ jobs:
         continue-on-error: true
         run: python -m unittest discover -s tests
 
+      - name: Restaurare din copia de pe hosting (dacă cache-ul GitHub lipsește sau e incomplet)
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.copie_baza restaureaza
+
       - name: Verificarea bazei (dacă datele de ieri lipsesc, se colectează tot)
         id: baza
         run: |
@@ -99,14 +107,14 @@ jobs:
 
       - name: Adresele din registrele de urbanism pe hartă (OpenStreetMap, cel mult 25 de minute pe zi)
         if: always()
-        run: python -m monitor_colector geocodare --minute 25
+        run: python -m monitor_colector geocodare --minute ${{ steps.baza.outputs.completa == 'da' && '90' || '25' }}
         continue-on-error: true
-        timeout-minutes: 35
+        timeout-minutes: 100
 
       - name: Achiziții din SICAP și câștigătorii licitațiilor (zilnic ultimele 90 de zile; complet din 2018 la cerere)
         if: always()
         run: |
-          if [ "${{ github.event.inputs.colectare_completa }}" = "true" ]; then
+          if [ "${{ github.event.inputs.colectare_completa }}" = "true" ] || [ "${{ steps.baza.outputs.completa }}" = "da" ]; then
             python -m monitor_colector sicap --tot
           else
             python -m monitor_colector sicap
@@ -117,7 +125,7 @@ jobs:
       - name: Litigii (portal.just.ro; municipiul și instituțiile din SICAP; complet din 2010 la prima rulare)
         if: always()
         run: |
-          if [ "${{ github.event.inputs.colectare_completa }}" = "true" ]; then
+          if [ "${{ github.event.inputs.colectare_completa }}" = "true" ] || [ "${{ steps.baza.outputs.completa }}" = "da" ]; then
             python -m monitor_colector litigii --tot
           else
             python -m monitor_colector litigii
@@ -170,6 +178,15 @@ jobs:
           echo "golirea pe host n-a mers: $r"
           r=$(purge '{"purge_everything":true}')
           echo "$r" | grep -q '"success": *true' && echo "cache golit pentru toată zona" || { echo "eroare: $r"; exit 1; }
+
+      - name: Copia bazei pe hosting (în afara cache-ului GitHub; doar dacă baza e completă)
+        if: always()
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.copie_baza salveaza
 
       - name: Salvare date pentru rularea următoare
         uses: actions/cache/save@v4
