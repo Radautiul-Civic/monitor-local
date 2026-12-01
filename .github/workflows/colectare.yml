@@ -46,8 +46,15 @@ jobs:
         continue-on-error: true
         run: python -m unittest discover -s tests
 
-      - name: Colectare completă (doar la cerere)
-        if: ${{ github.event.inputs.colectare_completa == 'true' }}
+      - name: Verificarea bazei (dacă datele de ieri lipsesc, se colectează tot)
+        id: baza
+        run: |
+          n=$(python -c "import sqlite3,os; p='data/monitor.sqlite'; print(sqlite3.connect(p).execute('select count(*) from hcl').fetchone()[0] if os.path.exists(p) else 0)" 2>/dev/null || echo 0)
+          echo "hotărâri în bază: $n"
+          if [ "$n" -lt 1500 ]; then echo "::warning::Baza are doar $n hotărâri (datele salvate lipsesc sau sunt incomplete): colectare completă"; echo "completa=da" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Colectare completă (la cerere sau când baza e incompletă)
+        if: ${{ github.event.inputs.colectare_completa == 'true' || steps.baza.outputs.completa == 'da' }}
         run: |
           python -m monitor_colector categorii | tee data_categorii.txt
           python -m monitor_colector colecteaza --tot
@@ -68,8 +75,12 @@ jobs:
           MC_DELAY: "1.0"
 
       - name: Descărcare documente (în tranșe, ca prima rulare să nu fie interminabilă)
-        run: python -m monitor_colector descarca --max 1000
+        run: python -m monitor_colector descarca --max 4000
         continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         env:
           MC_DELAY: "1.0"
 

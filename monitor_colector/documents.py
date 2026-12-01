@@ -42,9 +42,101 @@ def download(session, url, data_dir=config.DATA_DIR, timeout=config.TIMEOUT):
                 f.write(chunk)
                 h.update(chunk)
                 size += len(chunk)
+        lungime = r.headers.get("Content-Length")
+        if lungime and lungime.isdigit() and int(lungime) != size and not r.headers.get("Content-Encoding"):
+            os.remove(tmp)
+            raise IOError(f"descărcare incompletă: {size} din {lungime} octeți")
+        if dest.lower().endswith(".pdf") and not pdf_intreg(tmp):
+            os.remove(tmp)
+            raise IOError("PDF incomplet (lipsește sfârșitul fișierului)")
         os.replace(tmp, dest)
         lm = r.headers.get("Last-Modified")
     return {"sha256": h.hexdigest(), "size": size, "last_modified": lm, "local_path": dest}
+
+
+class Copie:
+    """Copia de siguranță a fișierelor primăriei de pe hostingul asociației (fluxul „Arhivare”, intern/arhiva-copie/).
+    Din ea se descarcă întâi: e rapidă, nu încarcă site-ul primăriei și are și fișierele șterse între timp de pe site."""
+
+    def __init__(self):
+        self.f = None
+        self.ok = bool(os.environ.get("FTP_HOST") and os.environ.get("FTP_USER") and os.environ.get("FTP_PASSWORD")) and os.environ.get("MC_FARA_COPIE") != "1"
+
+    def _conecteaza(self):
+        import ftplib
+        f = ftplib.FTP_TLS()
+        f.connect(os.environ["FTP_HOST"], int(os.environ.get("FTP_PORT", "21")), timeout=120)
+        f.login(os.environ["FTP_USER"], os.environ["FTP_PASSWORD"])
+        f.prot_p()
+        self.f = f
+
+    def descarca(self, url, data_dir=config.DATA_DIR):
+        """Ca download(), dar din copie; None dacă fișierul nu e în copie sau e incomplet."""
+        if not self.ok:
+            return None
+        from .pastrare import cale_copie
+        net = urlparse(url).netloc.lower()
+        site = "arhiva" if net.startswith("arhiva.") else "site" if net.endswith("primariaradauti.ro") else None
+        if not site:
+            return None
+        base = os.environ.get("FTP_DIR", "").strip("/")
+        cale = "/" + "/".join(x for x in (base, cale_copie(url, site)) if x)
+        dest = local_path_for(url, data_dir)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        tmp = dest + ".part"
+        for incercare in range(2):
+            try:
+                if self.f is None:
+                    self._conecteaza()
+                h, size = hashlib.sha256(), [0]
+                with open(tmp, "wb") as fh:
+                    def scrie(b):
+                        fh.write(b)
+                        h.update(b)
+                        size[0] += len(b)
+                    self.f.retrbinary("RETR " + cale, scrie)
+                break
+            except Exception as e:   # noqa: BLE001
+                msg = str(e)
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+                if msg.startswith("550"):   # nu e în copie
+                    return None
+                self.f = None
+                if incercare == 1:
+                    log.info("copia de siguranță nu a mers pentru %s: %s", url, msg[:120])
+                    return None
+        if not size[0] or (dest.lower().endswith(".pdf") and not pdf_intreg(tmp)):
+            os.remove(tmp)
+            return None
+        os.replace(tmp, dest)
+        return {"sha256": h.hexdigest(), "size": size[0], "last_modified": None, "local_path": dest}
+
+
+def pdf_intreg(cale):
+    """Un PDF întreg începe cu %PDF și are %%EOF spre final. Unul tăiat la descărcare nu are sfârșitul."""
+    try:
+        with open(cale, "rb") as f:
+            if not f.read(1024).lstrip().startswith(b"%PDF"):
+                return False
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 4096))
+            return b"%%EOF" in f.read()
+    except OSError:
+        return False
+
+
+def repara_trunchiate(store):
+    """Documentele PDF descărcate incomplet (rămase fără text și fără sfârșit de fișier): se descarcă din nou."""
+    n = 0
+    for r in store.db.execute("SELECT url, local_path FROM documents WHERE fetched_at IS NOT NULL AND text_path IS NULL AND ocr_at IS NULL "
+                              "AND lower(url) LIKE '%.pdf'").fetchall():
+        lp = r["local_path"]
+        if not lp or not os.path.exists(lp) or not pdf_intreg(lp):
+            store.update_document(r["url"], fetched_at=None, text_layer=None, pages=None)
+            n += 1
+    store.db.commit()
+    return n
 
 
 def text_office(path):
@@ -151,15 +243,22 @@ def text_path_for(local_path):
 
 def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, delay=config.REQUEST_DELAY):
     """Descarcă documentele noi și le clasifică (text / scanat). Întoarce statistici."""
-    stats = {"descarcate": 0, "cu_text": 0, "scanate": 0, "erori": 0}
+    stats = {"descarcate": 0, "cu_text": 0, "scanate": 0, "erori": 0, "reluate_incomplete": repara_trunchiate(store)}
+    copie = Copie()
+    stats["din_copie"] = 0
     for row in store.documents_to_fetch(limit):
         url = row["url"]
-        try:
-            info = download(session, url, data_dir)
-        except Exception as e:
-            log.warning("eșec descărcare %s: %s", url, e)
-            stats["erori"] += 1
-            continue
+        info = copie.descarca(url, data_dir)
+        din_copie = bool(info)
+        if din_copie:
+            stats["din_copie"] += 1
+        else:
+            try:
+                info = download(session, url, data_dir)
+            except Exception as e:
+                log.warning("eșec descărcare %s: %s", url, e)
+                stats["erori"] += 1
+                continue
         fields = dict(info, fetched_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         ext = os.path.splitext(info["local_path"].lower())[1]
         if ext in (".doc", ".docx", ".odt"):   # alte primării publică documente Word / OpenDocument
@@ -189,6 +288,8 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
         store.update_document(url, **fields)
         store.db.commit()
         stats["descarcate"] += 1
+        if din_copie:
+            continue   # din copia noastră: nu e nevoie de pauză (nu încărcăm site-ul primăriei)
         time.sleep(delay)
     return stats
 

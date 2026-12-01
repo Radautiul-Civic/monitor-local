@@ -36,11 +36,36 @@ def ensure_dir(ftp, path):
 _cwd = [None]
 
 
+PROTEJATE = ("date", "intern/date")   # fișierele de date pe care se sprijină paginile
+PASTRATE = []
+
+
+def prea_mic(ftp, local, remote_dir, name):
+    """True dacă fișierul nou e sub jumătate din cel deja publicat (și cel publicat are peste 50 KB): semn că datele
+    s-au pierdut la colectare (de ex. baza pornită de la zero), nu că s-au schimbat. Atunci păstrăm fișierul vechi.
+    PUBLICARE_FARA_PROTECTIE=1 dezactivează verificarea (pentru o micșorare voită)."""
+    if os.environ.get("PUBLICARE_FARA_PROTECTIE") == "1" or not name.endswith(".json"):
+        return False
+    if not any(remote_dir == p or remote_dir.endswith("/" + p) for p in PROTEJATE):
+        return False
+    try:
+        ftp.voidcmd("TYPE I")
+        vechi = ftp.size(name)
+    except (ftplib.all_errors + (AttributeError,)):
+        return False
+    nou = os.path.getsize(local)
+    return bool(vechi and vechi > 50_000 and nou < vechi / 2)
+
+
 def upload(ftp, local, remote_dir, name):
     if _cwd[0] != remote_dir:   # schimbăm folderul doar când e nevoie (mii de fișiere)
         ftp.cwd("/")
         ensure_dir(ftp, remote_dir)
         _cwd[0] = remote_dir
+    if prea_mic(ftp, local, remote_dir, name):
+        PASTRATE.append(f"{remote_dir}/{name}")
+        print(f"PĂSTRAT fișierul publicat (cel nou e sub jumătate din el): {remote_dir}/{name}", file=sys.stderr)
+        return
     with open(local, "rb") as f:
         ftp.storbinary(f"STOR {name}", f)
     print(f"urcat: {remote_dir}/{name}")
@@ -435,6 +460,8 @@ def main():
             pass
     if oprit:
         print(f"căutare în text: {oprit} fișiere rămase pentru rularea următoare (limita de timp)")
+    if PASTRATE:
+        print(f"::warning::{len(PASTRATE)} fișiere de date NU au fost înlocuite (cele noi erau mult mai mici): " + ", ".join(PASTRATE))
     return 0
 
 
