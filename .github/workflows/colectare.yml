@@ -81,7 +81,6 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        env:
           MC_DELAY: "1.0"
 
       - name: OCR pe PDF-urile scanate (buget de timp, procesele-verbale primele)
