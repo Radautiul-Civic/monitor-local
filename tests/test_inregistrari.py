@@ -26,6 +26,11 @@ class TestArhivaInregistrari(unittest.TestCase):
         ev = {"arhivate": {"2026-09-24-3": {}}}
         self.assertEqual([x["id"] for x in ir.de_arhivat(v, ev)], ["2026-11-27-2", "2026-10-22-1"])
 
+    def test_si_sedintele_transcrise_inainte_de_arhiva(self):
+        v = [{"data": "2026-11-27", "url": FB + "2"}]
+        ciorne = {"2026-11-27-2": {"url": FB + "2"}, "2026-09-24-5": {"url": FB + "5", "data_sedinta": "2026-09-24"}}
+        self.assertEqual([x["id"] for x in ir.de_arhivat(v, {}, ciorne)], ["2026-11-27-2", "2026-09-24-5"])
+
     def test_link_mort_se_reincearca_pana_la_limita(self):
         v = [{"data": "2026-10-22", "url": FB + "1"}]
         ev = {"esuate": {"2026-10-22-1": {"url": FB + "1", "incercari": ir.MAX_INCERCARI}}}

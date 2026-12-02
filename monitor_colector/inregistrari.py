@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 
-from .video import VIDEO, ident
+from .video import CIORNE, VIDEO, ident
 
 FOLDER = "intern/inregistrari"
 EVIDENTA = "intern/date/inregistrari.json"
@@ -33,21 +33,27 @@ def acum():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def de_arhivat(video, evidenta):
-    """Înregistrările din panou fără copie, în ordinea datei (cele mai noi întâi: ele sunt cele care pot dispărea acum)."""
+def de_arhivat(video, evidenta, ciorne=None):
+    """Înregistrările fără copie, în ordinea datei (cele mai noi întâi: ele sunt cele care pot dispărea acum).
+    Sursele: lista din panou și ciornele rezumatelor (ședințele transcrise înainte să existe arhiva)."""
     gata = evidenta.get("arhivate") or {}
     esuate = evidenta.get("esuate") or {}
-    out = []
-    for v in video or []:
-        if not (v.get("data") and v.get("url")):
+    out, vazute = [], set()
+    surse = [dict(v, id=ident(v)) for v in video or [] if v.get("data") and v.get("url")]
+    for k, c in sorted((ciorne or {}).items()):
+        if isinstance(c, dict) and c.get("url"):
+            surse.append({"data": c.get("data_sedinta") or c.get("data") or k[:10], "url": c["url"], "id": k})
+    for v in surse:
+        if v["url"] in vazute:
             continue
-        i = ident(v)
+        vazute.add(v["url"])
+        i = v["id"]
         if i in gata:
             continue
         e = esuate.get(i)
         if e and e.get("url") == v["url"] and e.get("incercari", 0) >= MAX_INCERCARI:
             continue
-        out.append(dict(v, id=i))
+        out.append(v)
     return sorted(out, key=lambda x: x["data"], reverse=True)
 
 
@@ -90,7 +96,7 @@ def arhiveaza(intern, minute=40, descarca=descarca_sunet):
     ev.setdefault("arhivate", {})
     ev.setdefault("esuate", {})
     stats = {"de_arhivat": 0, "arhivate": 0, "esuate": 0, "oprit_la_buget": False}
-    lista = de_arhivat(video, ev)
+    lista = de_arhivat(video, ev, intern.json(CIORNE, {}) or {})
     stats["de_arhivat"] = len(lista)
     if lista:   # ca browserul să redea fișierele în panou (zona e deja protejată cu parolă de folderul intern/)
         intern.scrie(FOLDER + "/.htaccess", "AddType audio/ogg .opus\n")
