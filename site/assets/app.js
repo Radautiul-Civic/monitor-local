@@ -3591,7 +3591,7 @@
           '<p><a href="#analize">&larr; toate analizele</a></p>' +
           (x.ciorna ? '<p class="callout">Ciornă automată: verifică voturile și numele pe înregistrare înainte de orice postare. Transcrierea automată greșește des rezultatul votului.</p>' : "") +
           (x.pe_scurt ? '<section class="card section"><p>' + esc(x.pe_scurt) + "</p></section>" : "") +
-          '<section class="card section"><h2>Cartoanele (' + (x.cartoane || []).length + ')</h2><p class="note">Pătrate, 1080 × 1080, pentru Facebook și Instagram. Apasă pe un carton ca să-l descarci.</p><div class="an-grid">' +
+          '<section class="card section"><h2>Cartoanele (' + (x.cartoane || []).length + ')</h2><p class="note">Pătrate, 1080 × 1080, pentru Facebook și Instagram. Apasă pe un carton ca să-l vezi mare; de acolo îl poți descărca.</p><div class="an-grid">' +
           (x.cartoane || []).map(function (n, i) { return '<a href="' + esc(poza(x, n)) + '" download="' + esc((x.fisier || x.id) + " " + (i + 1) + ".png") + '" title="' + esc((x.titluri || [])[i] || "") + '"><img loading="lazy" src="' + esc(poza(x, n)) + '" alt="' + esc((x.titluri || [])[i] || "Cartonul " + (i + 1)) + '"><span>' + (i + 1) + ". " + esc((x.titluri || [])[i] || "") + "</span></a>"; }).join("") + "</div></section>" +
           '<section class="card section"><h2>Textele postărilor</h2><p class="note">Postările nu trimit la monitor cât timp acesta nu e public.</p>' +
           ((x.postari || {}).facebook ? postBox(x.postari.facebook, "Facebook") : "") + ((x.postari || {}).instagram ? postBox(x.postari.instagram, "Instagram") : "") + "</section>" +
@@ -5488,4 +5488,44 @@
     if (p !== ultimaPagina) window.scrollTo(0, 0);   // doar filtrele s-au schimbat: rămânem unde eram
     ultimaPagina = p;
   });
+
+  // ---- Previzualizarea cartoanelor: un clic deschide imaginea mare (săgeți, Esc), descărcarea e un buton separat
+  (function () {
+    var box = null, lista = [], poz = 0;
+    function arata() {
+      var a = lista[poz], t = a.getAttribute("title") || (a.querySelector("span") || {}).textContent || "";
+      box.querySelector("img").src = a.getAttribute("href");
+      box.querySelector("img").alt = t;
+      box.querySelector(".lb-t").textContent = (poz + 1) + " / " + lista.length + (t ? " · " + t.replace(/^\d+\.\s*/, "") : "");
+      var d = box.querySelector(".lb-d"); d.href = a.getAttribute("href"); d.setAttribute("download", a.getAttribute("download") || "carton.png");
+      box.querySelector(".lb-p").disabled = poz === 0; box.querySelector(".lb-n").disabled = poz === lista.length - 1;
+    }
+    function inchide() { if (box) { box.hidden = true; document.body.style.overflow = ""; } }
+    function muta(k) { var n = poz + k; if (n >= 0 && n < lista.length) { poz = n; arata(); } }
+    function deschide(a) {
+      if (!box) {
+        box = document.createElement("div"); box.className = "lb"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+        box.innerHTML = '<div class="lb-bar"><span class="lb-t"></span><a class="btn-s lb-d" href="#">Descarcă</a><button type="button" class="btn-s lb-x" aria-label="Închide">Închide ✕</button></div>' +
+          '<button type="button" class="lb-nav lb-p" aria-label="Cartonul anterior">‹</button><img alt=""><button type="button" class="lb-nav lb-n" aria-label="Cartonul următor">›</button>';
+        document.body.appendChild(box);
+        box.addEventListener("click", function (e) { if (e.target === box) inchide(); });
+        box.querySelector(".lb-x").addEventListener("click", inchide);
+        box.querySelector(".lb-p").addEventListener("click", function () { muta(-1); });
+        box.querySelector(".lb-n").addEventListener("click", function () { muta(1); });
+        document.addEventListener("keydown", function (e) {
+          if (box.hidden) return;
+          if (e.key === "Escape") inchide(); else if (e.key === "ArrowLeft") muta(-1); else if (e.key === "ArrowRight") muta(1);
+        });
+      }
+      lista = Array.prototype.slice.call(a.closest(".an-grid").querySelectorAll("a[href]"));
+      poz = Math.max(0, lista.indexOf(a));
+      box.hidden = false; document.body.style.overflow = "hidden"; arata();
+      box.querySelector(".lb-x").focus();
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest(".an-grid a[href]");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // Ctrl/Cmd+clic: comportamentul obișnuit al browserului
+      e.preventDefault(); deschide(a);
+    });
+  })();
 })();
