@@ -1,8 +1,9 @@
 <?php
 /* Panoul de aprobare al rezumatelor (Monitor local, zona internă).
    Stă în folderul intern/, protejat cu parolă (cPanel Directory Privacy), deci doar echipa ajunge aici.
-   Scrie doar trei fișiere:
+   Scrie doar aceste fișiere:
      intern/date/video.json      înregistrările adăugate din panou (le transcrie fluxul GitHub „Transcriere ședințe”)
+     intern/date/fara-inregistrare.json  ședințele marcate „Înregistrare indisponibilă”, cu motivul
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
      date/rezumate.json          rezumatele aprobate, citite de pagina publică
    Fișierul e urcat de tools/publica.py la fiecare rulare; modificările se fac în repo (site_intern/api.php). */
@@ -23,7 +24,8 @@ $INTERN = __DIR__ . '/date/';
 $PUBLIC = dirname(__DIR__) . '/date/';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
-  iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'), 'ok' => true]);
+  iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
+    'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'ok' => true]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
 // doar de pe pagina monitorului (o pagină străină nu poate trimite decizii în numele echipei)
@@ -61,6 +63,15 @@ switch ($in['act'] ?? '') {
     }
     if (!$gasit) iesire(400, ['eroare' => 'înregistrarea nu e în listă']);
     scrie($INTERN . 'video.json', $nou);
+    iesire(200, ['ok' => true]);
+
+  case 'indisponibil':   // ședință fără înregistrare disponibilă (ștearsă de pe Facebook, netransmisă); anulare cu anuleaza=1
+    $data = $in['data'] ?? '';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) iesire(400, ['eroare' => 'data trebuie să fie AAAA-LL-ZZ']);
+    $f = citeste($INTERN . 'fara-inregistrare.json');
+    if (!empty($in['anuleaza'])) unset($f[$data]);
+    else $f[$data] = ['motiv' => mb_substr(trim($in['motiv'] ?? ''), 0, 300), 'url' => mb_substr(trim($in['url'] ?? ''), 0, 500), 'la' => $acum, 'de' => $cine];
+    scrie($INTERN . 'fara-inregistrare.json', (object) $f);
     iesire(200, ['ok' => true]);
 
   case 'mesaj':   // marchează un mesaj din formularul public ca rezolvat (sau nerezolvat)

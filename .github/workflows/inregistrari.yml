@@ -1,0 +1,35 @@
+name: Arhivarea înregistrărilor (sunetul ședințelor)
+
+# Transmisiunile de pe Facebook dispar. La fiecare oră, orice înregistrare adăugată în panou și încă nearhivată
+# se descarcă (doar sunetul, Opus 24 kbps) și se urcă în zona internă, la intern/inregistrari/.
+# Dacă nu e nimic nou, rularea se termină într-un minut.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: inregistrari
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  arhiveaza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests yt-dlp
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Arhivarea sunetului (cele mai noi întâi)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.inregistrari arhiveaza --minute 40

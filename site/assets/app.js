@@ -3425,7 +3425,7 @@
       var cuVideo = {}; (st.video || []).forEach(function (v) { cuVideo[v.data] = 1; });
       Object.keys(C).forEach(function (k) { cuVideo[k.slice(0, 10)] = 1; if (C[k].data_sedinta) cuVideo[C[k].data_sedinta] = 1; if (C[k].data) cuVideo[C[k].data] = 1; });
       var azi = new Date().toISOString().slice(0, 10), lim = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-      var faraVideo = (Sd.recente || []).concat(Sd.urmatoare || []).filter(function (c) { return c.data && c.data <= azi && c.data >= lim && !cuVideo[c.data]; });
+      var faraVideo = (Sd.recente || []).concat(Sd.urmatoare || []).filter(function (c) { return c.data && c.data <= azi && c.data >= lim && !cuVideo[c.data] && !(st.indisponibile || {})[c.data]; });
       var asteapta = (st.video || []).filter(function (v) { return !Object.keys(C).some(function (k) { return k.indexOf(v.data) === 0; }); });
       var mesaje = (st.mesaje || []).filter(function (m) { return !m.citit; });
       var cartC = Object.keys(K).filter(function (k) { return K[k].sursa === "ciorna"; });
@@ -3947,6 +3947,23 @@
     if (m && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) return m[3] + "-" + p(+m[2]) + "-" + p(+m[1]);
     return null;
   }
+  // starea copiei noastre a sunetului (fluxul orar „Arhivarea înregistrărilor”, intern/inregistrari/)
+  function arStare(a, v) {
+    if (!a) return '<p class="note muted">Sunetul nu e încă arhivat la noi (arhivarea rulează la fiecare oră).</p>';
+    if (a.ok) return '<p class="note">Sunetul e arhivat la noi' + (a.x.secunde ? " (" + Math.round(a.x.secunde / 60) + " minute)" : "") + ": transcrierea merge chiar dacă linkul dispare.</p>";
+    return '<p class="callout"><b>Linkul nu mai funcționează</b> (' + esc(a.x.incercari || 1) + " încercări din " + esc(zi((a.x.prima || "").slice(0, 10))) + "): " + esc(a.x.eroare || "") +
+      '<br>Caută alt link (Jurnalist Live, CromTel TV, radautiziar.ro) și adaugă-l, sau <button type="button" class="btn-s" data-ind="' + esc(v.data) + '" data-url="' + esc(v.url) +
+      '" data-motiv="Transmisiunea a fost ștearsă de pe Facebook">marchează înregistrarea ca indisponibilă</button>.</p>';
+  }
+  function indHtml(IND) {
+    var k = Object.keys(IND || {}).sort().reverse();
+    if (!k.length) return "";
+    return '<details class="card section"><summary><b>Ședințe fără înregistrare disponibilă</b> <span class="nr-b n">' + k.length + "</span></summary>" +
+      k.map(function (d) { var x = IND[d] || {};
+        return '<div class="doc"><div class="h"><span class="id">' + esc(zi(d)) + '</span> <span class="tag">Înregistrare indisponibilă</span> <span class="muted">marcată ' + esc(zi((x.la || "").slice(0, 10))) + (x.de ? " de " + esc(x.de) : "") + "</span></div>" +
+          (x.motiv ? '<p class="note">' + esc(x.motiv) + "</p>" : "") + (x.url ? '<p class="note muted">Linkul vechi: ' + esc(x.url) + "</p>" : "") +
+          '<div class="filters"><button type="button" class="btn-s" data-ind="' + esc(d) + '" data-anul="1">Anulează marcajul</button></div></div>'; }).join("") + "</details>";
+  }
   function panouRezumate(el) {
     if (!INTERN) return;
     el.innerHTML = head("Rezumatele ședințelor (panou)", "Adaugă înregistrarea unei ședințe; fluxul „Transcriere ședințe” o transcrie (Whisper) și scrie ciorna rezumatului. Aici o citești, o corectezi și o aprobi; abia atunci apare pe pagina publică a ședinței.") +
@@ -3981,12 +3998,14 @@
       Promise.all([get(API).catch(function () { return { video: [], aprobari: {} }; }), get(DATA + "rezumate.json").catch(function () { return {}; }), incarcaSed().catch(function () { return null; }),
         get(DATA + "cartoane.json?v=" + Date.now()).then(function (x) { CARTOANE_C = x; }).catch(function () { CARTOANE_C = {}; }),
         VOT !== undefined ? null : get(DATA + "voturi.json").then(function (x) { VOT = x; }).catch(function () { VOT = null; })]).then(function (d) {
-        var st = d[0], C = d[1] || {}, A = st.aprobari || {}, rows = {};
+        var st = d[0], C = d[1] || {}, A = st.aprobari || {}, rows = {}, IND = st.indisponibile || {}, AR = st.arhiva || {}, arUrl = {};
+        Object.keys(AR.arhivate || {}).forEach(function (k) { arUrl[AR.arhivate[k].url] = { ok: 1, id: k, x: AR.arhivate[k] }; });
+        Object.keys(AR.esuate || {}).forEach(function (k) { if (!arUrl[AR.esuate[k].url]) arUrl[AR.esuate[k].url] = { ok: 0, id: k, x: AR.esuate[k] }; });
         // memento: ședințele ținute în ultimele 60 de zile pentru care nu s-a adăugat nicio înregistrare
         var cuVideo = {}; (st.video || []).forEach(function (v) { cuVideo[v.data] = 1; });
         Object.keys(C).forEach(function (k) { cuVideo[k.slice(0, 10)] = 1; if (C[k].data_sedinta) cuVideo[C[k].data_sedinta] = 1; if (C[k].data) cuVideo[C[k].data] = 1; });
         var azi = new Date().toISOString().slice(0, 10), lim = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-        var lipsa = ((SED || {}).recente || []).concat((SED || {}).urmatoare || []).filter(function (c) { return c.data && c.data <= azi && c.data >= lim && !cuVideo[c.data]; })
+        var lipsa = ((SED || {}).recente || []).concat((SED || {}).urmatoare || []).filter(function (c) { return c.data && c.data <= azi && c.data >= lim && !cuVideo[c.data] && !IND[c.data]; })
           .sort(function (a, b) { return b.data.localeCompare(a.data); });
         (st.video || []).forEach(function (v) { var m = (v.url || "").match(/\/videos\/(\d+)/); rows[v.data + "|" + v.url] = { v: v, idp: m ? v.data + "-" + m[1] : null }; });
         var ids = Object.keys(C).sort().reverse();
@@ -3994,16 +4013,18 @@
         var h = (lipsa.length ? '<section class="card section rz-lipsa"><h2>Ședințe fără înregistrare adăugată <span class="nr-b n">' + lipsa.length + "</span></h2>" +
           '<p class="note">Caută înregistrarea pe pagina de Facebook care transmite ședințele (Jurnalist Live) sau în articolul ședinței de pe radautiziar.ro, apoi adaug-o mai sus.</p>' +
           lipsa.map(function (c) { return '<div class="doc"><div class="h"><span class="id">' + esc(zi(c.data)) + "</span> " + esc(TIP[c.tip] || "") + (c.ora ? ", ora " + esc(c.ora) : "") +
-            ' <button type="button" class="btn-s" data-zi="' + esc(c.data) + '">Completează data</button></div></div>'; }).join("") + "</section>" : "") +
+            ' <button type="button" class="btn-s" data-zi="' + esc(c.data) + '">Completează data</button>' +
+            ' <button type="button" class="btn-s" data-ind="' + esc(c.data) + '">Înregistrare indisponibilă</button></div></div>'; }).join("") + "</section>" : "") +
           (asteapta.length ? '<section class="card section"><h2>În așteptarea transcrierii</h2>' + asteapta.map(function (x) {
           var du = dataDinUrl(x.v.url), nep = du && du !== x.v.data;
           return '<div class="doc' + (nep ? " v-nep" : "") + '"><div class="h"><span class="id">' + esc(zi(x.v.data)) + '</span><span class="muted">adăugată ' + esc(zi(x.v.adaugat_la)) + "</span></div>" +
             (nep ? '<p class="note"><b>Data nu se potrivește cu linkul:</b> în link scrie ' + esc(zi(du)) + ". Până o corectezi, înregistrarea nu se transcrie.</p>" : "") +
-            '<div class="m"><a href="' + esc(safeUrl(x.v.url) || "#") + '" rel="noopener">' + esc(x.v.url) + "</a></div>" +
+            '<div class="m"><a href="' + esc(safeUrl(x.v.url) || "#") + '" rel="noopener">' + esc(x.v.url) + "</a></div>" + arStare(arUrl[x.v.url], x.v) +
             '<div class="filters v-mod"><input type="date" value="' + esc(nep ? du : x.v.data) + '" aria-label="Data corectă a ședinței"><button type="button" class="btn-s" data-act="data" data-url="' + esc(x.v.url) + '">Schimbă data</button>' +
             '<button type="button" class="btn-s" data-act="scoate" data-url="' + esc(x.v.url) + '">Scoate din listă</button></div></div>';
         }).join("") + "</section>" : "") +
-          (ids.length ? ids.map(function (id) { return ciornaHtml(id, C[id], A[id]); }).join("") : '<section class="card section"><p class="empty">Nicio ciornă încă.</p></section>');
+          indHtml(IND) +
+          (ids.length ? ids.map(function (id) { return ciornaHtml(id, C[id], A[id], (AR.arhivate || {})[id]); }).join("") : '<section class="card section"><p class="empty">Nicio ciornă încă.</p></section>');
         $("rz-l").innerHTML = '<div id="rz-live"></div>' + h;
         get(DATA + "live.json?v=" + Date.now()).then(function (Lv) {
           if (!Lv || !Lv.id || !$("rz-live")) return;
@@ -4020,6 +4041,17 @@
             if (sc && !window.confirm("Scoți înregistrarea din lista de transcris?")) return;
             b.disabled = true;
             apiPost(sc ? { act: "video-modifica", url: b.dataset.url, scoate: 1 } : { act: "video-modifica", url: b.dataset.url, data: d }).then(lista).catch(function (e) { b.disabled = false; alert(e.message); });
+          });
+        });
+        Array.prototype.forEach.call($("rz-l").querySelectorAll("button[data-ind]"), function (b) {
+          b.addEventListener("click", function () {
+            var anul = b.dataset.anul === "1", motiv = "";
+            if (!anul) { motiv = window.prompt("Ședința din " + zi(b.dataset.ind) + " rămâne fără înregistrare. Motivul (de exemplu: transmisiunea a fost ștearsă de pe Facebook):", b.dataset.motiv || "Transmisiunea nu mai e disponibilă pe Facebook"); if (motiv === null) return; }
+            else if (!window.confirm("Anulezi marcajul „Înregistrare indisponibilă” pentru " + zi(b.dataset.ind) + "?")) return;
+            b.disabled = true;
+            var p = apiPost(anul ? { act: "indisponibil", data: b.dataset.ind, anuleaza: 1 } : { act: "indisponibil", data: b.dataset.ind, motiv: motiv, url: b.dataset.url || "" });
+            if (b.dataset.url && !anul) p = p.then(function () { return apiPost({ act: "video-modifica", url: b.dataset.url, scoate: 1 }); });
+            p.then(lista).catch(function (e) { b.disabled = false; alert(e.message); });
           });
         });
         Array.prototype.forEach.call($("rz-l").querySelectorAll("button[data-zi]"), function (b) { b.addEventListener("click", function () { $("v-data").value = b.dataset.zi; $("v-url").focus(); window.scrollTo(0, 0); }); });
@@ -4066,7 +4098,7 @@
       ((x.postari || {}).facebook ? postBox(x.postari.facebook, "Facebook") : "") + ((x.postari || {}).instagram ? postBox(x.postari.instagram, "Instagram") : "") +
       '<p class="note"><a href="#analize/' + esc(encodeURIComponent(id)) + '">Deschide pe pagina Analize</a></p></details>';
   }
-  function ciornaHtml(id, c, a) {
+  function ciornaHtml(id, c, a, sunet) {
     var s = (a && a.stare) || "ciorna", R = (a && a.stare === "aprobat" && a.rezumat) || c.rezumat || {}, k = "c-" + id;
     var inp = function (f, v, mare) { return mare ? '<textarea data-f="' + f + '" rows="' + Math.min(10, Math.max(2, Math.ceil(String(v || "").length / 110))) + '">' + esc(v || "") + "</textarea>" : '<input data-f="' + f + '" value="' + esc(v || "") + '">'; };
     return '<section class="card section rz-c" id="' + k + '"><div class="h-row"><h2>Ședința din ' + esc(zi(c.data_sedinta || c.data)) + ' <span class="rz ' + STARE_RZ[s][1] + '">' + STARE_RZ[s][0] + "</span></h2>" +
@@ -4075,7 +4107,7 @@
       (R._model ? " · model " + esc(R._model) : "") + (a ? " · decizie: " + esc(a.stare) + " " + esc(zi(a.la)) + (a.de ? " (" + esc(a.de) + ")" : "") : "") + "</p>" +
       (c.eroare ? '<p class="callout">Rezumatul n-a putut fi generat: ' + esc(c.eroare) + "</p>" : "") +
       ((R.observatii || []).length ? '<div class="callout"><b>De verificat (semnalat de model):</b><ul>' + R.observatii.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ul></div>" : "") +
-      videoBox(c.url) + rzVoturiPv(c, R) +
+      videoBox(c.url) + (sunet ? '<details class="vid-a"><summary>Sunetul din arhiva noastră' + (sunet.secunde ? " (" + Math.round(sunet.secunde / 60) + " minute)" : "") + '</summary><audio controls preload="none" src="inregistrari/' + esc(encodeURIComponent(id)) + '.opus"></audio> <a href="inregistrari/' + esc(encodeURIComponent(id)) + '.opus" download>descarcă</a></details>' : "") + rzVoturiPv(c, R) +
       (c.rezumat || (a && a.rezumat) ? '<div class="rz-ed"><label>Rezumatul ședinței</label>' + inp("rezumat", R.rezumat, true) +
         (R.puncte || []).map(function (p, i) {
           var v = p.vot || {};

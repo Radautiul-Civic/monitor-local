@@ -130,7 +130,23 @@ def main(argv=None):
                 print("scrierea în zona internă a eșuat (se reia la bucata următoare):", str(e)[:120], flush=True)
 
     print(json.dumps(ruleaza(a[0], a[1], Scriitor(), os.environ.get("MC_LIVE_MODEL") or None), ensure_ascii=False))
+    # transmisiunea intră singură în lista panoului: arhivarea orară îi păstrează sunetul, chiar dacă dispare de pe Facebook
+    try:
+        with Intern() as I:
+            print(adauga_in_lista(I, a[0], a[1]))
+    except Exception as e:   # noqa: BLE001
+        print("adăugarea în lista panoului a eșuat:", str(e)[:120], flush=True)
     return 0
+
+
+def adauga_in_lista(intern, url, zi):
+    from .video import VIDEO
+    v = intern.json(VIDEO, []) or []
+    if any(x.get("url") == url for x in v):
+        return "era deja în lista panoului"
+    v.append({"data": zi, "url": url, "adaugat_la": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S+00:00"), "de": "transmisiune în direct"})
+    intern.scrie(VIDEO, v)
+    return "adăugată în lista panoului"
 
 
 if __name__ == "__main__":

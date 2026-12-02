@@ -72,6 +72,30 @@ class Intern:
             date_ = date_.encode("utf-8")
         self.ftp.storbinary("STOR " + os.path.basename(cale), io.BytesIO(date_))
 
+    def urca(self, local, p):
+        """Un fișier mare, citit din disc (fără să încapă în memorie); întâi sub un nume temporar."""
+        cale = self._cale(p)
+        self._mkdirs(os.path.dirname(cale))
+        tmp = os.path.basename(cale) + ".part"
+        with open(local, "rb") as f:
+            self.ftp.storbinary("STOR " + tmp, f, blocksize=1 << 20)
+        try:
+            self.ftp.delete(os.path.basename(cale))
+        except ftplib.error_perm:
+            pass
+        self.ftp.rename(tmp, os.path.basename(cale))
+
+    def descarca(self, p, dest):
+        """Fișierul în `dest`; False dacă nu există."""
+        try:
+            with open(dest, "wb") as f:
+                self.ftp.retrbinary("RETR " + self._cale(p), f.write, blocksize=1 << 20)
+            return True
+        except ftplib.error_perm:
+            if os.path.exists(dest):
+                os.remove(dest)
+            return False
+
     def lista(self, folder):
         try:
             return [os.path.basename(x) for x in self.ftp.nlst(self._cale(folder))]
