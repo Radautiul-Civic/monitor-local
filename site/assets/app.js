@@ -3279,13 +3279,15 @@
       '<div id="sd-vot"></div>' +
       '<section class="card section"><h2>Hotărârile adoptate</h2>' + (H.map(function (x) { return doc(linkHcl(x), x.titlu, x.postat ? "postată " + zi(x.postat) : "", x); }).join("") || '<p class="empty">Nicio hotărâre cu această dată în listele publicate.</p>') + "</section>";
     el.innerHTML = h;
-    incarcaRez().then(function () {
+    var puneRez = function () {
       // o ședință transmisă în mai multe înregistrări (ex. după o pauză) are câte un rezumat pentru fiecare parte
       var xs = (REZ || []).filter(function (x) { return x.data === data; }).sort(function (p, q) { return (p.aprobat_la || "").localeCompare(q.aprobat_la || ""); });
       if (xs.length && $("sd-rez")) $("sd-rez").innerHTML = '<section class="card section"><h2>Rezumatul ședinței</h2>' + xs.map(function (x, i) {
-        return (xs.length > 1 ? '<h3 class="an-h">Partea ' + (i + 1) + (x.titlu_video ? ": " + esc(x.titlu_video) : "") + "</h3>" : "") + rezumatHtml(x); }).join("") + "</section>";
-    });
+        return (xs.length > 1 ? '<h3 class="an-h">Partea ' + (i + 1) + (x.titlu_video ? ": " + esc(x.titlu_video) : "") + "</h3>" : "") + rezumatHtml(x, false, VOT); }).join("") + "</section>";
+    };
+    incarcaRez().then(puneRez);
     voturiIntern2(function (V) {
+      if (REZ) puneRez();   // cu verificarea voturilor din rezumat
       var s = (V.sedinte || []).filter(function (x) { return x.data === data; })[0];
       if (s && s.voturi.length && $("sd-vot")) $("sd-vot").innerHTML = '<section class="card section"><h2>Voturile (citite automat din procesul-verbal)</h2>' +
         ((s.absenti || []).length ? '<p class="note">Prezenți ' + s.prezenti + (s.in_functie ? " din " + s.in_functie : "") + ". Absenți: " + s.absenti.map(function (n) { return linkCons(V, n); }).join(", ") + ".</p>" : "") +
@@ -3299,7 +3301,56 @@
   var REZ = null;
   function incarcaRez() { return REZ ? Promise.resolve(REZ) : get(FTDATA + "rezumate.json").then(function (d) { REZ = d.rezumate || []; return REZ; }).catch(function () { REZ = []; return REZ; }); }
   var VOT_CLS = { adoptat: "c", respins: "p", "amânat": "par", retras: "n" };
-  function rezumatHtml(x, compact) {
+  // ---- Verificarea voturilor din rezumat cu procesul-verbal (citit automat). Afirmațiile se verifică pe înregistrare, nu aici:
+  // procesul-verbal e un rezumat, deci ce lipsește din el nu e o greșeală a rezumatului.
+  function cifreVot(t) {
+    t = (t || "").toLowerCase();
+    var n = function (re) { var m = t.match(re); return m ? +m[1] : null; };
+    return { pentru: n(/(\d+)\s*(?:de\s*)?(?:voturi\s*)?pentru/), impotriva: n(/(\d+)\s*(?:voturi\s*)?(?:împotrivă|impotriva|contra)/), abtineri: n(/(\d+)\s*(?:abțineri|abtineri|abținere|abtinere)/),
+      unanim: /unanim/.test(t) };
+  }
+  function cuvTitlu(t) { return norm(t || "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3 && !/^(privind|pentru|aprobarea|aprobare|municipiului|radauti|proiect|hotarare|consiliului|local)$/.test(w); }); }
+  function asemTitlu(a, b) { var A = cuvTitlu(a), B = {}, c = 0; cuvTitlu(b).forEach(function (w) { B[w] = 1; }); A.forEach(function (w) { if (B[w]) c++; }); return A.length ? c / Math.max(A.length, Object.keys(B).length) : 0; }
+  function verificaPv(R, s) {
+    var P = ((R || {}).puncte || []).filter(function (p) { return p.vot && /^(adoptat|respins)$/.test(p.vot.rezultat || ""); });
+    if (!P.length) return { stare: "fara-voturi", dif: [], ok: 0, total: 0 };
+    var V = s ? (s.voturi || []).filter(function (v) { return !v.procedural; }) : [];
+    if (!V.length) return { stare: "pv-lipsa", dif: [], ok: 0, total: P.length };
+    var hcl = function (h) { var m = String(h || "").match(/(\d+)\s*\/\s*(\d{4})/); return m ? +m[1] + "/" + m[2] : null; };
+    var dif = [], ok = 0, nepot = 0, folosite = {};
+    P.forEach(function (p) {
+      var i, v = null, h = hcl(p.hcl), best = 0.34;
+      for (i = 0; i < V.length && !v; i++) if (h && hcl(V[i].hcl) === h) v = V[i];
+      for (i = 0; i < V.length && !v; i++) if (p.nr != null && V[i].punct === +p.nr && !folosite[i]) v = V[i];
+      if (!v) V.forEach(function (x, j) { var a = asemTitlu(p.titlu, x.titlu); if (a > best && !folosite[j]) { best = a; v = x; } });
+      if (!v) { nepot++; return; }
+      folosite[V.indexOf(v)] = 1;
+      var e = [], c = cifreVot(p.vot.detalii);
+      if (v.rezultat && v.rezultat !== p.vot.rezultat) e.push("rezultat: în rezumat " + p.vot.rezultat + ", în procesul-verbal " + v.rezultat);
+      [["pentru", "pentru"], ["impotriva", "împotrivă"], ["abtineri", "abțineri"]].forEach(function (k) {
+        if (c[k[0]] != null && v[k[0]] != null && c[k[0]] !== v[k[0]]) e.push(k[1] + ": în rezumat " + c[k[0]] + ", în procesul-verbal " + v[k[0]]);
+      });
+      if (c.unanim && ((v.impotriva || 0) > 0 || (v.abtineri || 0) > 0)) e.push("rezumatul spune unanimitate, procesul-verbal are " + (v.impotriva || 0) + " împotrivă și " + (v.abtineri || 0) + " abțineri");
+      if (e.length) dif.push({ p: p, v: v, e: e }); else ok++;
+    });
+    return { stare: dif.length ? "diferente" : !ok ? "necomparabil" : nepot ? "partial" : "confirmat", dif: dif, ok: ok, total: P.length, nepot: nepot, data_pv: s.data };
+  }
+  var STARE_PV = { confirmat: ["Voturi confirmate de procesul-verbal", "c"], partial: ["Voturi confirmate parțial de procesul-verbal", "par"], diferente: ["Diferențe față de procesul-verbal", "p"],
+    necomparabil: ["Voturi nepotrivite automat cu procesul-verbal", "par"], "pv-lipsa": ["Procesul-verbal nu e încă publicat", "ic"], "fara-voturi": ["Fără voturi în rezumat", "n"] };
+  function sedintaPv(V, data) { return V ? (V.sedinte || []).filter(function (x) { return x.data === data; })[0] : null; }
+  // mențiunea publică (decizie 02.12.2026): doar despre voturi
+  function pvMentiune(x, V) {
+    if (!V) return "";
+    var r = verificaPv(x.rezumat, sedintaPv(V, x.data));
+    var t = { confirmat: "Voturile din rezumat au fost verificate automat cu procesul-verbal al ședinței și se potrivesc.",
+      partial: "Voturile din rezumat au fost verificate automat cu procesul-verbal acolo unde punctele au putut fi potrivite (" + r.ok + " din " + r.total + "); se potrivesc.",
+      diferente: "La " + r.dif.length + (r.dif.length === 1 ? " punct" : " puncte") + " voturile din rezumat diferă de procesul-verbal; rezumatul e în curs de reverificare. Procesul-verbal, mai jos, e documentul oficial.",
+      necomparabil: "Procesul-verbal e publicat, dar voturile lui nu au putut fi potrivite automat cu punctele rezumatului; procesul-verbal, mai jos, e documentul oficial.",
+      "pv-lipsa": "Voturile sunt consemnate din înregistrare; procesul-verbal al ședinței nu e încă publicat." }[r.stare];
+    return t ? '<p class="note"><span class="rz ' + STARE_PV[r.stare][1] + '">' + esc(STARE_PV[r.stare][0]) + "</span> " + esc(t) + "</p>" : "";
+  }
+  function minSec(m) { var p = String(m || "").split(":").map(Number); if (p.some(isNaN) || !p.length) return null; return p.reduce(function (a, x) { return a * 60 + x; }, 0); }
+  function rezumatHtml(x, compact, V) {
     var R = x.rezumat || {}, v = safeUrl(x.video);
     var min = function (m) { return m ? '<span class="rz-min">' + esc(m) + "</span>" : ""; };
     return '<div class="rzm">' + (R.rezumat ? '<p class="rzm-sum">' + esc(R.rezumat) + "</p>" : "") +
@@ -3312,6 +3363,7 @@
           (vot.detalii ? '<p class="note">Vot: ' + esc(vot.detalii) + (vot.sursa ? " (sursa: " + esc(vot.sursa) + ")" : "") + "</p>" : "") + "</div>";
       }).join("") +
       ((R.alte_subiecte || []).length ? '<div class="rzm-p"><div class="rzm-h"><b>Alte subiecte</b></div><ul>' + R.alte_subiecte.map(function (a) { return "<li>" + min(a.minut) + " " + esc(a.ce || "") + "</li>"; }).join("") + "</ul></div>" : "")) +
+      (compact ? "" : pvMentiune(x, V)) +
       '<p class="note">Rezumat realizat automat (transcriere Whisper, redactare cu un model AI) din înregistrarea ședinței' + (x.titlu_video ? " „" + esc(x.titlu_video) + "”" : "") +
       ", ordinea de zi și documentele primăriei, apoi citit și aprobat de echipa monitorului" + (x.aprobat_la ? " pe " + esc(zi(x.aprobat_la)) : "") + ". Minutele arată momentul din înregistrare în care începe discuția. " +
       (v ? '<a href="' + esc(v) + '" rel="noopener">Înregistrarea ședinței</a>.' : "") + "</p></div>";
@@ -3419,8 +3471,10 @@
     if (!INTERN) return;
     el.innerHTML = head("De făcut", "") + '<p class="updated">Se încarcă...</p>';
     var opt = function (p) { return p.catch(function () { return null; }); };
-    Promise.all([opt(get(API)), opt(get(DATA + "rezumate.json")), opt(incarcaSed()), opt(get(DATA + "semnale.json")), opt(get(DATA + "cartoane.json?v=" + Date.now()))]).then(function (d) {
+    Promise.all([opt(get(API)), opt(get(DATA + "rezumate.json")), opt(incarcaSed()), opt(get(DATA + "semnale.json")), opt(get(DATA + "cartoane.json?v=" + Date.now())),
+      VOT !== undefined ? Promise.resolve(VOT) : opt(get(DATA + "voturi.json").then(function (x) { VOT = x; return x; }))]).then(function (d) {
       var st = d[0] || {}, C = d[1] || {}, Sd = d[2] || {}, Sg = d[3], K = d[4] || {}, A = st.aprobari || {};
+      var difPv = Object.keys(A).filter(function (k) { var x = A[k], c = C[k] || {}; return x.stare === "aprobat" && verificaPv(x.rezumat || c.rezumat, sedintaPv(VOT, c.data_sedinta || c.data || k.slice(0, 10))).stare === "diferente"; });
       var ciorne = Object.keys(C).filter(function (k) { var x = A[k]; return C[k].rezumat && (!x || x.stare === "ciorna" || x.stare === "refa"); });
       var cuVideo = {}; (st.video || []).forEach(function (v) { cuVideo[v.data] = 1; });
       Object.keys(C).forEach(function (k) { cuVideo[k.slice(0, 10)] = 1; if (C[k].data_sedinta) cuVideo[C[k].data_sedinta] = 1; if (C[k].data) cuVideo[C[k].data] = 1; });
@@ -3436,6 +3490,7 @@
       el.innerHTML = head("De făcut", "Tot ce așteaptă o decizie sau o verificare din partea echipei. Restul meniului e platforma, așa cum o vede (sau o va vedea) publicul.") +
         '<div class="sr-g">' +
         card(ciorne.length, "Rezumate de verificat și aprobat", "Ciornele ședințelor: verifică voturile pe înregistrare, apoi aprobă.", "#rezumate", "panoul de rezumate", true) +
+        card(difPv.length, "Rezumate publice cu voturi diferite de procesul-verbal", "Procesul-verbal a apărut după aprobare și nu se potrivește: corectează și aprobă din nou.", "#rezumate", "vezi diferențele", true) +
         card(faraVideo.length, "Ședințe fără înregistrare", "Ținute în ultimele 60 de zile, fără link adăugat în panou.", "#rezumate", "adaugă linkul", true) +
         card(asteapta.length, "Înregistrări în lucru", "Adăugate, în așteptarea transcrierii și a ciornei.", "#rezumate", "vezi lista") +
         card(mesaje.length, "Mesaje necitite", "De la cititori, din formularul de pe pagina Despre.", "#mesaje", "citește", true) +
@@ -4100,12 +4155,21 @@
   }
   function ciornaHtml(id, c, a, sunet) {
     var s = (a && a.stare) || "ciorna", R = (a && a.stare === "aprobat" && a.rezumat) || c.rezumat || {}, k = "c-" + id;
+    var vp = verificaPv(R, sedintaPv(VOT, c.data_sedinta || c.data)), sp = STARE_PV[vp.stare];
+    var asc = function (m) { var t = minSec(m); return sunet && t != null ? ' <a href="inregistrari/' + esc(encodeURIComponent(id)) + ".opus#t=" + t + '" target="_blank" rel="noopener">ascultă de la ' + esc(m) + "</a>" : ""; };
+    var doarInr = [];
+    (R.puncte || []).forEach(function (p) { (p.interventii || []).forEach(function (t) { if (t.in_pv === "nu") doarInr.push({ p: p, t: t }); }); });
     var inp = function (f, v, mare) { return mare ? '<textarea data-f="' + f + '" rows="' + Math.min(10, Math.max(2, Math.ceil(String(v || "").length / 110))) + '">' + esc(v || "") + "</textarea>" : '<input data-f="' + f + '" value="' + esc(v || "") + '">'; };
-    return '<section class="card section rz-c" id="' + k + '"><div class="h-row"><h2>Ședința din ' + esc(zi(c.data_sedinta || c.data)) + ' <span class="rz ' + STARE_RZ[s][1] + '">' + STARE_RZ[s][0] + "</span></h2>" +
+    return '<section class="card section rz-c" id="' + k + '"><div class="h-row"><h2>Ședința din ' + esc(zi(c.data_sedinta || c.data)) + ' <span class="rz ' + STARE_RZ[s][1] + '">' + STARE_RZ[s][0] + '</span> <span class="rz ' + sp[1] + '">' + esc(sp[0]) + "</span></h2>" +
       '<span class="lnks"><a href="' + esc(safeUrl(c.url) || "#") + '" rel="noopener">înregistrarea</a><a href="#rezumate/transcriere/' + esc(encodeURIComponent(id)) + '">transcrierea</a></span></div>' +
       '<p class="note">' + esc(c.titlu || "") + (c.durata ? " · " + Math.round(c.durata / 60) + " minute" : "") + " · " + (c.are_pv ? "cu procesul-verbal" : "fără procesul-verbal (nepublicat la generare)") +
       (R._model ? " · model " + esc(R._model) : "") + (a ? " · decizie: " + esc(a.stare) + " " + esc(zi(a.la)) + (a.de ? " (" + esc(a.de) + ")" : "") : "") + "</p>" +
       (c.eroare ? '<p class="callout">Rezumatul n-a putut fi generat: ' + esc(c.eroare) + "</p>" : "") +
+      (vp.dif.length ? '<div class="callout"><b>Voturi diferite de procesul-verbal' + (s === "aprobat" ? " (rezumatul e deja public: corectează și aprobă din nou)" : "") + ":</b><ul>" + vp.dif.map(function (d) {
+        return "<li>Punctul " + esc(d.p.nr) + " " + esc((d.p.titlu || "").slice(0, 90)) + ": " + esc(d.e.join("; ")) + asc(d.p.minut) + "</li>"; }).join("") + "</ul></div>" : "") +
+      (vp.nepot ? '<p class="note">' + vp.nepot + " din " + vp.total + " voturi din rezumat nu au putut fi potrivite cu procesul-verbal: verifică-le pe înregistrare.</p>" : "") +
+      (doarInr.length ? '<details class="callout"><summary><b>Doar în înregistrare</b> <span class="nr-b n">' + doarInr.length + "</span> afirmații pe care procesul-verbal nu le consemnează (nu sunt greșeli; verifică-le pe înregistrare înainte de a le folosi)</summary><ul>" +
+        doarInr.map(function (x) { return "<li><b>" + esc(x.t.cine || "") + "</b> (punctul " + esc(x.p.nr) + ", minutul " + esc(x.t.minut || "?") + "): " + esc(x.t.ce || "") + asc(x.t.minut) + "</li>"; }).join("") + "</ul></details>" : "") +
       ((R.observatii || []).length ? '<div class="callout"><b>De verificat (semnalat de model):</b><ul>' + R.observatii.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ul></div>" : "") +
       videoBox(c.url) + (sunet ? '<details class="vid-a"><summary>Sunetul din arhiva noastră' + (sunet.secunde ? " (" + Math.round(sunet.secunde / 60) + " minute)" : "") + '</summary><audio controls preload="none" src="inregistrari/' + esc(encodeURIComponent(id)) + '.opus"></audio> <a href="inregistrari/' + esc(encodeURIComponent(id)) + '.opus" download>descarcă</a></details>' : "") + rzVoturiPv(c, R) +
       (c.rezumat || (a && a.rezumat) ? '<div class="rz-ed"><label>Rezumatul ședinței</label>' + inp("rezumat", R.rezumat, true) +
@@ -4113,7 +4177,8 @@
           var v = p.vot || {};
           return '<fieldset data-p="' + i + '"><legend>Punctul ' + esc(p.nr) + ' <small class="muted">minut ' + esc(p.minut || "-") + "</small></legend>" +
             "<label>Titlu</label>" + inp("titlu", p.titlu) + "<label>Pe scurt</label>" + inp("pe_scurt", p.pe_scurt, true) + "<label>Discuția</label>" + inp("discutie", p.discutie, true) +
-            (p.interventii || []).map(function (t, j) { return '<div class="rz-int" data-i="' + j + '">' + inp("cine", t.cine) + inp("minut", t.minut) + inp("ce", t.ce, true) + "</div>"; }).join("") +
+            (p.interventii || []).map(function (t, j) { return '<div class="rz-int" data-i="' + j + '">' + inp("cine", t.cine) + inp("minut", t.minut) + inp("ce", t.ce, true) +
+              (t.in_pv === "nu" ? '<span class="tag">Doar în înregistrare</span>' : t.in_pv === "da" ? '<span class="tag">Și în procesul-verbal</span>' : "") + asc(t.minut) + "</div>"; }).join("") +
             '<div class="rz-vot"><label>Vot</label>' + inp("vot_rezultat", v.rezultat) + inp("vot_detalii", v.detalii) + inp("vot_sursa", v.sursa) + "<label>HCL</label>" + inp("hcl", p.hcl) + "</div></fieldset>";
         }).join("") +
         '<label class="rz-chk"><input type="checkbox" data-verif> Am verificat pe înregistrare rezultatul fiecărui vot (pentru, împotrivă, abțineri)</label>' +

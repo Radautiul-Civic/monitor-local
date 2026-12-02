@@ -91,6 +91,9 @@ Reguli obligatorii:
 4. Pentru fiecare punct, dă minutul (formatul H:MM:SS din transcriere) de la care începe discutarea lui, și minutul fiecărei intervenții citate.
 5. Nu reproduce injurii, date personale ale cetățenilor (adrese, CNP, sănătate) sau atacuri la persoană; rezumă neutru („a criticat ...”).
 6. Dacă ceva din înregistrare nu se potrivește cu sursele scrise, notează la „observatii”.
+7. La fiecare intervenție, „in_pv”: „da” dacă ideea ei apare și în procesul-verbal, „nu” dacă procesul-verbal e publicat dar nu o
+   consemnează, null dacă procesul-verbal lipsește. Procesul-verbal e un rezumat: o intervenție absentă din el nu e o greșeală, dar
+   păstreaz-o în rezumat dacă e relevantă (afirmații, cifre, angajamente, critici), cu minutul exact.
 
 Răspunde DOAR cu un obiect JSON valid, fără alt text, cu forma:
 {
@@ -100,7 +103,7 @@ Răspunde DOAR cu un obiect JSON valid, fără alt text, cu forma:
      "minut": "H:MM:SS sau null",
      "pe_scurt": "1-2 propoziții: ce propunea proiectul",
      "discutie": "ce s-a discutat (sau „Fără discuții.”)",
-     "interventii": [{"cine": "nume sau descriere neutră", "minut": "H:MM:SS", "ce": "ideea principală, 1-2 propoziții"}],
+     "interventii": [{"cine": "nume sau descriere neutră", "minut": "H:MM:SS", "ce": "ideea principală, 1-2 propoziții", "in_pv": "da / nu / null"}],
      "vot": {"rezultat": "adoptat / respins / amânat / retras / null", "detalii": "ex. 15 pentru, 2 împotrivă, 1 abținere", "sursa": "proces-verbal / înregistrare / null"},
      "hcl": "nr/an sau null"}
   ],
