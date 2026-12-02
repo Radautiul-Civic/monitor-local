@@ -5371,7 +5371,10 @@
     document.title = (id === "acasa" ? "" : r.s.nume + " - ") + "Monitor local" + (INTERN ? " (intern)" : "");
   }
 
-  function get(u) { return fetch(u, { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error(u); return x.json(); }); }
+  // datele se cer cu un parametru care se schimbă la 10 minute: o copie veche ținută de Cloudflare sau de hosting
+  // (cum s-a întâmplat după recuperarea din 02.12.2026) nu mai poate fi servită mai mult de atât
+  function proaspat(u) { return /\.(json|ics|xml)$/.test(u) ? u + "?v=" + Math.floor(Date.now() / 600000) : u; }
+  function get(u) { return fetch(proaspat(u), { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error(u); return x.json(); }); }
   nav(route());
   Promise.all([get(DATA + "indicatori.json"), get(DATA + "liste.json"),
     INTERN ? get("texte/index.json").catch(function () { return []; }) : Promise.resolve([])]).then(function (d) {
