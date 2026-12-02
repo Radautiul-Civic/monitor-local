@@ -1,6 +1,8 @@
 name: Publicare (doar site-ul)
 
-# Urcă pagina și datele deja colectate, fără colectare (pentru modificări de aspect), apoi golește cache-ul Cloudflare.
+# Urcă doar paginile (site/, site_intern/), fără date și fără colectare, apoi golește cache-ul Cloudflare.
+# Grup separat de colectare: o rulare care așteaptă în același grup e anulată de următoarea (așa s-a pierdut pe 02.12
+# o colectare pornită de mână, înlocuită de o publicare). Datele le urcă doar colectarea.
 on:
   workflow_dispatch:
   push:
@@ -8,8 +10,8 @@ on:
     paths: ["site/**", "site_intern/**"]
 
 concurrency:
-  group: colectare
-  cancel-in-progress: false
+  group: publicare
+  cancel-in-progress: true
 
 jobs:
   publica:
@@ -22,14 +24,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: "Datele colectate (doar citire)"
-        uses: actions/cache/restore@v4
-        with:
-          path: data
-          key: date-${{ github.run_id }}
-          restore-keys: date-
-      - name: Publicare pe hosting (FTPS)
+      - name: Publicare pe hosting (FTPS), doar paginile
         env:
+          PUBLICARE_DOAR_SITE: "1"
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}

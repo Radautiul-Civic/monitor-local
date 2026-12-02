@@ -372,6 +372,28 @@ def main():
             if n.endswith(".html"):
                 local = cu_versiune(local)
             files.append((local, "" if rel == "." else rel, n, None, None, None))
+    if os.environ.get("PUBLICARE_DOAR_SITE") == "1":
+        # doar paginile (fluxul „Publicare (doar site-ul)”): datele le urcă doar colectarea, ca o publicare de aspect
+        # să nu pună peste datele de azi o copie mai veche din cache și să nu aștepte (sau să anuleze) colectarea
+        if intern_protejat():
+            files.append((cu_versiune(os.path.join(ROOT, "site_intern", "index.html")), "intern", "index.html", None, None, None))
+            files.append((os.path.join(ROOT, "site_intern", "api.php"), "intern", "api.php", None, None, None))
+            an = os.path.join(ROOT, "site_intern", "analize")
+            for dirpath, _, names in os.walk(an):
+                rel = os.path.relpath(dirpath, an).replace(os.sep, "/")
+                for n in sorted(names):
+                    files.append((os.path.join(dirpath, n), "intern/analize" if rel == "." else "intern/analize/" + rel, n, None, None, None))
+        ftp = _conectare(host, user, pwd)
+        try:
+            for local, rel, name, *_ in files:
+                upload(ftp, local, "/".join(p for p in (base, rel) if p), name)
+        finally:
+            try:
+                ftp.quit()
+            except Exception:
+                pass
+        print(f"doar site-ul: {len(files)} fișiere")
+        return 0
     # zona publică: toate datele, fără litigii
     for name, local in public_date().items():
         files.append((local, "date", name, None, None, None))
