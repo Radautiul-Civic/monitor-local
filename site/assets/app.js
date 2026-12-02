@@ -3591,7 +3591,8 @@
           '<p><a href="#analize">&larr; toate analizele</a></p>' +
           (x.ciorna ? '<p class="callout">Ciornă automată: verifică voturile și numele pe înregistrare înainte de orice postare. Transcrierea automată greșește des rezultatul votului.</p>' : "") +
           (x.pe_scurt ? '<section class="card section"><p>' + esc(x.pe_scurt) + "</p></section>" : "") +
-          '<section class="card section"><h2>Cartoanele (' + (x.cartoane || []).length + ')</h2><p class="note">Pătrate, 1080 × 1080, pentru Facebook și Instagram. Apasă pe un carton ca să-l vezi mare; de acolo îl poți descărca.</p><div class="an-grid">' +
+          '<section class="card section"><h2>Cartoanele (' + (x.cartoane || []).length + ')</h2><p class="note">Pătrate, 1080 × 1080, pentru Facebook și Instagram. Apasă pe un carton ca să-l vezi mare; de acolo îl poți descărca.</p>' +
+          '<p><button type="button" class="btn-s an-zip" data-nume="' + esc(x.fisier || x.id || "cartoane") + '">Descarcă toate cartoanele (ZIP)</button></p><div class="an-grid">' +
           (x.cartoane || []).map(function (n, i) { return '<a href="' + esc(poza(x, n)) + '" download="' + esc((x.fisier || x.id) + " " + (i + 1) + ".png") + '" title="' + esc((x.titluri || [])[i] || "") + '"><img loading="lazy" src="' + esc(poza(x, n)) + '" alt="' + esc((x.titluri || [])[i] || "Cartonul " + (i + 1)) + '"><span>' + (i + 1) + ". " + esc((x.titluri || [])[i] || "") + "</span></a>"; }).join("") + "</div></section>" +
           '<section class="card section"><h2>Textele postărilor</h2><p class="note">Postările nu trimit la monitor cât timp acesta nu e public.</p>' +
           ((x.postari || {}).facebook ? postBox(x.postari.facebook, "Facebook") : "") + ((x.postari || {}).instagram ? postBox(x.postari.instagram, "Instagram") : "") + "</section>" +
@@ -4148,6 +4149,7 @@
     var x = CARTOANE_C && CARTOANE_C[id];
     if (!x) return '<p class="note">Cartoanele pentru Facebook și Instagram se fac automat la următoarea rulare a fluxului de transcriere și apar aici.</p>';
     return '<details class="rz-post"><summary><b>Postarea: ' + (x.cartoane || []).length + " cartoane și textele</b> " + (x.sursa === "ciorna" ? '<span class="muted">(din ciornă; se refac după aprobare)</span>' : "") + "</summary>" +
+      '<p><button type="button" class="btn-s an-zip" data-nume="' + esc("Sedinta " + x.data) + '">Descarcă toate cartoanele (ZIP)</button></p>' +
       '<div class="an-grid">' + (x.cartoane || []).map(function (n, i) { var u = "cartoane/" + encodeURIComponent(id) + "/" + encodeURIComponent(n) + "?v=" + encodeURIComponent(x.generat_la || "");
         return '<a href="' + esc(u) + '" download="' + esc("Sedinta " + x.data + " " + (i + 1) + ".png") + '"><img loading="lazy" src="' + esc(u) + '" alt=""><span>' + (i + 1) + ". " + esc((x.titluri || [])[i] || "") + "</span></a>"; }).join("") + "</div>" +
       ((x.postari || {}).facebook ? postBox(x.postari.facebook, "Facebook") : "") + ((x.postari || {}).instagram ? postBox(x.postari.instagram, "Instagram") : "") +
@@ -5487,6 +5489,42 @@
     var p = route().path; if (p !== "despre") ULTIMA = location.origin + location.pathname + "#" + ultimaPagina; render();
     if (p !== ultimaPagina) window.scrollTo(0, 0);   // doar filtrele s-au schimbat: rămânem unde eram
     ultimaPagina = p;
+  });
+
+  // ---- „Descarcă toate”: o arhivă ZIP făcută în browser (fără compresie: PNG-urile sunt deja comprimate)
+  var CRC_T = null;
+  function crc32(b) {
+    if (!CRC_T) { CRC_T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRC_T[(x ^ b[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(fis) {   // fis: [{nume, date: Uint8Array}]
+    var parti = [], central = [], off = 0, enc = new TextEncoder();
+    var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    fis.forEach(function (f) {
+      var nume = enc.encode(f.nume), crc = crc32(f.date), n = f.date.length;
+      var cap = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(n), u32(n), u16(nume.length), u16(0));
+      parti.push(new Uint8Array(cap), nume, f.date);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(n), u32(n), u16(nume.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nume);
+      off += cap.length + nume.length + n;
+    });
+    var dim = central.reduce(function (a, x) { return a + x.length; }, 0);
+    return new Blob(parti.concat(central, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(fis.length), u16(fis.length), u32(dim), u32(off), u16(0)))]), { type: "application/zip" });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button.an-zip");
+    if (!b) return;
+    var g = (b.closest("section, details") || document).querySelector(".an-grid");
+    var a = g ? Array.prototype.slice.call(g.querySelectorAll("a[href]")) : [];
+    if (!a.length) return;
+    var text = b.textContent; b.disabled = true; b.textContent = "Se pregătește arhiva…";
+    Promise.all(a.map(function (x, i) {
+      return fetch(x.getAttribute("href")).then(function (r) { if (!r.ok) throw new Error("cartonul " + (i + 1) + ": " + r.status); return r.arrayBuffer(); })
+        .then(function (d) { return { nume: (x.getAttribute("download") || "carton " + (i + 1) + ".png").replace(/[\\/:*?"<>|]+/g, " "), date: new Uint8Array(d) }; });
+    })).then(function (fis) {
+      var l = document.createElement("a"); l.href = URL.createObjectURL(zip(fis)); l.download = (b.dataset.nume || "cartoane").replace(/[_\\/:*?"<>|]+/g, " ") + ".zip";
+      document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 10000);
+    }).catch(function (err) { alert("Arhiva n-a putut fi făcută: " + err.message); })
+      .then(function () { b.disabled = false; b.textContent = text; });
   });
 
   // ---- Previzualizarea cartoanelor: un clic deschide imaginea mare (săgeți, Esc), descărcarea e un buton separat
