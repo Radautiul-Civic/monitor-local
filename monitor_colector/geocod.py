@@ -131,7 +131,38 @@ def geocodeaza(store, cl=None, minute=20, maxim=None):
             break
         db.commit()
     st["cereri"] = cl.cereri
+    st["potrivite_dupa_nume"] = potriveste_strazi(db)
     return st
+
+
+def _compact(k):
+    return re.sub(r"^(STRADA|STR|ALEEA|PIATA|CALEA|FUNDATURA)(?=[A-Z])", "", k.replace(" ", ""))
+
+
+def potriveste_strazi(db, prag=0.86):
+    """Străzile negăsite pe hartă din cauza scrierii (OCR: „PET RURRARES”, ortografie veche: „CIOCIRLIEI”) primesc
+    coordonatele străzii găsite cu numele cel mai asemănător. Compararea se face fără spații; pragul e strict, iar
+    prima literă trebuie să coincidă, ca două străzi diferite cu nume apropiate să nu fie confundate."""
+    import difflib
+    bune = {}
+    for k, lat, lon in db.execute("SELECT cheie, lat, lon FROM geocod WHERE lat IS NOT NULL AND cheie NOT LIKE '%|%'"):
+        bune.setdefault(_compact(k), (k, lat, lon))
+    n = 0
+    for (k,) in db.execute("SELECT cheie FROM geocod WHERE lat IS NULL AND cheie NOT LIKE '%|%'").fetchall():
+        c = _compact(k)
+        if len(c) < 5:
+            continue
+        cand = [b for b in bune if b[:1] == c[:1] and abs(len(b) - len(c)) <= 2]
+        m = difflib.get_close_matches(c, cand, n=2, cutoff=prag)
+        if not m:
+            continue
+        if len(m) > 1 and difflib.SequenceMatcher(None, c, m[0]).ratio() - difflib.SequenceMatcher(None, c, m[1]).ratio() < 0.04:
+            continue   # două străzi la fel de apropiate: nu ghicim
+        _, lat, lon = bune[m[0]]
+        _salveaza(db, k, (lat, lon))
+        n += 1
+    db.commit()
+    return n
 
 
 def _salveaza(db, k, p):

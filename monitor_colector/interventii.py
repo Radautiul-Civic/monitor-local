@@ -135,9 +135,18 @@ def primar_la(text):
 primar_la.forme = {}
 
 
+# În procesele-verbale scanate din 2015-2016, OCR-ul citește „Dl” ca „D!”, „Di”, „D1” sau „D|”: fără corecție, intervențiile nu se găsesc.
+R_OCR_DL = re.compile(rf"(?m)(^[ \t_|]*(?:(?:Intervine|Apoi|Totodat[aă]),?[ \t]+)?)[Dd][!1|i]\.?[ \t]+(?=[{MAJ}]|primar|viceprimar|consilier|secretar|pre[sșş]edinte)")
+
+
+def _corecteaza_ocr(text):
+    return R_OCR_DL.sub(lambda m: m.group(1) + "Dl ", text or "")
+
+
 def extrage(text):
     """Intervențiile dintr-un proces-verbal: [{punct, titlu, cine, rol, text, teme, tipuri}]."""
     out, punct, titlu = [], None, ""
+    text = _corecteaza_ocr(text)
     primar = primar_la(text)
     for p in _paragrafe(text):
         s = normalizeaza(p)
