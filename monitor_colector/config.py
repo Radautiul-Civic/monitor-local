@@ -55,7 +55,8 @@ ARCHIVE_HCL_PAGES = {
     2019: "/monitorul-oficial-local/hotarari-cl/hotarari-adoptate-in-anul-2019/",
     2020: "/monitorul-oficial-local/hotarari-cl/hotarari-adoptate-in-anul-2020/",
     2021: "/monitorul-oficial-local/hotarari-cl/hotarari-adoptate-in-anul-2021/",
-    # 2022: pagina nu există pe arhivă (linkul „Anul 2022” trimite la 2021)
+    # 2022: pagina stă sub „Proiecte de hotărâri”, cu adresa anului 2021 (de aceea linkul „Anul 2022” părea greșit)
+    2022: "/consiliul-local/sedinte/proiecte-de-hotarari-de-cl/hotarari-adoptate-in-anul-2021/",
     2023: "/monitorul-oficial-local/hotarari-cl/hotarari-adoptate-in-anul-2023/",
     2024: "/monitorul-oficial-local-hotarari-cl-hotarari-adoptate-in-anul-2024/",
     2025: "/monitorul-oficial-local/hotarari-cl/",

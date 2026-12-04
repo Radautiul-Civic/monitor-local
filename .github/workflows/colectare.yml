@@ -76,6 +76,19 @@ jobs:
         # Dacă site-ul primăriei e căzut, restul (SICAP, litigii, buget, publicare) merge mai departe;
         # postările se iau la rularea următoare.
         run: python -m monitor_colector colecteaza
+
+      - name: Anii din arhivă care lipsesc din bază (de exemplu o pagină anuală găsită ulterior)
+        continue-on-error: true
+        run: |
+          ani=$(python - <<'PY'
+          import sqlite3
+          from monitor_colector import config
+          db = sqlite3.connect(config.DB_PATH)
+          au = {r[0] for r in db.execute("SELECT DISTINCT year FROM hcl")}
+          print(" ".join(str(a) for a in sorted(config.ARCHIVE_HCL_PAGES) if a not in au))
+          PY
+          )
+          if [ -n "$ani" ]; then echo "ani lipsă: $ani"; python -m monitor_colector arhiva $ani; else echo "niciun an lipsă"; fi
         continue-on-error: true
         env:
           MC_DELAY: "1.0"
