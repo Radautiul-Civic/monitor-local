@@ -76,6 +76,9 @@ jobs:
         # Dacă site-ul primăriei e căzut, restul (SICAP, litigii, buget, publicare) merge mai departe;
         # postările se iau la rularea următoare.
         run: python -m monitor_colector colecteaza
+        continue-on-error: true
+        env:
+          MC_DELAY: "1.0"
 
       - name: Anii din arhivă care lipsesc din bază (de exemplu o pagină anuală găsită ulterior)
         continue-on-error: true
@@ -89,7 +92,6 @@ jobs:
           PY
           )
           if [ -n "$ani" ]; then echo "ani lipsă: $ani"; python -m monitor_colector arhiva $ani; else echo "niciun an lipsă"; fi
-        continue-on-error: true
         env:
           MC_DELAY: "1.0"
 
