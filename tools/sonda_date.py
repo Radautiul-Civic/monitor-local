@@ -273,28 +273,32 @@ elif fel == "diag":   # diagnostic: numere pe ani (hotărâri, postări, procese
     print("   total:", sum(cnt.values()), "| străzi distincte:", len(cnt))
     for k, n in cnt.most_common(80):
         print("  ", n, "|", k)
-elif fel == "arhiva-pagini":   # paginile arhivei (API-ul WordPress public) al căror titlu sau text conține expresia; plus linkurile PDF dintr-o pagină dată
-    import requests
-    from monitor_colector import config
-    s = requests.Session()
-    s.headers["User-Agent"] = "monitor-local (Asociatia Radautiul Civic)"
+elif fel == "arhiva-pagini":   # paginile arhivei (API-ul WordPress public) care conțin expresia; cu „/cale/”, linkurile PDF din pagina aceea
+    import json
+    import urllib.parse
+    import urllib.request
+    BAZA = os.environ.get("MC_ARCHIVE_URL", "https://arhiva.primariaradauti.ro")
+
+    def ia(u):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "monitor-local (Asociatia Radautiul Civic)"}), timeout=60) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except Exception as e:   # noqa: BLE001
+            return getattr(e, "code", 0), str(e)
     if arg.startswith("/"):
-        from monitor_colector.parse import parse_archive_links
-        h = s.get(config.ARCHIVE_URL + arg, timeout=60)
-        L = parse_archive_links(h.text, config.ARCHIVE_URL)
-        print("HTTP", h.status_code, "| PDF-uri:", len(L))
-        for x in L[:15] + L[-5:]:
-            print("  ", x["text"][:90], "|", x["url"][-80:])
+        st, h = ia(BAZA + arg)
+        L = re.findall(r'href="([^"]+\.pdf)"[^>]*>(.*?)</a>', h, flags=re.I | re.S)
+        print("HTTP", st, "| PDF-uri:", len(L))
+        for u, t in L[:12] + L[-4:]:
+            print("  ", re.sub(r"<[^>]+>|\s+", " ", t)[:90], "|", u[-90:])
+        print("  linkuri spre pagini cu „202”:", sorted(set(re.findall(r'href="([^"]*202\d[^"]*/)"', h)))[:30])
     else:
         for tip in ("pages", "posts"):
-            for pag in (1, 2):
-                r = s.get(config.ARCHIVE_URL + "/wp-json/wp/v2/" + tip, params={"search": arg, "per_page": 100, "page": pag, "_fields": "id,slug,link,title,parent"}, timeout=60)
-                if r.status_code != 200:
-                    break
-                for x in r.json():
-                    print("  ", tip, x.get("id"), "| părinte", x.get("parent"), "|", x.get("link"), "|", (x.get("title") or {}).get("rendered", "")[:90])
-                if len(r.json()) < 100:
-                    break
+            st, t = ia(BAZA + "/wp-json/wp/v2/" + tip + "?" + urllib.parse.urlencode({"search": arg, "per_page": 100, "_fields": "id,slug,link,title,parent"}))
+            print("==", tip, "HTTP", st)
+            if st == 200:
+                for x in json.loads(t):
+                    print("  ", x.get("id"), "| părinte", x.get("parent"), "|", x.get("link"), "|", (x.get("title") or {}).get("rendered", "")[:90])
     print("== documente din bază cu hcl și 2022 în adresă:")
     for r in c.execute("SELECT url FROM documents WHERE lower(url) LIKE '%2022%' AND (lower(url) LIKE '%hcl%' OR lower(url) LIKE '%hot%') LIMIT 15"):
         print("  ", r[0])
