@@ -231,3 +231,45 @@ elif fel == "hcl-titlu":   # textul hotărârilor al căror titlu se potrivește
             t = open(tp, encoding="utf-8", errors="replace").read()
             print("=====", an, nr, d, re.sub(r"\s+", " ", titlu)[:250], len(t))
             print(re.sub(r"[ \t]+", " ", t[: int(lung or 8000)]))
+elif fel == "diag":   # diagnostic: numere pe ani (hotărâri, postări, procese-verbale, intervenții) și adresele fără coordonate, pe străzi
+    import json
+    print("== hcl pe ani (origine):")
+    for r in c.execute("SELECT year, origin, count(*) FROM hcl GROUP BY year, origin ORDER BY year"):
+        print("  ", r)
+    print("== postări hcl pe anul publicării:")
+    for r in c.execute("SELECT substr(date,1,4), count(*) FROM posts WHERE source='hcl' GROUP BY 1 ORDER BY 1"):
+        print("  ", r)
+    print("== postări hcl cu 2022 în titlu:", c.execute("SELECT count(*) FROM posts WHERE source='hcl' AND title LIKE '%2022%'").fetchone())
+    for r in c.execute("SELECT date, title, link FROM posts WHERE source='hcl' AND (title LIKE '%2022%' OR date LIKE '2022%') ORDER BY date LIMIT 12"):
+        print("  ", r[0], "|", (r[1] or "")[:110], "|", r[2])
+    print("== surse de postări:")
+    for r in c.execute("SELECT source, count(*), min(date), max(date) FROM posts GROUP BY source ORDER BY 2 DESC"):
+        print("  ", r)
+    print("== pv pe ani:")
+    for r in c.execute("SELECT substr(session_date,1,4), count(*) FROM pv GROUP BY 1 ORDER BY 1"):
+        print("  ", r)
+    print("== pv 2016: documente și text")
+    for r in c.execute("SELECT p.session_date, d.url, d.text_path IS NOT NULL, d.pages, d.text_layer, d.ocr_at IS NOT NULL FROM pv p LEFT JOIN documents d ON d.wp_id=p.wp_id "
+                       "WHERE p.session_date LIKE '2016%' ORDER BY 1"):
+        tp = c.execute("SELECT text_path FROM documents WHERE url=?", (r[1],)).fetchone() if r[1] else None
+        n = os.path.getsize(tp[0]) if tp and tp[0] and os.path.exists(tp[0]) else None
+        print("  ", r[0], "| text:", r[2], "| pagini:", r[3], "| strat text:", r[4], "| ocr:", r[5], "| octeți text:", n, "|", (r[1] or "")[-60:])
+    d = "data/_intern"
+    if os.path.isdir(d):
+        print("== intervenții pe ani (fișierele interne): octeți, intrări")
+        for n in sorted(os.listdir(d)):
+            if n.startswith("interventii-") and n.endswith(".json"):
+                try:
+                    x = json.load(open(os.path.join(d, n), encoding="utf-8"))
+                    k = len(x) if isinstance(x, list) else {a: (len(b) if hasattr(b, "__len__") else b) for a, b in x.items()}
+                except ValueError:
+                    k = "nevalid"
+                print("  ", n, os.path.getsize(os.path.join(d, n)), str(k)[:200])
+    print("== adrese fără coordonate, pe străzi (fără numere):")
+    from collections import Counter
+    cnt = Counter()
+    for (k,) in c.execute("SELECT cheie FROM geocod WHERE lat IS NULL"):
+        cnt[re.sub(r"[\d/]+[a-zA-Z]?\b", "", k).strip(" ,|-")] += 1
+    print("   total:", sum(cnt.values()), "| străzi distincte:", len(cnt))
+    for k, n in cnt.most_common(80):
+        print("  ", n, "|", k)
