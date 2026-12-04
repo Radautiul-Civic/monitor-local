@@ -61,7 +61,7 @@
       return h;
     } };
   // panoul de control (doar intern): în bara lui, separată de meniul platformei
-  if (INTERN) [["sarcini", "De făcut"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
+  if (INTERN) [["sarcini", "De făcut"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["cereri", "Cereri 544"], ["stare", "Starea datelor"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
     .forEach(function (x) { SECTIUNI.push({ id: x[0], nume: x[1], admin: true }); });
   SECTIUNI.push({ id: "despre", nume: "Despre", def: "despre", sub: [["despre", "Despre monitor"], ["glosar", "Glosar"]] });
 
@@ -3472,7 +3472,8 @@
     el.innerHTML = head("De făcut", "") + '<p class="updated">Se încarcă...</p>';
     var opt = function (p) { return p.catch(function () { return null; }); };
     Promise.all([opt(get(API)), opt(get(DATA + "rezumate.json")), opt(incarcaSed()), opt(get(DATA + "semnale.json")), opt(get(DATA + "cartoane.json?v=" + Date.now())),
-      VOT !== undefined ? Promise.resolve(VOT) : opt(get(DATA + "voturi.json").then(function (x) { VOT = x; return x; }))]).then(function (d) {
+      VOT !== undefined ? Promise.resolve(VOT) : opt(get(DATA + "voturi.json").then(function (x) { VOT = x; return x; })), opt(get(DATA + "stare.json"))]).then(function (d) {
+      var Stare = d[6], cerDep = ((d[0] || {}).cereri || []).filter(function (c) { return cerereCalc(c).depasit; });
       var st = d[0] || {}, C = d[1] || {}, Sd = d[2] || {}, Sg = d[3], K = d[4] || {}, A = st.aprobari || {};
       var difPv = Object.keys(A).filter(function (k) { var x = A[k], c = C[k] || {}; return x.stare === "aprobat" && verificaPv(x.rezumat || c.rezumat, sedintaPv(VOT, c.data_sedinta || c.data || k.slice(0, 10))).stare === "diferente"; });
       var ciorne = Object.keys(C).filter(function (k) { var x = A[k]; return C[k].rezumat && (!x || x.stare === "ciorna" || x.stare === "refa"); });
@@ -3493,6 +3494,8 @@
         card(difPv.length, "Rezumate publice cu voturi diferite de procesul-verbal", "Procesul-verbal a apărut după aprobare și nu se potrivește: corectează și aprobă din nou.", "#rezumate", "vezi diferențele", true) +
         card(faraVideo.length, "Ședințe fără înregistrare", "Ținute în ultimele 60 de zile, fără link adăugat în panou.", "#rezumate", "adaugă linkul", true) +
         card(asteapta.length, "Înregistrări în lucru", "Adăugate, în așteptarea transcrierii și a ciornei.", "#rezumate", "vezi lista") +
+        card(Stare ? (Stare.alerte || []).length : null, "Alerte la date", "Numere care au scăzut față de zilele trecute sau fișiere care lipsesc.", "#stare", "starea datelor", true) +
+        card(cerDep.length, "Cereri 544 cu termen depășit", "Fără răspuns după termenul legal: reclamație administrativă sau plângere.", "#cereri", "registrul cererilor", true) +
         card(mesaje.length, "Mesaje necitite", "De la cititori, din formularul de pe pagina Despre.", "#mesaje", "citește", true) +
         card(cartC.length, "Cartoane din ciorne", "Făcute automat; devin finale după aprobarea rezumatului.", "#analize", "vezi cartoanele") +
         card(semn, "Semnale de verificat", "Consultări scurtate, diferențe proiect - hotărâre, postări modificate, achiziții repetate.", "#semnale", "vezi semnalele") +
@@ -3505,6 +3508,118 @@
         "<li><b>Monitorul public:</b> data deschiderii.</li></ul></section>" +
         '<section class="card section"><h2>Starea datelor</h2><p>Ultima colectare: <b>' + esc(zi(IND.calculat_la)) + "</b>." + (Sg ? " Semnale calculate la " + esc(zi(Sg.generat_la)) + "." : " Semnalele nu au fost încă calculate.") + "</p></section>";
     });
+  }
+
+  // ---------- Starea datelor (intern): numerele de azi, evoluția lor și alertele (monitor_colector/stare.py) ----------
+  function stareIntern(el) {
+    if (!INTERN) return;
+    el.innerHTML = head("Starea datelor", "") + '<p class="updated">Se încarcă...</p>';
+    var opt = function (p) { return p.catch(function () { return null; }); };
+    Promise.all([opt(get(DATA + "stare.json")), opt(get(API)),
+      opt(fetch("https://api.github.com/repos/Radautiul-Civic/monitor-local/actions/runs?per_page=30").then(function (x) { return x.ok ? x.json() : null; }))]).then(function (d) {
+      var S = d[0], ar = ((d[1] || {}).arhiva || {}), R = ((d[2] || {}).workflow_runs || []);
+      if (!S) { el.innerHTML = head("Starea datelor", "") + '<p class="empty">Apare după următoarea colectare.</p>'; return; }
+      var E = S.etichete || {}, I = S.istoric || [], ieri = I.length > 1 ? I[I.length - 2] : null;
+      var marime = function (k, v) { return v == null ? "lipsește" : k.slice(0, 2) === "f_" ? (v > 1048576 ? (v / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(v / 1024) + " KB") : nr(v); };
+      var spark = function (k) {
+        var v = I.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
+        if (v.length < 2) return "";
+        var mx = Math.max.apply(null, v), mn = Math.min.apply(null, v), w = 120, h = 28, r = mx - mn || 1;
+        return '<svg class="st-sp" viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="' +
+          v.map(function (y, i) { return (i * (w - 2) / (v.length - 1) + 1).toFixed(1) + "," + (h - 3 - (y - mn) * (h - 6) / r).toFixed(1); }).join(" ") + '"/></svg>';
+      };
+      var alK = {}; (S.alerte || []).forEach(function (a) { alK[a.cheie] = 1; });
+      var rand = function (k) {
+        var a = S.acum[k], v = ieri ? ieri[k] : null, dif = a != null && v != null ? a - v : null;
+        return "<tr" + (alK[k] ? ' class="st-al"' : "") + "><td>" + esc(E[k] || k) + '</td><td class="num"><b>' + esc(marime(k, a)) + '</b></td><td class="num">' +
+          (dif == null || !dif ? '<span class="muted">' + (dif === 0 ? "la fel" : "-") + "</span>" : '<span class="' + (dif > 0 ? "st-up" : "st-dn") + '">' + (dif > 0 ? "+" : "-") + esc(marime(k, Math.abs(dif))) + "</span>") +
+          "</td><td>" + spark(k) + "</td></tr>";
+      };
+      var chei = Object.keys(E), nrK = chei.filter(function (k) { return k.slice(0, 2) !== "f_"; }), fK = chei.filter(function (k) { return k.slice(0, 2) === "f_"; });
+      var tabel = function (K, t) { return '<div class="tw"><table class="st-t"><thead><tr><th>' + t + '</th><th class="num">Acum</th><th class="num">Față de ziua dinainte</th><th>Ultimele ' + I.length + " zile</th></tr></thead><tbody>" + K.map(rand).join("") + "</tbody></table></div>"; };
+      var esuate = Object.keys(ar.esuate || {}).length, arhivate = Object.keys(ar.arhivate || {}).length;
+      var ultim = {}; R.forEach(function (x) { if (!ultim[x.name]) ultim[x.name] = x; });
+      var cls = { success: "c", failure: "p", cancelled: "n" };
+      el.innerHTML = head("Starea datelor", "Câte date avem, cum s-au schimbat și dacă a scăzut ceva. Se recalculează la fiecare colectare.") +
+        ((S.alerte || []).length ? '<section class="card section"><h2>Alerte <span class="nr-b p">' + S.alerte.length + '</span></h2><div class="callout"><ul>' + S.alerte.map(function (a) { return "<li>" + esc(a.text) + "</li>"; }).join("") +
+          "</ul><p>Reperul e cea mai bună valoare din ultimele 7 zile. Dacă scăderea e reală și acceptată, alerta dispare singură după 7 zile.</p></div></section>"
+          : '<section class="card section"><p><span class="rz c">Fără alerte</span> Niciun număr nu a scăzut peste prag față de ultimele 7 zile.</p></section>') +
+        '<section class="card section"><h2>Ce avem în bază</h2><p class="note">Calculat la ' + esc(zi((S.calculat_la || "").slice(0, 10))) + ", ora " + esc((S.calculat_la || "").slice(11, 16)) + " UTC.</p>" + tabel(nrK, "Ce numărăm") + "</section>" +
+        '<section class="card section"><h2>Fișierele pe care se sprijină paginile</h2><p class="note">Un fișier care se micșorează brusc înseamnă date pierdute: publicarea păstrează versiunea veche, iar aici apare o alertă.</p>' + tabel(fK, "Fișierul") + "</section>" +
+        '<section class="card section"><h2>Arhiva sunetului ședințelor</h2><p>' + nr(arhivate) + " înregistrări arhivate" + (esuate ? ', <b class="st-dn">' + esuate + " linkuri care nu mai funcționează</b> (vezi panoul de rezumate)" : ", niciun link mort") + ".</p></section>" +
+        '<section class="card section"><h2>Ultimele rulări automate</h2>' + (R.length ? '<div class="tw"><table class="st-t"><thead><tr><th>Fluxul</th><th>Ultima rulare</th><th>Rezultatul</th></tr></thead><tbody>' +
+          Object.keys(ultim).sort().map(function (k) { var x = ultim[k]; return "<tr><td>" + esc(k) + "</td><td>" + esc(zi((x.created_at || "").slice(0, 10))) + ", " + esc((x.created_at || "").slice(11, 16)) + ' UTC</td><td><a class="rz ' + (cls[x.conclusion] || "ic") + '" href="' + esc(safeUrl(x.html_url) || "#") + '" rel="noopener">' +
+            esc({ success: "reușită", failure: "eșuată", cancelled: "anulată" }[x.conclusion] || (x.status === "completed" ? x.conclusion : "în curs")) + "</a></td></tr>"; }).join("") + "</tbody></table></div>"
+          : '<p class="empty">Lista rulărilor nu a putut fi citită de la GitHub acum.</p>') +
+        '<p class="note">La o rulare eșuată sau la o alertă de mai sus, GitHub trimite e-mailul „Run failed”.</p></section>';
+    });
+  }
+
+  // ---------- Registrul cererilor pe Legea nr. 544/2001 (intern) ----------
+  var CER_ST = { trimisa: ["Trimisă, în termen", "ic"], raspuns: ["Răspuns primit", "c"], partial: ["Răspuns parțial", "par"], refuz: ["Refuz", "p"], reclamatie: ["Reclamație administrativă", "par"], instanta: ["În instanță", "par"], inchisa: ["Închisă", "n"] };
+  function plusZile(d, n) { var x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  // termenele din Legea nr. 544/2001: art. 7 alin. (1) 10 zile sau 30 de zile (cu înștiințare în 10 zile); art. 22 plângere la tribunal în 30 de zile de la expirarea termenului
+  function cerereCalc(c) {
+    var azi = new Date().toISOString().slice(0, 10), termen = c.trimisa ? plusZile(c.trimisa, c.prelungit ? 30 : 10) : null;
+    var asteapta = c.stare === "trimisa" || !c.stare, depasit = !!(asteapta && termen && azi > termen);
+    return { termen: termen, depasit: depasit, zile: termen ? Math.round((new Date(termen) - new Date(azi)) / 86400000) : null, plangere: termen ? plusZile(termen, 30) : null,
+      durata: c.raspuns_la && c.trimisa ? Math.round((new Date(c.raspuns_la) - new Date(c.trimisa)) / 86400000) : null };
+  }
+  function cereriIntern(el) {
+    if (!INTERN) return;
+    el.innerHTML = head("Cereri pe Legea 544", "") + '<p class="updated">Se încarcă...</p>';
+    get(API).then(function (st) {
+      var C = (st.cereri || []).slice().sort(function (a, b) { return (b.trimisa || "").localeCompare(a.trimisa || ""); });
+      var azi = new Date().toISOString().slice(0, 10);
+      var camp = function (id, et, tip, val, extra) { return '<label class="cr-f">' + et + '<input id="cr-' + id + '" type="' + tip + '" value="' + esc(val || "") + '"' + (extra || "") + "></label>"; };
+      var form = function (c) { c = c || {};
+        return '<div class="cr-form" data-id="' + esc(c.id || "") + '">' + camp("catre", "Către (instituția)", "text", c.catre, ' placeholder="Primăria Municipiului Rădăuți" maxlength="200"') +
+          camp("subiect", "Ce am cerut", "text", c.subiect, ' maxlength="500"') + camp("trimisa", "Data trimiterii / înregistrării", "date", c.trimisa || azi) + camp("nr", "Nr. de înregistrare", "text", c.nr, ' maxlength="80"') +
+          '<label class="cr-f">Starea<select id="cr-stare">' + Object.keys(CER_ST).map(function (k) { return '<option value="' + k + '"' + ((c.stare || "trimisa") === k ? " selected" : "") + ">" + esc(k === "trimisa" ? "Trimisă, aștept răspuns" : CER_ST[k][0]) + "</option>"; }).join("") + "</select></label>" +
+          camp("raspuns_la", "Data răspunsului", "date", c.raspuns_la) + camp("link", "Link la document (Drive etc.)", "url", c.link, ' placeholder="https://" maxlength="500"') +
+          '<label class="cr-f cr-ck"><input id="cr-prelungit" type="checkbox"' + (c.prelungit ? " checked" : "") + "> Termen prelungit la 30 de zile (am fost înștiințați)</label>" +
+          '<label class="cr-f cr-w">Note (ce au răspuns, ce lipsește, pașii următori)<textarea id="cr-note" rows="3" maxlength="3000">' + esc(c.note || "") + "</textarea></label>" +
+          '<div class="filters"><button type="button" class="btn" id="cr-salv">' + (c.id ? "Salvează modificările" : "Adaugă cererea") + "</button>" + (c.id ? ' <button type="button" class="btn-s" id="cr-ren">Renunță</button> <button type="button" class="btn-s" id="cr-st">Șterge cererea</button>' : "") + "</div></div>";
+      };
+      var item = function (c) {
+        var k = cerereCalc(c), s = k.depasit ? ["Termen depășit de " + (-k.zile) + (k.zile === -1 ? " zi" : " zile"), "p"] : CER_ST[c.stare || "trimisa"] || CER_ST.trimisa;
+        return '<div class="doc"><div class="h"><span class="id">' + esc(c.catre) + '</span> <span class="rz ' + s[1] + '">' + esc(s[0]) + '</span> <span class="muted">trimisă ' + esc(zi(c.trimisa)) + (c.nr ? ", nr. " + esc(c.nr) : "") + "</span></div>" +
+          '<div class="t">' + esc(c.subiect) + '</div><div class="m">' +
+          ((c.stare || "trimisa") === "trimisa" ? "<span>Termen de răspuns: <b>" + esc(zi(k.termen)) + "</b> (" + (c.prelungit ? "30" : "10") + " zile)" + (k.depasit ? "; plângere la tribunal până la <b>" + esc(zi(k.plangere)) + "</b>" : k.zile != null ? ", mai sunt " + k.zile + (k.zile === 1 ? " zi" : " zile") : "") + "</span>"
+            : c.raspuns_la ? "<span>Răspuns la " + esc(zi(c.raspuns_la)) + (k.durata != null ? " (după " + k.durata + " zile" + (k.termen && c.raspuns_la > k.termen ? ", peste termen" : "") + ")" : "") + "</span>" : "") +
+          (c.link ? ' <a class="lk" href="' + esc(safeUrl(c.link) || "#") + '" rel="noopener">documentul</a>' : "") + "</div>" +
+          (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") + '<div class="filters"><button type="button" class="btn-s" data-cr="' + esc(c.id) + '">Modifică</button></div></div>';
+      };
+      var dep = C.filter(function (c) { return cerereCalc(c).depasit; }), ast = C.filter(function (c) { var k = cerereCalc(c); return (c.stare || "trimisa") === "trimisa" && !k.depasit; }),
+        rest = C.filter(function (c) { return (c.stare || "trimisa") !== "trimisa"; });
+      var sec = function (t, L, cls) { return L.length ? '<section class="card section"><h2>' + t + ' <span class="nr-b ' + cls + '">' + L.length + "</span></h2>" + L.map(item).join("") + "</section>" : ""; };
+      el.innerHTML = head("Cereri pe Legea 544", "Ce am cerut, cui, până când trebuie să răspundă și ce au răspuns.") +
+        '<section class="card section" id="cr-sec"><h2 id="cr-h">Adaugă o cerere</h2>' + form() + "</section>" +
+        sec("Termen depășit", dep, "p") + sec("În așteptarea răspunsului", ast, "n") + sec("Cu răspuns sau închise", rest, "c") +
+        (C.length ? "" : '<section class="card section"><p class="empty">Nicio cerere în registru. Adaugă-le pe cele trimise deja (Curtea de Conturi, AFM, ANRE, Primăria).</p></section>') +
+        '<details class="card section info"><summary>Termenele folosite la calcul</summary><p>Legea nr. 544/2001: răspuns în 10 zile de la înregistrare sau în cel mult 30 de zile, dacă instituția anunță în 10 zile că are nevoie de mai mult timp (art. 7 alin. (1)); refuzul se motivează și se comunică în 5 zile (art. 7 alin. (2)). ' +
+        "Reclamația administrativă se depune în 30 de zile de la luarea la cunoștință (art. 21), iar plângerea la tribunal în 30 de zile de la expirarea termenului de răspuns (art. 22). Zilele sunt calendaristice; datele sunt orientative și se verifică pe fiecare caz.</p></details>";
+      var leaga = function () {
+        var f = el.querySelector(".cr-form"), v = function (id) { return $("cr-" + id).value.trim(); };
+        $("cr-salv").addEventListener("click", function () {
+          var b = this; b.disabled = true;
+          apiPost({ act: "cerere", id: f.dataset.id, catre: v("catre"), subiect: v("subiect"), trimisa: v("trimisa"), nr: v("nr"), stare: v("stare"), raspuns_la: v("raspuns_la"), link: v("link"), note: v("note"), prelungit: $("cr-prelungit").checked ? 1 : 0 })
+            .then(function () { cereriIntern(el); }).catch(function (e) { b.disabled = false; alert(e.message); });
+        });
+        if ($("cr-ren")) $("cr-ren").addEventListener("click", function () { cereriIntern(el); });
+        if ($("cr-st")) $("cr-st").addEventListener("click", function () {
+          if (!window.confirm("Ștergi cererea din registru?")) return;
+          apiPost({ act: "cerere", id: f.dataset.id, sterge: 1 }).then(function () { cereriIntern(el); }).catch(function (e) { alert(e.message); });
+        });
+      };
+      leaga();
+      Array.prototype.forEach.call(el.querySelectorAll("button[data-cr]"), function (b) {
+        b.addEventListener("click", function () {
+          var c = C.filter(function (x) { return x.id === b.dataset.cr; })[0];
+          $("cr-h").textContent = "Modifică cererea"; el.querySelector(".cr-form").outerHTML = form(c); leaga(); $("cr-sec").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }).catch(function (e) { el.innerHTML = head("Cereri pe Legea 544", "") + '<p class="callout">Registrul nu a putut fi citit: ' + esc(e.message) + "</p>"; });
   }
 
   // ---------- Semnalele automate și indicele de transparență (deocamdată doar intern, până se verifică metoda) ----------
@@ -5462,6 +5577,8 @@
     else if (id === "spus") spusIntern(el, r);
     else if (id === "sarcini") sarciniIntern(el);
     else if (id === "semnale") semnaleIntern(el, r);
+    else if (id === "stare") stareIntern(el);
+    else if (id === "cereri") cereriIntern(el);
     else if (id === "declaratii" && INTERN) declaratiiIntern(el);
     else if (id === "arhiva") arhivaIntern(el, r);
     if (id === "acasa") { noutatiCard(); anCard(); arhivaCard(); litNewsCard(); primaVizita(); }

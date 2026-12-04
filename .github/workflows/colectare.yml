@@ -9,6 +9,10 @@ on:
         description: "Colectare completă de la zero (prima rulare)"
         type: boolean
         default: false
+      accepta_scaderea:
+        description: "Scăderea semnalată la „Starea datelor” e reală și acceptată (devine noul reper)"
+        type: boolean
+        default: false
 
 concurrency:
   group: colectare
@@ -150,6 +154,11 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m monitor_colector indicatori
 
+      - name: Starea datelor (numerele de azi, pentru pagina internă)
+        if: always()
+        continue-on-error: true
+        run: python -m monitor_colector.stare ${{ github.event.inputs.accepta_scaderea == 'true' && '--accepta' || '' }}
+
       - name: Publicare pe hosting (FTPS)
         if: always()
         env:
@@ -197,3 +206,7 @@ jobs:
 
       # Rapoartele de verificare nu mai sunt artefacte (la un repo public le poate descărca oricine are cont
       # GitHub): se urcă în zona cu parolă, la /intern/date/rapoarte.zip.
+
+      - name: Alertă dacă datele au scăzut (eșuează intenționat, ca GitHub să trimită e-mail)
+        if: always()
+        run: python -m monitor_colector.stare --strict ${{ github.event.inputs.accepta_scaderea == 'true' && '--accepta' || '' }}

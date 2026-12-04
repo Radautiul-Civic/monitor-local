@@ -4,6 +4,7 @@
    Scrie doar aceste fișiere:
      intern/date/video.json      înregistrările adăugate din panou (le transcrie fluxul GitHub „Transcriere ședințe”)
      intern/date/fara-inregistrare.json  ședințele marcate „Înregistrare indisponibilă”, cu motivul
+     intern/date/cereri544.json  registrul cererilor pe Legea 544/2001 (ce am trimis, termenul, răspunsul)
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
      date/rezumate.json          rezumatele aprobate, citite de pagina publică
    Fișierul e urcat de tools/publica.py la fiecare rulare; modificările se fac în repo (site_intern/api.php). */
@@ -25,7 +26,7 @@ $PUBLIC = dirname(__DIR__) . '/date/';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
   iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
-    'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'ok' => true]);
+    'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'), 'ok' => true]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
 // doar de pe pagina monitorului (o pagină străină nu poate trimite decizii în numele echipei)
@@ -73,6 +74,26 @@ switch ($in['act'] ?? '') {
     else $f[$data] = ['motiv' => mb_substr(trim($in['motiv'] ?? ''), 0, 300), 'url' => mb_substr(trim($in['url'] ?? ''), 0, 500), 'la' => $acum, 'de' => $cine];
     scrie($INTERN . 'fara-inregistrare.json', (object) $f);
     iesire(200, ['ok' => true]);
+
+  case 'cerere':   // registrul cererilor pe Legea 544/2001: adaugă sau modifică (după id); sterge=1 o scoate
+    $c = citeste($INTERN . 'cereri544.json'); $id = preg_replace('/[^a-z0-9]/', '', $in['id'] ?? '');
+    if (!empty($in['sterge'])) {
+      $c = array_values(array_filter($c, function ($x) use ($id) { return ($x['id'] ?? '') !== $id; }));
+      scrie($INTERN . 'cereri544.json', $c); iesire(200, ['ok' => true]);
+    }
+    $zi = function ($k) use ($in) { $v = trim($in[$k] ?? ''); if ($v !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) iesire(400, ['eroare' => $k . ': data trebuie să fie AAAA-LL-ZZ']); return $v; };
+    $txt = function ($k, $n) use ($in) { return mb_substr(trim($in[$k] ?? ''), 0, $n); };
+    $stari = ['trimisa', 'raspuns', 'partial', 'refuz', 'reclamatie', 'instanta', 'inchisa'];
+    $x = ['catre' => $txt('catre', 200), 'subiect' => $txt('subiect', 500), 'trimisa' => $zi('trimisa'), 'nr' => $txt('nr', 80), 'prelungit' => !empty($in['prelungit']),
+      'stare' => in_array($in['stare'] ?? '', $stari, true) ? $in['stare'] : 'trimisa', 'raspuns_la' => $zi('raspuns_la'), 'note' => $txt('note', 3000), 'link' => $txt('link', 500),
+      'modificat_la' => $acum, 'de' => $cine];
+    if ($x['catre'] === '' || $x['subiect'] === '' || $x['trimisa'] === '') iesire(400, ['eroare' => 'instituția, subiectul și data trimiterii sunt obligatorii']);
+    if ($x['link'] !== '' && !preg_match('#^https://#', $x['link'])) iesire(400, ['eroare' => 'linkul trebuie să înceapă cu https://']);
+    $gasit = false;
+    foreach ($c as $i => $v) if ($id !== '' && ($v['id'] ?? '') === $id) { $x['id'] = $id; $x['adaugat_la'] = $v['adaugat_la'] ?? $acum; $c[$i] = $x; $gasit = true; }
+    if (!$gasit) { $x['id'] = 'c' . dechex(time()) . dechex(random_int(0, 4095)); $x['adaugat_la'] = $acum; $c[] = $x; }
+    scrie($INTERN . 'cereri544.json', $c);
+    iesire(200, ['ok' => true, 'id' => $x['id']]);
 
   case 'mesaj':   // marchează un mesaj din formularul public ca rezolvat (sau nerezolvat)
     $i = intval($in['i'] ?? -1); $m = citeste($INTERN . 'mesaje.json');

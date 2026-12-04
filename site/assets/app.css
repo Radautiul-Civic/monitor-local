@@ -957,3 +957,12 @@ details.vid{margin:10px 0}details.vid summary{cursor:pointer;font-weight:600}
 @media(max-width:560px){.lb{padding:52px 8px 64px}.lb-nav{top:auto;bottom:8px;transform:none}.lb-p{left:calc(50% - 52px)}.lb-n{right:calc(50% - 52px)}}
 .lb .btn-s{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1);text-decoration:none}
 .lb .btn-s:hover{background:rgba(255,255,255,.22)}
+
+/* starea datelor și registrul cererilor 544 */
+.st-t{width:100%;border-collapse:collapse;font-size:.9rem}.st-t th,.st-t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.st-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.st-t th{font-size:.78rem;color:var(--muted);font-weight:600}
+.st-sp{color:var(--accent);display:block}.st-up{color:#2e7d4f}.st-dn{color:#c94a3a}.st-al td{background:rgba(201,74,58,.08)}
+.cr-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 14px;align-items:end}
+.cr-f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--ink-2)}
+.cr-f input,.cr-f select,.cr-f textarea{font:inherit;font-size:.92rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.cr-f.cr-ck{flex-direction:row;align-items:center;gap:8px}.cr-f.cr-w,.cr-form .filters{grid-column:1/-1}

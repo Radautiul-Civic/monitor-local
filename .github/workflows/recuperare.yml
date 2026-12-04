@@ -168,6 +168,11 @@ jobs:
         continue-on-error: true
       - name: Indicatori și liste
         run: python -m monitor_colector indicatori
+      - name: Starea datelor (numerele de azi, pentru pagina internă)
+        if: always()
+        continue-on-error: true
+        run: python -m monitor_colector.stare 
+
       - name: Publicare pe hosting (FTPS)
         if: always()
         env:
@@ -205,3 +210,7 @@ jobs:
             data/raw/**
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Alertă dacă datele au scăzut (eșuează intenționat, ca GitHub să trimită e-mail)
+        if: always()
+        run: python -m monitor_colector.stare --strict
