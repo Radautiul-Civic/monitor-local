@@ -152,6 +152,14 @@ def potriveste_strazi(db, prag=0.86):
         c = _compact(k)
         if len(c) < 5:
             continue
+        # ortografia veche: „î” în loc de „â” (FRINCEI = FRANCEI, CIMPULUI = CAMPULUI); doar dacă e o singură stradă așa
+        rx = re.compile("".join("[IA]" if ch == "I" else re.escape(ch) for ch in c))
+        vechi = [b for b in bune if len(b) == len(c) and rx.fullmatch(b)]
+        if len(vechi) == 1:
+            _, lat, lon = bune[vechi[0]]
+            _salveaza(db, k, (lat, lon))
+            n += 1
+            continue
         cand = [b for b in bune if b[:1] == c[:1] and abs(len(b) - len(c)) <= 2]
         m = difflib.get_close_matches(c, cand, n=2, cutoff=prag)
         if not m:
