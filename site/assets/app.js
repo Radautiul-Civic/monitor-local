@@ -1019,6 +1019,27 @@
     });
     return PR_HCL;
   }
+  // parcursul proiectelor pe ordinile de zi (monitor_colector/cetateni.py, parcurs_proiecte): cele revenite și cele fără hotărâre
+  function parcursHtml(P) {
+    if (!P.length) return "";
+    var azi = new Date().toISOString().slice(0, 10);
+    var rev = P.filter(function (x) { return x.aparitii.length > 1; }),
+      fara = P.filter(function (x) { return x.aparitii.length === 1 && x.stare === "fara_hotarare" && zileIntre(x.aparitii[0].data, azi) > 30; });
+    var item = function (x) {
+      var u = x.aparitii[x.aparitii.length - 1];
+      var st = x.stare === "adoptat" ? '<span class="rz c">adoptat: ' + linkHcl(x.hcl) + "</span>" : x.stare === "urmeaza" ? '<span class="rz ic">pe ordinea de zi din ' + esc(zi(u.data)) + "</span>"
+        : '<span class="rz ' + (zileIntre(u.data, azi) > 30 ? "par" : "n") + '">' + (zileIntre(u.data, azi) > 30 ? "fără hotărâre găsită" : "hotărârea nu e încă publicată") + "</span>";
+      return '<div class="doc"><div class="h"><span class="id">Proiect nr. ' + esc(x.nr) + "</span>" + st + (x.inregistrat ? '<span class="muted">înregistrat ' + esc(zi(x.inregistrat)) + "</span>" : "") + "</div>" +
+        '<div class="t">' + esc(x.obiect) + '</div><div class="m"><span>Pe ordinea de zi: ' + x.aparitii.map(function (a) {
+          return '<a href="#consiliu/sedinte/' + esc(a.data) + '">' + esc(zi(a.data)) + "</a> (punctul " + esc(a.punct) + ")" + (a.hcl ? " → " + linkHcl(a.hcl) : ""); }).join(", ") + "</span>" +
+        ((x.amendamente || []).length ? " <span>Amendamente: " + x.amendamente.map(function (a) { return "nr. " + esc(a.nr) + (a.data ? " din " + esc(zi(a.data)) : ""); }).join(", ") + "</span>" : "") + "</div></div>";
+    };
+    return (rev.length ? '<section class="card section"><div class="h-row"><h2>Revenite pe ordinea de zi <span class="nr-b par">' + rev.length + "</span></h2></div>" +
+        '<p class="note">Proiecte care au fost pe ordinea de zi la mai multe ședințe: între timp au fost amânate, retrase sau respinse. Ce s-a întâmplat la fiecare ședință scrie în procesul-verbal. Lista vine din dispozițiile de convocare din ultimul an, citite automat.</p>' +
+        rev.map(item).join("") + "</section>" : "") +
+      (fara.length ? '<details class="card section"><summary><b>O singură dată pe ordinea de zi, fără hotărâre găsită</b> <span class="nr-b n">' + fara.length + "</span></summary>" +
+        '<p class="note">Au trecut peste 30 de zile de la ședință și nu am găsit hotărârea: proiectul a fost respins, retras sau hotărârea are alt titlu.</p>' + fara.map(item).join("") + "</details>" : "");
+  }
   function proiecte(el, r) {
     var cap = head("Consiliul Local", "Proiectele de hotărâre: cele pe care le poți comenta acum și ce s-a întâmplat cu cele vechi.", r);
     if (!SED) { el.innerHTML = cap + '<p class="updated">Se încarcă...</p>'; incarcaSed().then(render); return; }
@@ -1037,6 +1058,7 @@
       '<p class="note">Înainte de vot, primăria publică proiectele de hotărâre pentru consultare publică. Poți trimite propuneri până la termenul din anunț: butonul pregătește e-mailul către secretarul general al municipiului. După termen, proiectul ajunge pe ordinea de zi a unei <a href="#consiliu/sedinte">ședințe</a>.</p>' +
       '<details class="info"><summary>Ce spune legea</summary><p>Legea nr. 52/2003 privind transparența decizională îți dă dreptul să trimiți în scris propuneri, sugestii sau opinii la proiectele de hotărâre puse în consultare, în termenul anunțat de primărie. O asociație legal constituită sau o altă autoritate publică poate cere în scris organizarea unei dezbateri publice. Termenul e cel din anunțul primăriei; unde anunțul nu îl spune clar, arătăm 10 zile de la publicare.</p></details>' +
       (des.length ? des.map(consCard).join("") : '<p class="empty">Niciun proiect în consultare acum. Proiectele noi apar aici în ziua în care primăria le publică.</p>') + "</section>" +
+      parcursHtml(SED.parcurs || []) +
       '<section class="card section"><div class="h-row"><h2>Adoptate ca hotărâri <span class="nr-b c">' + nr(ad.length) + "</span></h2></div>" +
       '<p class="note">Proiecte pentru care am găsit hotărârea adoptată (după titlu, în cel mult șase luni de la publicare).</p><div id="pr-ad"></div></section>' +
       '<section class="card section"><div class="h-row"><h2>Fără hotărâre găsită <span class="nr-b n">' + nr(rest.length) + "</span></h2></div>" +

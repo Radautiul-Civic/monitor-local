@@ -194,6 +194,54 @@ def leaga_ordinea(conv, proiecte, hcl):
     return conv
 
 
+# ---------- parcursul proiectelor: de câte ori a fost un proiect pe ordinea de zi și cu ce rezultat ----------
+
+R_NR_PROIECT = re.compile(r"[iî]nregistrat\s+(?:cu|sub)\s+nr\.?\s*([\d ]{4,9}?)\s*/\s*([\d ]{1,3}\.[\d ]{1,3}\.\s*\d{4})")
+R_AMENDAMENT = re.compile(r"[Aa]mendament\w*\s+(?:nr\.?\s*)?([\d ]{4,9}?)\s*/\s*([\d ]{1,3}\.[\d ]{1,3}\.\s*\d{4})")
+
+
+def _nr_data(m):
+    """(„99461”, „2026-09-21”) din potrivire; OCR-ul pune uneori spații în cifre („2 1.09.2026”)."""
+    nr = m.group(1).replace(" ", "")
+    z = m.group(2).replace(" ", "").split(".")
+    try:
+        return nr, date(int(z[2]), int(z[1]), int(z[0])).isoformat()
+    except (ValueError, IndexError):
+        return nr, None
+
+
+def parcurs_proiecte(conv, azi):
+    """Proiectele după numărul de înregistrare, cu toate aparițiile pe ordinile de zi (din dispozițiile de convocare).
+    Un proiect care apare la mai multe ședințe a fost amânat, retras sau respins între timp: procesul-verbal spune care."""
+    pr = {}
+    for c in sorted(conv, key=lambda c: (c["data"], c.get("ora") or "")):
+        for p in c.get("ordinea_de_zi") or []:
+            m = R_NR_PROIECT.search(p["text"])
+            if not m:
+                continue
+            nr, zi_inreg = _nr_data(m)
+            x = pr.setdefault(nr, {"nr": nr, "inregistrat": zi_inreg, "obiect": "", "aparitii": [], "amendamente": []})
+            ob = re.sub(r"^.*?[iî]nregistrat\s+(?:cu|sub)\s+nr\.?[\d ./]+", "", p["text"]).strip(" ,;-")
+            ob = re.split(r"\s*[-–,]?\s*(?:[sș]i\s+)?[Aa]mendament", ob)[0].strip(" ,;-")
+            if len(ob) > len(x["obiect"]):
+                x["obiect"] = ob[:400]
+            for a in R_AMENDAMENT.finditer(p["text"]):
+                an, ad = _nr_data(a)
+                if an != nr and not any(k["nr"] == an for k in x["amendamente"]):
+                    x["amendamente"].append({"nr": an, "data": ad, "la_sedinta": c["data"]})
+            if not any(k["data"] == c["data"] for k in x["aparitii"]):
+                x["aparitii"].append({"data": c["data"], "tip": c.get("tip"), "punct": p["nr"], "viitoare": c["viitoare"], "hcl": p.get("hcl"), "pdf": c.get("pdf")})
+    out = []
+    for x in pr.values():
+        ap = x["aparitii"]
+        h = next((a["hcl"] for a in reversed(ap) if a.get("hcl")), None)
+        x["hcl"] = h
+        x["stare"] = "adoptat" if h else "urmeaza" if ap[-1]["viitoare"] else "fara_hotarare"
+        x["zile"] = (date.fromisoformat(ap[-1]["data"]) - date.fromisoformat(x["inregistrat"])).days if x["inregistrat"] else None
+        out.append(x)
+    return sorted(out, key=lambda x: x["aparitii"][-1]["data"], reverse=True)
+
+
 # ---------- fluxul de noutăți ----------
 
 def _ev(zi, tip, titlu, text="", link=None, sursa=None, ident=None):
@@ -362,7 +410,7 @@ def export(store, azi=None, concursuri=None):
     leaga_ordinea(conv, toate_pr, hcl)
     viit = sorted([c for c in conv if c["viitoare"]], key=lambda c: (c["data"], c["ora"] or ""))
     trecute = [c for c in conv if not c["viitoare"]][:6]
-    sed = {"generat_la": azi.isoformat(), "urmatoare": viit, "recente": trecute, "consultare": cons, "formular": FORMULAR_52,
+    sed = {"generat_la": azi.isoformat(), "urmatoare": viit, "recente": trecute, "consultare": cons, "parcurs": parcurs_proiecte(conv, azi), "formular": FORMULAR_52,
            "destinatar": SECRETAR_GENERAL, "email": EMAIL_PROPUNERI}
     ev = noutati(db, azi, conv, cons, concursuri)
     return sed, ev
