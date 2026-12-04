@@ -42,6 +42,10 @@ INDICATORI = {
     "taxa_hoteliera": ("Taxa hotelieră / taxa de promovare turistică", "%"),
     "salubrizare_pf": ("Taxa de salubrizare, persoane fizice", "lei/persoană/lună"),
     "salubrizare_pj": ("Taxa de salubrizare, persoane juridice (cel mai des nivel)", "lei"),
+    "parcare_resedinta_pf": ("Rezervarea unui loc în parcările de reședință, persoane fizice", "lei/loc/an"),
+    "parcare_resedinta_pj": ("Rezervarea unui loc în parcările de reședință, persoane juridice", "lei/loc/an"),
+    "parcare_centru_ora": ("Parcarea cu plată în zona centrală, o oră (parcometru)", "lei/oră"),
+    "parcare_abonament_an": ("Abonament de parcare cu plată, 12 luni", "lei"),
     "majorare_teren_neingrijit": ("Majorarea impozitului pentru clădirile/terenurile neîngrijite", "%"),
     "bonificatie": ("Bonificația pentru plata integrală până la 31 martie", "%"),
 }
@@ -113,6 +117,9 @@ def _curata(rez):
     return {"indicatori": ind, "taxe": taxe[:150], "observatii": str(rez.get("observatii") or "")[:600], "model": rez.get("_model")}
 
 
+VERSIUNE = 2   # crește când se schimbă lista INDICATORI: hotărârile deja citite se trimit din nou, câteva pe rulare
+
+
 def extrage(db, data_dir, anuale, cheie=None):
     """anuale: {an: {"an": an_hcl, "nr": nr, "pdf": url}}. Întoarce {an: rezultat} din cache, completând cel mult MAX_PE_RULARE."""
     from .teme import _txt
@@ -132,22 +139,24 @@ def extrage(db, data_dir, anuale, cheie=None):
             with open(cale, encoding="utf-8") as f:
                 c = json.load(f)
             if c.get("amprenta") == amprenta:
-                out[anul] = c
-                continue
+                out[anul] = c   # rămâne valabil și când s-au adăugat indicatori: se reface pe rând, fără goluri pe pagină
+                if c.get("versiune") == VERSIUNE:
+                    continue
         except (OSError, ValueError):
             pass
         if not cheie or noi >= MAX_PE_RULARE:
             continue
         noi += 1
         try:
-            c = dict(_curata(_cere(anul, text, cheie, s)), amprenta=amprenta, hcl={"an": h["an"], "nr": h["nr"]})
+            c = dict(_curata(_cere(anul, text, cheie, s)), amprenta=amprenta, versiune=VERSIUNE, hcl={"an": h["an"], "nr": h["nr"]})
         except Exception as e:   # noqa: BLE001 — o hotărâre nereușită nu oprește restul
             erori.append(f"{anul}: {str(e)[:120]}")
             continue
         with open(cale, "w", encoding="utf-8") as f:
             json.dump(c, f, ensure_ascii=False, separators=(",", ":"))
         out[anul] = c
-    return out, {"extrase_acum": noi, "in_cache": len(out) - noi, "erori": erori}
+    return out, {"extrase_acum": noi, "in_cache": len(out) - noi, "erori": erori,
+                 "de_refacut": sum(1 for c in out.values() if c.get("versiune") != VERSIUNE)}
 
 
 def indicatori_publici():
