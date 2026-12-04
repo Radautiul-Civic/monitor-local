@@ -273,3 +273,28 @@ elif fel == "diag":   # diagnostic: numere pe ani (hotărâri, postări, procese
     print("   total:", sum(cnt.values()), "| străzi distincte:", len(cnt))
     for k, n in cnt.most_common(80):
         print("  ", n, "|", k)
+elif fel == "arhiva-pagini":   # paginile arhivei (API-ul WordPress public) al căror titlu sau text conține expresia; plus linkurile PDF dintr-o pagină dată
+    import requests
+    from monitor_colector import config
+    s = requests.Session()
+    s.headers["User-Agent"] = "monitor-local (Asociatia Radautiul Civic)"
+    if arg.startswith("/"):
+        from monitor_colector.parse import parse_archive_links
+        h = s.get(config.ARCHIVE_URL + arg, timeout=60)
+        L = parse_archive_links(h.text, config.ARCHIVE_URL)
+        print("HTTP", h.status_code, "| PDF-uri:", len(L))
+        for x in L[:15] + L[-5:]:
+            print("  ", x["text"][:90], "|", x["url"][-80:])
+    else:
+        for tip in ("pages", "posts"):
+            for pag in (1, 2):
+                r = s.get(config.ARCHIVE_URL + "/wp-json/wp/v2/" + tip, params={"search": arg, "per_page": 100, "page": pag, "_fields": "id,slug,link,title,parent"}, timeout=60)
+                if r.status_code != 200:
+                    break
+                for x in r.json():
+                    print("  ", tip, x.get("id"), "| părinte", x.get("parent"), "|", x.get("link"), "|", (x.get("title") or {}).get("rendered", "")[:90])
+                if len(r.json()) < 100:
+                    break
+    print("== documente din bază cu hcl și 2022 în adresă:")
+    for r in c.execute("SELECT url FROM documents WHERE lower(url) LIKE '%2022%' AND (lower(url) LIKE '%hcl%' OR lower(url) LIKE '%hot%') LIMIT 15"):
+        print("  ", r[0])
