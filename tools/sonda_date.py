@@ -302,3 +302,38 @@ elif fel == "arhiva-pagini":   # paginile arhivei (API-ul WordPress public) care
     print("== documente din bază cu hcl și 2022 în adresă:")
     for r in c.execute("SELECT url FROM documents WHERE lower(url) LIKE '%2022%' AND (lower(url) LIKE '%hcl%' OR lower(url) LIKE '%hot%') LIMIT 15"):
         print("  ", r[0])
+elif fel == "retea":   # starea unor servicii externe: litigii (portalquery.just.ro), buget (transparenta.eu)
+    import time
+    import urllib.request
+    from datetime import date, timedelta
+
+    def cere(url, data=None, hdr=None, t=60):
+        t0 = time.time()
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, data=data, headers=hdr or {"User-Agent": "Mozilla/5.0"}), timeout=t)
+            corp = r.read(600)
+            return f"{r.status} în {time.time() - t0:.1f}s | {r.headers.get('Content-Type')} | {corp[:300]!r}"
+        except Exception as e:  # noqa: BLE001
+            extra = ""
+            if hasattr(e, "read"):
+                try:
+                    extra = " | " + repr(e.read(300))
+                except Exception:  # noqa: BLE001
+                    pass
+            return f"EROARE după {time.time() - t0:.1f}s: {e!r}{extra}"
+
+    for u in (arg.split() if arg else []) or [
+            "https://portalquery.just.ro/query.asmx", "http://portalquery.just.ro/query.asmx?WSDL",
+            "https://portal.just.ro/", "https://api.transparenta.eu/graphql", "https://transparenta.eu/",
+            "https://api.transparenta.eu/"]:
+        print("==", u, "->", cere(u))
+    from monitor_colector import litigii
+    cl = litigii.Client() if hasattr(litigii, "Client") else None
+    print("== căutare de probă (MUNICIPIUL RADAUTI, ultimele 30 de zile):")
+    try:
+        cls = [v for v in vars(litigii).values() if isinstance(v, type) and hasattr(v, "cautare")][0]
+        t0 = time.time()
+        lst = cls().cautare(nume_parte="MUNICIPIUL RADAUTI", d0=date.today() - timedelta(days=30), d1=date.today())
+        print(f"   {len(lst)} dosare în {time.time() - t0:.1f}s")
+    except Exception as e:  # noqa: BLE001
+        print("   EROARE:", repr(e)[:400])
