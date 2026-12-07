@@ -1112,29 +1112,35 @@ class TestBuget(unittest.TestCase):
 
         def q(self, query, v):
             self.cereri += 1
-            if "children" in query:
+            if "budgetEntityRanking" in query:
+                return {"budgetEntityRanking": [{"entityCui": "4244113", "entityName": "COLEGIUL TEHNIC", "reportType": "EXECUTION_DETAILED"}]}
+            if "entity(cui" in query:
                 if v["cui"] == "4244148":
-                    return {"entity": {"cui": "4244148", "name": "MUNICIPIUL RADAUTI", "default_report_type": "PRINCIPAL_AGGREGATED",
-                                       "is_uat": True, "uat": {"population": 24292}, "children": [{"cui": "4244113", "name": "COLEGIUL TEHNIC"}]}}
-                return {"entity": {"cui": v["cui"], "name": "COLEGIUL TEHNIC RADAUTI", "default_report_type": "SECONDARY_AGGREGATED", "uat": {}}}
-            if "entities(" in query:
-                return {"entities": {"nodes": [{"cui": "3503651", "name": "COMUNA RADAUTI-PRUT", "is_uat": True},
-                                               {"cui": "999", "name": "SCOALA X RADAUTI", "is_uat": False}]}}
-            if "incomeTrend" in query:
+                    return {"entity": {"cui": "4244148", "organization": {"name": "MUNICIPIUL RADAUTI", "kind": "uat"},
+                                       "territory": {"population": 24292}, "budget": {"reportType": "EXECUTION_AGG_PRINCIPAL"}}}
+                return {"entity": {"cui": v["cui"], "organization": {"name": "COLEGIUL TEHNIC RADAUTI"}, "territory": {"population": 24292}}}
+            if "searchEntities" in query:
+                return {"searchEntities": {"hits": [{"title": "COMUNA RADAUTI-PRUT", "cuis": ["3503651"]},
+                                                    {"title": "SCOALA X RADAUTI", "cuis": ["999"]}]}}
+            if "budgetTimeseries" in query:
                 if v["cui"] == "999":
-                    return {"entity": {"incomeTrend": {"data": []}, "expensesTrend": {"data": []}}}
-                return {"entity": {"incomeTrend": {"data": [{"x": "2024", "y": 100.0}, {"x": "2025", "y": 120.0}]},
-                                   "expensesTrend": {"data": [{"x": "2024", "y": 90.0}, {"x": "2025", "y": 130.0}]}}}
-            if "executionLineItems" in query:
-                n = lambda cat, fc, fn, ec, fel, s: {"account_category": cat, "expense_type": fel, "functionalClassification": {"functional_code": fc, "functional_name": fn},
-                                                     "economicClassification": {"economic_code": ec, "economic_name": "x"}, "ytd_amount": s}
-                return {"entity": {"ch": {"nodes": [n("ch", "65.02.03", "Invatamant prescolar", "10.01.01", "functionare", 50.0),
-                                                    n("ch", "84.02.03.03", "Strazi", "71.01.01", "dezvoltare", 40.0),
-                                                    n("ch", "55.02.01", "Datorie publica interna locala", "30.02.01", "functionare", 3.0),
-                                                    n("ch", "55.02.01", "Datorie publica interna locala", "81.01.05", "functionare", 9.0)]},
-                                   "vn": {"nodes": [n("vn", "11.02.02", "Sume defalcate din TVA", "", None, 70.0),
-                                                    n("vn", "41.06.01", "Trageri din imprumuturi interne", "", None, 25.0),
-                                                    n("vn", "40.08.00", "Incasari din rambursarea imprumuturilor acordate", "", None, 1.0)]}}}
+                    return {"ven": [], "chel": []}
+                return {"ven": [{"year": 2024, "amount": "100.0"}, {"year": 2025, "amount": "120.0"}],
+                        "chel": [{"year": 2024, "amount": "90.0"}, {"year": 2025, "amount": "130.0"}]}
+            if "budgetExecutionLineItems" in query:
+                n = lambda fc, fn, ec, fel, s: {"node": {"expenseType": fel, "functionalCode": fc, "functionalName": fn,
+                                                         "economicCode": ec, "economicName": "x", "ytdAmount": s}}
+                if v["filter"]["accountCategory"]["eq"] == "EXPENSE":
+                    e = [n("65.02.03", "Invatamant prescolar", "10.01.01", "functionare", "50.0"),
+                         n("84.02.03.03", "Strazi", "71.01.01", "dezvoltare", "40.0")]
+                    if v.get("after"):
+                        e = [n("55.02.01", "Datorie publica interna locala", "30.02.01", "functionare", "3.0"),
+                             n("55.02.01", "Datorie publica interna locala", "81.01.05", "functionare", "9.0")]
+                    return {"budgetExecutionLineItems": {"edges": e, "pageInfo": {"hasNextPage": not v.get("after"), "endCursor": "c1"}}}
+                return {"budgetExecutionLineItems": {"edges": [n("11.02.02", "Sume defalcate din TVA", "", None, "70.0"),
+                                                               n("41.06.01", "Trageri din imprumuturi interne", "", None, "25.0"),
+                                                               n("40.08.00", "Incasari din rambursarea imprumuturilor acordate", "", None, "1.0")],
+                                                     "pageInfo": {"hasNextPage": False}}}
             return {}
 
     def test_colectare_si_export(self):

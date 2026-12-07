@@ -39,42 +39,47 @@ CREATE TABLE IF NOT EXISTS buget_rand (cui TEXT, an INTEGER, categorie TEXT, cod
 CREATE INDEX IF NOT EXISTS buget_rand_ix ON buget_rand (cui, an);
 """
 
+# Schema nouă (decembrie 2026). Introspecția e închisă; câmpurile sunt luate din codul deschis al serverului
+# (github.com/ClaudiuBogdan/hack-for-facts-eb-server, src/modules/budget/shell/graphql/typedefs.ts).
 Q_ENTITATE = """
-query E($cui: ID!) {
+query E($cui: CUI!) {
   entity(cui: $cui) {
-    cui name default_report_type entity_type is_uat
-    uat { name population county_name }
-    children { cui name }
-    parents { cui name }
+    cui
+    organization { name kind }
+    territory { name population countyName }
+    budget { presence latestYear reportType }
   }
 }"""
 
-Q_TREND = """
-query T($cui: ID!, $trend: ReportPeriodInput!, $reportType: ReportType, $normalization: Normalization, $currency: Currency, $inflation_adjusted: Boolean) {
-  entity(cui: $cui) {
-    incomeTrend(period: $trend, reportType: $reportType, normalization: $normalization, currency: $currency, inflation_adjusted: $inflation_adjusted) { data { x y } }
-    expensesTrend(period: $trend, reportType: $reportType, normalization: $normalization, currency: $currency, inflation_adjusted: $inflation_adjusted) { data { x y } }
-  }
+Q_SERIE = """
+query T($cui: CUI!, $rt: BudgetReportType!, $a0: Int, $a1: Int) {
+  ven: budgetTimeseries(cui: $cui, reportType: $rt, metric: INCOME, frequency: YEAR, yearFrom: $a0, yearTo: $a1) { year amount }
+  chel: budgetTimeseries(cui: $cui, reportType: $rt, metric: EXPENSE, frequency: YEAR, yearFrom: $a0, yearTo: $a1) { year amount }
 }"""
 
 Q_RANDURI = """
-query R($cui: ID!, $reportPeriod: ReportPeriodInput!, $reportType: ReportType, $normalization: Normalization, $currency: Currency, $inflation_adjusted: Boolean) {
-  entity(cui: $cui) {
-    ch: executionLineItems(filter: { account_category: ch, report_period: $reportPeriod, report_type: $reportType, normalization: $normalization, currency: $currency, inflation_adjusted: $inflation_adjusted }, sort: { by: "amount", order: "DESC" }, limit: 15000) {
-      nodes { account_category funding_source_id expense_type functionalClassification { functional_name functional_code } economicClassification { economic_name economic_code } ytd_amount }
-    }
-    vn: executionLineItems(filter: { account_category: vn, report_period: $reportPeriod, report_type: $reportType, normalization: $normalization, currency: $currency, inflation_adjusted: $inflation_adjusted }, sort: { by: "amount", order: "DESC" }, limit: 15000) {
-      nodes { account_category funding_source_id expense_type functionalClassification { functional_name functional_code } economicClassification { economic_name economic_code } ytd_amount }
-    }
+query R($filter: BudgetFactFilter!, $first: Int, $after: String) {
+  budgetExecutionLineItems(filter: $filter, first: $first, after: $after) {
+    edges { node { accountCategory fundingSourceId expenseType functionalCode functionalName economicCode economicName ytdAmount } }
+    pageInfo { hasNextPage endCursor }
   }
 }"""
 
-Q_CAUTA = """
-query S($filter: EntityFilter, $limit: Int) {
-  entities(filter: $filter, limit: $limit) { nodes { cui name entity_type is_uat uat { name county_name } } }
+Q_SUBORDONATE = """
+query S($filter: BudgetRankingFilter) {
+  budgetEntityRanking(filter: $filter, metric: EXPENSE, limit: 500) { entityCui entityName reportType }
 }"""
 
-NORMARE = {"normalization": "total", "currency": "RON", "inflation_adjusted": False}
+Q_CAUTA = """
+query C($q: String!) {
+  searchEntities(q: $q, isUat: false, limit: 100) { hits { title cuis docType } }
+}"""
+
+# tipurile de raportare vechi -> noi
+RT_NOU = {"PRINCIPAL_AGGREGATED": "EXECUTION_AGG_PRINCIPAL", "SECONDARY_AGGREGATED": "EXECUTION_AGG_SECONDARY",
+          "DETAILED": "EXECUTION_DETAILED"}
+CAT = {"vn": "INCOME", "ch": "EXPENSE"}
+
 
 
 def init(db):
@@ -117,41 +122,69 @@ class Client:
         return {}
 
 
-def perioada_ani(a0, a1):
-    return {"type": "YEAR", "selection": {"interval": {"start": str(a0), "end": str(a1)}}}
+def _bani(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
 
 
-def perioada_an(an):
-    return {"type": "YEAR", "selection": {"dates": [str(an)]}}
-
-
-def _serie(s):
+def _serie(puncte):
     out = {}
-    for p in (s or {}).get("data") or []:
-        try:
-            out[int(str(p["x"])[:4])] = float(p["y"])
-        except (KeyError, TypeError, ValueError):
-            continue
+    for p in puncte or []:
+        v = _bani(p.get("amount"))
+        if p.get("year") and v is not None:
+            out[int(p["year"])] = v
     return out
 
 
-def entitati(db, cl):
-    """Municipiul, instituțiile lui (copiii din raportări), instituțiile din SICAP și cele găsite după „Rădăuți”."""
+def _rt(e, cui):
+    """Tipul de raportare: cel indicat de transparenta.eu, altfel agregat principal pentru municipiu, detaliat pentru rest."""
+    rt = ((e or {}).get("budget") or {}).get("reportType")
+    rt = RT_NOU.get(rt, rt)
+    return rt or ("EXECUTION_AGG_PRINCIPAL" if cui == CUI_MUNICIPIU else "EXECUTION_DETAILED")
+
+
+def randuri(cl, cui, an, rt, pe_pagina=500):
+    """Rândurile execuției pe un an (venituri și cheltuieli), cu paginare: [(cat, nod)]."""
+    out = []
+    for cat, ac in CAT.items():
+        dupa = None
+        while True:
+            f = {"reportingYear": {"eq": an}, "reportType": {"eq": rt}, "accountCategory": {"eq": ac},
+                 "entityCuis": {"eq": str(cui)}}
+            d = (cl.q(Q_RANDURI, {"filter": f, "first": pe_pagina, "after": dupa}) or {}).get("budgetExecutionLineItems") or {}
+            out += [(cat, e["node"]) for e in d.get("edges") or [] if e.get("node")]
+            pi = d.get("pageInfo") or {}
+            if not pi.get("hasNextPage") or not pi.get("endCursor") or pi.get("endCursor") == dupa:
+                break
+            dupa = pi["endCursor"]
+    return out
+
+
+def entitati(db, cl, an=None):
+    """Municipiul, instituțiile lui (subordonatele din raportări), instituțiile din SICAP și cele găsite după „Rădăuți”."""
     cui = {CUI_MUNICIPIU: "municipiu"}
-    d = cl.q(Q_ENTITATE, {"cui": CUI_MUNICIPIU}).get("entity") or {}
-    for c in d.get("children") or []:
-        cui.setdefault(str(c["cui"]), "subordonata")
+    an = an or date.today().year - 1
+    for rt in ("EXECUTION_DETAILED", "EXECUTION_AGG_SECONDARY"):
+        try:
+            f = {"year": {"eq": an}, "reportType": {"eq": rt}, "mainCreditorCui": {"eq": CUI_MUNICIPIU}}
+            for x in cl.q(Q_SUBORDONATE, {"filter": f}).get("budgetEntityRanking") or []:
+                cui.setdefault(str(x["entityCui"]), "subordonata")
+        except Exception as ex:
+            log.warning("subordonate transparenta.eu %s: %s", rt, ex)
     try:
         for r in db.execute("SELECT cui FROM sicap_ca WHERE inclus=1 AND cui IS NOT NULL"):
             cui.setdefault(str(r[0]), "sicap")
     except Exception:
         pass
-    for t in ("RADAUTI", "RĂDĂUȚI"):
+    for t in ("Radauti", "Rădăuți"):
         try:
-            for e in (cl.q(Q_CAUTA, {"filter": {"search": t}, "limit": 200}).get("entities") or {}).get("nodes") or []:
-                n = _n(e.get("name"))
-                if "radauti" in n and not re.search(r"radauti\W*prut|sucevei si radautilor", n) and not e.get("is_uat"):
-                    cui.setdefault(str(e["cui"]), "cautare")
+            for h in ((cl.q(Q_CAUTA, {"q": t}).get("searchEntities") or {}).get("hits") or []):
+                n = _n(h.get("title"))
+                if "radauti" in n and not re.search(r"radauti\W*prut|sucevei si radautilor|^municipiul radauti$", n):
+                    for c in (h.get("cuis") or [])[:1]:
+                        cui.setdefault(str(c), "cautare")
         except Exception as ex:
             log.warning("căutare transparenta.eu %s: %s", t, ex)
     return cui
@@ -164,22 +197,22 @@ def colecteaza(store, cl=None, azi=None, detaliat=(CUI_MUNICIPIU,)):
     cl = cl or Client()
     azi = azi or date.today()
     st = {"entitati": 0, "cu_date": 0, "randuri": 0, "erori": {}}
-    for cui, sursa in entitati(db, cl).items():
+    for cui, sursa in entitati(db, cl, azi.year - 1).items():
         try:
             e = cl.q(Q_ENTITATE, {"cui": cui}).get("entity")
             if not e:
                 continue
-            rt = e.get("default_report_type") or "PRINCIPAL_AGGREGATED"
-            t = cl.q(Q_TREND, dict(NORMARE, cui=cui, trend=perioada_ani(AN_START, azi.year), reportType=rt)).get("entity") or {}
-            ven, chel = _serie(t.get("incomeTrend")), _serie(t.get("expensesTrend"))
+            rt = _rt(e, cui)
+            t = cl.q(Q_SERIE, {"cui": cui, "rt": rt, "a0": AN_START, "a1": azi.year}) or {}
+            ven, chel = _serie(t.get("ven")), _serie(t.get("chel"))
             st["entitati"] += 1
             if not (ven or chel):
                 continue
             st["cu_date"] += 1
-            uat = e.get("uat") or {}
+            org, ter = e.get("organization") or {}, e.get("territory") or {}
+            pop = ter.get("population") if cui == CUI_MUNICIPIU else None
             db.execute("INSERT OR REPLACE INTO buget_entitate VALUES (?,?,?,?,?,?,?,?)", (
-                cui, e.get("name"), e.get("entity_type"), rt, uat.get("population"), sursa,
-                json.dumps(e, ensure_ascii=False), azi.isoformat()))
+                cui, org.get("name"), org.get("kind"), rt, pop, sursa, json.dumps(e, ensure_ascii=False), azi.isoformat()))
             for an in sorted(set(ven) | set(chel)):
                 db.execute("INSERT OR REPLACE INTO buget_an VALUES (?,?,?,?)", (cui, an, ven.get(an), chel.get(an)))
             if cui in detaliat:
@@ -188,15 +221,15 @@ def colecteaza(store, cl=None, azi=None, detaliat=(CUI_MUNICIPIU,)):
                 for an in sorted(set(ven) | set(chel)):
                     if an in vechi and an < azi.year - 1:
                         continue
-                    d = cl.q(Q_RANDURI, dict(NORMARE, cui=cui, reportPeriod=perioada_an(an), reportType=rt)).get("entity") or {}
+                    rr = randuri(cl, cui, an, rt)
+                    if not rr:
+                        continue   # un an fără rânduri nu șterge ce aveam
                     db.execute("DELETE FROM buget_rand WHERE cui=? AND an=?", (cui, an))
-                    for cat in ("vn", "ch"):
-                        for x in ((d.get(cat) or {}).get("nodes") or []):
-                            fc, ec = x.get("functionalClassification") or {}, x.get("economicClassification") or {}
-                            db.execute("INSERT INTO buget_rand VALUES (?,?,?,?,?,?,?,?,?,?)", (
-                                cui, an, cat, fc.get("functional_code"), fc.get("functional_name"), ec.get("economic_code"),
-                                ec.get("economic_name"), x.get("expense_type"), x.get("funding_source_id"), x.get("ytd_amount")))
-                            st["randuri"] += 1
+                    for cat, x in rr:
+                        db.execute("INSERT INTO buget_rand VALUES (?,?,?,?,?,?,?,?,?,?)", (
+                            cui, an, cat, x.get("functionalCode"), x.get("functionalName"), x.get("economicCode"),
+                            x.get("economicName"), x.get("expenseType"), x.get("fundingSourceId"), _bani(x.get("ytdAmount"))))
+                        st["randuri"] += 1
             db.commit()
         except Exception as ex:
             st["erori"][cui] = str(ex)[:200]

@@ -372,13 +372,14 @@ elif fel == "buget-proba":   # interogările modulului de buget, pe adresa nouă
     from monitor_colector import buget as B
     cl = B.Client()
     print("== URL:", B.URL)
-    for nume, q, v in (("entitate", B.Q_ENTITATE, {"cui": B.CUI_MUNICIPIU}),
-                       ("trend", B.Q_TREND, dict(B.NORMARE, cui=B.CUI_MUNICIPIU, trend=B.perioada_ani(2023, date.today().year), reportType=None)),
-                       ("randuri", B.Q_RANDURI, dict(B.NORMARE, cui=B.CUI_MUNICIPIU, reportPeriod=B.perioada_an(2025), reportType=None)),
-                       ("cauta", B.Q_CAUTA, {"filter": {"search": "Radauti"}, "limit": 5})):
+    for nume, f in (("entitate", lambda: cl.q(B.Q_ENTITATE, {"cui": B.CUI_MUNICIPIU})),
+                    ("serie", lambda: cl.q(B.Q_SERIE, {"cui": B.CUI_MUNICIPIU, "rt": "EXECUTION_AGG_PRINCIPAL", "a0": 2016, "a1": date.today().year})),
+                    ("serie-detaliat", lambda: cl.q(B.Q_SERIE, {"cui": B.CUI_MUNICIPIU, "rt": "EXECUTION_DETAILED", "a0": 2016, "a1": date.today().year})),
+                    ("randuri-2025", lambda: [(c, x) for c, x in B.randuri(cl, B.CUI_MUNICIPIU, 2025, "EXECUTION_AGG_PRINCIPAL")][:3] + [len(B.randuri(cl, B.CUI_MUNICIPIU, 2025, "EXECUTION_AGG_PRINCIPAL"))]),
+                    ("randuri-2025-detaliat", lambda: len(B.randuri(cl, B.CUI_MUNICIPIU, 2025, "EXECUTION_DETAILED"))),
+                    ("entitati", lambda: B.entitati(c, cl))):
         try:
-            d = cl.q(q, v)
-            print("==", nume, "OK:", json.dumps(d, ensure_ascii=False)[:500])
+            print("==", nume, "OK:", json.dumps(f(), ensure_ascii=False, default=str)[:900])
         except Exception as e:  # noqa: BLE001
             print("==", nume, "EROARE:", repr(e)[:600])
 elif fel == "gql-tipuri":   # câmpurile unor tipuri din schema nouă transparenta.eu (introspecție)
