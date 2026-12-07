@@ -381,3 +381,28 @@ elif fel == "buget-proba":   # interogările modulului de buget, pe adresa nouă
             print("==", nume, "OK:", json.dumps(d, ensure_ascii=False)[:500])
         except Exception as e:  # noqa: BLE001
             print("==", nume, "EROARE:", repr(e)[:600])
+elif fel == "gql-tipuri":   # câmpurile unor tipuri din schema nouă transparenta.eu (introspecție)
+    import requests
+    U = "https://api.transparenta.eu/api/v1/graphql"
+    q = """query($n:String!){ __type(name:$n){ name kind
+      fields { name args { name type { name kind ofType { name kind ofType { name kind } } } } type { name kind ofType { name kind ofType { name kind } } } }
+      inputFields { name type { name kind ofType { name kind ofType { name kind } } } }
+      enumValues { name } } }"""
+
+    def tip(t):
+        if not t: return "?"
+        if t.get("name"): return t["name"]
+        return ("[" if t["kind"] == "LIST" else "") + tip(t.get("ofType")) + ("!" if t["kind"] == "NON_NULL" else "") + ("]" if t["kind"] == "LIST" else "")
+    for n in arg.split():
+        r = requests.post(U, json={"query": q, "variables": {"n": n}}, timeout=60).json()
+        t = (r.get("data") or {}).get("__type")
+        if not t:
+            print("==", n, "->", json.dumps(r)[:300]); continue
+        print("==", n, t["kind"])
+        for f in t.get("fields") or []:
+            a = ", ".join(f"{x['name']}: {tip(x['type'])}" for x in f.get("args") or [])
+            print(f"   {f['name']}({a}): {tip(f['type'])}" if a else f"   {f['name']}: {tip(f['type'])}")
+        for f in t.get("inputFields") or []:
+            print(f"   {f['name']}: {tip(f['type'])}")
+        if t.get("enumValues"):
+            print("   enum:", " ".join(e["name"] for e in t["enumValues"]))
