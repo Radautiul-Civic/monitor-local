@@ -212,7 +212,8 @@ def colecteaza(store, cl=None, azi=None, detaliat=(CUI_MUNICIPIU,)):
             org, ter = e.get("organization") or {}, e.get("territory") or {}
             pop = ter.get("population") if cui == CUI_MUNICIPIU else None
             db.execute("INSERT OR REPLACE INTO buget_entitate VALUES (?,?,?,?,?,?,?,?)", (
-                cui, org.get("name"), org.get("kind"), rt, pop, sursa, json.dumps(e, ensure_ascii=False), azi.isoformat()))
+                # pentru CUI-ul municipiului, registrul transparenta.eu dă numele unei direcții; numele UAT-ului e corect
+                cui, (ter.get("name") if cui == CUI_MUNICIPIU else None) or org.get("name"), org.get("kind"), rt, pop, sursa, json.dumps(e, ensure_ascii=False), azi.isoformat()))
             for an in sorted(set(ven) | set(chel)):
                 db.execute("INSERT OR REPLACE INTO buget_an VALUES (?,?,?,?)", (cui, an, ven.get(an), chel.get(an)))
             if cui in detaliat:
