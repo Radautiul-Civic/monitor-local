@@ -337,3 +337,32 @@ elif fel == "retea":   # starea unor servicii externe: litigii (portalquery.just
         print(f"   {len(lst)} dosare în {time.time() - t0:.1f}s")
     except Exception as e:  # noqa: BLE001
         print("   EROARE:", repr(e)[:400])
+elif fel == "transp":   # unde trimite acum transparenta.eu interogările (adresele API din scripturile paginii)
+    import urllib.request
+    UA = {"User-Agent": "Mozilla/5.0"}
+
+    def get(u):
+        return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode("utf-8", "replace")
+
+    def post(u, corp):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, data=corp.encode(), headers=dict(UA, **{"Content-Type": "application/json"})), timeout=60)
+            return f"{r.status} {r.read(400)!r}"
+        except Exception as e:  # noqa: BLE001
+            return f"EROARE {e!r} {e.read(300) if hasattr(e, 'read') else ''!r}"
+
+    h = get("https://transparenta.eu/")
+    js = sorted(set(re.findall(r'(?:src|href)="(/assets/[^"]+\.js)"', h)))
+    print("== scripturi:", len(js))
+    vazute = set()
+    for s in js[:40]:
+        try:
+            t = get("https://transparenta.eu" + s)
+        except Exception as e:  # noqa: BLE001
+            print("  ", s, e); continue
+        for m in re.findall(r'https?://[a-z0-9.\-]*transparenta[a-z0-9.\-]*[^"\'`\s)]*', t) + re.findall(r'["\'`](/(?:api|graphql)[^"\'`]{0,60})["\'`]', t):
+            if m not in vazute:
+                vazute.add(m); print("  ", s[-30:], "|", m[:150])
+    for u in ["https://api.transparenta.eu/graphql", "https://api.transparenta.eu/api/graphql", "https://transparenta.eu/graphql",
+              "https://transparenta.eu/api/graphql", "https://api.transparenta.eu/v1/graphql"] + [x for x in vazute if "graphql" in x and x.startswith("http")]:
+        print("== POST", u, "->", post(u, '{"query":"{ __typename }"}'))
