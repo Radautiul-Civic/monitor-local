@@ -1,6 +1,6 @@
 """Execuția bugetară a municipiului și a instituțiilor din Rădăuți.
 
-Sursa: API-ul public al transparenta.eu (https://api.transparenta.eu/graphql), care preia datele
+Sursa: API-ul public al transparenta.eu (https://api.transparenta.eu/api/v1/graphql), care preia datele
 din portalul Transparență bugetară al Ministerului Finanțelor (raportările lunare ale instituțiilor,
 prin Forexebug). Interogările sunt cele folosite chiar de paginile transparenta.eu (cod deschis,
 github.com/ClaudiuBogdan/hack-for-facts-eb-client).
@@ -26,7 +26,8 @@ from . import config
 
 log = logging.getLogger(__name__)
 
-URL = "https://api.transparenta.eu/graphql"
+# Din decembrie 2026 serverul transparenta.eu servește GraphQL la /api/v1/graphql (adresa veche dă 404).
+URL = "https://api.transparenta.eu/api/v1/graphql"
 CUI_MUNICIPIU = "4244148"
 AN_START = 2016
 SCHEMA = """

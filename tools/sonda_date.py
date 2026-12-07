@@ -1,4 +1,5 @@
 """Fragmente din textele publice colectate (procese-verbale, hotărâri), pentru dezvoltare. Vezi sonda-date.yml."""
+import json
 import os
 import re
 import sqlite3
@@ -366,3 +367,17 @@ elif fel == "transp":   # unde trimite acum transparenta.eu interogările (adres
     for u in ["https://api.transparenta.eu/graphql", "https://api.transparenta.eu/api/graphql", "https://transparenta.eu/graphql",
               "https://transparenta.eu/api/graphql", "https://api.transparenta.eu/v1/graphql"] + [x for x in vazute if "graphql" in x and x.startswith("http")]:
         print("== POST", u, "->", post(u, '{"query":"{ __typename }"}'))
+elif fel == "buget-proba":   # interogările modulului de buget, pe adresa nouă transparenta.eu
+    from datetime import date
+    from monitor_colector import buget as B
+    cl = B.Client()
+    print("== URL:", B.URL)
+    for nume, q, v in (("entitate", B.Q_ENTITATE, {"cui": B.CUI_MUNICIPIU}),
+                       ("trend", B.Q_TREND, dict(B.NORMARE, cui=B.CUI_MUNICIPIU, trend=B.perioada_ani(2023, date.today().year), reportType=None)),
+                       ("randuri", B.Q_RANDURI, dict(B.NORMARE, cui=B.CUI_MUNICIPIU, reportPeriod=B.perioada_an(2025), reportType=None)),
+                       ("cauta", B.Q_CAUTA, {"filter": {"search": "Radauti"}, "limit": 5})):
+        try:
+            d = cl.q(q, v)
+            print("==", nume, "OK:", json.dumps(d, ensure_ascii=False)[:500])
+        except Exception as e:  # noqa: BLE001
+            print("==", nume, "EROARE:", repr(e)[:600])
