@@ -119,7 +119,8 @@ def proceseaza(s, lista, stare):
         stare[str(c["wp_id"])] = rec
         n += 1
         print(f"{rec['data']} {rec.get('ora') or ''} {rec.get('tip') or ''}: {len(rec.get('ordinea_de_zi') or [])} puncte"
-              f" (postată cu data {rec.get('postat')}, modificată {rec.get('modificat')})", flush=True)
+              f" (postată cu data {rec.get('postat')}, modificată {rec.get('modificat')}; pdf: {rec.get('pdf')})"
+              + (f"; eroare: {rec['eroare']}" if rec.get("eroare") else ""), flush=True)
     return n
 
 
