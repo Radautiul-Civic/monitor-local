@@ -110,6 +110,8 @@ def proceseaza(s, lista, stare):
                 t, fel = text_pdf(s, rec["pdf"])
                 rec["ordinea_de_zi"] = ordinea_de_zi(t)
                 rec["text_din"] = fel
+                if not rec["ordinea_de_zi"]:   # documentul e public: fragmentul în jurnal ajută la reglarea citirii
+                    print(f"fără puncte ({fel}, {len(t)} caractere); fragment:\n{t[:2500]}", flush=True)
                 rec.pop("eroare", None)
             except Exception as e:   # noqa: BLE001 - o convocare care nu se citește nu le oprește pe celelalte
                 rec["eroare"] = str(e)[:300]
