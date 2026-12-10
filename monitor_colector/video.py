@@ -53,8 +53,8 @@ def data_din_url(url):
 def plan(intern, fortat=None):
     """Prima înregistrare din listă fără transcriere (sau cea cerută explicit)."""
     lista = intern.json(VIDEO, []) or []
-    if fortat:
-        lista = [fortat] + lista
+    if fortat:   # cerută explicit (din fluxul pornit de mână): se transcrie din nou, chiar dacă există deja
+        return dict(fortat, id=ident(fortat))
     gata = {x[:-5] for x in intern.lista(TRANSCRIERI) if x.endswith(".json")}
     for v in sorted(lista, key=lambda x: x.get("data") or ""):
         if v.get("data") and v.get("url") and ident(v) not in gata:
@@ -209,6 +209,9 @@ def main(argv=None):
 
         # finalizeaza: transcrierea întreagă, apoi ciorna rezumatului
         segs = uneste(glob.glob(os.path.join(a.bucati, "**", "parte*.json"), recursive=True))
+        if not segs:   # 10.12.2026: o reluare fără bucăți (artefactele fuseseră șterse) a scris o transcriere goală și un rezumat din nimic
+            print("::error::nicio bucată transcrisă: transcrierea și ciorna NU se urcă; pornește din nou fluxul cu linkul și data")
+            return 1
         try:
             durata = round(float(a.durata))
         except ValueError:
@@ -226,6 +229,11 @@ def main(argv=None):
             from . import rezumat
             st = Store(config.DB_PATH)
             ctx = rezumat.context(st.db, a.data)
+            if not ctx["convocare"]:   # convocarea încă necolectată: cea găsită de verificarea la 30 de minute (zona internă)
+                conv = I.json("intern/date/convocari.json", {}) or {}
+                c = next((x for x in conv.values() if x.get("data") == a.data and x.get("ordinea_de_zi")), None)
+                if c:
+                    ctx["convocare"] = c
             intrare["rezumat"] = rezumat.genereaza(ctx, segs, video)
             intrare["data_sedinta"] = ctx["data"]
             intrare["are_pv"] = bool(ctx["pv"])

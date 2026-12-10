@@ -8,6 +8,7 @@ import ftplib
 import io
 import json
 import os
+import time
 
 
 class Intern:
@@ -21,11 +22,20 @@ class Intern:
     def __enter__(self):
         if not (self.host and self.user and self.pwd):
             raise RuntimeError("lipsesc FTP_HOST / FTP_USER / FTP_PASSWORD")
-        self.ftp = ftplib.FTP_TLS()
-        self.ftp.connect(self.host, int(os.environ.get("FTP_PORT", "21")), timeout=120)
-        self.ftp.login(self.user, self.pwd)
-        self.ftp.prot_p()
-        return self
+        # hostingul mai refuză conexiuni câteva minute (10.12.2026: mai multe expirate într-o oră): reîncercăm
+        incercari = int(os.environ.get("MC_FTP_INCERCARI", "4"))
+        for i in range(incercari):
+            try:
+                self.ftp = ftplib.FTP_TLS()
+                self.ftp.connect(self.host, int(os.environ.get("FTP_PORT", "21")), timeout=120)
+                self.ftp.login(self.user, self.pwd)
+                self.ftp.prot_p()
+                return self
+            except (OSError, ftplib.Error) as e:
+                if i == incercari - 1:
+                    raise
+                print(f"::warning::FTP: {e}; reîncerc în {30 * (i + 1)} s", flush=True)
+                time.sleep(30 * (i + 1))
 
     def __exit__(self, *a):
         try:
