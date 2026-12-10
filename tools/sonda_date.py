@@ -407,3 +407,20 @@ elif fel == "gql-tipuri":   # câmpurile unor tipuri din schema nouă transparen
             print(f"   {f['name']}: {tip(f['type'])}")
         if t.get("enumValues"):
             print("   enum:", " ".join(e["name"] for e in t["enumValues"]))
+elif fel == "convocare":   # ordinea de zi a unei ședințe (din data/sedinte.json): puncte, proiecte, linkuri
+    p = os.path.join("data", "sedinte.json")
+    sed = json.load(open(p, encoding="utf-8"))
+    print("== generat_la", sed.get("generat_la"))
+    for c in (sed.get("urmatoare") or []) + (sed.get("recente") or []):
+        if arg and c.get("data") != arg.strip():
+            print("   (alte ședințe)", c.get("data"), c.get("tip"), len(c.get("ordinea_de_zi") or []), "puncte")
+            continue
+        print("==", c.get("data"), c.get("ora"), c.get("tip"), c.get("pagina"))
+        for k in ("dispozitie", "pdf", "nr_dispozitie"):
+            if c.get(k):
+                print("   ", k, c[k])
+        for x in c.get("ordinea_de_zi") or []:
+            ex = {k: v for k, v in x.items() if k not in ("nr", "text")}
+            print(f"-- {x.get('nr')}. {x.get('text')}")
+            if ex:
+                print("     ", json.dumps(ex, ensure_ascii=False)[:600])
