@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -127,13 +128,29 @@ def _intern():
     return Intern()
 
 
+def _ftp(fn, incercari=3, pauza=30):
+    """FTP-ul hostingului mai are pauze (10.12.2026: mai multe conexiuni expirate într-o oră): reîncercăm."""
+    for i in range(incercari):
+        try:
+            with _intern() as I:
+                return fn(I)
+        except Exception as e:   # noqa: BLE001
+            if i == incercari - 1:
+                raise
+            print(f"::warning::FTP: {e}; reîncerc în {pauza} s", flush=True)
+            time.sleep(pauza)
+
+
 def main(argv=None):
     a = (argv if argv is not None else sys.argv[1:]) or ["verifica"]
     s = _sesiune()
     azi = datetime.now(timezone.utc).date()
     if a[0] == "verifica":
-        with _intern() as I:
-            stare = I.json(FISIER, {}) or {}
+        try:
+            stare = _ftp(lambda I: I.json(FISIER, {})) or {}
+        except Exception as e:   # noqa: BLE001 - hostingul nu răspunde: încercăm la rularea următoare, fără e-mail de eroare
+            print(f"::warning::zona internă nu răspunde ({e}); verificarea se reia peste o jumătate de oră")
+            return 0
         lista = de_facut(postari(s), stare, azi)
         with open(NOI, "w", encoding="utf-8") as f:
             json.dump(lista, f, ensure_ascii=False)
@@ -145,12 +162,10 @@ def main(argv=None):
         return 0
     if a[0] == "proceseaza":
         lista = json.load(open(NOI, encoding="utf-8")) if os.path.exists(NOI) else de_facut(postari(s), {}, azi)
-        with _intern() as I:
-            stare = I.json(FISIER, {}) or {}
+        stare = _ftp(lambda I: I.json(FISIER, {})) or {}
         n = proceseaza(s, lista, stare)
         stare = {k: v for k, v in stare.items() if (v.get("data") or "") >= (azi - timedelta(days=60)).isoformat()}
-        with _intern() as I:
-            I.scrie(FISIER, stare)
+        _ftp(lambda I: I.scrie(FISIER, stare))
         print(f"procesate: {n}; în evidență: {len(stare)}")
         return 0
     sys.exit("folosire: python -m monitor_colector.convocari verifica|proceseaza")
