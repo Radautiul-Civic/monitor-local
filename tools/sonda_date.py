@@ -424,3 +424,15 @@ elif fel == "convocare":   # ordinea de zi a unei ședințe (din data/sedinte.js
             print(f"-- {x.get('nr')}. {x.get('text')}")
             if ex:
                 print("     ", json.dumps(ex, ensure_ascii=False)[:600])
+elif fel == "post":   # o postare din baza colectorului după wp_id (sau ultimele N postări ale unei surse: post sursa:dispozitii 10)
+    import sqlite3
+    db = sqlite3.connect(os.path.join("data", "monitor.sqlite"))
+    db.row_factory = sqlite3.Row
+    a = arg.split()
+    if a and a[0].startswith("sursa:"):
+        q = db.execute("SELECT wp_id, source, date, modified, title FROM posts WHERE source=? ORDER BY date DESC LIMIT ?", (a[0][6:], int(a[1]) if len(a) > 1 else 10))
+    else:
+        q = db.execute("SELECT wp_id, source, date, modified, title FROM posts WHERE wp_id=?", (int(a[0]),))
+    for r in q:
+        print("==", dict(r))
+    print("== ultima postare colectată:", dict(db.execute("SELECT max(date) d, max(modified) m FROM posts").fetchone()))
