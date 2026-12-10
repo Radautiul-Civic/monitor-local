@@ -4361,7 +4361,26 @@
   var ZILE_S = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
   function ziSapt(s) { var d = new Date(s + "T12:00:00"); return isNaN(d) ? "" : ZILE_S[d.getDay()] + ", "; }
   function catePana(s) { var n = Math.round((new Date(s + "T12:00:00") - new Date(new Date().toISOString().slice(0, 10) + "T12:00:00")) / 864e5); return n === 0 ? "azi" : n === 1 ? "mâine" : n > 1 ? "peste " + n + " zile" : ""; }
-  function incarcaSed() { return SED ? Promise.resolve(SED) : get(DATA + "sedinte.json").then(function (d) { SED = d; return d; }).catch(function () { SED = { urmatoare: [], recente: [], consultare: [] }; return SED; }); }
+  function incarcaSed() {
+    if (SED) return Promise.resolve(SED);
+    var gol = { urmatoare: [], recente: [], consultare: [] };
+    return Promise.all([get(DATA + "sedinte.json").catch(function () { return gol; }),
+      INTERN ? get(DATA + "convocari.json?v=" + Math.floor(Date.now() / 6e5)).catch(function () { return {}; }) : Promise.resolve({})]).then(function (r) {
+      SED = r[0] || gol; SED.urmatoare = SED.urmatoare || []; SED.recente = SED.recente || [];
+      // pe intern: convocările văzute de verificarea la 30 de minute, până intră în colectarea zilnică
+      var azi = new Date().toISOString().slice(0, 10), are = {};
+      SED.urmatoare.concat(SED.recente).forEach(function (c) { are[c.data + "|" + (c.tip || "")] = 1; are[c.data] = 1; });
+      Object.keys(r[1] || {}).map(function (k) { return r[1][k]; }).forEach(function (c) {
+        if (!c || !c.data || are[c.data + "|" + (c.tip || "")] || are[c.data]) return;
+        var x = { data: c.data, ora: c.ora, tip: c.tip, titlu: c.titlu, pagina: c.pagina, pdf: c.pdf, postat: (c.postat || "").slice(0, 10), ordinea_de_zi: c.ordinea_de_zi || [],
+          viitoare: c.data >= azi, rapid: true, vazut_la: c.vazut_la, modificat: c.modificat };
+        (x.viitoare ? SED.urmatoare : SED.recente).push(x); are[c.data] = 1;
+      });
+      SED.urmatoare.sort(function (a, b) { return (a.data + (a.ora || "")).localeCompare(b.data + (b.ora || "")); });
+      SED.recente.sort(function (a, b) { return b.data.localeCompare(a.data); });
+      return SED;
+    });
+  }
   function incarcaNou() { return NOU ? Promise.resolve(NOU) : get(DATA + "noutati.json").then(function (d) { NOU = d; return d; }).catch(function () { NOU = { evenimente: [], tipuri: {} }; return NOU; }); }
   // ---------- Texte gata de postat: înainte de ședință (punctele importante) și după (cum s-a votat) ----------
   var IMP_RX = [[/buget|rectific/, 5], [/impozit|tax[ae]|tarif|pret|majorar/, 5], [/vanzar|vinde|concesion|inchiri|schimb de teren|dezmembr|alipir/, 4], [/investit|indicator|modernizar|reabilit|construir|asfalt|extinder/, 4],

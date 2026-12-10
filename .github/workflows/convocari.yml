@@ -1,0 +1,48 @@
+name: Convocări (verificare la 30 de minute)
+
+# Ședințele convocate de îndată apar pe site cu o zi sau cu câteva ore înainte, iar colectarea zilnică poate întârzia.
+# La fiecare jumătate de oră, între 07:00 și 22:00 (ora României), se întreabă API-ul primăriei după dispozițiile de
+# convocare noi sau modificate; doar când e ceva nou se instalează OCR-ul și se citește ordinea de zi.
+# Rezultatul: intern/date/convocari.json (panoul intern, „Ședințe” și „De făcut”).
+on:
+  schedule:
+    - cron: "7,37 5-19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: convocari
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Convocări noi sau modificate (API-ul WordPress al primăriei)
+        id: v
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.convocari verifica
+      - name: OCR (doar dacă e ceva nou)
+        if: steps.v.outputs.nou == 'da'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ron poppler-utils
+      - name: Ordinea de zi, în zona internă
+        if: steps.v.outputs.nou == 'da'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          MC_OCR_LANG: ron
+        run: python -m monitor_colector.convocari proceseaza
