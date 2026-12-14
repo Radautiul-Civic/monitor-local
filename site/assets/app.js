@@ -61,7 +61,7 @@
       return h;
     } };
   // panoul de control (doar intern): în bara lui, separată de meniul platformei
-  if (INTERN) [["sarcini", "De făcut"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["cereri", "Cereri 544"], ["stare", "Starea datelor"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
+  if (INTERN) [["sarcini", "De făcut"], ["publicare", "Publicare"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["cereri", "Cereri 544"], ["stare", "Starea datelor"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
     .forEach(function (x) { SECTIUNI.push({ id: x[0], nume: x[1], admin: true }); });
   SECTIUNI.push({ id: "despre", nume: "Despre", def: "despre", sub: [["despre", "Despre monitor"], ["glosar", "Glosar"]] });
 
@@ -3745,6 +3745,108 @@
         (C.length ? lista(C) : '<p class="empty">Nicio ciornă încă. Apar după ce aprobi un rezumat de ședință (la următoarea rulare a fluxului de transcriere).</p>') + "</section>";
     });
   }
+  // ---------- Publicare pe rețele (doar intern): cartoanele și textele unei analize, trimise la Facebook și Instagram ----------
+  // Panoul scrie cererea (intern/date/publicari.json); fluxul GitHub „Publicare pe rețele” o publică prin API-ul Meta
+  // și scrie rezultatul în intern/date/publicari-stare.json.
+  var PUB_F = [["fb_postare", "Facebook: postare", "Toate cartoanele alese, într-o postare cu textul pentru Facebook."],
+    ["ig_carusel", "Instagram: carusel", "Până la 10 cartoane, glisate unul după altul, cu textul pentru Instagram."],
+    ["ig_story", "Instagram: story", "Cartoanele bifate la „story”, pe fundal vertical; dispar după 24 de ore."],
+    ["fb_story", "Facebook: story", "Aceleași cartoane, ca story pe pagina de Facebook."],
+    ["reel", "Reel (Instagram și Facebook)", "Un videoclip vertical făcut din cartoanele alese, fără muzică, cu textul pentru reel."]];
+  var PUB_ST = { in_asteptare: ["În așteptare", "n"], programat: ["Programată", "n"], in_lucru: ["Se publică acum", "n"], publicat: ["Publicată", "c"], partial: ["Publicată parțial", "par"],
+    eroare: ["Eroare", "p"], fara_acces: ["Lipsesc datele de acces Meta", "p"], anulat: ["Anulată", "muted"], proba: ["Probă (nepublicată)", "muted"] };
+  function pubStare(c, S) {
+    var s = (S || {})[c.id] || {};
+    if (c.stare === "anulat") return "anulat";
+    if (s.stare && s.stare !== "fara_acces") return s.stare;
+    if (s.stare === "fara_acces") return "fara_acces";
+    return c.cand && c.cand > new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) ? "programat" : "in_asteptare";
+  }
+  function publicareIntern(el) {
+    if (!INTERN) return;
+    var cine = decodeURIComponent((location.hash.split("/")[1] || "").split("?")[0]);
+    el.innerHTML = head("Publicare pe rețele", "") + '<p class="updated">Se încarcă...</p>';
+    Promise.all([get("analize/index.json?v=" + Date.now()).catch(function () { return {}; }), get(DATA + "cartoane.json?v=" + Date.now()).catch(function () { return {}; }), get(API).catch(function () { return {}; })]).then(function (d) {
+      var A = (d[0].analize || []).map(function (a) { return Object.assign({ sursa: "analize/" + a.id + "/" }, a); });
+      var C = Object.keys(d[1] || {}).map(function (k) { return Object.assign({ id: k, ciorna: 1, sursa: "cartoane/" + k + "/", titlu: "Ciornă: ședința din " + zi(d[1][k].data) }, d[1][k]); })
+        .sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); });
+      var P = (d[2].publicari || []).slice().reverse(), S = d[2].publicari_stare || {};
+      var poza = function (a, n) { return a.sursa + encodeURIComponent(n) + (a.generat_la ? "?v=" + encodeURIComponent(a.generat_la) : ""); };
+      var ultima = function (a) { return P.filter(function (c) { return c.analiza === a.id; })[0]; };
+      var eticheta = function (c) { var k = pubStare(c, S), t = PUB_ST[k] || [k, "muted"]; return '<span class="rz ' + t[1] + '">' + esc(t[0]) + "</span>"; };
+      var istoric = function (L) {
+        return L.length ? L.map(function (c) {
+          var s = S[c.id] || {}, k = pubStare(c, S), F = s.formate || {};
+          return '<div class="doc"><div class="h"><span class="id">' + esc(c.titlu || c.analiza) + "</span> " + eticheta(c) + ' <span class="muted">' + esc(zi((c.creat_la || "").slice(0, 10))) +
+            (c.cand ? ", programată " + esc(c.cand.replace("T", " ")) : "") + "</span></div>" +
+            '<div class="m">' + c.formate.map(function (f) { var r = F[f], n = (PUB_F.filter(function (x) { return x[0] === f; })[0] || [f, f])[1];
+              if (!r) return "<span>" + esc(n) + "</span>";
+              var links = []; JSON.stringify(r.rezultat || {}).replace(/"link":"(https:[^"]+)"/g, function (m, u) { links.push(u); });
+              return "<span>" + esc(n) + ": " + (r.ok ? "publicat" + links.map(function (u, i) { return ' <a class="lk" href="' + esc(safeUrl(u.replace(/\\\//g, "/")) || "#") + '" rel="noopener">' + (links.length > 1 ? "link " + (i + 1) : "vezi") + "</a>"; }).join("") : '<b class="neg">eroare</b> ' + esc(r.eroare || "")) + "</span>"; }).join(" · ") +
+            " · " + c.cartoane.length + " cartoane</div>" + (s.mesaj ? '<p class="note">' + esc(s.mesaj) + "</p>" : "") +
+            (k === "in_asteptare" || k === "programat" || k === "fara_acces" ? '<div class="filters"><button type="button" class="btn-s" data-anuleaza="' + esc(c.id) + '">Anulează</button></div>' : "") + "</div>";
+        }).join("") : '<p class="empty">Nicio cerere de publicare încă.</p>';
+      };
+      var leagaAnulare = function () {
+        el.querySelectorAll("[data-anuleaza]").forEach(function (b) { b.addEventListener("click", function () {
+          if (!confirm("Anulezi cererea de publicare?")) return;
+          b.disabled = true;
+          apiPost({ act: "publicare", id: b.dataset.anuleaza, anuleaza: 1 }).then(function () { publicareIntern(el); }).catch(function (e) { b.disabled = false; alert(e.message); });
+        }); });
+      };
+      var x = A.concat(C).filter(function (a) { return a.id === cine; })[0];
+      if (!x) {
+        var tile = function (a) { var u = ultima(a);
+          return '<a class="an-c" href="#publicare/' + encodeURIComponent(a.id) + '">' + ((a.cartoane || []).length ? '<img loading="lazy" src="' + esc(poza(a, a.cartoane[0])) + '" alt="">' : "") +
+            "<div><b>" + esc(a.titlu || a.id) + "</b><small>" + (a.data ? esc(zi(a.data)) + " · " : "") + (a.cartoane || []).length + " cartoane" + (a.ciorna ? " · ciornă automată" : "") + "</small>" +
+            "<p>" + (u ? eticheta(u) : '<span class="rz muted">Nepublicată</span>') + "</p></div></a>"; };
+        var fara = Object.keys(S).some(function (k) { return S[k].stare === "fara_acces"; });
+        el.innerHTML = head("Publicare pe rețele", "Alegi o analiză, vezi cartoanele și textele, bifezi formatele (postare, carusel, story, reel) și o trimiți la publicare pe Facebook și Instagram, acum sau la o oră aleasă.") +
+          (fara ? '<p class="callout"><b>Publicarea nu e încă legată de Facebook și Instagram.</b> Cererile rămân în așteptare până se adaugă în GitHub datele de acces ale paginii (secretele META_PAGE_ID, META_PAGE_TOKEN, META_IG_USER_ID).</p>' : "") +
+          '<section class="card section"><h2>Analize</h2>' + (A.length ? '<div class="an-l">' + A.map(tile).join("") + "</div>" : '<p class="empty">Nicio analiză încă.</p>') + "</section>" +
+          (C.length ? '<section class="card section"><h2>Ciorne din rezumatele ședințelor</h2><p class="note">Ciornele automate se verifică pe înregistrare înainte de publicare.</p><div class="an-l">' + C.map(tile).join("") + "</div></section>" : "") +
+          '<section class="card section"><h2>Ce s-a trimis la publicare</h2>' + istoric(P) + "</section>";
+        leagaAnulare();
+        return;
+      }
+      var N = x.cartoane || [], T = x.titluri || [], txt = x.postari || {};
+      var acum = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      el.innerHTML = head("Publicare: " + (x.titlu || x.id), (x.data ? zi(x.data) + ". " : "") + "Verifică, alege și trimite. Nimic nu pleacă până nu apeși „Trimite la publicare”.") +
+        '<p><a href="#publicare">&larr; toate analizele</a> · <a href="#analize/' + encodeURIComponent(x.id) + '">pagina analizei</a></p>' +
+        (x.ciorna ? '<p class="callout">Ciornă automată: verifică voturile și numele pe înregistrare înainte de publicare. Transcrierea automată greșește des rezultatul votului.</p>' : "") +
+        '<section class="card section"><h2>1. Cartoanele</h2><p class="note">Bifa din stânga: intră în postare, carusel și reel (cel mult 10, în ordinea de aici). „Story”: cartoanele care apar și ca story.</p><div class="pb-g">' +
+        N.map(function (n, i) { return '<div class="pb-c"><a href="' + esc(poza(x, n)) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(poza(x, n)) + '" alt="' + esc(T[i] || "") + '"></a>' +
+          '<label><input type="checkbox" class="pb-n" value="' + esc(n) + '"' + (i < 10 ? " checked" : "") + "> " + (i + 1) + ". " + esc(T[i] || "") + "</label>" +
+          '<label class="muted"><input type="checkbox" class="pb-s" value="' + esc(n) + '"' + (i === 0 ? " checked" : "") + "> story</label></div>"; }).join("") + "</div></section>" +
+        '<section class="card section"><h2>2. Unde și cum</h2><div class="pb-f">' + PUB_F.map(function (f) { return '<label class="pb-o"><input type="checkbox" class="pb-f" value="' + f[0] + '"' + (f[0] === "fb_postare" || f[0] === "ig_carusel" ? " checked" : "") + "> <b>" + esc(f[1]) + "</b><small>" + esc(f[2]) + "</small></label>"; }).join("") +
+        '</div><label class="cr-f">Secunde pe carton, în reel <input id="pb-sec" type="number" min="2" max="8" value="4"></label></section>' +
+        '<section class="card section"><h2>3. Textele</h2><p class="note">Le poți corecta aici; se publică exact cum sunt în casete.</p>' +
+        '<label class="cr-f cr-w">Facebook<textarea id="pb-fb" rows="12" maxlength="6000">' + esc(txt.facebook || "") + "</textarea></label>" +
+        '<label class="cr-f cr-w">Instagram (cel mult 2.200 de caractere) <span class="muted" id="pb-ign"></span><textarea id="pb-ig" rows="8" maxlength="2200">' + esc(txt.instagram || "") + "</textarea></label>" +
+        '<label class="cr-f cr-w">Reel (gol: se folosește textul pentru Instagram)<textarea id="pb-re" rows="3" maxlength="2200"></textarea></label></section>' +
+        '<section class="card section"><h2>4. Când</h2><div class="filters"><label><input type="radio" name="pb-c" value="acum" checked> Acum (în cel mult un sfert de oră)</label>' +
+        '<label><input type="radio" name="pb-c" value="la"> La data și ora <input id="pb-la" type="datetime-local" min="' + acum + '" value="' + acum + '"></label></div></section>' +
+        '<section class="card section"><h2>5. Trimite</h2><label class="cr-f cr-ck"><input type="checkbox" id="pb-ver"> Am verificat pe înregistrare și pe documente voturile, cifrele și citatele (regula din „Ghid pentru analize”).</label>' +
+        '<div class="filters"><button type="button" class="btn" id="pb-go">Trimite la publicare</button> <span id="pb-rez" class="muted"></span></div></section>' +
+        '<section class="card section"><h2>Ce s-a trimis pentru această analiză</h2>' + istoric(P.filter(function (c) { return c.analiza === x.id; })) + "</section>";
+      leagaAnulare();
+      var ign = function () { $("pb-ign").textContent = $("pb-ig").value.length + " caractere"; }; $("pb-ig").addEventListener("input", ign); ign();
+      $("pb-go").addEventListener("click", function () {
+        var b = this, val = function (sel) { return [].map.call(el.querySelectorAll(sel + ":checked"), function (i) { return i.value; }); };
+        var cart = val(".pb-n"), st = val(".pb-s"), form = val(".pb-f"), la = el.querySelector('input[name="pb-c"]:checked').value === "la" ? $("pb-la").value : "";
+        if (!cart.length || cart.length > 10) return alert("Alege între 1 și 10 cartoane.");
+        if (!form.length) return alert("Alege cel puțin un format.");
+        if ((form.indexOf("ig_story") >= 0 || form.indexOf("fb_story") >= 0) && !st.filter(function (n) { return cart.indexOf(n) >= 0; }).length) return alert("Bifează „story” la cel puțin un carton ales.");
+        if (!$("pb-ver").checked) return alert("Bifează confirmarea că ai verificat voturile, cifrele și citatele.");
+        var rez = form.map(function (f) { return (PUB_F.filter(function (y) { return y[0] === f; })[0] || [f, f])[1]; }).join(", ");
+        if (!confirm("Publici pe pagina asociației?\n\n" + (x.titlu || x.id) + "\n" + cart.length + " cartoane · " + rez + "\n" + (la ? "Programat: " + la.replace("T", " ") : "Acum"))) return;
+        b.disabled = true; $("pb-rez").textContent = "Se trimite...";
+        apiPost({ act: "publicare", analiza: x.id, titlu: x.titlu || x.id, sursa: x.sursa, cartoane: cart, story: st.filter(function (n) { return cart.indexOf(n) >= 0; }), formate: form,
+          texte: { facebook: $("pb-fb").value, instagram: $("pb-ig").value, reel: $("pb-re").value }, secunde: +$("pb-sec").value || 4, cand: la, verificat: 1 })
+          .then(function () { publicareIntern(el); }).catch(function (e) { b.disabled = false; $("pb-rez").textContent = ""; alert(e.message); });
+      });
+    });
+  }
   // transcrierea unei ședințe, ușor de citit și de căutat (doar intern): pentru verificarea a ceea ce s-a spus
   function transcriereIntern(el, r) {
     if (!INTERN) return;
@@ -5617,6 +5719,7 @@
     else if (id === "dosar") dosarIntern(el, r);
     else if (id === "spus") spusIntern(el, r);
     else if (id === "sarcini") sarciniIntern(el);
+    else if (id === "publicare") publicareIntern(el);
     else if (id === "semnale") semnaleIntern(el, r);
     else if (id === "stare") stareIntern(el);
     else if (id === "cereri") cereriIntern(el);

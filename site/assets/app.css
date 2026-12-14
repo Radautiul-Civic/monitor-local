@@ -966,3 +966,11 @@ details.vid{margin:10px 0}details.vid summary{cursor:pointer;font-weight:600}
 .cr-f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--ink-2)}
 .cr-f input,.cr-f select,.cr-f textarea{font:inherit;font-size:.92rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .cr-f.cr-ck{flex-direction:row;align-items:center;gap:8px}.cr-f.cr-w,.cr-form .filters{grid-column:1/-1}
+/* publicare pe rețele (intern) */
+.pb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.pb-c{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.pb-c img{width:100%;border-radius:8px;border:1px solid var(--line,#ddd)}
+.pb-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:12px}
+.pb-o{display:block;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;cursor:pointer}
+.pb-o small{display:block;color:var(--muted,#666);margin-top:4px}
+.pb-o:has(input:checked){border-color:var(--accent,#1e5aa8);background:rgba(30,90,168,.06)}

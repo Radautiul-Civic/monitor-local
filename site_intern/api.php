@@ -6,6 +6,8 @@
      intern/date/fara-inregistrare.json  ședințele marcate „Înregistrare indisponibilă”, cu motivul
      intern/date/cereri544.json  registrul cererilor pe Legea 544/2001 (ce am trimis, termenul, răspunsul)
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
+     intern/date/publicari.json  cererile de publicare pe Facebook și Instagram (le publică fluxul GitHub „Publicare pe rețele”,
+                                 care scrie rezultatul separat, în intern/date/publicari-stare.json)
      date/rezumate.json          rezumatele aprobate, citite de pagina publică
    Fișierul e urcat de tools/publica.py la fiecare rulare; modificările se fac în repo (site_intern/api.php). */
 
@@ -26,7 +28,8 @@ $PUBLIC = dirname(__DIR__) . '/date/';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
   iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
-    'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'), 'ok' => true]);
+    'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'),
+    'publicari' => citeste($INTERN . 'publicari.json'), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'), 'ok' => true]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
 // doar de pe pagina monitorului (o pagină străină nu poate trimite decizii în numele echipei)
@@ -94,6 +97,41 @@ switch ($in['act'] ?? '') {
     if (!$gasit) { $x['id'] = 'c' . dechex(time()) . dechex(random_int(0, 4095)); $x['adaugat_la'] = $acum; $c[] = $x; }
     scrie($INTERN . 'cereri544.json', $c);
     iesire(200, ['ok' => true, 'id' => $x['id']]);
+
+  case 'publicare':   // cerere de publicare pe Facebook / Instagram; anuleaza=1 o retrage cât timp nu a plecat
+    $FORMATE = ['fb_postare', 'ig_carusel', 'ig_story', 'fb_story', 'reel'];
+    $P = citeste($INTERN . 'publicari.json');
+    $id = preg_replace('/[^a-z0-9\-]/', '', strtolower($in['id'] ?? ''));
+    if (!empty($in['anuleaza'])) {
+      $gasit = false;
+      foreach ($P as &$x) if (($x['id'] ?? '') === $id && ($x['stare'] ?? '') === 'in_asteptare') { $x['stare'] = 'anulat'; $x['anulat_la'] = $acum; $x['anulat_de'] = $cine; $gasit = true; }
+      unset($x);
+      if (!$gasit) iesire(404, ['eroare' => 'cererea nu mai poate fi anulată (a plecat deja sau nu există)']);
+      scrie($INTERN . 'publicari.json', $P);
+      iesire(200, ['ok' => true]);
+    }
+    $sursa = $in['sursa'] ?? '';
+    if (!preg_match('#^(analize|cartoane)/[a-z0-9\-]+/$#', $sursa)) iesire(400, ['eroare' => 'sursa cartoanelor e invalidă']);
+    $cart = array_values(array_filter((array) ($in['cartoane'] ?? []), function ($c) { return is_string($c) && preg_match('/^[0-9]{1,2}\.png$/', $c); }));
+    if (!$cart || count($cart) > 10) iesire(400, ['eroare' => 'alege între 1 și 10 cartoane']);
+    $form = array_values(array_intersect($FORMATE, (array) ($in['formate'] ?? [])));
+    if (!$form) iesire(400, ['eroare' => 'alege cel puțin un format']);
+    $story = array_values(array_filter((array) ($in['story'] ?? []), function ($c) use ($cart) { return in_array($c, $cart, true); }));
+    if ((in_array('ig_story', $form) || in_array('fb_story', $form)) && !$story) iesire(400, ['eroare' => 'alege cartoanele pentru story']);
+    if (empty($in['verificat'])) iesire(400, ['eroare' => 'confirmă că voturile, cifrele și citatele sunt verificate']);
+    $cand = $in['cand'] ?? '';
+    if ($cand !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $cand)) iesire(400, ['eroare' => 'ora programării e invalidă']);
+    $txt = function ($k, $max) use ($in) { $t = trim((string) ($in['texte'][$k] ?? '')); return mb_substr($t, 0, $max); };
+    $texte = ['facebook' => $txt('facebook', 6000), 'instagram' => $txt('instagram', 2200), 'reel' => $txt('reel', 2200)];
+    if (in_array('fb_postare', $form) && $texte['facebook'] === '') iesire(400, ['eroare' => 'lipsește textul pentru Facebook']);
+    if (in_array('ig_carusel', $form) && $texte['instagram'] === '') iesire(400, ['eroare' => 'lipsește textul pentru Instagram']);
+    $nou = ['id' => date('Ymd-His') . '-' . substr(bin2hex(random_bytes(3)), 0, 6), 'analiza' => preg_replace('/[^a-z0-9\-]/', '', $in['analiza'] ?? ''),
+      'titlu' => mb_substr((string) ($in['titlu'] ?? ''), 0, 200), 'sursa' => $sursa, 'cartoane' => $cart, 'story' => $story, 'formate' => $form,
+      'texte' => $texte, 'secunde' => max(2, min(8, (int) ($in['secunde'] ?? 4))), 'cand' => $cand,
+      'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine, 'verificat' => true];
+    $P[] = $nou;
+    scrie($INTERN . 'publicari.json', $P);
+    iesire(200, ['ok' => true, 'id' => $nou['id']]);
 
   case 'mesaj':   // marchează un mesaj din formularul public ca rezolvat (sau nerezolvat)
     $i = intval($in['i'] ?? -1); $m = citeste($INTERN . 'mesaje.json');

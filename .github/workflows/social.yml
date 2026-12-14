@@ -1,0 +1,51 @@
+name: Publicare pe rețele (Facebook, Instagram)
+
+# Publică pe pagina de Facebook și pe contul de Instagram ale asociației cererile trimise din panoul intern („Publicare”).
+# Rulează la 10 minute; doar când e ceva de publicat instalează ffmpeg și publică. Datele de acces Meta stau doar
+# în secretele depozitului (META_PAGE_ID, META_PAGE_TOKEN, META_IG_USER_ID); fără ele nu se publică nimic.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "Doar pregătește imaginile și videoclipul, fără să publice"
+        type: boolean
+        default: false
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests Pillow
+      - name: Ce e de publicat
+        id: n
+        run: python -m monitor_colector.social --numara
+      - name: ffmpeg (pentru reel)
+        if: steps.n.outputs.de_publicat != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Publicare
+        if: steps.n.outputs.de_publicat != '0'
+        env:
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+        run: python -m monitor_colector.social ${{ github.event.inputs.proba == 'true' && '--proba' || '' }}

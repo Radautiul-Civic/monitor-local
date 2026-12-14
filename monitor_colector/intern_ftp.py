@@ -106,6 +106,22 @@ class Intern:
                 os.remove(dest)
             return False
 
+    def sterge(self, p):
+        """Șterge un fișier; nu se plânge dacă nu există."""
+        try:
+            self.ftp.delete(self._cale(p))
+            return True
+        except ftplib.error_perm:
+            return False
+
+    def sterge_folder(self, folder):
+        """Șterge un folder gol; nu se plânge dacă nu există sau nu e gol."""
+        try:
+            self.ftp.rmd(self._cale(folder))
+            return True
+        except ftplib.error_perm:
+            return False
+
     def lista(self, folder):
         try:
             return [os.path.basename(x) for x in self.ftp.nlst(self._cale(folder))]
