@@ -177,6 +177,20 @@ def main(argv=None):
         return 0
 
     from .intern_ftp import Intern
+    if a.cmd == "plan" and not a.url:
+        # rularea programată: dacă hostingul nu răspunde (s-a întâmplat zilnic în 10-14.12.2026), nu e o eroare de
+        # semnalat prin e-mail; se reia la rularea următoare. Pornită de mână, cu link, eroarea rămâne vizibilă.
+        import ftplib
+        try:
+            with Intern() as I:
+                pass
+        except (OSError, ftplib.Error) as e:
+            print(f"::warning::zona internă nu răspunde ({e}); se reia la rularea următoare")
+            gh = os.environ.get("GITHUB_OUTPUT")
+            if gh:
+                with open(gh, "a") as fh:
+                    fh.write("gasit=nu\n")
+            return 0
     with Intern() as I:
         if a.cmd == "plan":
             v = plan(I, {"data": a.data, "url": a.url} if a.url and a.data else None)

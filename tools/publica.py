@@ -455,8 +455,12 @@ def main():
                 if time.monotonic() - start_cautare > buget_cautare:
                     oprit = len(files) - i
                     break
-            for incercare in range(3):   # o conexiune căzută (timeout) se reface; fișierul se reia
+            # o conexiune căzută (timeout) se reface și fișierul se reia; hostingul a avut în decembrie 2026 pauze de
+            # câteva minute, așa că așteptăm până la circa 10 minute înainte să renunțăm
+            for incercare in range(6):
                 try:
+                    if ftp is None:
+                        ftp = _conectare(host, user, pwd)
                     upload(ftp, local, "/".join(p for p in (base, rel) if p), name)
                     break
                 except (ftplib.all_errors + (OSError,)) as e:
@@ -465,10 +469,10 @@ def main():
                         ftp.close()
                     except Exception:
                         pass
-                    if incercare == 2:
+                    ftp = None
+                    if incercare == 5:
                         raise
-                    time.sleep(10 * (incercare + 1))
-                    ftp = _conectare(host, user, pwd)
+                    time.sleep((10, 30, 60, 120, 180)[incercare])
             if man:
                 manifeste[man][key] = sig
             urcate += 1
