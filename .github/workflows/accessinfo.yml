@@ -1,0 +1,39 @@
+name: Pagina monitor.accessinfo.ro
+
+# Urcă pagina cu selectorul de UAT-uri (site_accessinfo/) în folderul accessinfo/ de pe hosting, servit de
+# monitor.accessinfo.ro. Doar dacă adresa cere parola (UAT-urile sunt deocamdată doar interne). Datele fiecărui UAT
+# le urcă fluxul „Colectare alte municipii”; „copiaza” = da aduce și ce era deja în intern/uat/.
+on:
+  push:
+    branches: [main]
+    paths: ["site_accessinfo/**", "surse/uat/**", "monitor_colector/uat_intern.py"]
+  workflow_dispatch:
+    inputs:
+      copiaza:
+        description: "copiază datele deja urcate în intern/uat/ (da/nu)"
+        default: "nu"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accessinfo
+  cancel-in-progress: false
+
+jobs:
+  pagina:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pagina (și datele, la cerere)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.uat_intern --pagina $([ "${{ inputs.copiaza }}" = "da" ] && echo --copiaza)

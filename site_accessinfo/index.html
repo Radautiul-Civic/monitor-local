@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Monitor local - AccessInfo</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2430;--muted:#5d6675;--line:#e3ddd0;--accent:#1f5f8b;--accent-soft:#e6eff6;--warn:#8a5a00;--warn-soft:#fbf1dc}
+@media (prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1c222b;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2d3542;--accent:#7fb6e0;--accent-soft:#1f3242;--warn:#f0c46a;--warn-soft:#3a2f17}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--ink)}
+.brand span{color:var(--accent)}
+.tag{font-size:.8rem;background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px}
+main{padding:24px 0 48px}
+h1{font-size:1.6rem;margin:0 0 6px}
+h2{font-size:1.15rem;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.uat{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.uat:hover{border-color:var(--accent)}
+.uat b{font-size:1.1rem}
+.uat .t{color:var(--muted);font-size:.85rem}
+.uat .n{font-size:1.6rem;font-weight:700;margin-top:10px}
+.uat .s{color:var(--muted);font-size:.85rem}
+.pill{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:middle}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.nav a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.9rem}
+.nav a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1;min-width:200px}
+.doc{padding:10px 0;border-top:1px solid var(--line)}
+.doc:first-child{border-top:0}
+.doc .h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:.9rem}
+.id{font-weight:700}
+.muted{color:var(--muted)}
+.doc .m{margin-top:2px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);font-size:.92rem}
+th{color:var(--muted);font-weight:600;border-top:0}
+.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.empty{color:var(--muted)}
+.back{display:inline-block;margin-bottom:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.85rem;padding:20px 0;border-top:1px solid var(--line)}
+@media (max-width:560px){h1{font-size:1.3rem}.uat .n{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="#">Monitor local <span>AccessInfo</span></a><span class="tag">Versiune internă, date în verificare</span></div></header>
+<main><div class="wrap" id="app"><p class="muted">Se încarcă...</p></div></main>
+<footer><div class="wrap">Date strânse automat de pe site-urile primăriilor, cu trimitere la documentul original. Asociația Rădăuțiul Civic.</div></footer>
+<script>
+(function () {
+  "use strict";
+  var app = document.getElementById("app"), cache = {};
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  var LUNI = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sep.", "oct.", "nov.", "dec."];
+  function zi(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? (+m[3]) + " " + LUNI[+m[2] - 1] + " " + m[1] : esc(d || ""); }
+  function get(url, fresh) {
+    if (!fresh && cache[url]) return cache[url];
+    var p = fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    cache[url] = p; p.catch(function () { delete cache[url]; });
+    return p;
+  }
+  function baza(u) { return u.principal ? "date.php?f=" : "uat/" + encodeURIComponent(u.slug) + "/date/"; }
+  function stare(u) {
+    if (!u.principal) return get("uat/" + encodeURIComponent(u.slug) + "/stare.json").catch(function () { return {}; });
+    return get(baza(u) + "liste.json").then(function (L) {
+      var A = {}; (L.hcl || []).forEach(function (x) { A[x.an] = (A[x.an] || 0) + 1; });
+      return { hcl: (L.hcl || []).length, hcl_pe_ani: A, pv: (L.pv || []).length, proiecte: (L.proiecte || []).length };
+    }).catch(function () { return {}; });
+  }
+  function ani(s) { var a = Object.keys(s.hcl_pe_ani || {}).sort(); return a.length ? a[0] + (a.length > 1 ? "-" + a[a.length - 1] : "") : ""; }
+
+  function acasa(U) {
+    app.innerHTML = "<h1>UAT-uri înrolate</h1><p class=\"lead\">Hotărârile consiliilor locale, procesele-verbale și proiectele, strânse de pe site-urile primăriilor. Începem cu municipiile din județul Suceava. Alege un UAT ca să vezi tot ce s-a strâns pentru el.</p><div class=\"grid\" id=\"g\"></div>";
+    var g = document.getElementById("g");
+    g.innerHTML = U.map(function (u) {
+      return '<a class="uat" href="#' + encodeURIComponent(u.slug) + '" id="u-' + esc(u.slug) + '"><b>' + esc(u.nume) + "</b>" + (u.principal ? '<span class="pill">monitor complet</span>' : "") +
+        '<div class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + '</div><div class="n">...</div><div class="s"></div></a>';
+    }).join("");
+    U.forEach(function (u) {
+      stare(u).then(function (s) {
+        var el = document.getElementById("u-" + u.slug); if (!el) return;
+        el.querySelector(".n").textContent = s.hcl != null ? s.hcl.toLocaleString("ro-RO") + " hotărâri" : "în colectare";
+        el.querySelector(".s").textContent = (ani(s) ? "ani: " + ani(s) : "") + (s.actualizat ? (ani(s) ? ", " : "") + "actualizat " + zi(s.actualizat.slice(0, 10)).replace(/<[^>]+>/g, "") : "");
+      });
+    });
+  }
+
+  var FILE = [["hcl", "Hotărâri"], ["pv", "Procese-verbale"], ["proiecte", "Proiecte"], ["stadiu", "Stadiul colectării"]];
+  function pagina(U, u, fila) {
+    var site = (u.site || "").replace(/^https?:\/\/(www\.)?/, "");
+    app.innerHTML = '<a class="back" href="#">&larr; Toate UAT-urile</a><h1>' + esc(u.nume) + '</h1><p class="lead">' + esc((u.tip || "").replace(/^./, function (c) { return c.toUpperCase(); })) +
+      ", județul " + esc(u.judet || "") + ". Sursa: " + (safeUrl(u.site) ? '<a href="' + esc(u.site) + '" target="_blank" rel="noopener">' + esc(site) + "</a>" : esc(site)) +
+      (u.monitor ? '. Tot monitorul: <a href="' + esc(u.monitor) + '" target="_blank" rel="noopener">' + esc(u.monitor.replace(/^https?:\/\//, "")) + "</a>" : "") + '.</p><div class="nav" id="nav"></div><section class="card" id="c"><p class="muted">Se încarcă...</p></section>';
+    Promise.all([get(baza(u) + "liste.json").catch(function () { return {}; }), stare(u), get(baza(u) + "sedinte.json").catch(function () { return {}; })]).then(function (d) {
+      var L = d[0], s = d[1], Sd = d[2];
+      var liste = {
+        hcl: (L.hcl || []).slice().sort(function (a, b) { return (b.an - a.an) || (b.nr - a.nr); }),
+        pv: (L.pv || []).slice().sort(function (a, b) { return String(b.data || "").localeCompare(String(a.data || "")); }),
+        proiecte: (L.proiecte || []).slice().sort(function (a, b) { return String(b.postat || b.data || "").localeCompare(String(a.postat || a.data || "")); })
+      };
+      document.getElementById("nav").innerHTML = FILE.map(function (f) {
+        return '<a class="' + (f[0] === fila ? "on" : "") + '" href="#' + encodeURIComponent(u.slug) + "/" + f[0] + '">' + f[1] + (liste[f[0]] ? " (" + liste[f[0]].length.toLocaleString("ro-RO") + ")" : "") + "</a>";
+      }).join("");
+      var c = document.getElementById("c");
+      if (fila === "stadiu") {
+        var A = s.hcl_pe_ani || {}, urm = (Sd.urmatoare || []);
+        c.innerHTML = "<h2>Stadiul colectării</h2><p>" + (s.hcl || 0).toLocaleString("ro-RO") + " hotărâri" +
+          (s.documente != null ? ", " + s.documente.toLocaleString("ro-RO") + " documente găsite, din care " + (s.cu_text || 0).toLocaleString("ro-RO") + " cu textul extras" : "") +
+          (s.actualizat ? ". Actualizat la " + zi(s.actualizat.slice(0, 10)) : "") + ".</p>" +
+          '<table><thead><tr><th>Anul</th><th>Hotărâri</th></tr></thead><tbody>' + Object.keys(A).sort().reverse().map(function (a) { return "<tr><td>" + esc(a) + "</td><td>" + A[a] + "</td></tr>"; }).join("") + "</tbody></table>" +
+          (urm.length ? "<h2 style=\"margin-top:18px\">Ședințe anunțate</h2>" + urm.map(function (x) { return "<p>" + zi(x.data) + " " + esc(x.ora || "") + " " + esc(x.tip || "") + "</p>"; }).join("") : "");
+        return;
+      }
+      var lista = liste[fila] || [];
+      var aniL = fila === "hcl" ? Object.keys(lista.reduce(function (o, x) { o[x.an] = 1; return o; }, {})).sort().reverse() : [];
+      c.innerHTML = '<div class="tools"><input id="q" type="search" placeholder="Caută în titluri (de exemplu: buget, taxe, parcare, termoficare)">' +
+        (aniL.length ? '<select id="an"><option value="">Toți anii</option>' + aniL.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + "</option>"; }).join("") + "</select>" : "") +
+        '<span class="muted" id="n"></span></div><div id="l"></div><div id="mai"></div>';
+      var cat = 200;
+      var link = function (x) { var p = safeUrl(x.pdf), g = safeUrl(x.pagina); return (p ? '<a href="' + esc(p) + '" target="_blank" rel="noopener">documentul</a>' : "") + (g && g !== p ? (p ? " · " : "") + '<a href="' + esc(g) + '" target="_blank" rel="noopener">pagina</a>' : ""); };
+      var rand = function (x) {
+        if (fila === "hcl") return '<div class="doc"><div class="h"><span class="id">HCL ' + esc(x.nr) + "/" + esc(x.an) + "</span>" + (x.data ? '<span class="muted">' + zi(x.data) + "</span>" : "") + link(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
+        return '<div class="doc"><div class="h"><span class="id">' + zi(x.data || x.postat || "") + "</span>" + (x.tip ? '<span class="muted">' + esc(x.tip) + "</span>" : "") + link(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
+      };
+      var arata = function () {
+        var q = norm(document.getElementById("q").value), an = (document.getElementById("an") || {}).value || "";
+        var R = lista.filter(function (x) { return (!an || String(x.an) === an) && (!q || norm((x.titlu || "") + " " + (x.nr || "")).indexOf(q) >= 0); });
+        document.getElementById("n").textContent = R.length.toLocaleString("ro-RO") + " rezultate";
+        document.getElementById("l").innerHTML = R.length ? R.slice(0, cat).map(rand).join("") : '<p class="empty">Nimic găsit.</p>';
+        document.getElementById("mai").innerHTML = R.length > cat ? '<button class="btn" id="b">Arată încă 200</button>' : "";
+        var b = document.getElementById("b"); if (b) b.onclick = function () { cat += 200; arata(); };
+      };
+      document.getElementById("q").addEventListener("input", function () { cat = 200; arata(); });
+      var sa = document.getElementById("an"); if (sa) sa.addEventListener("change", function () { cat = 200; arata(); });
+      arata();
+    });
+  }
+
+  function ruta() {
+    get("uat/index.json").then(function (R) {
+      var U = R.uat || [], p = location.hash.replace(/^#/, "").split("/"), slug = decodeURIComponent(p[0] || ""), fila = p[1] || "hcl";
+      var u = U.filter(function (x) { return x.slug === slug; })[0];
+      if (u) pagina(U, u, FILE.some(function (f) { return f[0] === fila; }) ? fila : "hcl"); else acasa(U);
+      window.scrollTo(0, 0);
+    }).catch(function () { app.innerHTML = '<p class="empty">Lista UAT-urilor nu e încă pe server. Apare după prima colectare.</p>'; });
+  }
+  window.addEventListener("hashchange", ruta);
+  ruta();
+})();
+</script>
+</body>
+</html>

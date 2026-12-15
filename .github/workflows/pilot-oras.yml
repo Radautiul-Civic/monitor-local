@@ -73,7 +73,7 @@ jobs:
       - name: Indicatori
         continue-on-error: true
         run: python -m monitor_colector indicatori
-      - name: Pe intern (intern/uat/<oraș>/; nimic pe site-ul public)
+      - name: Pe intern (intern/uat/<oraș>/ și monitor.accessinfo.ro, ambele cu parolă; nimic pe site-ul public)
         continue-on-error: true
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
