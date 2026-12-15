@@ -16,7 +16,7 @@ on:
         default: ""
       max:
         description: "documente de descărcat la rularea asta"
-        default: "300"
+        default: "1000"
       tot:
         description: "colectare de la zero (da/nu)"
         default: "nu"
@@ -63,13 +63,20 @@ jobs:
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)
       - name: Documente
         continue-on-error: true
-        run: python -m monitor_colector descarca --max ${{ inputs.max || '300' }}
+        run: python -m monitor_colector descarca --max ${{ inputs.max || '1000' }}
       - name: Recunoașterea textului (documente scanate)
         continue-on-error: true
-        run: python -m monitor_colector ocr --minute 60
+        run: python -m monitor_colector ocr --minute 75
       - name: Indicatori
         continue-on-error: true
         run: python -m monitor_colector indicatori
+      - name: Pe intern (intern/uat/<oraș>/; nimic pe site-ul public)
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.uat_intern "$ORAS"
       - name: Ce s-a strâns
         run: |
           python - <<'PY'

@@ -61,7 +61,7 @@
       return h;
     } };
   // panoul de control (doar intern): în bara lui, separată de meniul platformei
-  if (INTERN) [["sarcini", "De făcut"], ["publicare", "Publicare"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["cereri", "Cereri 544"], ["stare", "Starea datelor"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
+  if (INTERN) [["sarcini", "De făcut"], ["publicare", "Publicare"], ["uat", "Alte UAT-uri"], ["dosar", "Dosar pe temă"], ["spus", "Cine ce a spus"], ["rezumate", "Rezumate"], ["analize", "Analize"], ["semnale", "Semnale"], ["cereri", "Cereri 544"], ["stare", "Starea datelor"], ["mesaje", "Mesaje"], ["declaratii", "Declarații"], ["arhiva", "Arhiva"]]
     .forEach(function (x) { SECTIUNI.push({ id: x[0], nume: x[1], admin: true }); });
   SECTIUNI.push({ id: "despre", nume: "Despre", def: "despre", sub: [["despre", "Despre monitor"], ["glosar", "Glosar"]] });
 
@@ -3745,6 +3745,59 @@
         (C.length ? lista(C) : '<p class="empty">Nicio ciornă încă. Apar după ce aprobi un rezumat de ședință (la următoarea rulare a fluxului de transcriere).</p>') + "</section>";
     });
   }
+  // ---------- Alte UAT-uri (doar intern): ce s-a colectat pentru celelalte municipii (intern/uat/<slug>/) ----------
+  function uatIntern(el) {
+    if (!INTERN) return;
+    var parti = location.hash.split("/"), slug = decodeURIComponent((parti[1] || "").split("?")[0]), fila = parti[2] || "hcl";
+    el.innerHTML = head("Alte UAT-uri", "") + '<p class="updated">Se încarcă...</p>';
+    get("uat/index.json?v=" + Date.now()).catch(function () { return { uat: [] }; }).then(function (R) {
+      var U = (R.uat || []).filter(function (u) { return !u.principal; });
+      var butoane = '<div class="filters">' + U.map(function (u) { return '<a class="btn-s' + (u.slug === slug ? " on" : "") + '" href="#uat/' + encodeURIComponent(u.slug) + '">' + esc(u.nume) + "</a>"; }).join(" ") + "</div>";
+      var intro = "Ce s-a strâns de pe site-urile celorlalte primării din județ. Deocamdată doar aici, în panoul intern, până verificăm datele. Rădăuțiul e restul panoului.";
+      if (!U.length) { el.innerHTML = head("Alte UAT-uri", intro) + '<p class="empty">Lista UAT-urilor apare după prima colectare a pilotului.</p>'; return; }
+      var u = U.filter(function (x) { return x.slug === slug; })[0];
+      if (!u) {
+        Promise.all(U.map(function (x) { return get("uat/" + x.slug + "/stare.json?v=" + Date.now()).catch(function () { return {}; }); })).then(function (S) {
+          el.innerHTML = head("Alte UAT-uri", intro) + '<section class="card section"><table class="tbl"><thead><tr><th>UAT</th><th>Hotărâri</th><th>Ani</th><th>Documente</th><th>Cu text</th><th>Actualizat</th></tr></thead><tbody>' +
+            U.map(function (x, i) { var s = S[i] || {}, ani = Object.keys(s.hcl_pe_ani || {});
+              return '<tr><td><a href="#uat/' + encodeURIComponent(x.slug) + '"><b>' + esc(x.nume) + "</b></a><br><small class=\"muted\">" + esc(x.tip || "") + ", jud. " + esc(x.judet || "") + "</small></td><td>" + (s.hcl != null ? s.hcl : "-") +
+                "</td><td>" + (ani.length ? esc(ani[0] + "-" + ani[ani.length - 1]) : "-") + "</td><td>" + (s.documente != null ? s.documente : "-") + "</td><td>" + (s.documente ? Math.round(100 * s.cu_text / s.documente) + "%" : "-") +
+                "</td><td>" + (s.actualizat ? esc(zi(s.actualizat.slice(0, 10))) : "încă nu") + "</td></tr>"; }).join("") + "</tbody></table></section>";
+        });
+        return;
+      }
+      var baza = "uat/" + u.slug + "/";
+      Promise.all([get(baza + "stare.json?v=" + Date.now()).catch(function () { return {}; }), get(baza + "date/liste.json").catch(function () { return {}; }), get(baza + "date/sedinte.json").catch(function () { return {}; })]).then(function (d) {
+        var s = d[0], L = d[1], Sd = d[2];
+        var hcl = (L.hcl || []).slice().sort(function (a, b) { return (b.an - a.an) || (b.nr - a.nr); }), pv = (L.pv || []).slice(), pr = (L.proiecte || []).slice();
+        var FILE = { hcl: ["Hotărâri", hcl.length], pv: ["Procese-verbale", pv.length], proiecte: ["Proiecte", pr.length], stare: ["Stadiul colectării", null] };
+        el.innerHTML = head(u.nume, (u.tip ? u.tip[0].toUpperCase() + u.tip.slice(1) : "") + ", județul " + esc(u.judet || "") + ". Date de pe " + esc(u.site.replace(/^https?:\/\//, "")) + (s.actualizat ? ", actualizate la " + zi(s.actualizat.slice(0, 10)) : "") + ".") + butoane +
+          '<div class="filters">' + Object.keys(FILE).map(function (k) { return '<a class="btn-s' + (k === fila ? " on" : "") + '" href="#uat/' + encodeURIComponent(u.slug) + "/" + k + '">' + FILE[k][0] + (FILE[k][1] != null ? " (" + FILE[k][1] + ")" : "") + "</a>"; }).join(" ") +
+          '</div><section class="card section" id="uat-c"></section>';
+        var c = $("uat-c"), pdf = function (x) { var u2 = safeUrl(x.pdf || x.pagina); return u2 ? '<a class="lk" href="' + esc(u2) + '" target="_blank" rel="noopener">PDF</a>' : ""; };
+        if (fila === "stare") {
+          var A = s.hcl_pe_ani || {};
+          c.innerHTML = "<h2>Stadiul colectării</h2><p>" + (s.hcl || 0) + " hotărâri, " + (s.documente || 0) + " documente, din care " + (s.cu_text || 0) + " cu textul extras" + (s.descarcate != null ? " și " + s.descarcate + " descărcate" : "") + ".</p>" +
+            '<table class="tbl"><thead><tr><th>Anul</th><th>Hotărâri</th></tr></thead><tbody>' + Object.keys(A).sort().reverse().map(function (a) { return "<tr><td>" + esc(a) + "</td><td>" + A[a] + "</td></tr>"; }).join("") + "</tbody></table>" +
+            "<h3>Pe surse</h3><p>" + Object.keys(s.surse || {}).map(function (k) { return esc(k) + ": " + s.surse[k]; }).join(" · ") + "</p>" +
+            (Sd && (Sd.urmatoare || []).length ? "<h3>Ședințe anunțate</h3>" + Sd.urmatoare.map(function (x) { return "<p>" + esc(zi(x.data)) + " " + esc(x.ora || "") + " " + esc(x.tip || "") + "</p>"; }).join("") : "");
+          return;
+        }
+        var lista = fila === "pv" ? pv : fila === "proiecte" ? pr : hcl;
+        var rand = function (x) {
+          if (fila === "hcl") return '<div class="doc"><div class="h"><span class="id">HCL ' + x.nr + "/" + x.an + "</span> " + (x.data ? '<span class="muted">' + esc(zi(x.data)) + "</span> " : "") + pdf(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
+          return '<div class="doc"><div class="h"><span class="muted">' + esc(zi(x.data || x.postat || "")) + "</span> " + pdf(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
+        };
+        c.innerHTML = '<input id="uat-q" type="search" placeholder="Caută în titluri (de exemplu: termoficare, buget, parcare)" class="cr-q"> <span class="muted" id="uat-n"></span><div id="uat-l"></div>';
+        var arata = function () {
+          var q = norm($("uat-q").value || ""), R2 = q ? lista.filter(function (x) { return norm((x.titlu || "") + " " + (x.nr || "")).indexOf(q) >= 0; }) : lista;
+          $("uat-n").textContent = R2.length + " rezultate" + (R2.length > 300 ? ", primele 300" : "");
+          $("uat-l").innerHTML = R2.length ? R2.slice(0, 300).map(rand).join("") : '<p class="empty">Nimic.</p>';
+        };
+        $("uat-q").addEventListener("input", arata); arata();
+      });
+    });
+  }
   // ---------- Publicare pe rețele (doar intern): cartoanele și textele unei analize, trimise la Facebook și Instagram ----------
   // Panoul scrie cererea (intern/date/publicari.json); fluxul GitHub „Publicare pe rețele” o publică prin API-ul Meta
   // și scrie rezultatul în intern/date/publicari-stare.json.
@@ -5720,6 +5773,7 @@
     else if (id === "spus") spusIntern(el, r);
     else if (id === "sarcini") sarciniIntern(el);
     else if (id === "publicare") publicareIntern(el);
+    else if (id === "uat") uatIntern(el);
     else if (id === "semnale") semnaleIntern(el, r);
     else if (id === "stare") stareIntern(el);
     else if (id === "cereri") cereriIntern(el);

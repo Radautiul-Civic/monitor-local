@@ -1,0 +1,10 @@
+{
+  "_despre": "UAT-urile înrolate în monitor (monitor.accessinfo.ro). Ordinea e cea din selector. vizibil: intern = doar în panoul cu parolă; public = și pe site-ul public.",
+  "uat": [
+    {"slug": "radauti", "nume": "Rădăuți", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariaradauti.ro", "vizibil": "public", "principal": true},
+    {"slug": "suceava", "nume": "Suceava", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariasv.ro", "vizibil": "intern"},
+    {"slug": "falticeni", "nume": "Fălticeni", "tip": "municipiu", "judet": "Suceava", "site": "https://www.falticeni.ro", "vizibil": "intern"},
+    {"slug": "campulung", "nume": "Câmpulung Moldovenesc", "tip": "municipiu", "judet": "Suceava", "site": "https://campulungmoldovenesc.ro", "vizibil": "intern"},
+    {"slug": "vatradornei", "nume": "Vatra Dornei", "tip": "municipiu", "judet": "Suceava", "site": "https://primariavatradornei.ro", "vizibil": "intern"}
+  ]
+}

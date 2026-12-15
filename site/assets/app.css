@@ -974,3 +974,8 @@ details.vid{margin:10px 0}details.vid summary{cursor:pointer;font-weight:600}
 .pb-o{display:block;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;cursor:pointer}
 .pb-o small{display:block;color:var(--muted,#666);margin-top:4px}
 .pb-o:has(input:checked){border-color:var(--accent,#1e5aa8);background:rgba(30,90,168,.06)}
+/* alte UAT-uri (intern) */
+.btn-s.on{background:var(--accent,#1e5aa8);color:#fff;border-color:var(--accent,#1e5aa8)}
+.cr-q{width:100%;max-width:520px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;margin-bottom:10px}
+table.tbl{border-collapse:collapse;width:100%}
+table.tbl th,table.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e5e5e5);vertical-align:top}
