@@ -694,7 +694,7 @@
   function semnale(lag, cu, scanPct, d, hclScanPct) {
     var t = [];
     if (lag) t.push(tile("Zile până o hotărâre apare pe site", dec(lag.medie_zile), "", "în medie; cel mai mult: <strong>" + lag.max_zile + " zile</strong>", "#consiliu/hcl"));
-    if (cu) t.push(tile("Zile fără registru de urbanism publicat", nr(cu.zile_neacoperite), "", "ultimul acoperă până la " + zi(cu.ultima_perioada_pana_la), "#primarie/urbanism/cu"));
+    if (cu && cu.zile_neacoperite != null) t.push(tile("Zile fără registru de urbanism publicat", nr(cu.zile_neacoperite), "", "ultimul acoperă până la " + zi(cu.ultima_perioada_pana_la), "#primarie/urbanism/cu"));
     if (scanPct != null) t.push(tile("Documente doar ca scanare", scanPct + "%", "", "textul nu poate fi căutat sau citit de cititoarele de ecran"));
     else if (hclScanPct != null) t.push(tile("Hotărâri doar ca scanare", hclScanPct + "%", "", "textul nu poate fi căutat sau citit de cititoarele de ecran", "#consiliu/hcl"));
     return t.length ? '<section class="card section"><h2>Cum publică primăria</h2><div class="grid mic">' + t.join("") + "</div></section>" : "";

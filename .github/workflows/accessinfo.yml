@@ -6,7 +6,7 @@ name: Pagina monitor.accessinfo.ro
 on:
   push:
     branches: [main]
-    paths: ["site_accessinfo/**", "surse/uat/**", "monitor_colector/uat_intern.py"]
+    paths: ["site_accessinfo/**", "site/assets/**", "site/index.html", "surse/uat/**", "monitor_colector/uat_intern.py"]
   workflow_dispatch:
     inputs:
       copiaza:
