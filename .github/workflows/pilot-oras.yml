@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       oras:
-        description: "slug oraș: falticeni, vatradornei, campulung (gol = toate)"
+        description: "slug oraș: falticeni, vatradornei, campulung, suceava (gol = toate)"
         default: ""
       url:
         description: "adresa site-ului primăriei (doar pentru un oraș nou cu șablonul WordPress)"
@@ -31,12 +31,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.oras && format('[{{"oras":"{0}","url":"{1}"}}]', inputs.oras, inputs.url) || '[{"oras":"falticeni","url":"https://www.falticeni.ro"},{"oras":"vatradornei","url":"https://primariavatradornei.ro"},{"oras":"campulung","url":"https://campulungmoldovenesc.ro"}]') }}
+        include: ${{ fromJSON(inputs.oras && format('[{{"oras":"{0}","url":"{1}"}}]', inputs.oras, inputs.url) || '[{"oras":"falticeni","url":"https://www.falticeni.ro"},{"oras":"vatradornei","url":"https://primariavatradornei.ro"},{"oras":"campulung","url":"https://campulungmoldovenesc.ro"},{"oras":"suceava","url":"https://www.primariasv.ro"}]') }}
     concurrency:
       group: oras-${{ matrix.oras }}
       cancel-in-progress: false
     env:
-      MC_BASE_URL: ${{ matrix.url || (matrix.oras == 'falticeni' && 'https://www.falticeni.ro') || (matrix.oras == 'vatradornei' && 'https://primariavatradornei.ro') || 'https://campulungmoldovenesc.ro' }}
+      MC_BASE_URL: ${{ matrix.url || (matrix.oras == 'falticeni' && 'https://www.falticeni.ro') || (matrix.oras == 'vatradornei' && 'https://primariavatradornei.ro') || (matrix.oras == 'suceava' && 'https://www.primariasv.ro') || 'https://campulungmoldovenesc.ro' }}
       MC_DATA_DIR: data-${{ matrix.oras }}
       ORAS: ${{ matrix.oras }}
     steps:
@@ -56,10 +56,10 @@ jobs:
           restore-keys: oras-${{ env.ORAS }}-
       - run: mkdir -p "$MC_DATA_DIR"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (alte site-uri)
-        if: env.ORAS == 'vatradornei' || env.ORAS == 'campulung'
+        if: env.ORAS == 'vatradornei' || env.ORAS == 'campulung' || env.ORAS == 'suceava'
         run: python -m monitor_colector.alte_orase "$ORAS"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (același șablon WordPress ca Rădăuți)
-        if: env.ORAS != 'vatradornei' && env.ORAS != 'campulung'
+        if: env.ORAS != 'vatradornei' && env.ORAS != 'campulung' && env.ORAS != 'suceava'
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)
       - name: Documente
         continue-on-error: true

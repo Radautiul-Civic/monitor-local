@@ -5,7 +5,7 @@ se poate, data adoptării), procese-verbale, proiecte, convocări. Documentele i
 Rădăuți (o „postare” pe document, legată de pagina din care vine), ca descărcarea și extragerea textului să meargă
 la fel.
 
-  python -m monitor_colector.alte_orase vatradornei | campulung
+  python -m monitor_colector.alte_orase vatradornei | campulung | suceava
 """
 import argparse
 import json
@@ -165,7 +165,94 @@ def campulung(ses, baza="https://campulungmoldovenesc.ro", ani=None, pagini_max=
     return out
 
 
-ORASE = {"vatradornei": vatradornei, "campulung": campulung}
+# ---------------------------------------------------------------- Suceava (Lotus Domino: o bază de date pe an, vederi HTML)
+
+def _randuri_domino(html):
+    """Rândurile unei vederi Domino („domino-viewentry”): (text simplu, [(href, text link)])."""
+    import html as H
+    out = []
+    for bucata in re.split(r'<tr[^>]*class="domino-viewentry"[^>]*>', html or "")[1:]:
+        bucata = bucata.split("</tr>")[0]
+        lk = [(H.unescape(h), " ".join(H.unescape(re.sub(r"<[^>]+>", " ", t)).split()))
+              for h, t in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', bucata, flags=re.S)]
+        text = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<p[^>]*class=\"meta.*", "", bucata, flags=re.S))).split())
+        out.append((text, lk, bucata))
+    return out
+
+
+def suceava(ses, baza="https://www.primariasv.ro", ani=None, sedinte_ani=None):
+    """Hotărârile pe ani (vederea HotarariPortal, din 2006) și ședințele (vwPortalSedinte, din 2023), cu documentele fiecărei
+    ședințe: proiectele de hotărâre, convocarea, procesul-verbal (vwPortalSedinteDetalii)."""
+    from datetime import date
+    an_curent = date.today().year
+    ani = ani or list(range(an_curent, 2005, -1))
+    out = []
+    pag_hcl = baza + "/dm_suceava/site.nsf/pagini/hotarari+ale+consiliului+local-0000167A"
+    for an in ani:
+        v = f"{baza}/dm_suceava/{an}/hotarari.nsf/HotarariPortal?OpenView&Count=-1"
+        try:
+            R = _randuri_domino(ses.html(v))
+        except requests.RequestException as e:
+            log.info("%s: %s", v, e)
+            continue
+        for text, lk, _ in R:
+            docs = [(urljoin(v, h), t) for h, t in lk if "$file" in h.lower()]
+            if not docs:
+                continue
+            m = re.match(r"Nr\.?\s*([\d.]+)\s+din\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*(.*)", text)
+            if not m:
+                continue
+            nr, zi, zi_ro, titlu = int(m.group(1).replace(".", "")), data_din(m.group(2)), m.group(2), m.group(3).strip()
+            if nr > 5000 or "informarea secretarului" in norm(titlu):   # informările secretarului despre ședințe, nu hotărâri
+                for u, t in docs:
+                    out.append({"sursa": "pv", "url": u, "titlu": f"{titlu} (nr. {nr} din {zi_ro})", "pagina": pag_hcl, "data": zi})
+                continue
+            u0, _ = docs[0]
+            out.append({"sursa": "hcl", "url": u0, "titlu": f"Hotărârea nr. {nr} din {zi_ro}: {titlu}", "pagina": pag_hcl, "nr": nr, "an": int(zi[:4]) if zi else an, "data": zi})
+            for u, t in docs[1:]:
+                out.append({"sursa": "hcl_anexe", "url": u, "titlu": f"Anexă la HCL nr. {nr}/{zi_ro}: {re.sub(r'^Descarc[ăa]\s*-\s*', '', t)}", "pagina": pag_hcl, "data": zi})
+    pag_sed = baza + "/dm_suceava/site.nsf/pagini/sedinte+ale+consiliului+local-00001672"
+    for an in (sedinte_ani or [a for a in ani if a >= 2023]):
+        v = f"{baza}/dm_suceava/{an}/hotarari.nsf/vwPortalSedinte?OpenView&Count=-1"
+        try:
+            R = _randuri_domino(ses.html(v))
+        except requests.RequestException as e:
+            log.info("%s: %s", v, e)
+            continue
+        for text, _, bucata in R:
+            cat = re.search(r"RestrictToCategory=([0-9A-F]{32})", bucata)
+            zi = data_din(text)
+            if not cat or not zi:
+                continue
+            tip = "extraordinară" if "extraordinar" in norm(text) else "ordinară"
+            dv = f"{baza}/dm_suceava/{an}/hotarari.nsf/vwPortalSedinteDetalii?OpenView&RestrictToCategory={cat.group(1)}&Count=-1"
+            try:
+                h = ses.html(dv)
+            except requests.RequestException as e:
+                log.info("%s: %s", dv, e)
+                continue
+            categorie = ""
+            for rand in re.split(r"<tr[^>]*>", h)[1:]:
+                import html as H
+                t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", rand.split("</tr>")[0])).split())
+                c = re.match(r"(0\d\.\s*[^\d]{3,40}?)(?:\s|$)", t)
+                if c and not re.search(r"\$file", rand, re.I):
+                    categorie = norm(c.group(1))
+                    continue
+                for h_, lt in re.findall(r'<a[^>]+href="([^"]*\$FILE[^"]*)"[^>]*>(.*?)</a>', rand, flags=re.S | re.I):
+                    u = urljoin(dv, H.unescape(h_))
+                    descr = re.sub(r"\s*Descarc[ăa]\s*-.*$", "", t).strip()[:300] or " ".join(re.sub(r"<[^>]+>", " ", lt).split())
+                    titlu = f"{descr} - ședința {tip} din {zi[8:]}.{zi[5:7]}.{zi[:4]}"
+                    if "proiect" in categorie:
+                        out.append({"sursa": "proiecte", "url": u, "titlu": titlu, "pagina": pag_sed, "data": zi})
+                    elif "proces" in categorie or "proces-verbal" in norm(descr) or "proces verbal" in norm(descr):
+                        out.append({"sursa": "pv", "url": u, "titlu": titlu, "pagina": pag_sed, "data": zi})
+                    else:   # 01.Ședința: convocarea, ordinea de zi, materialele generale
+                        out.append({"sursa": "dispozitii", "url": u, "titlu": "Ședința: " + titlu, "pagina": pag_sed, "data": zi})
+    return out
+
+
+ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava}
 
 
 def colecteaza(store, oras):
