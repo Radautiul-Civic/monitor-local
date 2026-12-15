@@ -13,8 +13,11 @@ celorlalte UAT-uri nu se păstrează pe hosting (decizie 15.12.2026: spațiul r�
   python -m monitor_colector.uat_intern <slug>
   python -m monitor_colector.uat_intern --pagina [--copiaza]   # pagina accessinfo; --copiaza: intern/uat -> accessinfo/uat
 """
+import hashlib
+import html
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -78,10 +81,12 @@ def urca(slug, data_dir=None, db_path=None):
                and os.path.isfile(os.path.join(data_dir, f)) and os.path.getsize(os.path.join(data_dir, f)) <= MAX]
     st["fisiere"] = len(fisiere)
     reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
+    marimi = {f: os.path.getsize(os.path.join(data_dir, f)) for f in fisiere}   # ce secțiuni arată monitorul UAT-ului
     with Intern() as I:
         for d in dosare:
             for f in fisiere:
                 I.urca(os.path.join(data_dir, f), f"{d}/{slug}/date/{f}")
+            I.scrie(f"{d}/{slug}/date/fisiere.json", marimi)
             I.scrie(f"{d}/{slug}/stare.json", st)
             if os.path.exists(reg):   # lista UAT-urilor înrolate, pentru selector
                 I.urca(reg, f"{d}/index.json")
@@ -90,18 +95,60 @@ def urca(slug, data_dir=None, db_path=None):
     return st
 
 
+def pagina_uat(u, toate, v):
+    """index.html al monitorului unui UAT (accessinfo/<slug>/): aplicația de la Rădăuți, cu datele UAT-ului."""
+    with open(os.path.join(RADACINA, "site", "index.html"), encoding="utf-8") as f:
+        t = f.read()
+    nume, slug = u["nume"], u["slug"]
+    date = "../date.php?f=" if u.get("principal") else f"../uat/{slug}/date/"
+    t = re.sub(r'\s*<meta (name="description"|property="og:[^"]+"|name="twitter:card")[^>]*>', "", t)
+    t = re.sub(r'\s*<link rel="alternate"[^>]*>', "", t)
+    t = t.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
+                  '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">')
+    t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
+    t = t.replace('href="assets/app.css"', f'href="../assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="../assets/app.js?v={v}"')
+    t = t.replace('"assets/', '"../assets/')
+    t = re.sub(r"<body[^>]*>", f'<body data-base="../" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-date="{html.escape(date)}">', t)
+    t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
+    opt = "".join(f'<option value="{html.escape(x["slug"])}"{" selected" if x["slug"] == slug else ""}>{html.escape(x["nume"])}</option>' for x in toate)
+    t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege UAT-ul" onchange="location.href=\'../\'+this.value+\'/\'" '
+                  'style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c9d3df;margin-right:8px;max-width:200px">' + opt + "</select>\n  "
+                  '<nav class="main" id="nav"', 1)
+    if not u.get("principal"):
+        site = html.escape(u.get("site", ""))
+        t = re.sub(r"<footer>.*?</footer>", (
+            '<footer>\n    <p id="actualizat"></p>\n'
+            f'    <p>Monitorul municipiului {html.escape(nume)}: versiune internă, date strânse automat și încă în verificare. '
+            f'Sursa: <a href="{site}" rel="noopener">{site.replace("https://", "")}</a>; fiecare intrare duce la documentul publicat de primărie. '
+            '<a href="../">Toate UAT-urile</a> · un proiect al <a href="https://radautiulcivic.ro">Asociației Rădăuțiul Civic</a>.</p>\n  </footer>'), t, flags=re.S)
+    else:
+        t = t.replace("<footer>", '<footer>\n    <p><a href="../">Toate UAT-urile</a></p>', 1)
+    return t
+
+
 def pagina(copiaza=False):
     """Pagina monitor.accessinfo.ro (site_accessinfo/) și, la cerere, datele deja urcate în intern/uat/."""
     if not protejat():
         print("::error::monitor.accessinfo.ro nu cere parola; nu urc nimic (UAT-urile sunt deocamdată doar interne)")
         return 1
     from .intern_ftp import Intern
+    reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
+    with open(reg, encoding="utf-8") as f:
+        toate = json.load(f)["uat"]
+    assets = os.path.join(RADACINA, "site", "assets")
+    with open(os.path.join(assets, "app.js"), "rb") as f1, open(os.path.join(assets, "app.css"), "rb") as f2:
+        v = hashlib.sha1(f1.read() + f2.read()).hexdigest()[:10]
     with Intern() as I:
         for n in PAGINA:
             I.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
-        reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
         I.urca(reg, "accessinfo/uat/index.json")
-        print("pagina urcată:", ", ".join(PAGINA))
+        for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
+            rel = os.path.relpath(dirpath, assets)
+            for n in names:
+                I.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
+        for u in toate:
+            I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, toate, v))
+        print("pagina urcată:", ", ".join(PAGINA), "+ aplicația pentru", ", ".join(u["slug"] for u in toate))
         if copiaza:
             for slug in I.lista("intern/uat"):
                 if "." in slug:
@@ -109,13 +156,16 @@ def pagina(copiaza=False):
                 st = I.citeste(f"intern/uat/{slug}/stare.json")
                 if st is None:
                     continue
+                marimi = {}
                 for f in I.lista(f"intern/uat/{slug}/date"):
-                    if f.endswith(".json"):
+                    if f.endswith(".json") and f != "fisiere.json":
                         b = I.citeste(f"intern/uat/{slug}/date/{f}")
                         if b is not None:
                             I.scrie(f"accessinfo/uat/{slug}/date/{f}", b)
+                            marimi[f] = len(b)
+                I.scrie(f"accessinfo/uat/{slug}/date/fisiere.json", marimi)
                 I.scrie(f"accessinfo/uat/{slug}/stare.json", st)
-                print("copiat:", slug)
+                print("copiat:", slug, json.dumps(marimi))
     return 0
 
 

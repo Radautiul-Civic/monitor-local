@@ -382,6 +382,18 @@ elif fel == "buget-proba":   # interogările modulului de buget, pe adresa nouă
             print("==", nume, "OK:", json.dumps(f(), ensure_ascii=False, default=str)[:900])
         except Exception as e:  # noqa: BLE001
             print("==", nume, "EROARE:", repr(e)[:600])
+elif fel == "entitati-cauta":   # CUI-urile unor UAT-uri în transparenta.eu (pentru surse/uat/uat.json); termenii despărțiți prin „|”
+    from monitor_colector import buget as B
+    cl = B.Client()
+    for t in [x.strip() for x in arg.split("|") if x.strip()]:
+        try:
+            hits = ((cl.q(B.Q_CAUTA.replace("isUat: false", "isUat: true"), {"q": t}).get("searchEntities") or {}).get("hits") or [])
+            hits += ((cl.q(B.Q_CAUTA, {"q": t}).get("searchEntities") or {}).get("hits") or [])
+            print("==", t, len(hits), "rezultate")
+            for h in hits[:12]:
+                print("   ", h.get("title"), "|", h.get("cuis"))
+        except Exception as e:  # noqa: BLE001
+            print("==", t, "EROARE:", repr(e)[:300])
 elif fel == "gql-tipuri":   # câmpurile unor tipuri din schema nouă transparenta.eu (introspecție)
     import requests
     U = "https://api.transparenta.eu/api/v1/graphql"

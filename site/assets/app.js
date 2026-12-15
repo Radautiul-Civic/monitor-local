@@ -6,6 +6,10 @@
   // Versiunea publică are tot ce are cea internă, mai puțin litigiile (și rapoartele de verificare).
   // Pagina internă își ia datele din intern/date/; indexul de căutare în text e unul singur, în zona publică.
   var DATA = INTERN ? "date/" : BASE + "date/", FTDATA = BASE + "date/";
+  // monitor.accessinfo.ro: aceeași aplicație pentru fiecare UAT înrolat (<body data-uat="suceava" data-oras="Suceava"
+  // data-date="../uat/suceava/date/">). ALT = alt UAT decât Rădăuți: doar secțiunile pentru care avem date.
+  var UAT = B.uat || "", ORAS = B.oras || "Rădăuți", ALT = !!UAT && UAT !== "radauti", ARE = {};
+  if (B.date) { DATA = B.date; FTDATA = B.date; }
   var IND = null, L = null, WORD = {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -65,6 +69,27 @@
     .forEach(function (x) { SECTIUNI.push({ id: x[0], nume: x[1], admin: true }); });
   SECTIUNI.push({ id: "despre", nume: "Despre", def: "despre", sub: [["despre", "Despre monitor"], ["glosar", "Glosar"]] });
 
+  // alt UAT: păstrăm doar secțiunile și paginile pentru care există fișierele de date (date/fisiere.json, scris la urcare)
+  var ALT_SUB = { consiliu: { sedinte: "sedinte.json", proiecte: 1, hcl: 1 },
+    primarie: { urbanism: "urbanism.json", dispozitii: "teme.json", angajari: "concursuri.json" },
+    bani: { investitii: "teme.json", buget: "buget.json", achizitii: "sicap-explorer.json", patrimoniu: "teme.json", finantari: "teme.json" },
+    cauta: { cauta: 1 } };
+  function filtreazaAlt() {
+    var mare = function (f) { return f === 1 || (ARE[f] || 0) > 300; };
+    SECTIUNI = SECTIUNI.filter(function (s) {
+      if (s.id === "acasa") return true;
+      var cfg = ALT_SUB[s.id]; if (!cfg || !s.sub) return false;
+      s.sub = s.sub.filter(function (x) { return cfg[x[0]] && mare(cfg[x[0]]); });
+      if (!s.sub.some(function (x) { return x[0] === s.def; }) && s.sub.length) s.def = s.sub[0][0];
+      return s.sub.length > 0;
+    });
+    TAB3["primarie/urbanism"] = [URB_TABS.filter(function (x) { return x[0] !== "harta"; }), "ac"];   // harta cere geocodarea adreselor
+    if (!(mare("contracte.json") || (IND && IND.contracte_site && IND.contracte_site.total))) delete TAB3["bani/achizitii"];
+  }
+  function areSec(h) {
+    var p = h.split("/"), s = SECTIUNI.filter(function (x) { return x.id === p[0]; })[0];
+    return !!s && (!p[1] || !s.sub || s.sub.some(function (x) { return x[0] === p[1]; }));
+  }
   function route() {
     var full = (location.hash || "#acasa").slice(1), qi = full.indexOf("?");
     var h = (qi >= 0 ? full.slice(0, qi) : full).split("/"), q = {};
@@ -134,8 +159,8 @@
     var rr = r || route(), sid = (rr.s || {}).id, icn = SEC_IC[sid];
     var ilu = !share && (!rr.rest.length || rr.sub === "urbanism") ? (ILU[sid + "/" + rr.sub] || ILU[sid]) : null;
     if (sid === "consiliu" && rr.sub === "hcl") ilu = null;   // la hotărâri rămâne fotografia reală a consiliului
-    var foto = sid === "consiliu" && rr.sub === "hcl" && r && !r.rest.length && !share ? '<figure class="ph-foto"><picture><source type="image/webp" srcset="' + BASE + 'assets/img/consiliu.webp">' +
-      '<img src="' + BASE + 'assets/img/consiliu.jpg" alt="Ședință a Consiliului Local al Municipiului Rădăuți" width="1024" height="541" loading="lazy"></picture></figure>' : "";
+    var foto = !ALT && sid === "consiliu" && rr.sub === "hcl" && r && !r.rest.length && !share ? '<figure class="ph-foto"><picture><source type="image/webp" srcset="' + BASE + 'assets/img/consiliu.webp">' +
+      '<img src="' + BASE + 'assets/img/consiliu.jpg" alt="Ședință a Consiliului Local al Municipiului ' + esc(ORAS) + '" width="1024" height="541" loading="lazy"></picture></figure>' : "";
     var h = foto + '<div class="page-head' + (foto ? " cu-foto" : "") + (ilu ? " cu-ilu" : "") + '">' + (ilu ? '<div class="ph-top"><div class="ph-main">' : "") +
       '<div class="ph-t">' + (rr.s && rr.s.logo ? '<img class="ph-logo" src="' + BASE + "assets/img/sigle/" + rr.s.logo + '.png" alt="" width="56" height="56">' : icn ? '<span class="ph-ic">' + ic(icn) + "</span>" : "") + "<h1>" + esc(title) + "</h1>" + (share ? shareBtn(share[0], share[1]) : "") + "</div>" + scurtText(text) +
       (ilu ? '</div><figure class="ph-ilu"><img src="' + BASE + "assets/img/sec/" + ilu + '.webp" alt="" width="720" height="480" decoding="async"></figure></div>' : "");
@@ -578,6 +603,7 @@
     if (opt.q) porneste();
   }
   function ftSectiune(titlu, feluri, ph) {
+    if (ALT) return "";   // alte UAT-uri: fără indexul de text (deocamdată)
     return '<section class="card section"><h2>' + esc(titlu) + '</h2><div class="ft-box" data-f="' + esc(feluri.join(",")) + '" data-p="' + esc(ph || "") + '"></div></section>';
   }
   function ftLeaga(el) {
@@ -594,7 +620,8 @@
       '<img src="' + I + 'banner-1200.jpg" srcset="' + I + 'banner-1200.jpg 1200w, ' + I + 'banner-1975.jpg 1975w" sizes="(max-width:1080px) 100vw, 1048px" width="1975" height="472" ' +
       'alt="Monitor local, un proiect Rădăuțiul Civic: informații publice, pentru o comunitate mai transparentă și mai implicată." fetchpriority="high">' +
       "</picture></figure>";
-    var h = hero + head(INTERN ? "Ce publică Primăria Municipiului Rădăuți" : "Ce se întâmplă în Rădăuți",
+    if (ALT) hero = "";
+    var h = hero + head(INTERN ? "Ce publică Primăria Municipiului " + ORAS : "Ce se întâmplă în " + ORAS,
       INTERN ? "Monitorul verifică zilnic actele publicate de primărie și consiliul local, din surse publice." : "Din documentele publice ale primăriei, verificate zilnic. Fiecare cifră duce la documentul-sursă.");
     var pe = IND.hcl_pe_ani || {}, ani = Object.keys(pe).sort();
     var total = ani.reduce(function (a, y) { return a + pe[y].gasite; }, 0);
@@ -605,6 +632,7 @@
     var scanPct = d.descarcate ? Math.round(100 * d.scanate / d.descarcate) : null;
     var hScan = ani.reduce(function (a, y) { return a + (pe[y].scanate || 0); }, 0);
     h += '<div id="nou-card"></div>';
+    if (ALT) return h + '<div id="an-card"></div><div id="nou-flux"></div>' + ghid() + semnale(ultim && lag[ultim], reg.cu, scanPct, d, total ? Math.round(100 * hScan / total) : null);
     if (!INTERN) return h + '<div id="an-card"></div><div id="nou-flux"></div>' + ghid() + '<section class="card section"><div class="h-row"><h2>Servicii publice</h2><a href="#servicii">cine face fiecare serviciu și cât costă</a></div>' + svcNav("", true) + "</section>" + semnale(ultim && lag[ultim], reg.cu, scanPct, d, total ? Math.round(100 * hScan / total) : null);
     h += '<div class="grid">' +
       tile("Hotărâri de consiliu în monitor", nr(total), "", ani.length ? "din " + ani[0] + " până în " + ani[ani.length - 1] : "", "#consiliu/hcl") +
@@ -612,8 +640,8 @@
       (an ? tile("Ședințe ale consiliului în " + an, nS, "", "<strong>" + nEx + " extraordinare</strong> sau de îndată, " + (s.ordinara || 0) + " ordinare", "#consiliu/sedinte") : "") +
       (reg.cu ? tile("Zile fără registru de urbanism publicat", nr(reg.cu.zile_neacoperite), zile(reg.cu.zile_neacoperite), "ultimul registru acoperă până la " + zi(reg.cu.ultima_perioada_pana_la), "#primarie/urbanism/cu") : "") +
       (c.zile_de_la_ultima != null ? tile("Zile de la ultimul contract publicat", nr(c.zile_de_la_ultima), zile(c.zile_de_la_ultima), "ultimul: " + zi(c.ultima_postare), "#bani/achizitii/contracte") : "") +
-      (IND.litigii && IND.litigii.total ? tile("Dosare în instanță", nr(IND.litigii.total), "", "în care e parte o autoritate din Rădăuți, din " + IND.litigii.primul_an + "; <strong>" + nr(IND.litigii.in_curs) + " în curs</strong>", "#litigii/statistici") : "") +
-      (IND.sicap && IND.sicap.achizitii_directe ? tile("Achiziții publice în SICAP", nr(IND.sicap.achizitii_directe), "", "achiziții directe din 2018, la " + IND.sicap.institutii + " instituții din Rădăuți; vezi furnizorii și sumele", "#bani/achizitii") : "") +
+      (IND.litigii && IND.litigii.total ? tile("Dosare în instanță", nr(IND.litigii.total), "", "în care e parte o autoritate din " + ORAS + ", din " + IND.litigii.primul_an + "; <strong>" + nr(IND.litigii.in_curs) + " în curs</strong>", "#litigii/statistici") : "") +
+      (IND.sicap && IND.sicap.achizitii_directe ? tile("Achiziții publice în SICAP", nr(IND.sicap.achizitii_directe), "", "achiziții directe din 2018, la " + IND.sicap.institutii + " instituții din " + ORAS + "; vezi furnizorii și sumele", "#bani/achizitii") : "") +
       (scanPct != null ? tile("Documente publicate doar ca scanare", scanPct + "%", "", nr(d.scanate) + " din " + nr(d.descarcate) + ": textul nu poate fi căutat și nu e accesibil cititoarelor de ecran") : "") +
       (IND.concursuri && IND.concursuri.total ? tile("Concursuri și examene de angajare", nr(IND.concursuri.total), "", "anunțate de primărie și instituțiile subordonate din " + IND.concursuri.primul_an + "; <strong>" + nr(IND.concursuri.angajare) + " pentru posturi noi</strong>, restul promovări", "#primarie/angajari/statistici") : "") +
       (scanPct == null && total ? tile("Hotărâri publicate doar ca scanare", Math.round(100 * hScan / total) + "%", "", nr(hScan) + " din " + nr(total) + ": textul nu poate fi căutat și nu e accesibil cititoarelor de ecran", "#consiliu/hcl") : "") +
@@ -649,7 +677,7 @@
   function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || "") + "</svg>"; }
 
   function ghid() {   // pagina de start publică: ce găsește un cetățean, cu linkuri
-    var G = [["#consiliu/hcl", "hcl", "Hotărâri", "Toate, din 2013, cu votul"],
+    var G = [["#consiliu/hcl", "hcl", "Hotărâri", ALT ? "Toate, cu documentul" : "Toate, din 2013, cu votul"],
       ["#consiliu/consilieri", "oameni", "Consilieri", "Prezență și voturi"],
       ["#bani/buget", "bani", "Bugetul", "Venituri, cheltuieli, datorii"],
       ["#primarie/urbanism", "harta", "Ce se construiește", "Autorizații, pe hartă"],
@@ -657,6 +685,7 @@
       ["#primarie/angajari/statistici", "munca", "Angajări", "Concursuri și rezultate"],
       ["#strada", "casa", "Strada mea", "Tot ce privește strada ta"],
       ["#cauta", "cauta", "Caută", "Stradă, firmă, număr, cuvânt"]];
+    if (ALT) G = G.filter(function (g) { return areSec(g[0].slice(1)); });
     return '<section class="card section"><h2>Ce găsești aici</h2><div class="ghid">' + G.map(function (g) {
       return '<a class="ghid-i" href="' + g[0] + '">' + ic(g[1]) + "<b>" + esc(g[2]) + "</b><span>" + esc(g[3]) + "</span></a>";
     }).join("") + "</div></section>";
@@ -684,7 +713,7 @@
       if (A.proiecte_consultare) C.push(["#consiliu/urmatoare", "vorba", nr(A.proiecte_consultare), "proiecte de hotărâre puse în consultare publică"]);
       if (!C.length) return;
       var M = A.cel_mai_mare;
-      el.innerHTML = '<section class="card section an"><h2>Rădăuți în ' + esc(A.an) + '</h2><div class="an-g">' + C.map(function (c) {
+      el.innerHTML = '<section class="card section an"><h2>' + esc(ORAS) + " în " + esc(A.an) + '</h2><div class="an-g">' + C.map(function (c) {
         return '<a class="an-i" href="' + c[0] + '">' + ic(c[1]) + "<b>" + c[2] + "</b><span>" + esc(c[3]) + "</span></a>";
       }).join("") + "</div>" +
         (M && safeUrl(M.url) ? '<p class="an-fapt"><span class="lbl">Cel mai mare contract al anului</span> <a href="' + esc(M.url) + '" rel="noopener">' + esc(M.obiect.slice(0, 140)) + "</a>: <b>" + lei(M.lei) + "</b>, " +
@@ -814,7 +843,7 @@
     var total = ani.reduce(function (s, y) { return s + pe[y].gasite; }, 0);
     var scan = ani.reduce(function (s, y) { return s + pe[y].scanate; }, 0);
     var ultim = Object.keys(lag).filter(function (y) { return lag[y].fiabil !== false; }).sort().pop();
-    var h = head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului Rădăuți.", r) +
+    var h = head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului " + ORAS + ".", r) +
       '<div class="grid">' + tile("Hotărâri în monitor", nr(total), "", "din " + cats[0] + " până în " + cats[cats.length - 1]) +
       (ultim ? tile("Durata medie de publicare (" + ultim + ")", dec(lag[ultim].medie_zile), zile(lag[ultim].medie_zile), "de la adoptare la postarea pe site, pentru " + lag[ultim].hcl + " hotărâri") : "") +
       tile("Hotărâri publicate doar ca scanare", nr(scan), "", "din " + nr(total) + " (" + Math.round(100 * scan / Math.max(total, 1)) + "%)") + "</div>" +
@@ -875,7 +904,7 @@
   function icsSedinta(x) {
     var d = x.data.replace(/-/g, ""), o = (x.ora || "10:00").replace(":", "").slice(0, 4), t = (CAL_TIP[x.tip] || ["Ședință"])[0];
     var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Asociatia Radautiul Civic//Monitor local//RO", "BEGIN:VEVENT", "UID:sedinta-" + d + "@monitor.radautiulcivic.ro", "DTSTAMP:" + d + "T000000",
-      "DTSTART;TZID=Europe/Bucharest:" + d + "T" + o + "00", "DURATION:PT2H", "SUMMARY:Ședința " + t.toLowerCase() + " a Consiliului Local Rădăuți", "LOCATION:Sala de ședințe a Consiliului Local\\, Primăria Rădăuți",
+      "DTSTART;TZID=Europe/Bucharest:" + d + "T" + o + "00", "DURATION:PT2H", "SUMMARY:Ședința " + t.toLowerCase() + " a Consiliului Local " + ORAS, "LOCATION:Sala de ședințe a Consiliului Local\\, Primăria " + ORAS,
       "DESCRIPTION:" + ((x.conv && x.conv.ordinea_de_zi || []).length ? x.conv.ordinea_de_zi.length + " puncte pe ordinea de zi. " : "") + "Ședințele sunt publice.", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
   }
@@ -959,7 +988,7 @@
     var nS = Object.keys(s).reduce(function (a, k) { return a + s[k]; }, 0);
     var tipuri = [["ordinara", "Ordinare", "var(--s1)"], ["extraordinara", "Extraordinare", "var(--s2)"], ["extraordinara_de_indata", "De îndată", "var(--s3)"]];
     if (ani.some(function (y) { return sed[y].necunoscut; })) tipuri.push(["necunoscut", "Tip nemenționat în titlu", "var(--plan)"]);
-    var h = (faraAntet ? '<h2 class="sp-h" id="sp-ist">Ședințele de până acum</h2>' : head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului Rădăuți.", r)) + '<div class="grid">' +
+    var h = (faraAntet ? '<h2 class="sp-h" id="sp-ist">Ședințele de până acum</h2>' : head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului " + ORAS + ".", r)) + '<div class="grid">' +
       (an ? tile("Ședințe în " + an, nS, "", tipuri.map(function (t) { return (s[t[0]] || 0) + " " + t[1].toLowerCase(); }).join(", ")) : "") +
       (an && nS ? tile("Ședințe convocate în regim de urgență (" + an + ")", Math.round(100 * ((s.extraordinara || 0) + (s.extraordinara_de_indata || 0)) / nS) + "%", "", "extraordinare și de îndată, din totalul ședințelor") : "") +
       (pv ? tile("Durata medie de publicare a procesului-verbal", dec(pv.medie_zile), zile(pv.medie_zile), "de la ședință la postare; maxim <strong>" + pv.max_zile + " zile</strong>, din " + pv.pv + " procese-verbale") : "") + "</div>" +
@@ -1101,7 +1130,7 @@
     var reg = (IND.registre_urbanism || {})[kind] || {}, U = ((IND.urbanism || {})[kind]) || null, acte = URB[kind] || [];
     var cu = kind === "cu", nume = cu ? "Certificate de urbanism" : "Autorizații de construire și desființare";
     var z = reg.zile_neacoperite, ani = U ? Object.keys(U.pe_ani).sort() : [], an = ani[ani.length - 1];
-    var h = head("Urbanism", "Ce se construiește în Rădăuți: certificatele de urbanism și autorizațiile de construire emise de primărie, extrase din registrele publicate.", r) + '<div class="grid">';
+    var h = head("Urbanism", "Ce se construiește în " + ORAS + ": certificatele de urbanism și autorizațiile de construire emise de primărie, extrase din registrele publicate.", r) + '<div class="grid">';
     if (U && an) {
       h += tile(nume + " în " + an, nr(U.pe_ani[an]), "", "până la " + zi(reg.ultima_perioada_pana_la));
       if (!cu && U.valoare_pe_ani && U.valoare_pe_ani[an]) h += tile("Valoarea lucrărilor autorizate în " + an, lei(U.valoare_pe_ani[an]), "", "suma valorilor declarate în autorizații");
@@ -1277,7 +1306,7 @@
   }
 
   function sicap(el, r) {
-    var cap = head("Achiziții publice", "Ce cumpără primăria și instituțiile din Rădăuți, din Sistemul Electronic de Achiziții Publice (SICAP, e-licitatie.ro), din 2018.", r);
+    var cap = head("Achiziții publice", "Ce cumpără primăria și instituțiile din " + ORAS + ", din Sistemul Electronic de Achiziții Publice (SICAP, e-licitatie.ro), din 2018.", r);
     if (!SX) {
       el.innerHTML = cap + '<p class="updated">Se încarcă datele SICAP...</p>';
       get(DATA + "sicap-explorer.json").then(function (d) { SX = sxPrep(d); render(); })
@@ -1607,7 +1636,7 @@
   function sxFurnizor(el, r, cui) {
     var f = SX.fcui[cui];
     var inapoi = '<p class="back"><a href="#bani/achizitii">← Toate achizițiile</a></p>';
-    if (f == null) { el.innerHTML = head("Achiziții publice", "", r) + inapoi + '<section class="card section"><p class="empty">Furnizorul cu CUI ' + esc(cui) + " nu apare în achizițiile instituțiilor din Rădăuți.</p></section>"; return; }
+    if (f == null) { el.innerHTML = head("Achiziții publice", "", r) + inapoi + '<section class="card section"><p class="empty">Furnizorul cu CUI ' + esc(cui) + " nu apare în achizițiile instituțiilor din " + esc(ORAS) + ".</p></section>"; return; }
     var Fn = SX.furn[f];
     function deseneaza() {
       var all = SX.A.filter(function (x) { return x.f === f; }), rows = all.filter(function (x) { return x.niv < 2 && x.ok && x.t !== "ac"; });
@@ -1619,7 +1648,7 @@
       // locul în clasamentul furnizorilor (achiziții directe, toți anii)
       var tf = {}; SX.A.forEach(function (x) { if (x.ok && x.niv < 2 && x.f >= 0 && x.t !== "ac") tf[x.f] = (tf[x.f] || 0) + val(x); });
       var loc = 1 + Object.keys(tf).filter(function (k) { return tf[k] > (tf[f] || 0); }).length;
-      var h = head(Fn[1] || ("CUI " + Fn[0]), "CUI " + esc(Fn[0]) + ". Tot ce a vândut instituțiilor din Rădăuți prin SICAP, din 2018: achiziții directe" + (SX.castigatori ? " și contracte câștigate la licitație" : "") + ".", r) + inapoi +
+      var h = head(Fn[1] || ("CUI " + Fn[0]), "CUI " + esc(Fn[0]) + ". Tot ce a vândut instituțiilor din " + ORAS + " prin SICAP, din 2018: achiziții directe" + (SX.castigatori ? " și contracte câștigate la licitație" : "") + ".", r) + inapoi +
         '<div class="filters">' + segMon() + "</div>" +
         '<div class="grid">' + tile("Total primit", bani(tot), "", nr(nDa) + " achiziții directe" + (nCan ? " și " + nr(nCan) + " contracte prin licitație" : "") + ", " + (ak.length ? (ak.length > 1 ? ak[0] + "-" + ak[ak.length - 1] : "în " + ak[0]) : "")) +
         tile("Instituții care au cumpărat", nr(ik.length), "", ik.length ? "cele mai multe de la " + esc(SX.inst[ik[0]][1]) : "") +
@@ -1968,7 +1997,7 @@
     if (alte.length) {
       var a1 = String(+an - 1);
       alte.sort(function (p, q) { return ((q.ani[an] || {}).cheltuieli || 0) - ((p.ani[an] || {}).cheltuieli || 0); });
-      h += '<section class="card section"><h2>Instituțiile din Rădăuți</h2><p class="note">Cheltuielile fiecărei instituții care raportează separat. Instituțiile finanțate prin primărie sunt deja cuprinse în cifrele municipiului de mai sus.</p>' +
+      h += '<section class="card section"><h2>Instituțiile din ' + esc(ORAS) + '</h2><p class="note">Cheltuielile fiecărei instituții care raportează separat. Instituțiile finanțate prin primărie sunt deja cuprinse în cifrele municipiului de mai sus.</p>' +
         '<div class="tw"><table><thead><tr><th>Instituția</th><th class="n">Cheltuieli ' + a1 + '</th><th class="n">Cheltuieli ' + an + '</th><th class="n">Venituri ' + an + "</th></tr></thead><tbody>" +
         alte.map(function (e) { return '<tr><td><a href="https://transparenta.eu/entities/' + esc(e.cui) + '" rel="noopener">' + esc(e.nume) + '</a></td><td class="n">' + lei((e.ani[a1] || {}).cheltuieli) + '</td><td class="n">' + lei((e.ani[an] || {}).cheltuieli) + '</td><td class="n">' + lei((e.ani[an] || {}).venituri) + "</td></tr>"; }).join("") +
         "</tbody></table></div></section>";
@@ -2515,7 +2544,7 @@
     return LEAF;
   }
   function harta(el, r) {
-    var cap = head("Urbanism", "Unde se construiește în Rădăuți: certificatele de urbanism și autorizațiile de construire, pe hartă, după adresa din registre.", r);
+    var cap = head("Urbanism", "Unde se construiește în " + ORAS + ": certificatele de urbanism și autorizațiile de construire, pe hartă, după adresa din registre.", r);
     if (!URB) {
       el.innerHTML = cap + '<p class="updated">Se încarcă registrele...</p>';
       get(DATA + "urbanism.json").then(function (d) { URB = d; render(); }).catch(function () { URB = { cu: [], ac: [] }; render(); });
@@ -3293,7 +3322,7 @@
     var toate = (L.pv || []).map(function (p) { return p.data; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var i = toate.indexOf(data), prev = toate[i - 1], next = toate[i + 1];
     var tip = (P[0] || {}).tip;
-    var h = head("Ședința " + (TIP[tip] || "") + " din " + zi(data), "Consiliul Local al Municipiului Rădăuți.", r, ["sedinta-" + data, "Ședința Consiliului Local Rădăuți din " + zi(data)]) +
+    var h = head("Ședința " + (TIP[tip] || "") + " din " + zi(data), "Consiliul Local al Municipiului " + ORAS + ".", r, ["sedinta-" + data, "Ședința Consiliului Local " + ORAS + " din " + zi(data)]) +
       '<p class="back"><a href="#consiliu/sedinte">← Toate ședințele</a>' + (prev ? ' · <a href="#consiliu/sedinte/' + prev + '">ședința anterioară</a>' : "") + (next ? ' · <a href="#consiliu/sedinte/' + next + '">ședința următoare</a>' : "") + "</p>" +
       '<div class="grid">' + tile("Hotărâri adoptate", nr(H.length), "", H.length ? "HCL " + H[0].nr + (H.length > 1 ? " - " + H[H.length - 1].nr : "") + "/" + data.slice(0, 4) : "nicio hotărâre cu această dată în listele publicate") +
       tile("Procesul-verbal", P.length ? "publicat" : "lipsește", "", P[0] && P[0].postat ? "postat " + zi(P[0].postat) + " (după " + zileIntre(data, P[0].postat) + " zile)" : "") + "</div>" +
@@ -4549,12 +4578,12 @@
   function obiectPunct(t) { return scurt(String(t || "").replace(/^\s*(proiect(ul)?\s+de\s+hot[aă]r[aâ]re\s*)?(\(?\s*nr\.?[^,;]*?\)?\s*)?(privind|pentru)\s+/i, "").replace(/\s*[-–]\s*ini[tţț]iat.*$/i, ""), 150); }
   function postInainte(c) {
     var od = c.ordinea_de_zi || [], I = importante(od, 5);
-    return ziSapt(c.data).replace(/, $/, "").replace(/^./, function (x) { return x.toUpperCase(); }) + ", " + zi(c.data) + (c.ora ? ", ora " + c.ora : "") + ": ședința " + (TIP_SED[c.tip] || "") + " a Consiliului Local Rădăuți." +
+    return ziSapt(c.data).replace(/, $/, "").replace(/^./, function (x) { return x.toUpperCase(); }) + ", " + zi(c.data) + (c.ora ? ", ora " + c.ora : "") + ": ședința " + (TIP_SED[c.tip] || "") + " a Consiliului Local " + ORAS + "." +
       (od.length ? " Pe ordinea de zi sunt " + od.length + (od.length === 1 ? " punct" : od.length < 20 ? " puncte" : " de puncte") + "." + (I.length ? " Printre cele mai importante:\n" + I.map(function (p) { return "• " + obiectPunct(p.text); }).join("\n") : "") : "") +
       "\n\nȘedințele sunt publice: poți veni să asculți. Toată ordinea de zi și proiectele, pe Monitor local: " + SITE + "s/sedinta-" + c.data + ".html";
   }
   function postDupa(data, s, H, V) {
-    var t = "Ședința Consiliului Local Rădăuți din " + zi(data) + ": " + (H.length ? H.length + (H.length === 1 ? " hotărâre adoptată" : H.length < 20 ? " hotărâri adoptate" : " de hotărâri adoptate") : "hotărârile nu sunt încă publicate") + ".";
+    var t = "Ședința Consiliului Local " + ORAS + " din " + zi(data) + ": " + (H.length ? H.length + (H.length === 1 ? " hotărâre adoptată" : H.length < 20 ? " hotărâri adoptate" : " de hotărâri adoptate") : "hotărârile nu sunt încă publicate") + ".";
     if (s) {
       var resp = s.voturi.filter(function (v) { return v.rezultat === "respins"; }), alt = s.voturi.filter(function (v) { return (v.nume_impotriva || []).length || (v.nume_abtineri || []).length; });
       if (resp.length) t += "\nRespinse: " + resp.map(function (v) { return obiectPunct(v.titlu || (v.punct ? "punctul " + v.punct : "un proiect neidentificat")); }).join("; ") + ".";
@@ -4573,7 +4602,7 @@
     var od = c.ordinea_de_zi || [], doc = safeUrl(c.pdf) || safeUrl(c.pagina);
     return '<article class="lc ' + (c.viitoare ? "ic" : "n") + '"><div class="lc-h"><span class="tag">Ședință ' + esc(TIP_SED[c.tip] || "") + "</span>" +
       (c.viitoare ? '<span class="rz ic">' + esc(catePana(c.data)) + "</span>" : "") + '<span class="lc-d">convocată prin dispoziția ' + esc(c.nr_dispozitie || "") + " din " + esc(zi(c.postat)) + "</span>" +
-      shareBtn("sedinta-" + c.data, "Ședința Consiliului Local Rădăuți din " + zi(c.data)) + "</div>" +
+      shareBtn("sedinta-" + c.data, "Ședința Consiliului Local " + ORAS + " din " + zi(c.data)) + "</div>" +
       '<div class="lc-t">' + esc(ziSapt(c.data)) + esc(zi(c.data)) + (c.ora ? ", ora " + esc(c.ora) : "") + "</div>" +
       (od.length ? '<ol class="odz">' + od.slice(0, mare ? 60 : 5).map(function (p) {
         var l = [];
@@ -4594,7 +4623,7 @@
     var catre = p.email || (SED && SED.email) || "secretariat@primariaradauti.ro";
     var proiect = "proiectul de hotărâre" + (p.nr ? " înregistrat cu nr. " + p.nr + (p.postat ? " din " + zi(p.postat) : "") : "") + " privind " + p.obiect.replace(/^(proiect(ul)? de hot[aă]r[aâ]re\s*)?(nr\.?\s*[\w\/.-]+\s*)?(privind\s*)?/i, "");
     var subiect = "Propuneri la " + proiect.slice(0, 150) + (proiect.length > 150 ? "..." : "");
-    var corp = "Către: " + ((SED && SED.destinatar) || "Secretarul general al Municipiului Rădăuți") + "\n\n" +
+    var corp = "Către: " + ((SED && SED.destinatar) || "Secretarul general al Municipiului " + ORAS) + "\n\n" +
       "Subsemnatul/Subsemnata, [nume și prenume], cu domiciliul în [localitatea], în temeiul Legii nr. 52/2003 privind transparența decizională în administrația publică, " +
       "transmit următoarele propuneri, sugestii și opinii la " + proiect + ":\n\n" +
       "1. [articolul sau prevederea din proiect] - [propunerea] - [motivarea]\n2. \n3. \n\n" +
@@ -4713,13 +4742,13 @@
     var viiT = urm.map(function (x) { return [x.data, "• " + ziSapt(x.data) + zi(x.data) + (x.ora ? ", ora " + x.ora : "") + ": ședința " + (TIP_SED[x.tip] || "") + " a consiliului local\n"]; })
       .concat(ter.map(function (p) { return [p.termen, "• " + zi(p.termen) + ": ultima zi pentru propuneri la proiectul „" + p.obiect.replace(/^Privind\s+/i, "").slice(0, 90) + "”\n"]; }))
       .sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).map(function (x) { return x[1]; });
-    var txt = "Săptămâna în Rădăuți (" + per + "), din documentele publice ale primăriei:\n" +
+    var txt = "Săptămâna în " + ORAS + " (" + per + "), din documentele publice ale primăriei:\n" +
       (sedT.length ? "• " + pl(sedT.length, "o ședință a consiliului local", "ședințe ale consiliului local") + "\n" : "") + (nHcl ? "• " + pl(nHcl, "o hotărâre publicată", "hotărâri publicate") + "\n" : "") +
       (cons.length ? "• " + pl(cons.length, "un proiect nou", "proiecte noi") + " în consultare publică" + (cons[0] ? ", printre care: " + cons[0].titlu.replace(/^Privind\s+/i, "").slice(0, 100) : "") + "\n" : "") +
       (ach.length ? "• " + pl(ach.length, "o achiziție directă", "achiziții directe") + (vAch ? ", " + lei(vAch) : "") + "\n" : "") + (atr.length ? "• " + pl(atr.length, "un contract atribuit", "contracte atribuite") + " după licitație" + (vAtr ? ", " + lei(vAtr) : "") + "\n" : "") +
       (top[0] ? "• cea mai mare cheltuială: " + curat(top[0].e.titlu).slice(0, 110) + " (" + lei(top[0].v) + ")\n" : "") + (con.length ? "• " + pl(con.length, "un anunț", "anunțuri") + " de angajare sau examen\n" : "") +
       (viiT.length ? "\nCe urmează:\n" + viiT.join("") : "");
-    box.innerHTML = '<section class="card section sapt"><div class="sapt-h"><button type="button" class="btn-s" data-o="' + (off + 1) + '" aria-label="Săptămâna anterioară">‹</button><div><span class="lbl">Săptămâna în Rădăuți</span><h2>' + esc(per) + "</h2></div>" +
+    box.innerHTML = '<section class="card section sapt"><div class="sapt-h"><button type="button" class="btn-s" data-o="' + (off + 1) + '" aria-label="Săptămâna anterioară">‹</button><div><span class="lbl">Săptămâna în ' + esc(ORAS) + '</span><h2>' + esc(per) + "</h2></div>" +
       (off > 0 ? '<button type="button" class="btn-s" data-o="' + (off - 1) + '" aria-label="Săptămâna următoare">›</button>' : '<span class="btn-s ghost"></span>') + "</div>" +
       '<div class="sapt-g"><div><h3>Ce s-a întâmplat</h3>' + (lst.length ? '<ul class="sapt-l">' + lst.join("") + "</ul>" : '<p class="empty">Nimic nou publicat în săptămâna aceasta.</p>') +
       (top.length ? '<h3>Cele mai mari cheltuieli</h3><ul class="sapt-l mic">' + top.map(function (x) { return '<li><b>' + lei(x.v) + "</b> " + esc(curat(x.e.titlu).slice(0, 120)) + ' <span class="muted">' + esc(String(x.e.text || "").replace(/^\d+\s*/, "").split(";")[0].slice(0, 60)) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>" +
@@ -5282,7 +5311,7 @@
     });
     if (SX) {
       var fz = SX.furn.map(function (f, i) { return { f: f, i: i }; }).filter(function (o) { return o.f[0] && ok(o.f.join(" ")); });
-      grupa("Furnizori ai instituțiilor din Rădăuți", fz, function (o) { return '<div class="doc"><div class="h"><span class="id">' + fLink(o.i) + '</span><span class="muted">CUI ' + esc(o.f[0]) + "</span></div></div>"; });
+      grupa("Furnizori ai instituțiilor din " + ORAS, fz, function (o) { return '<div class="doc"><div class="h"><span class="id">' + fLink(o.i) + '</span><span class="muted">CUI ' + esc(o.f[0]) + "</span></div></div>"; });
       grupa("Achiziții publice", SX.A.filter(function (x) { return x.ok && x.t !== "cn" && ok([x.o, x.cod, SX.cpv[x.c]].join(" ")); }).sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); }),
         function (x) { return sxItem(x, true); }, "#bani/achizitii?q=" + encodeURIComponent(q));
     }
@@ -5293,7 +5322,7 @@
       return '<div class="doc"><div class="h"><span class="id"><a href="#primarie/angajari/concursuri?q=' + encodeURIComponent(c.nr_anunt || (c.functii || [])[0] || "") + '">' + esc(c.procedura_nume) + "</a></span>" +
         '<span class="rz ' + ACLS[aStare(c)] + '">' + esc(c.stare) + '</span><span class="muted">' + esc(zi(c.inceput)) + '</span></div><div class="t">' + esc(c.titlu.slice(0, 220)) + "</div></div>";
     }, "#primarie/angajari/concursuri?q=" + encodeURIComponent(q));
-    grupe.push('<section class="card section"><h2>În textul documentelor</h2><div id="c-ft"></div><p class="note"><a href="#texte?q=' + encodeURIComponent(q) + '">Caută doar în text, cu filtru pe felul documentului</a></p></section>');
+    if (!ALT) grupe.push('<section class="card section"><h2>În textul documentelor</h2><div id="c-ft"></div><p class="note"><a href="#texte?q=' + encodeURIComponent(q) + '">Caută doar în text, cu filtru pe felul documentului</a></p></section>');
     var lipsa = [];
     if (!URB) lipsa.push(get(DATA + "urbanism.json").then(function (d) { URB = URB || d; }).catch(function () { URB = URB || { cu: [], ac: [] }; }));
     if (SX === null) lipsa.push(get(DATA + "sicap-explorer.json").then(function (d) { SX = SX || sxPrep(d); }).catch(function () { SX = SX || false; }));
@@ -5711,7 +5740,7 @@
   // ---------- prima vizită: un ghid scurt, ascuns după ce e închis ----------
   function primaVizita() {
     var vazut = false; try { vazut = localStorage.getItem("mc_ghid") === "1"; } catch (e) {}
-    var el = $("app"); if (vazut || !el || $("pv-g")) return;
+    var el = $("app"); if (ALT || vazut || !el || $("pv-g")) return;
     el.insertAdjacentHTML("afterbegin", '<section class="card section pv-g" id="pv-g"><h2>Prima dată aici?</h2><ol>' +
       '<li><a href="#strada">Strada mea</a>: scrie numele străzii și vezi tot ce s-a aprobat, construit sau cumpărat acolo.</li>' +
       '<li><a href="#consiliu/sedinte">Consiliul Local</a>: calendarul ședințelor, ce se votează și cum votează fiecare consilier.</li>' +
@@ -5741,7 +5770,7 @@
     else if (id === "primarie") {
       if (r.sub === "angajari") angajari(el, r);
       else if (TEME_PAG[r.sub]) temaPagina(el, r);
-      else if ((r.rest[0] || "harta") === "harta") harta(el, r);
+      else if ((r.rest[0] || (ALT ? "ac" : "harta")) === "harta") harta(el, r);
       else registru(el, r, r.rest[0] === "ac" ? "ac" : "cu");
     }
     else if (id === "bani") {
@@ -5780,19 +5809,21 @@
     else if (id === "declaratii" && INTERN) declaratiiIntern(el);
     else if (id === "arhiva") arhivaIntern(el, r);
     if (id === "acasa") { noutatiCard(); anCard(); arhivaCard(); litNewsCard(); primaVizita(); }
-    if ($("cf")) { $("cf").innerHTML = cfHtml(r); glosar($("cf")); }
+    if ($("cf") && !UAT) { $("cf").innerHTML = cfHtml(r); glosar($("cf")); }
     $("actualizat").textContent = "Date actualizate la " + zi(IND.calculat_la) + ".";
-    document.title = (id === "acasa" ? "" : r.s.nume + " - ") + "Monitor local" + (INTERN ? " (intern)" : "");
+    document.title = (id === "acasa" ? "" : r.s.nume + " - ") + "Monitor local" + (UAT ? " " + ORAS : "") + (INTERN ? " (intern)" : "");
   }
 
   // datele se cer cu un parametru care se schimbă la 10 minute: o copie veche ținută de Cloudflare sau de hosting
   // (cum s-a întâmplat după recuperarea din 02.12.2026) nu mai poate fi servită mai mult de atât
   function proaspat(u) { return /\.(json|ics|xml)$/.test(u) ? u + "?v=" + Math.floor(Date.now() / 600000) : u; }
   function get(u) { return fetch(proaspat(u), { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error(u); return x.json(); }); }
-  nav(route());
+  if (!ALT) nav(route());
   Promise.all([get(DATA + "indicatori.json"), get(DATA + "liste.json"),
-    INTERN ? get("texte/index.json").catch(function () { return []; }) : Promise.resolve([])]).then(function (d) {
-    IND = d[0]; L = d[1];
+    INTERN ? get("texte/index.json").catch(function () { return []; }) : Promise.resolve([]),
+    ALT ? get(DATA + "fisiere.json").catch(function () { return {}; }) : Promise.resolve({})]).then(function (d) {
+    IND = d[0]; L = d[1]; ARE = d[3] || {};
+    if (ALT) filtreazaAlt();
     (d[2] || []).forEach(function (x) { WORD[x.pdf] = x.word; });
     render();
   }).catch(function () {

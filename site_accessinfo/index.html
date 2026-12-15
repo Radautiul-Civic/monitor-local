@@ -83,10 +83,10 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0;border-top:1px solid v
   function ani(s) { var a = Object.keys(s.hcl_pe_ani || {}).sort(); return a.length ? a[0] + (a.length > 1 ? "-" + a[a.length - 1] : "") : ""; }
 
   function acasa(U) {
-    app.innerHTML = "<h1>UAT-uri înrolate</h1><p class=\"lead\">Hotărârile consiliilor locale, procesele-verbale și proiectele, strânse de pe site-urile primăriilor. Începem cu municipiile din județul Suceava. Alege un UAT ca să vezi tot ce s-a strâns pentru el.</p><div class=\"grid\" id=\"g\"></div>";
+    app.innerHTML = "<h1>UAT-uri înrolate</h1><p class=\"lead\">Hotărârile consiliilor locale, procesele-verbale și proiectele, strânse de pe site-urile primăriilor. Începem cu municipiile din județul Suceava. Alege un UAT: se deschide monitorul lui, cu aceleași secțiuni ca la Rădăuți, pe măsură ce avem datele.</p><div class=\"grid\" id=\"g\"></div>";
     var g = document.getElementById("g");
     g.innerHTML = U.map(function (u) {
-      return '<a class="uat" href="#' + encodeURIComponent(u.slug) + '" id="u-' + esc(u.slug) + '"><b>' + esc(u.nume) + "</b>" + (u.principal ? '<span class="pill">monitor complet</span>' : "") +
+      return '<a class="uat" href="' + encodeURIComponent(u.slug) + '/" id="u-' + esc(u.slug) + '"><b>' + esc(u.nume) + "</b>" + (u.principal ? '<span class="pill">monitor complet</span>' : "") +
         '<div class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + '</div><div class="n">...</div><div class="s"></div></a>';
     }).join("");
     U.forEach(function (u) {
@@ -153,7 +153,8 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0;border-top:1px solid v
     get("uat/index.json").then(function (R) {
       var U = R.uat || [], p = location.hash.replace(/^#/, "").split("/"), slug = decodeURIComponent(p[0] || ""), fila = p[1] || "hcl";
       var u = U.filter(function (x) { return x.slug === slug; })[0];
-      if (u) pagina(U, u, FILE.some(function (f) { return f[0] === fila; }) ? fila : "hcl"); else acasa(U);
+      if (u) location.replace(encodeURIComponent(u.slug) + "/");   // adresele vechi (#suceava) duc la pagina UAT-ului
+      else acasa(U);
       window.scrollTo(0, 0);
     }).catch(function () { app.innerHTML = '<p class="empty">Lista UAT-urilor nu e încă pe server. Apare după prima colectare.</p>'; });
   }
