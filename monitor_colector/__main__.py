@@ -97,8 +97,15 @@ def main(argv=None):
                 f.write("\n".join(stats["urbanism"].pop("pe_registru", [])) + "\n")
         if a.comanda == "sicap":
             from . import sicap
-            stats["sicap"] = sicap.colecteaza(store, tot=a.tot, cui_extra=config.SICAP_CUI_EXTRA,
-                                              termeni_extra=config.SICAP_TERMENI_EXTRA)
+            cx, termeni = config.SICAP_CUI_EXTRA, ("RADAUTI", "RĂDĂUŢI", "RĂDĂUȚI")
+            if config.ALT_UAT:   # alt UAT: municipiul și instituțiile lui din raportările bugetare (rulează după „buget”)
+                try:
+                    sub = [r[0] for r in store.db.execute("SELECT cui FROM buget_entitate WHERE sursa IN ('municipiu','subordonata')")]
+                except Exception:
+                    sub = []
+                cx, termeni = tuple(dict.fromkeys((config.CUI_UAT,) + tuple(cx) + tuple(sub))), ()
+            stats["sicap"] = sicap.colecteaza(store, tot=a.tot, cui_extra=cx, termeni_extra=config.SICAP_TERMENI_EXTRA,
+                                              termeni=termeni)
             from . import curs
             stats["curs_bnr_zile"] = curs.actualizeaza(store.db)
             proba = []

@@ -194,7 +194,8 @@ def autoritati(store, cl, termeni=("RADAUTI", "RĂDĂUŢI", "RĂDĂUȚI"), cui_e
         if cui is None:
             m = re.search(r"\b(\d{4,10})\b", text)
             cui = m.group(1) if m else None
-        inclus = int(("radauti" in _n(text) or (cui and cui in cui_extra) or bool(NUME_INCLUSE.search(_n(text))))
+        rad = not config.ALT_UAT and ("radauti" in _n(text) or bool(NUME_INCLUSE.search(_n(text))))   # alt UAT: doar după CUI
+        inclus = int((rad or (cui and cui in cui_extra))
                      and not EXCLUSE.search(_n(text)))
         row = db.execute("SELECT inclus FROM sicap_ca WHERE id=?", (i,)).fetchone()
         if row is None:
@@ -258,14 +259,14 @@ def _salveaza_can(db, ca_id, it):
         json.dumps(it, ensure_ascii=False)))
 
 
-def colecteaza(store, cl=None, tot=False, azi=None, cui_extra=(), termeni_extra=()):
+def colecteaza(store, cl=None, tot=False, azi=None, cui_extra=(), termeni_extra=(), termeni=("RADAUTI", "RĂDĂUŢI", "RĂDĂUȚI")):
     """tot=True: istoricul din 2018; altfel ultimele 90 de zile (incremental, zilnic).
     O instituție nouă (sau adăugată ulterior) își primește tot istoricul la prima rulare."""
     cl = cl or Client()
     db = store.db
     init(db)
     azi = azi or date.today()
-    stats = {"autoritati": autoritati(store, cl, cui_extra=cui_extra, termeni_extra=termeni_extra),
+    stats = {"autoritati": autoritati(store, cl, termeni=termeni, cui_extra=cui_extra, termeni_extra=termeni_extra),
              "da": 0, "cn": 0, "can": 0, "istoric_nou": 0}
     for ca in db.execute("SELECT id, istoric FROM sicap_ca WHERE inclus=1").fetchall():
         ca_id = ca["id"]

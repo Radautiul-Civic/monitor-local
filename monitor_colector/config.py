@@ -13,7 +13,10 @@ USER_AGENT = os.environ.get(
 REQUEST_DELAY = float(os.environ.get("MC_DELAY", "1.0"))   # secunde între cereri
 TIMEOUT = float(os.environ.get("MC_TIMEOUT", "30"))
 OCR_LANG = os.environ.get("MC_OCR_LANG", "ron")
-CUI_UAT = "4244148"
+CUI_UAT = os.environ.get("MC_CUI_UAT") or "4244148"
+# Alt UAT decât Rădăuți (pilotul „Colectare alte municipii”): bugetul și achizițiile se iau doar după CUI-ul
+# municipiului și al instituțiilor lui din raportările bugetare, nu după numele orașului.
+ALT_UAT = CUI_UAT != "4244148"
 
 # Sursele colectate din API-ul WordPress: tip intern -> slug-ul categoriei.
 # ID-urile observate la 10.10.2026 sunt doar informative; colectorul le rezolvă după slug.
@@ -99,6 +102,10 @@ SICAP_CUI_EXTRA = (
 SICAP_TERMENI_EXTRA = ("ACET", "SERVICII COMUNALE", "HURMUZACHI", "MOTRESCU", "FLONDOR", "IONET", "POLITIA LOCALA RADAUTI",
                        "POLITIEI LOCALE RADAUTI", "CASA MUNICIPALA DE CULTURA", "MUZEUL DE ETNOGRAFIE RADAUTI",
                        "ZOOLOGIC RADAUTI", "GALERIILE DE ARTA RADAUTI")
+
+if ALT_UAT:
+    SICAP_CUI_EXTRA = tuple(x for x in os.environ.get("MC_SICAP_CUI", "").split(",") if x.strip())
+    SICAP_TERMENI_EXTRA = ()
 
 # Soldul datoriei publice a municipiului (cât mai are de rambursat), din documentele publice ale primăriei:
 # anexa „Situația datoriei publice locale” / „Gradul de îndatorare” de la aprobarea bugetului, registrul

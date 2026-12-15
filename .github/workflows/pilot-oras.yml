@@ -27,7 +27,7 @@ permissions:
 jobs:
   pilot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 210
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +64,16 @@ jobs:
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (același șablon WordPress ca Rădăuți)
         if: env.ORAS != 'vatradornei' && env.ORAS != 'campulung' && env.ORAS != 'suceava'
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)
+      - name: Bugetul (transparenta.eu) și achizițiile publice (SICAP), după CUI-ul municipiului
+        continue-on-error: true
+        timeout-minutes: 50
+        run: |
+          cui=$(python -c "import json,os;print(next((u.get('cui','') for u in json.load(open('surse/uat/uat.json'))['uat'] if u['slug']==os.environ['ORAS']),''))")
+          if [ -z "$cui" ]; then echo "fără CUI în surse/uat/uat.json; sar peste"; exit 0; fi
+          export MC_CUI_UAT="$cui"
+          echo "MC_CUI_UAT=$cui" >> "$GITHUB_ENV"
+          python -m monitor_colector buget
+          python -m monitor_colector sicap
       - name: Documente
         continue-on-error: true
         run: python -m monitor_colector descarca --max ${{ inputs.max || '1000' }}

@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 
 # Din decembrie 2026 serverul transparenta.eu servește GraphQL la /api/v1/graphql (adresa veche dă 404).
 URL = "https://api.transparenta.eu/api/v1/graphql"
-CUI_MUNICIPIU = "4244148"
+CUI_MUNICIPIU = config.CUI_UAT
 AN_START = 2016
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS buget_entitate (cui TEXT PRIMARY KEY, nume TEXT, tip TEXT, raport TEXT, populatie INTEGER,
@@ -178,7 +178,7 @@ def entitati(db, cl, an=None):
             cui.setdefault(str(r[0]), "sicap")
     except Exception:
         pass
-    for t in ("Radauti", "Rădăuți"):
+    for t in (() if config.ALT_UAT else ("Radauti", "Rădăuți")):
         try:
             for h in ((cl.q(Q_CAUTA, {"q": t}).get("searchEntities") or {}).get("hits") or []):
                 n = _n(h.get("title"))
