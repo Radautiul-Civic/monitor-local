@@ -10,6 +10,7 @@ la fel.
 import argparse
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -83,9 +84,50 @@ class Sesiune:
         self.s.headers["User-Agent"] = config.USER_AGENT
         self.delay = delay
 
+    def lant_complet(self, url):
+        """Unele site-uri (primariasv.ro) trimit doar certificatul lor, fără certificatul intermediar al emitentului.
+        Browserele îl descarcă singure, din adresa „CA Issuers” din certificat; Python nu. Facem la fel ca browserele:
+        luăm intermediarul de acolo și îl adăugăm la lista de autorități de încredere (verificarea TLS rămâne pornită;
+        intermediarul trebuie să fie semnat de o autoritate din lista standard, altfel conexiunea tot e refuzată).
+        Aprobat de Luca Ciubotaru, 15.12.2026."""
+        import ssl
+        import tempfile
+        from urllib.parse import urlparse
+
+        import certifi
+        from cryptography import x509
+        from cryptography.hazmat.primitives.serialization import Encoding
+        from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+        host = urlparse(url).hostname
+        leaf = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443)).encode())
+        aia = leaf.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+        pem = b""
+        for d in aia:
+            if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS:
+                der = requests.get(d.access_location.value, timeout=30).content
+                try:
+                    c = x509.load_der_x509_certificate(der)
+                except ValueError:
+                    c = x509.load_pem_x509_certificate(der)
+                pem += c.public_bytes(Encoding.PEM)
+        if not pem:
+            raise RuntimeError(f"{host}: certificatul nu indică emitentul (CA Issuers)")
+        f = tempfile.NamedTemporaryFile("wb", suffix=".pem", delete=False)
+        f.write(open(certifi.where(), "rb").read() + b"\n" + pem)
+        f.close()
+        self.s.verify = f.name
+        os.environ["REQUESTS_CA_BUNDLE"] = f.name   # și pentru descărcarea documentelor, în același proces
+        log.info("%s: lanțul de certificate completat cu intermediarul din AIA", host)
+
     def html(self, url):
         time.sleep(self.delay)
-        r = self.s.get(url, timeout=config.TIMEOUT)
+        try:
+            r = self.s.get(url, timeout=config.TIMEOUT)
+        except requests.exceptions.SSLError:
+            if self.s.verify is not True:
+                raise
+            self.lant_complet(url)
+            r = self.s.get(url, timeout=config.TIMEOUT)
         r.raise_for_status()
         r.encoding = r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1" else "utf-8"
         return r.text
@@ -277,8 +319,24 @@ def colecteaza(store, oras):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="monitor_colector.alte_orase")
     ap.add_argument("oras", choices=sorted(ORASE))
+    ap.add_argument("--certificat", metavar="URL", help="doar completează lanțul de certificate al site-ului și scrie "
+                    "REQUESTS_CA_BUNDLE în GITHUB_ENV (pentru pașii următori: descărcarea documentelor)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if a.certificat:
+        ses = Sesiune(delay=0)
+        try:
+            ses.s.get(a.certificat, timeout=config.TIMEOUT)
+            print("certificatul site-ului e complet")
+            return 0
+        except requests.exceptions.SSLError:
+            ses.lant_complet(a.certificat)
+            ses.s.get(a.certificat, timeout=config.TIMEOUT)   # verifică acum, cu lanțul completat
+        if os.environ.get("GITHUB_ENV"):
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write(f"REQUESTS_CA_BUNDLE={ses.s.verify}\n")
+        print("lanț completat:", ses.s.verify)
+        return 0
     from .store import Store
     print(json.dumps(colecteaza(Store(config.DB_PATH), a.oras), ensure_ascii=False))
     return 0
