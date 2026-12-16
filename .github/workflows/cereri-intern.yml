@@ -1,0 +1,43 @@
+name: Cereri din panou (corecturi cu un prompt, cartoane)
+
+# Pornit din panoul intern imediat după o cerere (site_intern/api.php, cu un token care are acces doar la Actions);
+# rularea programată e doar rezerva, dacă pornirea din panou nu merge. Fluxul aplică cererile, apoi mai așteaptă
+# câteva minute cereri noi, ca o a doua corectură la rând să meargă la fel de repede.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
+
+concurrency:
+  group: cereri-intern
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # corecturile analizelor se salvează în depozit (surse/analize, site_intern/analize)
+
+jobs:
+  cereri:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MC_PLAYWRIGHT_GATA: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/cereri-intern.yml
+      - run: pip install -q requests Pillow playwright
+      - name: Chromium (din cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-v1
+      - run: python -m playwright install --with-deps chromium >/dev/null
+      - name: Cererile din panou (și cele noi, încă 4 minute)
+        run: python tools/cereri_intern.py --asteapta 240

@@ -483,7 +483,7 @@ def cmd_cereri(numara=False):
     with Intern() as I:
         stare = I.json(STARE_K, {}) or {}
         L = de_desenat(I.json(CERERI_K, []), stare)
-        if L and os.environ.get("GITHUB_ACTIONS"):
+        if L and os.environ.get("GITHUB_ACTIONS") and not os.environ.get("MC_PLAYWRIGHT_GATA"):
             import subprocess
             subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"], check=True, stdout=subprocess.DEVNULL)
         for c in L:

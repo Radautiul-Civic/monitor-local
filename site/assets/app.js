@@ -3812,7 +3812,7 @@
           ((x.surse || []).length ? '<section class="card section"><h2>Surse</h2><ul>' + x.surse.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" : "") +
           ((x.note || []).length ? '<section class="card section"><h2>Note de lucru</h2><ul>' + x.note.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" : "");
         var inapoi = el.querySelector('a[href="#analize"]'); (inapoi ? inapoi.closest("p") : el.firstChild).insertAdjacentHTML("afterend", corecturaHtml(x, KO, KOS) + arhivaBtn(x.id, ARH));
-        corecturaLeaga(el, x); arhivaLeaga(el, function () { analizeIntern(el); });
+        corecturaLeaga(el, x, function () { analizeIntern(el); }); arhivaLeaga(el, function () { analizeIntern(el); });
         if (/[?&]ko=1/.test(location.hash) && $("corectura")) { $("corectura").scrollIntoView({ block: "start" }); $("ko-t").focus(); }
         return;
       }
@@ -3852,13 +3852,31 @@
         return '<li><span class="rz ' + t[1] + '">' + esc(t[0]) + '</span> <span class="muted">' + esc(zi((k.creat_la || "").slice(0, 10))) + "</span><p>„" + esc(k.text) + "”</p>" +
           (st.schimbari ? '<p class="ko-s">' + esc(st.schimbari) + "</p>" : "") + (st.mesaj ? '<p class="ko-s rau">' + esc(st.mesaj) + "</p>" : "") + "</li>"; }).join("") + "</ul>" : "") + "</section>";
   }
-  function corecturaLeaga(el, x) {
+  // urmărește o cerere din panou (corectură sau cartoane) până o termină fluxul: la 10 secunde, cel mult 8 minute
+  function urmaresteCerere(cheie, id, dupa, mesaj) {
+    var t0 = Date.now();
+    (function pas() {
+      if (!document.body.contains(mesaj)) return;   // utilizatorul a plecat de pe pagină
+      if (Date.now() - t0 > 48e4) { mesaj.innerHTML = "Durează mai mult decât de obicei. Reîncarcă pagina peste câteva minute; dacă tot nu e gata, " + GH_FLUX + "."; return; }
+      get(API + "?v=" + Date.now()).then(function (d) {
+        var st = (d[cheie] || {})[id];
+        if (st && st.stare) return dupa(st);
+        mesaj.textContent = "Se lucrează acum (" + Math.round((Date.now() - t0) / 1000) + " s); de obicei durează 1-2 minute. Pagina se actualizează singură.";
+        setTimeout(pas, 1e4);
+      }).catch(function () { setTimeout(pas, 15e3); });
+    })();
+  }
+  function corecturaLeaga(el, x, dupa) {
     var b = $("ko-go"); if (!b) return;
     b.addEventListener("click", function () {
       var t = $("ko-t").value.trim(); if (t.length < 5) return alert("Scrie ce vrei să schimbi.");
       b.disabled = true; $("ko-m").textContent = "Se trimite...";
       apiPost({ act: "corectura", tinta: x.id, tip: x.auto ? "ciorna" : "analiza", text: t })
-        .then(function () { $("ko-m").innerHTML = "Trimisă. Se aplică la următoarea rulare a fluxului; dacă te grăbești, " + GH_FLUX + ". Apoi reîncarcă pagina."; $("ko-t").value = ""; })
+        .then(function (r) {
+          $("ko-t").value = "";
+          if (!r.pornit) { $("ko-m").innerHTML = "Trimisă. Se aplică la următoarea rulare a fluxului; dacă te grăbești, " + GH_FLUX + ". Apoi reîncarcă pagina."; return; }
+          urmaresteCerere("corecturi_stare", r.id, function (st) { b.disabled = false; if (dupa) dupa(st); else location.reload(); }, $("ko-m"));
+        })
         .catch(function (e) { b.disabled = false; $("ko-m").textContent = ""; alert(e.message); });
     });
   }
@@ -4015,7 +4033,11 @@
       el.querySelectorAll("[data-fel]").forEach(function (b) { b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Se trimite...";
         apiPost({ act: "cartoane", fel: b.dataset.fel, data: b.dataset.data, titlu: b.dataset.fel === "saptamana" ? "Săptămâna în " + ORAS + (per ? ": " + per : "") : "", randuri: b.dataset.fel === "saptamana" ? randuri : [] })
-          .then(function () { b.outerHTML = '<span class="rz n">Cerut. Apar în „De verificat” după următoarea rulare a fluxului; dacă te grăbești, ' + GH_FLUX + '.</span>'; })
+          .then(function (r) {
+            var sp = document.createElement("span"); sp.className = "rz n"; b.replaceWith(sp);
+            if (!r.pornit) { sp.innerHTML = "Cerut. Apar în „De verificat” după următoarea rulare a fluxului; dacă te grăbești, " + GH_FLUX + "."; return; }
+            urmaresteCerere("cartoane_cereri_stare", r.id, function () { panouIntern(el); }, sp);
+          })
           .catch(function (e) { b.disabled = false; b.textContent = "Încearcă din nou"; alert(e.message); });
       }); });
     });
@@ -4107,7 +4129,10 @@
           '<p id="pv-t"></p><img id="pv-i" alt=""><div class="fbp-d" id="pv-d"></div></div><p class="note">Previzualizare aproximativă; Facebook poate tăia textul altfel.</p>' + corecturaHtml(x, d[2].corecturi || [], d[2].corecturi_stare || {}) + "</aside></div>" +
         '<section class="card section"><h2>Ce s-a trimis pentru această analiză</h2>' + istoric(P.filter(function (c) { return c.analiza === x.id; })) + "</section>";
       leagaAnulare();
-      corecturaLeaga(el, { id: x.id, auto: eCiorna });
+      corecturaLeaga(el, { id: x.id, auto: eCiorna }, function (st) {
+        if (st.stare === "gata") { try { var c0 = JSON.parse(localStorage.getItem(CH) || "{}") || {}; delete c0.fb; delete c0.ig; localStorage.setItem(CH, JSON.stringify(c0)); } catch (e) {} }
+        publicareIntern(el);
+      });
       el.querySelectorAll("[data-la-ko]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); $("corectura").scrollIntoView({ behavior: "smooth", block: "start" }); $("ko-t").focus({ preventScroll: true }); }); });
       var val = function (sel) { return [].map.call(el.querySelectorAll(sel + ":checked"), function (i) { return i.value; }); };
       var cand = function () { return el.querySelector('input[name="pb-c"]:checked').value === "la" ? $("pb-la").value : ""; };

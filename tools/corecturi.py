@@ -145,7 +145,7 @@ def main(argv=None):
     with Intern() as I:
         stare = I.json(STARE, {}) or {}
         L = de_aplicat(I.json(CERERI, []), stare)
-        if L and os.environ.get("GITHUB_ACTIONS"):
+        if L and os.environ.get("GITHUB_ACTIONS") and not os.environ.get("MC_PLAYWRIGHT_GATA"):
             import subprocess
             subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"], check=True, stdout=subprocess.DEVNULL)
         for c in L:

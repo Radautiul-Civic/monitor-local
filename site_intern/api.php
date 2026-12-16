@@ -9,7 +9,7 @@
      intern/date/publicari.json  cererile de publicare pe Facebook și Instagram (le publică fluxul GitHub „Publicare pe rețele”,
                                  care scrie rezultatul separat, în intern/date/publicari-stare.json)
      intern/date/analize-arhiva.json   analizele și ciornele arhivate din Panou (nu mai apar în flux; se pot scoate din arhivă)
-     intern/date/corecturi.json  corecturile cerute cu un prompt pentru o analiză sau o ciornă; le aplică fluxul „Publicare pe rețele”
+     intern/date/corecturi.json  corecturile cerute cu un prompt pentru o analiză sau o ciornă; le aplică fluxul „Cereri din panou”
                                  (tools/corecturi.py, cu AI), care scrie rezultatul în intern/date/corecturi-stare.json
      intern/date/cartoane-cereri.json  cererile „Fă cartoane” din Panou (ordinea de zi a unei ședințe, săptămâna); le desenează
                                  același flux, cu tools/cartoane.py cereri, care scrie starea în intern/date/cartoane-cereri-stare.json
@@ -19,6 +19,27 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
+/* Pornește imediat fluxul GitHub „Cereri din panou” (corecturi, cartoane), ca să nu se aștepte rularea programată.
+   Cheia: un token GitHub cu acces doar la „Actions” pe depozitul monitor-local, pus de echipă în fișierul
+   ~/monitor-chei/github-token (în folderul contului de hosting, în afara site-ului). Fără el, cererea așteaptă rularea programată. */
+function porneste_flux($INTERN) {
+  $h = getenv('HOME') ?: '';
+  if ($h === '' && preg_match('#^(/home\d*/[^/]+)/#', __DIR__, $m)) $h = $m[1];
+  $f = $h . '/monitor-chei/github-token';
+  if ($h === '' || !@is_readable($f)) return false;
+  $tok = trim((string) @file_get_contents($f));
+  if (!preg_match('/^[A-Za-z0-9_]{20,255}$/', $tok) || !function_exists('curl_init')) return false;
+  $s = $INTERN . 'flux-pornit.json'; $u = citeste($s);
+  if (time() - intval($u['la'] ?? 0) < 45) return true;   // pornit de curând: fluxul mai caută cereri noi câteva minute
+  $ch = curl_init('https://api.github.com/repos/Radautiul-Civic/monitor-local/actions/workflows/cereri-intern.yml/dispatches');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '{"ref":"main"}', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $tok, 'Accept: application/vnd.github+json', 'X-GitHub-Api-Version: 2022-11-28',
+      'User-Agent: monitor-local-intern', 'Content-Type: application/json']]);
+  curl_exec($ch); $cod = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  if ($cod === 204) { scrie($s, ['la' => time()]); return true; }
+  scrie($INTERN . 'flux-eroare.json', ['la' => date('c'), 'cod' => $cod]);
+  return false;
+}
 function iesire($cod, $d) { http_response_code($cod); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function citeste($f) { if (!is_file($f)) return []; $d = json_decode(file_get_contents($f), true); return is_array($d) ? $d : []; }
 function scrie($f, $d) {
@@ -159,7 +180,7 @@ switch ($in['act'] ?? '') {
       'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine];
     $K[] = $nou;
     scrie($INTERN . 'corecturi.json', array_slice($K, -100));
-    iesire(200, ['ok' => true, 'id' => $nou['id']]);
+    iesire(200, ['ok' => true, 'id' => $nou['id'], 'pornit' => porneste_flux($INTERN)]);
 
   case 'cartoane':   // „Fă cartoane”: ordinea de zi a unei ședințe (din date/sedinte.json) sau săptămâna (rândurile trimise de panou)
     $fel = $in['fel'] ?? '';
@@ -172,12 +193,12 @@ switch ($in['act'] ?? '') {
       if (!$randuri) iesire(400, ['eroare' => 'săptămâna nu are nimic de pus pe carton']);
     }
     $K = citeste($INTERN . 'cartoane-cereri.json');
-    foreach ($K as $x) if (($x['fel'] ?? '') === $fel && ($x['data'] ?? '') === $data && ($x['stare'] ?? '') === 'in_asteptare') iesire(200, ['ok' => true, 'id' => $x['id'], 'deja' => true]);
+    foreach ($K as $x) if (($x['fel'] ?? '') === $fel && ($x['data'] ?? '') === $data && ($x['stare'] ?? '') === 'in_asteptare') iesire(200, ['ok' => true, 'id' => $x['id'], 'deja' => true, 'pornit' => porneste_flux($INTERN)]);
     $nou = ['id' => 'c' . date('Ymd-His') . '-' . substr(bin2hex(random_bytes(3)), 0, 6), 'fel' => $fel, 'data' => $data,
       'titlu' => mb_substr(trim(strip_tags((string) ($in['titlu'] ?? ''))), 0, 160), 'randuri' => $randuri, 'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine];
     $K[] = $nou;
     scrie($INTERN . 'cartoane-cereri.json', array_slice($K, -50));
-    iesire(200, ['ok' => true, 'id' => $nou['id']]);
+    iesire(200, ['ok' => true, 'id' => $nou['id'], 'pornit' => porneste_flux($INTERN)]);
 
   case 'mesaj':   // marchează un mesaj din formularul public ca rezolvat (sau nerezolvat)
     $i = intval($in['i'] ?? -1); $m = citeste($INTERN . 'mesaje.json');
