@@ -163,7 +163,7 @@
     }).join("") + "</nav>";
   }
   function orasIlu(cls) {
-    return '<img class="' + cls + '" src="' + BASE + "assets/img/orase/" + encodeURIComponent(UAT || "radauti") + '.svg?v=2" alt="" decoding="async" onerror="this.remove()">';
+    return '<img class="' + cls + '" src="' + BASE + "assets/img/orase/" + encodeURIComponent(UAT || "radauti") + '.svg?v=3" alt="" decoding="async" onerror="this.remove()">';
   }
   function head(title, text, r, share) {
     var rr = r || route(), sid = (rr.s || {}).id, icn = SEC_IC[sid];

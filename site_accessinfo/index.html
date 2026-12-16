@@ -149,7 +149,7 @@ footer a{color:#fff}
       document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
       g.innerHTML = U.map(function (u, i) {
         var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
-        var ill = '<img class="ill" src="assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=2" alt="" onerror="this.remove()">';
+        var ill = '<img class="ill" src="assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
         var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
           (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
         if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
