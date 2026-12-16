@@ -1,0 +1,379 @@
+/* Verificatorul de transparență: motorul de scanare și de scor.
+ *
+ * Același fișier rulează în browser (pagina verifica/, cererile trec prin scanare.php) și în Node (testul din
+ * GitHub Actions, tools/verifica_site.js, cu cereri directe). Nu știe cum se aduce o pagină: primește o funcție
+ * aduce(url) care întoarce o promisiune cu {ok, status, url, tip, corp} (url = adresa finală după redirecționări,
+ * tip = Content-Type, corp = textul paginii pentru HTML, XML și JSON, gol pentru documente).
+ *
+ * Regulile (ce căutăm, temeiul, ponderea, termenul) stau în obligatii.json; aici e doar mecanica:
+ *   1. pagina de start, harta site-ului și lista paginilor WordPress (dacă există);
+ *   2. paginile ale căror linkuri par să ducă la o obligație încă negăsită, cele mai promițătoare întâi;
+ *   3. căutarea WordPress pentru obligațiile încă negăsite;
+ *   4. starea fiecărei obligații (găsit / vechi / parțial / nu am găsit), după anii din linkuri și din numele fișierelor;
+ *   5. scorul, care se poate recalcula după corecțiile cetățeanului.
+ * „Nu am găsit” înseamnă exact atât: scanarea automată n-a găsit, nu că primăria nu publică.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Verificator = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var DOC = /\.(pdf|docx?|odt|xlsx?|ods|csv|xml|rtf|zip|rar|7z|jpe?g|png|gif|tiff?)(?:$|[?#])/i;
+  var EDITABIL = /\.(xlsx?|ods|csv|xml)(?:$|[?#])/i;
+  var INUTIL = /(wp-login|wp-admin|\/feed\/?$|\/comments\/|[?&](share|replytocom|print|lang|s)=|\/tag\/|\/author\/|\/page\/\d+|mailto:|tel:|javascript:|\.(css|js|ico)(?:$|\?))/i;
+  var VALOARE = { gasit: 1, vechi: 0.5, partial: 0.5, negasit: 0 };
+
+  // ---- text ----
+  function norm(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function decodUrl(u) { try { return decodeURIComponent(u); } catch (e) { return u; } }
+  var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', bdquo: '"', ndash: "-", mdash: "-", hellip: "..." };
+  function entitati(s) {
+    return String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, function (m, e) {
+      if (e[0] === "#") { var n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch (x) { return " "; } }
+      return ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m;
+    });
+  }
+  function curat(s) { return entitati(s).replace(/\s+/g, " ").trim(); }
+  function attr(attrs, nume) {
+    var m = new RegExp("\\b" + nume + "\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i").exec(attrs || "");
+    return m ? (m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]) : null;
+  }
+
+  // ---- HTML: linkurile, cu textul lor și contextul (titlul secțiunii și meniul părinte) ----
+  function parseaza(html, adresa) {
+    html = String(html || "").replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
+    var titlu = curat((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "");
+    var bazaDoc = attr((/<base\b([^>]*)>/i.exec(html) || [])[1], "href") || adresa;
+    var re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)/g, m;
+    var linkuri = [], emailuri = [], text = [], sectiune = "", tCurent = null, a = null, li = [];
+    var TITLURI = { h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, h6: 1, summary: 1, legend: 1, caption: 1 };
+    while ((m = re.exec(html))) {
+      if (m[4] != null) {
+        var bucata = m[4];
+        if (tCurent) tCurent.push(bucata);
+        if (a) a.text.push(bucata);
+        if (text.length < 4000) text.push(bucata);
+        continue;
+      }
+      var inchide = m[1] === "/", tag = m[2].toLowerCase(), at = m[3];
+      if (TITLURI[tag]) {
+        if (!inchide) tCurent = [];
+        else if (tCurent) { var t = curat(tCurent.join(" ")); if (t) sectiune = t.slice(0, 160); tCurent = null; }
+      } else if (tag === "li") {
+        if (!inchide) li.push(null); else li.pop();
+      } else if (tag === "a") {
+        if (!inchide) {
+          a = { href: attr(at, "href"), text: [], titlu: attr(at, "title") || attr(at, "aria-label") || "" };
+        } else if (a) {
+          var tx = curat(a.text.join(" ") + " " + a.titlu);
+          if (li.length && li[li.length - 1] === null && tx) li[li.length - 1] = tx;   // eticheta elementului de meniu
+          adaugaLink(a.href, tx);
+          a = null;
+        }
+      } else if (tag === "img" && a) {
+        var alt = attr(at, "alt"); if (alt) a.text.push(" " + alt + " ");
+      } else if ((tag === "br" || tag === "p" || tag === "div" || tag === "td" || tag === "li") && text.length < 4000) {
+        text.push(" ");
+      }
+    }
+    function adaugaLink(href, tx) {
+      if (!href) return;
+      href = entitati(href).trim();
+      if (/^mailto:/i.test(href)) { emailuri.push(href.slice(7).split("?")[0]); return; }
+      if (/^(javascript:|tel:|#|data:)/i.test(href)) return;
+      var abs;
+      try { abs = new URL(href, bazaDoc); } catch (e) { return; }
+      if (!/^https?:$/.test(abs.protocol)) return;
+      abs.hash = "";
+      var parinti = li.slice(0, -1).filter(Boolean).slice(-2).join(" › ");
+      linkuri.push({ url: abs.href, text: tx.slice(0, 300), ctx: (parinti ? parinti + " › " : "") + sectiune });
+    }
+    var txt = curat(text.join(" "));
+    (txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || []).forEach(function (e) { emailuri.push(e); });
+    return { titlu: titlu, linkuri: linkuri, emailuri: emailuri, text: txt };
+  }
+
+  // ---- reguli ----
+  function compileaza(O) {
+    O.indicatori.forEach(function (ind) {
+      ind._re = (ind.cauta || []).map(function (s) { return new RegExp(s); });
+      ind._ex = (ind.exclude || []).map(function (s) { return new RegExp(s); });
+    });
+    return O;
+  }
+  function textItem(it) {
+    if (it._t == null) {
+      var u = it.url || "";
+      try { var x = new URL(u); u = x.hostname.replace(/^www\./, "") + " " + x.pathname + " " + x.search; } catch (e) { }
+      it._t = norm(it.text + " " + (it.ctx || ""));
+      it._u = norm(decodUrl(u).replace(/\.(html?|php|aspx?)$/i, ""));
+    }
+    return it;
+  }
+  function potriveste(ind, it) {
+    if (!ind._re.length) return false;
+    textItem(it);
+    for (var i = 0; i < ind._ex.length; i++) if (ind._ex[i].test(it._t)) return false;
+    for (var j = 0; j < ind._re.length; j++) if (ind._re[j].test(it._t) || ind._re[j].test(it._u)) return true;
+    return false;
+  }
+
+  // ---- date ----
+  function anulDe(azi) { return azi.getFullYear(); }
+  function md(azi) { return (azi.getMonth() + 1) * 100 + azi.getDate(); }
+  function asteptat(act, azi) {
+    var y = anulDe(azi), z = md(azi);
+    if (!act) return null;
+    if (act.tip === "an_curent") return { an: z <= 215 ? y - 1 : y };   // până la jumătatea lui februarie primim și anul trecut
+    if (act.tip === "an_anterior") { var t = parseInt(String(act.termen).replace("-", ""), 10); return { an: z > t ? y - 1 : y - 2 }; }
+    if (act.tip === "ultimii_ani") return { an: y - (act.ani || 1) };
+    if (act.tip === "semestrial") {
+      if (z >= 930) return { an: y, termen: "30 septembrie " + y };
+      if (z >= 331) return { an: y, termen: "31 martie " + y };
+      return { an: y - 1, termen: "30 septembrie " + (y - 1) };
+    }
+    return null;
+  }
+  function ani(it, azi) {
+    textItem(it);
+    var max = anulDe(azi) + 1, gasite = [];
+    (it._t + " " + it._u).replace(/\b(20[0-4]\d)\b/g, function (m, a) { a = +a; if (a <= max) gasite.push(a); return m; });
+    return gasite;
+  }
+
+  // ---- scanarea ----
+  function adresaStart(s) {
+    s = String(s || "").trim();
+    if (!s) throw new Error("Scrie adresa site-ului.");
+    if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+    var u = new URL(s);
+    if (!u.hostname || u.hostname.indexOf(".") < 0) throw new Error("Adresa nu pare a fi a unui site.");
+    return u.origin + (u.pathname || "/");
+  }
+  function gazdaDe(u) { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return ""; } }
+
+  async function scaneaza(opt) {
+    var O = compileaza(JSON.parse(JSON.stringify(opt.obligatii)));
+    var aduce = opt.aduce, azi = opt.azi ? new Date(opt.azi) : new Date();
+    var progres = opt.progres || function () { };
+    var maxPagini = opt.maxPagini || 60, maxWp = opt.maxCautari || 30, paralel = opt.paralel || 4;
+    var start = adresaStart(opt.url), cereri = 0;
+
+    async function ia(url) { cereri++; try { return await aduce(url); } catch (e) { return { ok: false, status: 0, url: url, eroare: String(e && e.message || e) }; } }
+
+    progres({ pas: "start", text: "Deschid " + start });
+    var r0 = await ia(start);
+    if ((!r0.ok || !r0.corp) && /^https:/.test(start)) { var r1 = await ia(start.replace(/^https:/, "http:")); if (r1.ok && r1.corp) r0 = r1; }
+    if (!r0.ok || !r0.corp) throw new Error("Nu am putut deschide site-ul" + (r0.status ? " (răspuns " + r0.status + ")" : "") + ".");
+    var finala = r0.url || start, origine = new URL(finala).origin, gazda = gazdaDe(finala);
+    function intern(u) { var h = gazdaDe(u); return h === gazda || h.slice(-gazda.length - 1) === "." + gazda; }
+
+    var items = [], vazute = {}, aduse = {}, emailuri = {}, pagini = 0, wp = false, externe = 0;
+    function cheie(u) { return u.replace(/\/+$/, "").replace(/^https?:\/\/(www\.)?/i, ""); }
+    function adaugaPagina(r, adresa) {
+      var p = parseaza(r.corp, r.url || adresa);
+      pagini++;
+      items.push({ url: r.url || adresa, text: p.titlu, ctx: "", tip: "pagina" });
+      p.linkuri.forEach(function (l) {
+        var k = cheie(l.url) + "|" + norm(l.text);
+        if (vazute[k]) return; vazute[k] = 1;
+        l.tip = DOC.test(l.url) ? "document" : "link"; l.pe = r.url || adresa;
+        items.push(l);
+      });
+      p.emailuri.forEach(function (e) { emailuri[e.toLowerCase()] = 1; });
+      return p;
+    }
+    aduse[cheie(start)] = aduse[cheie(finala)] = 1;
+    adaugaPagina(r0, finala);
+    progres({ pas: "pagina", text: "Pagina de start: " + items.length + " linkuri" });
+
+    // lista paginilor WordPress și harta site-ului: titluri și adrese, fără să deschidem fiecare pagină
+    var wpPagini = await ia(origine + "/wp-json/wp/v2/pages?per_page=100&_fields=link,title");
+    if (wpPagini.ok && /^\s*\[/.test(wpPagini.corp || "")) {
+      wp = true;
+      try { JSON.parse(wpPagini.corp).forEach(function (p) { items.push({ url: p.link, text: curat(String((p.title && p.title.rendered) || "").replace(/<[^>]+>/g, " ")), ctx: "", tip: "wp" }); }); } catch (e) { }
+      progres({ pas: "wp", text: "Site WordPress: am citit lista paginilor" });
+    }
+    var harta = await ia(origine + "/sitemap.xml");
+    if (!(harta.ok && /<(urlset|sitemapindex)/i.test(harta.corp || ""))) harta = await ia(origine + "/wp-sitemap.xml");
+    if (harta.ok && /<(urlset|sitemapindex)/i.test(harta.corp || "")) {
+      var locuri = function (x) { return (x.match(/<loc>\s*([^<\s]+)\s*<\/loc>/gi) || []).map(function (l) { return entitati(l.replace(/<\/?loc>/gi, "").trim()); }); };
+      var lista = /<sitemapindex/i.test(harta.corp) ? [] : locuri(harta.corp);
+      if (/<sitemapindex/i.test(harta.corp)) {
+        var copii = locuri(harta.corp).filter(function (u) { return /page|pagin|post|categ/i.test(u); }).slice(0, 3);
+        for (var c = 0; c < copii.length; c++) { var h2 = await ia(copii[c]); if (h2.ok && h2.corp) lista = lista.concat(locuri(h2.corp)); }
+      }
+      lista.slice(0, 1500).forEach(function (u) { if (intern(u)) items.push({ url: u, text: "", ctx: "", tip: "harta" }); });
+      progres({ pas: "harta", text: "Harta site-ului: " + lista.length + " adrese" });
+    }
+
+    // paginile cele mai promițătoare, în valuri, până la limită
+    function negasite() { return O.indicatori.filter(function (ind) { return ind._re.length && !items.some(function (it) { return potriveste(ind, it); }); }); }
+    function candidati() {
+      var lipsa = negasite(), scor = {};
+      items.forEach(function (it) {
+        if (it.tip === "document" || DOC.test(it.url) || INUTIL.test(it.url)) return;
+        var k = cheie(it.url); if (aduse[k]) return;
+        var ext = !intern(it.url), s = 0;
+        O.indicatori.forEach(function (ind) {
+          if (!potriveste(ind, it)) return;
+          var lipseste = lipsa.indexOf(ind) >= 0;
+          s += lipseste ? 2 + ind.pondere : 0.3;   // o pagină care adună mai multe obligații merită deschisă chiar dacă le-am găsit
+        });
+        if (/informati\w* de interes public|monitor\w* oficial|transparent\w* decizional|primari|consiliul local|buget|achizit/.test(textItem(it)._t)) s += 0.5;
+        if (ext) { if (!O.indicatori.some(function (ind) { return ind.id === "mol" && potriveste(ind, it); }) || externe >= 2) return; s += 3; }
+        if (s > 0 && (!scor[k] || scor[k].s < s)) scor[k] = { s: s, url: it.url, ext: ext };
+      });
+      return Object.keys(scor).map(function (k) { return scor[k]; }).sort(function (a, b) { return b.s - a.s; });
+    }
+    while (pagini < maxPagini) {
+      var val = candidati().slice(0, Math.min(paralel, maxPagini - pagini));
+      if (!val.length) break;
+      val.forEach(function (c) { aduse[cheie(c.url)] = 1; if (c.ext) externe++; });
+      progres({ pas: "pagini", text: "Citesc " + val.length + " pagini (" + pagini + " citite)" });
+      var rez = await Promise.all(val.map(function (c) { return ia(c.url); }));
+      rez.forEach(function (r, i) {
+        if (r.ok && r.corp && /html|xml/i.test(r.tip || "text/html")) { aduse[cheie(r.url || val[i].url)] = 1; adaugaPagina(r, val[i].url); }
+      });
+    }
+
+    // căutarea WordPress, pentru ce n-am găsit încă
+    if (wp) {
+      var deCautat = negasite().filter(function (ind) { return ind.wp; }).slice(0, maxWp);
+      for (var w = 0; w < deCautat.length; w += paralel) {
+        var grup = deCautat.slice(w, w + paralel);
+        progres({ pas: "cautare", text: "Caut pe site: " + grup.map(function (g) { return g.wp; }).join(", ") });
+        var rr = await Promise.all(grup.map(function (g) { return ia(origine + "/wp-json/wp/v2/search?per_page=10&_fields=title,url&search=" + encodeURIComponent(g.wp)); }));
+        rr.forEach(function (r) {
+          if (!(r.ok && /^\s*\[/.test(r.corp || ""))) return;
+          try { JSON.parse(r.corp).forEach(function (x) { items.push({ url: x.url, text: curat(String(x.title || "").replace(/<[^>]+>/g, " ")), ctx: "căutare pe site", tip: "wp" }); }); } catch (e) { }
+        });
+      }
+    }
+
+    progres({ pas: "evaluare", text: "Calculez scorul" });
+    var raport = evalueaza(O, items, { azi: azi, url: finala, emailuri: Object.keys(emailuri), pagini: pagini, wp: wp });
+    raport.cereri = cereri;
+    raport.cerut = opt.url;
+    return raport;
+  }
+
+  // ---- evaluarea ----
+  function evalueaza(O, items, info) {
+    var azi = info.azi, rezultate = [];
+    O.indicatori.forEach(function (ind) {
+      if (!ind._re) compileaza({ indicatori: [ind] });
+      var dovezi = items.filter(function (it) { return potriveste(ind, it); });
+      var as = asteptat(ind.actualitate, azi), r = {
+        id: ind.id, zona: ind.zona, titlu: ind.titlu, explicatie: ind.explicatie, temei: ind.temei, pondere: ind.pondere,
+        informativ: !!ind.informativ, temei_de_verificat: !!ind.temei_de_verificat, an: as && as.an, termen: as && as.termen,
+        stare: "negasit", nota: "", dovezi: []
+      };
+      // dovezile: întâi documentele și linkurile cu anul cel mai recent
+      dovezi.forEach(function (it) { var a = ani(it, azi); it._an = a.length ? Math.max.apply(null, a) : 0; });
+      dovezi.sort(function (a, b) { return (b._an - a._an) || ((a.tip === "document") ? -1 : 0) - ((b.tip === "document") ? -1 : 0); });
+      var unice = {}, lista = [];
+      dovezi.forEach(function (it) { var k = it.url; if (!unice[k] && lista.length < 5) { unice[k] = 1; lista.push({ url: it.url, text: it.text || it.url, an: it._an || null, tip: it.tip, pe: it.pe || null }); } });
+      r.dovezi = lista;
+      if (dovezi.length) {
+        r.stare = "gasit";
+        if (as) {
+          var maxAn = dovezi.reduce(function (m, it) { return Math.max(m, it._an || 0); }, 0);
+          if (!maxAn) r.nota = "Am găsit secțiunea, dar nu am putut citi anul documentelor. Verifică dacă e la zi (" + (as.termen || as.an) + ").";
+          else if (maxAn < as.an) { r.stare = "vechi"; r.nota = "Cel mai recent document găsit e din " + maxAn + "; ne așteptam la " + (as.termen || as.an) + "."; }
+        }
+      }
+      rezultate.push(r);
+    });
+    var dupa = {}; rezultate.forEach(function (r) { dupa[r.id] = r; });
+    // verificările speciale
+    O.indicatori.forEach(function (ind) {
+      var r = dupa[ind.id];
+      if (ind.special === "https") {
+        r.stare = /^https:/.test(info.url) ? "gasit" : "negasit";
+        r.dovezi = [{ url: info.url, text: info.url }];
+      } else if (ind.special === "contact") {
+        var em = (info.emailuri || []).filter(function (e) { return !/(example|domain|sentry|wixpress|\.png|\.jpg)/i.test(e); });
+        if (r.stare === "gasit" && em.length) r.nota = "E-mail găsit: " + em.slice(0, 2).join(", ");
+        else if (r.stare === "gasit") { r.stare = "partial"; r.nota = "Am găsit pagina de contact, dar nu și o adresă de e-mail."; }
+        else if (em.length) { r.stare = "partial"; r.nota = "Am găsit o adresă de e-mail (" + em[0] + "), dar nu o pagină de contact."; }
+        r.emailuri = em.slice(0, 5);
+      } else if (ind.special === "date_deschise") {
+        var surse = ["buget", "executie", "salarii", "achizitii_program", "achizitii_contracte"];
+        var editabile = [];
+        items.forEach(function (it) {
+          if (!EDITABIL.test(it.url)) return;
+          if (surse.some(function (s) { var i2 = O.indicatori.filter(function (x) { return x.id === s; })[0]; return i2 && potriveste(i2, it); })) editabile.push({ url: it.url, text: it.text || it.url });
+        });
+        r.dovezi = editabile.slice(0, 5);
+        r.stare = editabile.length ? "gasit" : "negasit";
+        if (!editabile.length) r.nota = "Documentele financiare găsite sunt doar PDF sau pagini web.";
+      }
+    });
+    var raport = {
+      versiune: O.versiune, url: info.url, data: azi.toISOString().slice(0, 10), pagini: info.pagini, wp: !!info.wp,
+      incredere: info.wp || info.pagini >= 20 ? "mare" : info.pagini >= 8 ? "medie" : "mică",
+      zone: O.zone, note: O.note, indicatori: rezultate
+    };
+    return calculeaza(raport, {});
+  }
+
+  // ---- scorul (și după corecțiile cetățeanului: {id: "gasit" | "negasit" | "nu_se_aplica"}) ----
+  function calculeaza(raport, corectii) {
+    corectii = corectii || {};
+    var posibil = 0, obtinut = 0, numar = { gasit: 0, vechi: 0, partial: 0, negasit: 0, nu_se_aplica: 0 };
+    raport.indicatori.forEach(function (r) {
+      var st = corectii[r.id] || r.stare;
+      r.stare_finala = st; r.corectat = !!corectii[r.id];
+      if (r.informativ || !r.pondere) return;
+      numar[st] = (numar[st] || 0) + 1;
+      if (st === "nu_se_aplica") return;
+      posibil += r.pondere; obtinut += r.pondere * (VALOARE[st] || 0);
+    });
+    var scor = posibil ? Math.round(100 * obtinut / posibil) : 0, N = raport.note || { A: 85, B: 70, C: 50, D: 30 };
+    raport.scor = scor;
+    raport.nota = scor >= N.A ? "A" : scor >= N.B ? "B" : scor >= N.C ? "C" : scor >= N.D ? "D" : "E";
+    raport.numar = numar;
+    raport.puncte = { obtinute: obtinut, posibile: posibil };
+    return raport;
+  }
+
+  // ---- petiția: punctele lipsă, grupate pe zone, cu temeiul fiecăruia ----
+  function lipsuri(raport, obligatii) {
+    var dupa = {}; (obligatii.indicatori || []).forEach(function (i) { dupa[i.id] = i; });
+    return raport.indicatori.filter(function (r) {
+      var st = r.stare_finala || r.stare;
+      return !r.informativ && r.pondere > 0 && (st === "negasit" || st === "vechi" || st === "partial") && dupa[r.id] && dupa[r.id].petitie;
+    }).map(function (r) {
+      var t = dupa[r.id].petitie.replace(/\{an\}/g, r.an || "").replace(/\{termen\}/g, r.termen || "");
+      return { id: r.id, zona: r.zona, titlu: r.titlu, pondere: r.pondere, stare: r.stare_finala || r.stare, text: t };
+    });
+  }
+  function petitie(raport, obligatii, alese, date) {
+    date = date || {};
+    var toate = lipsuri(raport, obligatii).filter(function (l) { return !alese || alese.indexOf(l.id) >= 0; });
+    var zone = {}, ordine = [];
+    toate.forEach(function (l) { if (!zone[l.zona]) { zone[l.zona] = []; ordine.push(l.zona); } zone[l.zona].push(l.text); });
+    var titluZona = {}; (obligatii.zone || []).forEach(function (z) { titluZona[z.id] = z.titlu; });
+    var site = raport.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    var zi = date.data || new Date().toLocaleDateString("ro-RO");
+    var cine = [date.nume || "[numele și prenumele]", date.adresa ? "cu adresa de corespondență " + date.adresa : "", date.email ? "e-mail " + date.email : ""].filter(Boolean).join(", ");
+    return {
+      catre: "Către: " + (date.autoritate || "Primăria [denumirea unității administrativ-teritoriale]"),
+      titlu: "Petiție și cerere de informații de interes public",
+      introducere: "Subsemnatul/Subsemnata " + cine + ", în temeiul art. 51 din Constituție, al Ordonanței Guvernului nr. 27/2002 și al art. 6 din Legea nr. 544/2001 privind liberul acces la informațiile de interes public, vă rog:",
+      cerere1: "1. Să publicați pe pagina de internet a instituției (" + site + ") următoarele informații, pe care nu le-am găsit pe site la data de " + zi + ":",
+      puncte: ordine.map(function (z) { return { zona: titluZona[z] || z, elemente: zone[z] }; }),
+      cerere2: "2. Până la publicare, să-mi comunicați aceste informații în format electronic, la adresa de e-mail de mai sus, în termenul prevăzut de art. 7 din Legea nr. 544/2001.",
+      cerere3: "Dacă unele dintre aceste informații sunt deja publicate, vă rog să-mi indicați adresa exactă a paginii. În cazul în care refuzați comunicarea unora dintre ele, vă rog să motivați refuzul, potrivit art. 7 alin. (2) din Legea nr. 544/2001.",
+      final: [zi, date.nume || "[numele]", "Semnătura"],
+      numar: toate.length
+    };
+  }
+
+  return { norm: norm, parseaza: parseaza, compileaza: compileaza, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
+});

@@ -1,0 +1,61 @@
+name: Verificator - test pe site-uri
+
+# Verificatorul de transparență (site_accessinfo/verifica/): testele motorului și ale proxy-ului PHP la fiecare
+# modificare, iar la cerere scanarea site-urilor reale. „site” = o adresă sau „toate” (UAT-urile din surse/uat/uat.json).
+# Rezumatul apare în pagina rulării (Summary) și în jurnal; rapoartele JSON rămân ca artefact.
+on:
+  push:
+    branches: [main]
+    paths: ["site_accessinfo/verifica/**", "tools/verifica_site.js", "tests/verificator.test.js", ".github/workflows/verificator.yml"]
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "adresa site-ului sau „toate”"
+        default: "toate"
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Testele motorului
+        run: node --test tests/verificator.test.js
+      - name: Sintaxa PHP și protecțiile proxy-ului
+        run: |
+          php -l site_accessinfo/verifica/scanare.php
+          php -l site_accessinfo/verifica/scanare_lib.php
+          php -r 'require "site_accessinfo/verifica/scanare_lib.php";
+            foreach (["http://10.0.0.1/", "http://127.0.0.1/", "http://169.254.169.254/", "file:///etc/passwd", "http://[::1]/", "http://localhost/", "http://100.64.1.1/"] as $u) {
+              $t = verifica_tinta($u); if (!is_string($t)) { fwrite(STDERR, "NEBLOCAT: $u\n"); exit(1); } echo "blocat: $u ($t)\n"; }'
+
+  scanare:
+    if: github.event_name == 'workflow_dispatch'
+    needs: teste
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Scanarea
+        run: |
+          if [ "${{ inputs.site }}" = "toate" ]; then
+            node tools/verifica_site.js --toate --dosar rezultate-verificator
+          else
+            mkdir -p rezultate-verificator
+            node tools/verifica_site.js "${{ inputs.site }}" --json rezultate-verificator/raport.json --md rezultate-verificator/rezumat.md
+          fi
+          cat rezultate-verificator/rezumat.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rezultate-verificator
+          path: rezultate-verificator/

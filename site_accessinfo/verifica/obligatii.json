@@ -1,0 +1,492 @@
+{
+  "_despre": "Catalogul obligațiilor de publicare pe site pentru primării, folosit de verificatorul de transparență (motor.js) în pagina monitor.accessinfo.ro/verifica și în testul din GitHub Actions. Tiparele din „cauta” se aplică pe textul normalizat: litere mici, fără diacritice, orice alt semn decât litere și cifre devine spațiu (deci „Legea 52/2003” devine „legea 52 2003”). „temei_de_verificat”: articolul trebuie confirmat pe forma consolidată oficială înainte de lansarea publică.",
+  "versiune": "2026-12-16",
+  "ponderi": {
+    "3": "obligație expresă, cu termen sau cu actualizare periodică",
+    "2": "obligație legală fără termen",
+    "1": "detaliu din modelul HG nr. 123/2002 sau obligație care nu se aplică oricărei primării",
+    "0": "bune practici sau informativ: se afișează, dar nu intră în scor"
+  },
+  "note": {"A": 85, "B": 70, "C": 50, "D": 30},
+  "zone": [
+    {"id": "mol", "titlu": "Monitorul Oficial Local"},
+    {"id": "consiliu", "titlu": "Ședințele consiliului local"},
+    {"id": "info", "titlu": "Informații de interes public"},
+    {"id": "decizii", "titlu": "Transparență decizională"},
+    {"id": "bani", "titlu": "Bani publici"},
+    {"id": "organizare", "titlu": "Organizare și contact"},
+    {"id": "acces", "titlu": "Accesibilitate și date personale"},
+    {"id": "alte", "titlu": "Alte obligații și informații"}
+  ],
+  "indicatori": [
+    {
+      "id": "mol", "zona": "mol", "pondere": 3,
+      "titlu": "Eticheta „Monitorul Oficial Local”",
+      "explicatie": "Secțiune distinctă în meniul principal, cu șase subetichete (statut, regulamente, hotărâri, dispoziții, documente financiare, alte documente).",
+      "temei": "Codul administrativ, art. 197 alin. (5) și Anexa nr. 1, art. 1",
+      "cauta": ["\\bmonitor(ul)? oficial (al )?local", "\\bmol\\b"],
+      "wp": "monitorul oficial local",
+      "petitie": "secțiunea „Monitorul Oficial Local”, cu cele șase subetichete prevăzute de Anexa nr. 1 la Codul administrativ"
+    },
+    {
+      "id": "mol_statut", "zona": "mol", "pondere": 2,
+      "titlu": "Statutul unității administrativ-teritoriale",
+      "explicatie": "Statutul orașului sau al comunei, aprobat de consiliul local.",
+      "temei": "Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. a)",
+      "cauta": ["\\bstatut(ul)? (unitatii|uat|comunei|orasului|municipiului)", "\\bstatutul\\b.{0,40}\\b(administrativ teritorial|comun|oras|municipi)"],
+      "wp": "statutul",
+      "petitie": "statutul unității administrativ-teritoriale (Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. a))"
+    },
+    {
+      "id": "mol_regulamente", "zona": "mol", "pondere": 2,
+      "titlu": "Regulamentele privind procedurile administrative",
+      "explicatie": "Regulile pentru circulația proiectelor de hotărâri și de dispoziții (termene, avize, cine semnează).",
+      "temei": "Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. b)",
+      "cauta": ["regulament\\w* privind procedurile administrative", "circulati\\w* proiectelor de (hotarari|dispozitii)", "procedurile administrative"],
+      "wp": "procedurile administrative",
+      "petitie": "regulamentele privind procedurile administrative, cu circulația proiectelor de hotărâri și de dispoziții (Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. b))"
+    },
+    {
+      "id": "hcl", "zona": "mol", "pondere": 3,
+      "titlu": "Hotărârile consiliului local",
+      "explicatie": "Toate hotărârile adoptate, cu textul lor, inclusiv cele din anul în curs.",
+      "temei": "Codul administrativ, art. 138 alin. (2) lit. b), art. 197 alin. (5) și Anexa nr. 1, art. 1 alin. (2) lit. c)",
+      "cauta": ["\\bhotarar\\w*( adoptate)?( ale| a)? consiliului local", "\\bhotarar\\w* (ale )?autoritatii deliberative", "\\bhcl\\b", "\\bhotararea (nr )?\\d+"],
+      "wp": "hotărâri consiliul local",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "hotărârile consiliului local adoptate în anul {an} (art. 197 alin. (5) și Anexa nr. 1 la Codul administrativ)"
+    },
+    {
+      "id": "registru_hcl", "zona": "mol", "pondere": 2,
+      "titlu": "Registrele proiectelor de hotărâri și ale hotărârilor",
+      "explicatie": "Registrul pentru evidența proiectelor de hotărâri și registrul pentru evidența hotărârilor.",
+      "temei": "Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. c)",
+      "cauta": ["\\bregistr\\w* (pentru )?(evidenta )?(a )?(proiectelor de )?hotarar", "\\bregistr\\w* (hcl|hotarari)"],
+      "wp": "registrul hotărârilor",
+      "petitie": "registrul pentru evidența proiectelor de hotărâri și registrul pentru evidența hotărârilor (Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. c))"
+    },
+    {
+      "id": "dispozitii", "zona": "mol", "pondere": 2,
+      "titlu": "Dispozițiile primarului",
+      "explicatie": "Dispozițiile normative și cele individuale (cu datele personale ascunse), inclusiv din anul în curs.",
+      "temei": "Codul administrativ, art. 197 alin. (5) și Anexa nr. 1, art. 1 alin. (2) lit. d)",
+      "cauta": ["\\bdispozit\\w* (ale )?(primarului|autoritatii executive)", "\\bdispozitii(le)?\\b"],
+      "exclude": ["dispozitii (generale|finale|tranzitorii)"],
+      "wp": "dispoziții primar",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "dispozițiile primarului emise în anul {an} (art. 197 alin. (5) și Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. d))"
+    },
+    {
+      "id": "registru_dispozitii", "zona": "mol", "pondere": 1,
+      "titlu": "Registrul dispozițiilor",
+      "explicatie": "Registrul pentru evidența dispozițiilor primarului.",
+      "temei": "Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. d)",
+      "cauta": ["\\bregistr\\w* (pentru )?(evidenta )?(a )?dispozitiilor"],
+      "wp": "registrul dispozițiilor",
+      "petitie": "registrul pentru evidența dispozițiilor (Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. d))"
+    },
+    {
+      "id": "mol_financiare", "zona": "mol", "pondere": 2,
+      "titlu": "Documente și informații financiare",
+      "explicatie": "Subeticheta din Monitorul Oficial Local pentru buget și celelalte documente financiare.",
+      "temei": "Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. e)",
+      "cauta": ["documente si informatii financiare"],
+      "wp": "documente și informații financiare",
+      "petitie": "subeticheta „Documente și informații financiare” din Monitorul Oficial Local (Anexa nr. 1 la Codul administrativ, art. 1 alin. (2) lit. e))"
+    },
+    {
+      "id": "ordine_zi", "zona": "consiliu", "pondere": 3,
+      "titlu": "Convocările și ordinea de zi a ședințelor",
+      "explicatie": "Proiectul ordinii de zi, adus la cunoștința locuitorilor înaintea fiecărei ședințe.",
+      "temei": "Codul administrativ, art. 135 alin. (4)",
+      "cauta": ["\\bordin\\w* de zi", "\\bconvoca(re|rea|rii|tor|torul)\\b", "\\bdispoziti\\w* (privind|de|pentru) convocare", "\\bsedint\\w* (ordinar|extraordinar|de indata)"],
+      "wp": "ordinea de zi",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "convocările și proiectele ordinii de zi ale ședințelor consiliului local din anul {an} (art. 135 alin. (4) din Codul administrativ)"
+    },
+    {
+      "id": "proiecte_hcl", "zona": "consiliu", "pondere": 2,
+      "titlu": "Proiectele de hotărâre",
+      "explicatie": "Proiectele supuse votului, cu referatele și rapoartele lor, înainte de ședință.",
+      "temei": "Codul administrativ, art. 138 alin. (2) lit. b)",
+      "cauta": ["\\bproiect\\w* de hotarar"],
+      "wp": "proiect de hotărâre",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "proiectele de hotărâre supuse dezbaterii consiliului local, cu documentele care le însoțesc (art. 138 alin. (2) lit. b) din Codul administrativ)"
+    },
+    {
+      "id": "pv", "zona": "consiliu", "pondere": 3,
+      "titlu": "Procesele-verbale ale ședințelor",
+      "explicatie": "Copia procesului-verbal, publicată în cel mult 3 zile de la aprobare, cu votul fiecărui consilier.",
+      "temei": "Codul administrativ, art. 138 alin. (17)",
+      "temei_de_verificat": true,
+      "nota_temei": "În unele forme consolidate alineatul apare ca (16).",
+      "cauta": ["\\bproces\\w* verbal\\w*", "\\bpv\\b.{0,30}sedint", "\\bminut\\w* (a |ale )?sedint"],
+      "wp": "proces-verbal ședință",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "procesele-verbale ale ședințelor consiliului local din anul {an} (art. 138 din Codul administrativ)"
+    },
+    {
+      "id": "sectiune_544", "zona": "info", "pondere": 2,
+      "titlu": "Secțiunea „Informații de interes public”",
+      "explicatie": "Secțiunea dedicată de pe site, organizată după modelul din normele Legii nr. 544/2001.",
+      "temei": "Normele aprobate prin HG nr. 123/2002, art. 8 alin. (2) și Anexa nr. 1",
+      "cauta": ["\\binformati\\w* de interes public", "\\blegea (nr )?544\\b", "\\bliberul acces la informati"],
+      "wp": "informații de interes public",
+      "petitie": "secțiunea „Informații de interes public”, organizată după modelul din Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002"
+    },
+    {
+      "id": "responsabil_544", "zona": "info", "pondere": 2,
+      "titlu": "Responsabilul cu informațiile de interes public",
+      "explicatie": "Numele funcționarului care primește cererile pe Legea nr. 544/2001 și datele lui de contact.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. c); HG nr. 123/2002, Anexa nr. 1, pct. 2.1.1",
+      "cauta": ["\\b(responsabil\\w*|persoan\\w* desemnat\\w*) (cu |pentru )?(difuzarea |furnizarea |aplicarea )?(informatii|legii 544|legea 544)", "\\bbirou\\w* de informare", "\\brelati\\w* (cu )?(publicul|publice)\\b"],
+      "wp": "responsabil informații publice",
+      "petitie": "numele și datele de contact ale funcționarului responsabil cu difuzarea informațiilor de interes public (art. 5 alin. (1) lit. c) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "formular_cerere", "zona": "info", "pondere": 1,
+      "titlu": "Formularul de cerere pe Legea nr. 544/2001",
+      "explicatie": "Modelul de cerere pentru informații de interes public.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 2.1.2",
+      "cauta": ["\\b(formular|model|cerere)\\w*.{0,40}(informati\\w* de interes public|544)", "\\bformular\\w* (de |pentru )?(cerere|solicitare)"],
+      "wp": "formular cerere 544",
+      "petitie": "formularul de cerere pentru informații de interes public (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 2.1.2)"
+    },
+    {
+      "id": "contestare", "zona": "info", "pondere": 2,
+      "titlu": "Cum se contestă un refuz",
+      "explicatie": "Reclamația administrativă, plângerea la tribunal și termenele lor, cu formularul de reclamație.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. i); HG nr. 123/2002, Anexa nr. 1, pct. 2.1.3",
+      "cauta": ["\\breclamati\\w* administrativ", "\\bmodalitat\\w* de contestare", "\\bcontestar\\w*.{0,60}(decizi|refuz|informati)"],
+      "wp": "reclamație administrativă",
+      "petitie": "modalitățile de contestare a deciziei în privința dreptului de acces la informații, cu formularul de reclamație administrativă (art. 5 alin. (1) lit. i) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "lista_documente", "zona": "info", "pondere": 2,
+      "titlu": "Lista documentelor de interes public",
+      "explicatie": "Lista documentelor pe care oricine le poate cere.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. g)",
+      "cauta": ["\\blist\\w* (cuprinzand |a |cu )?(documentel\\w*|documente) de interes public"],
+      "wp": "lista documentelor de interes public",
+      "petitie": "lista cuprinzând documentele de interes public (art. 5 alin. (1) lit. g) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "lista_categorii", "zona": "info", "pondere": 1,
+      "titlu": "Lista categoriilor de documente produse și gestionate",
+      "explicatie": "Ce feluri de documente produce și păstrează primăria.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. h)",
+      "cauta": ["\\bcategori\\w* de documente", "\\bdocumente(le)? (produse|gestionate)"],
+      "wp": "categoriile de documente",
+      "petitie": "lista cuprinzând categoriile de documente produse și/sau gestionate (art. 5 alin. (1) lit. h) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "buletin", "zona": "info", "pondere": 2,
+      "titlu": "Buletinul informativ",
+      "explicatie": "Buletinul cu informațiile din art. 5 alin. (1), actualizat în fiecare an.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (2); HG nr. 123/2002, art. 10 alin. (2) și Anexa nr. 2",
+      "cauta": ["\\bbuletin\\w* informativ"],
+      "wp": "buletin informativ",
+      "actualitate": {"tip": "ultimii_ani", "ani": 1},
+      "petitie": "buletinul informativ, actualizat anual (art. 5 alin. (2) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "raport_544", "zona": "info", "pondere": 3,
+      "titlu": "Raportul anual privind aplicarea Legii nr. 544/2001",
+      "explicatie": "Raportul de evaluare pe anul trecut, publicat până la 30 aprilie, cu arhiva rapoartelor vechi.",
+      "temei": "HG nr. 123/2002, art. 27 și Anexa nr. 1, pct. 2.1.5",
+      "cauta": ["\\braport\\w*.{0,80}\\b544\\b", "\\b544\\b.{0,60}\\braport", "\\braport\\w* (de evaluare|privind) (a )?(implementar|aplicar)\\w* legii (nr )?544"],
+      "wp": "raport 544",
+      "actualitate": {"tip": "an_anterior", "termen": "04-30"},
+      "petitie": "raportul anual privind aplicarea Legii nr. 544/2001 pentru anul {an} (art. 27 și Anexa nr. 1, pct. 2.1.5 din Normele aprobate prin HG nr. 123/2002)"
+    },
+    {
+      "id": "raport_activitate", "zona": "info", "pondere": 3,
+      "titlu": "Raportul anual de activitate",
+      "explicatie": "Raportul de activitate al primăriei pe anul trecut, făcut public până la sfârșitul lui aprilie.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (3); HG nr. 123/2002, art. 10 alin. (3)-(5)",
+      "cauta": ["\\braport\\w* (anual )?de activitate", "\\braport\\w* (anual )?privind starea economica", "\\braport\\w* (anual )?al primarului"],
+      "wp": "raport de activitate",
+      "actualitate": {"tip": "an_anterior", "termen": "04-30"},
+      "petitie": "raportul de activitate pentru anul {an} (art. 5 alin. (3) din Legea nr. 544/2001 și art. 10 din Normele aprobate prin HG nr. 123/2002)"
+    },
+    {
+      "id": "sectiune_52", "zona": "decizii", "pondere": 2,
+      "titlu": "Secțiunea „Transparență decizională”",
+      "explicatie": "Locul de pe site unde se anunță proiectele puse în consultare.",
+      "temei": "Legea nr. 52/2003; HG nr. 123/2002, Anexa nr. 1, secțiunea 3",
+      "cauta": ["\\btransparent\\w* decizional", "\\bconsultar\\w* public", "\\blegea (nr )?52\\b"],
+      "wp": "transparență decizională",
+      "petitie": "secțiunea „Transparență decizională”, cu proiectele de acte normative supuse consultării (Legea nr. 52/2003)"
+    },
+    {
+      "id": "anunturi_52", "zona": "decizii", "pondere": 3,
+      "titlu": "Anunțurile proiectelor de acte normative",
+      "explicatie": "Anunțul fiecărui proiect normativ (taxe, regulamente), publicat cu cel puțin 30 de zile înainte de adoptare.",
+      "temei": "Legea nr. 52/2003, art. 7 alin. (1)-(2)",
+      "cauta": ["\\banunt\\w*.{0,80}\\b(proiect\\w*|consultar\\w*|dezbater\\w*)", "\\b(supus\\w*|pus\\w*) (in )?(consultar\\w*|dezbater\\w*) public", "\\bpropuneri.{0,30}(sugestii|opinii)"],
+      "wp": "anunț consultare publică",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "anunțurile privind proiectele de acte normative supuse consultării în anul {an}, cu cel puțin 30 de zile înainte de adoptare (art. 7 din Legea nr. 52/2003)"
+    },
+    {
+      "id": "raport_52", "zona": "decizii", "pondere": 3,
+      "titlu": "Raportul anual privind transparența decizională",
+      "explicatie": "Raportul pe anul trecut despre consultări, propuneri primite și ședințe publice.",
+      "temei": "Legea nr. 52/2003, art. 13; HG nr. 123/2002, Anexa nr. 1, secțiunea 3",
+      "cauta": ["\\braport\\w*.{0,80}\\btransparent\\w* decizional", "\\braport\\w*.{0,60}\\b52 2003\\b", "\\braport\\w*.{0,40}\\blegii (nr )?52\\b"],
+      "wp": "raport transparență decizională",
+      "actualitate": {"tip": "an_anterior", "termen": "04-30"},
+      "petitie": "raportul anual privind transparența decizională pentru anul {an} (art. 13 din Legea nr. 52/2003)"
+    },
+    {
+      "id": "buget", "zona": "bani", "pondere": 3,
+      "titlu": "Bugetul local aprobat",
+      "explicatie": "Bugetul pe anul în curs, cu anexele lui, și rectificările.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. e); Codul administrativ, Anexa nr. 1, art. 1 alin. (2) lit. e); HG nr. 123/2002, Anexa nr. 1, pct. 2.3.1",
+      "cauta": ["\\bbuget\\w* (local|de venituri si cheltuieli|general)", "\\baprobar\\w* bugetului", "\\bbugetul\\b.{0,30}\\b20\\d\\d\\b", "\\bbvc\\b"],
+      "exclude": ["\\bproiect\\w* (de |al )?buget"],
+      "wp": "buget local",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "bugetul local aprobat pentru anul {an}, cu anexele și rectificările lui (art. 5 alin. (1) lit. e) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "proiect_buget", "zona": "bani", "pondere": 2,
+      "titlu": "Proiectul de buget pus în consultare",
+      "explicatie": "Proiectul de buget publicat înainte de adoptare, cu cel puțin 15 zile pentru contestații.",
+      "temei": "Legea nr. 273/2006, art. 39",
+      "temei_de_verificat": true,
+      "cauta": ["\\bproiect\\w* (de |al )?buget", "\\bproiect\\w* bugetului"],
+      "wp": "proiectul bugetului",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "proiectul bugetului local pentru anul {an}, înainte de adoptare, pentru depunerea contestațiilor (art. 39 din Legea nr. 273/2006)"
+    },
+    {
+      "id": "executie", "zona": "bani", "pondere": 2,
+      "titlu": "Execuția bugetară",
+      "explicatie": "Cât s-a încasat și cât s-a cheltuit, actualizat lunar.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 2.3.2",
+      "cauta": ["\\bexecuti\\w* bugetar", "\\bexecuti\\w* (a )?bugetului", "\\bcont\\w* de executie"],
+      "wp": "execuția bugetară",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "execuția bugetară lunară pentru anul {an} (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 2.3.2)"
+    },
+    {
+      "id": "bilant", "zona": "bani", "pondere": 2,
+      "titlu": "Bilanțul contabil",
+      "explicatie": "Situațiile financiare anuale ale primăriei.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. e); HG nr. 123/2002, Anexa nr. 1, pct. 2.4",
+      "cauta": ["\\bbilant\\w*", "\\bsituati\\w* financiare"],
+      "wp": "bilanț",
+      "actualitate": {"tip": "ultimii_ani", "ani": 1},
+      "petitie": "bilanțul contabil (situațiile financiare anuale) pentru anul {an} (art. 5 alin. (1) lit. e) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "salarii", "zona": "bani", "pondere": 3,
+      "titlu": "Veniturile salariale ale funcțiilor",
+      "explicatie": "Lista funcțiilor cu salariile și sporurile, publicată la 31 martie și la 30 septembrie.",
+      "temei": "Legea-cadru nr. 153/2017, art. 33 alin. (1)",
+      "cauta": ["\\bvenitur\\w* salarial", "\\bdrepturi\\w* salarial", "\\btransparent\\w* (a )?(veniturilor )?salarial", "\\bart(icolul)? 33\\b.{0,40}\\b153\\b", "\\bsalarizar\\w*"],
+      "wp": "venituri salariale",
+      "actualitate": {"tip": "semestrial", "termene": ["03-31", "09-30"]},
+      "petitie": "lista funcțiilor cu veniturile salariale, la zi la {termen} (art. 33 alin. (1) din Legea-cadru nr. 153/2017)"
+    },
+    {
+      "id": "achizitii_program", "zona": "bani", "pondere": 2,
+      "titlu": "Programul anual al achizițiilor publice",
+      "explicatie": "Ce intenționează primăria să cumpere în anul în curs.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 2.5.1",
+      "cauta": ["\\bprogram\\w* anual (al |de )?achizit", "\\bpaap\\b", "\\bplan\\w* anual (al |de )?achizit"],
+      "wp": "programul anual al achizițiilor",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "programul anual al achizițiilor publice pentru anul {an} (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 2.5.1)"
+    },
+    {
+      "id": "achizitii_contracte", "zona": "bani", "pondere": 1,
+      "titlu": "Contractele de achiziție peste 5.000 de euro",
+      "explicatie": "Centralizatorul trimestrial al contractelor mai mari de 5.000 de euro.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 2.5.2-2.5.3",
+      "cauta": ["\\bcentralizator\\w*.{0,60}\\bcontract", "\\b5 ?000 (de )?euro", "\\bcontract\\w* de achizit\\w* public"],
+      "wp": "contracte achiziții publice",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "centralizatorul contractelor de achiziție publică cu o valoare mai mare de 5.000 de euro pentru anul {an} (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 2.5.2)"
+    },
+    {
+      "id": "finantari", "zona": "bani", "pondere": 1,
+      "titlu": "Finanțările nerambursabile",
+      "explicatie": "Programul anual al finanțărilor pentru asociații, culte, sport și rezultatele selecției, dacă primăria acordă astfel de finanțări.",
+      "temei": "Legea nr. 350/2005; HG nr. 123/2002, Anexa nr. 1, pct. 2.3.4",
+      "cauta": ["\\bfinantar\\w* nerambursabil", "\\blegea (nr )?350\\b", "\\b350 2005\\b"],
+      "wp": "finanțări nerambursabile",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "programul anual al finanțărilor nerambursabile pentru anul {an} și rezultatele selecției (Legea nr. 350/2005)"
+    },
+    {
+      "id": "date_deschise", "zona": "bani", "pondere": 1, "special": "date_deschise",
+      "titlu": "Date financiare în format editabil",
+      "explicatie": "Bugetul, salariile și achizițiile se publică și în format editabil (XLS, XLSX, ODS, CSV), nu doar ca PDF scanat.",
+      "temei": "HG nr. 123/2002, art. 10 alin. (1) și Anexa nr. 1 (formatele de publicare)",
+      "cauta": [],
+      "petitie": "bugetul, execuția bugetară, veniturile salariale și programul achizițiilor și în format editabil (XLS, XLSX sau ODS), conform Anexei nr. 1 la Normele aprobate prin HG nr. 123/2002"
+    },
+    {
+      "id": "organigrama", "zona": "organizare", "pondere": 2,
+      "titlu": "Organigrama",
+      "explicatie": "Structura aparatului de specialitate, cu conducătorii și numărul de posturi, la zi.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. b); HG nr. 123/2002, Anexa nr. 1, pct. 1.3.2",
+      "cauta": ["\\borganigram\\w*", "\\bstructur\\w* organizatoric", "\\bstat\\w* de functii"],
+      "wp": "organigrama",
+      "actualitate": {"tip": "ultimii_ani", "ani": 2},
+      "petitie": "organigrama actualizată a aparatului de specialitate al primarului (art. 5 alin. (1) lit. b) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "rof", "zona": "organizare", "pondere": 2,
+      "titlu": "Regulamentul de organizare și funcționare",
+      "explicatie": "Atribuțiile fiecărui compartiment din primărie.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. a)-b); HG nr. 123/2002, Anexa nr. 1, pct. 1.3.1",
+      "cauta": ["\\bregulament\\w* de organizare si functionare", "\\brof\\b", "\\batributi\\w* (departamentelor|compartimentelor|serviciilor|directiilor)"],
+      "wp": "regulament de organizare și funcționare",
+      "petitie": "regulamentul de organizare și funcționare al aparatului de specialitate, cu atribuțiile compartimentelor (art. 5 alin. (1) lit. a)-b) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "conducere", "zona": "organizare", "pondere": 2,
+      "titlu": "Conducerea primăriei",
+      "explicatie": "Primarul, viceprimarul, secretarul general și conducătorii compartimentelor.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. c); HG nr. 123/2002, Anexa nr. 1, pct. 1.2.1",
+      "cauta": ["\\bviceprimar\\w*", "\\bsecretar\\w* general", "\\bconducere\\w*"],
+      "wp": "conducere",
+      "petitie": "numele persoanelor din conducerea primăriei (art. 5 alin. (1) lit. c) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "program", "zona": "organizare", "pondere": 2,
+      "titlu": "Programul de funcționare și cu publicul",
+      "explicatie": "Orele în care primăria și compartimentele primesc cetățeni.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. b); HG nr. 123/2002, Anexa nr. 1, secțiunea 4",
+      "cauta": ["\\bprogram\\w* (de lucru|de functionare|cu publicul|de relatii cu publicul)"],
+      "wp": "program cu publicul",
+      "petitie": "programul de funcționare și programul cu publicul (art. 5 alin. (1) lit. b) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "audiente", "zona": "organizare", "pondere": 2,
+      "titlu": "Programul de audiențe",
+      "explicatie": "Când și cum te poți înscrie la audiență la primar, viceprimar și secretar general.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. b); HG nr. 123/2002, Anexa nr. 1, secțiunea 4",
+      "cauta": ["\\baudient\\w*"],
+      "wp": "audiențe",
+      "petitie": "programul de audiențe și modul de înscriere (art. 5 alin. (1) lit. b) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "contact", "zona": "organizare", "pondere": 2, "special": "contact",
+      "titlu": "Datele de contact",
+      "explicatie": "Adresa, telefonul și adresa de e-mail ale primăriei, ușor de găsit.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. d); HG nr. 123/2002, Anexa nr. 1, secțiunea 4",
+      "cauta": ["\\bcontact\\b", "\\bdate de contact"],
+      "petitie": "coordonatele de contact ale primăriei: sediul, telefonul, faxul și adresa de e-mail (art. 5 alin. (1) lit. d) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "petitii", "zona": "organizare", "pondere": 1,
+      "titlu": "Unde se trimit petițiile",
+      "explicatie": "Adresa de e-mail sau formularul pentru petiții.",
+      "temei": "OG nr. 27/2002; HG nr. 123/2002, Anexa nr. 1, secțiunea 4",
+      "cauta": ["\\bpetiti\\w*"],
+      "wp": "petiții",
+      "petitie": "adresa de e-mail sau formularul prin care se pot trimite petiții (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, secțiunea 4)"
+    },
+    {
+      "id": "concursuri", "zona": "organizare", "pondere": 1,
+      "titlu": "Concursurile de angajare și rezultatele lor",
+      "explicatie": "Anunțurile pentru posturile vacante, cu rezultatele fiecărei etape.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 1.3.5; HG nr. 1336/2022",
+      "cauta": ["\\bconcurs\\w*", "\\banunt\\w* (de )?(angajare|recrutare)", "\\bposturi\\w* vacant", "\\bcariera\\b", "\\bangajar\\w*"],
+      "wp": "concurs",
+      "actualitate": {"tip": "ultimii_ani", "ani": 1},
+      "petitie": "anunțurile de concurs pentru ocuparea posturilor și rezultatele lor (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 1.3.5)"
+    },
+    {
+      "id": "strategii", "zona": "organizare", "pondere": 2,
+      "titlu": "Strategiile și programele primăriei",
+      "explicatie": "Strategia de dezvoltare locală și celelalte planuri și programe proprii.",
+      "temei": "Legea nr. 544/2001, art. 5 alin. (1) lit. f); HG nr. 123/2002, Anexa nr. 1, pct. 1.4",
+      "cauta": ["\\bstrategi\\w*", "\\bplan\\w* (de dezvoltare|integrat|de mobilitate|de actiune)", "\\bprogram\\w* (de dezvoltare|strategic|de guvernare)"],
+      "wp": "strategia de dezvoltare",
+      "petitie": "programele și strategiile proprii, inclusiv strategia de dezvoltare locală (art. 5 alin. (1) lit. f) din Legea nr. 544/2001)"
+    },
+    {
+      "id": "subordonate", "zona": "organizare", "pondere": 1,
+      "titlu": "Instituțiile și societățile din subordine",
+      "explicatie": "Lista instituțiilor, serviciilor și societăților din subordinea consiliului local, cu datele lor de contact.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, pct. 1.3.3",
+      "cauta": ["\\binstituti\\w* (subordonate|din subordine|in subordine)", "\\bservici\\w* public\\w* (de interes local|subordonat|din subordine)", "\\bsocietat\\w* (comerciale )?(din subordine|in subordine|subordonate)", "\\bsubordin\\w*"],
+      "wp": "instituții subordonate",
+      "petitie": "lista instituțiilor, serviciilor publice și societăților din subordinea consiliului local, cu datele lor de contact (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, pct. 1.3.3)"
+    },
+    {
+      "id": "integritate", "zona": "organizare", "pondere": 1,
+      "titlu": "Integritate instituțională",
+      "explicatie": "Codul de conduită, consilierul de etică, canalul pentru avertizori, registrul cadourilor.",
+      "temei": "HG nr. 123/2002, Anexa nr. 1, secțiunea 5",
+      "cauta": ["\\bcod\\w* (etic|de etica|de conduita)", "\\bconsilier\\w* de etica", "\\bavertiz\\w*", "\\bregistr\\w* (de |al )?cadour", "\\bplan\\w* de integritate", "\\bintegritate\\b"],
+      "wp": "integritate",
+      "petitie": "informațiile din secțiunea „Integritate instituțională”: codul de conduită, consilierul de etică și canalul de raportare pentru avertizorii în interes public (Anexa nr. 1 la Normele aprobate prin HG nr. 123/2002, secțiunea 5)"
+    },
+    {
+      "id": "accesibilitate", "zona": "acces", "pondere": 2,
+      "titlu": "Declarația de accesibilitate",
+      "explicatie": "Ce părți ale site-ului nu sunt accesibile persoanelor cu dizabilități și cum se poate semnala o problemă.",
+      "temei": "OUG nr. 112/2018",
+      "cauta": ["\\bdeclarati\\w* de accesibilitate", "\\baccesibilitat\\w*"],
+      "wp": "declarație de accesibilitate",
+      "petitie": "declarația de accesibilitate a site-ului (OUG nr. 112/2018)"
+    },
+    {
+      "id": "gdpr", "zona": "acces", "pondere": 2,
+      "titlu": "Protecția datelor personale",
+      "explicatie": "Informarea despre prelucrarea datelor și contactul responsabilului cu protecția datelor (DPO).",
+      "temei": "Regulamentul (UE) 2016/679, art. 13 și art. 37 alin. (7)",
+      "cauta": ["\\bprotecti\\w* datelor", "\\bdate\\w* cu caracter personal", "\\bgdpr\\b", "\\bdpo\\b", "\\bpolitic\\w* de confidentialitate"],
+      "wp": "protecția datelor",
+      "petitie": "informarea privind prelucrarea datelor cu caracter personal și datele de contact ale responsabilului cu protecția datelor (art. 13 și art. 37 alin. (7) din Regulamentul (UE) 2016/679)"
+    },
+    {
+      "id": "https", "zona": "acces", "pondere": 0, "special": "https",
+      "titlu": "Conexiune securizată (HTTPS)",
+      "explicatie": "Site-ul se deschide prin HTTPS, ca datele trimise prin formulare să nu circule necriptat.",
+      "temei": "Bune practici",
+      "cauta": []
+    },
+    {
+      "id": "urbanism", "zona": "alte", "pondere": 1,
+      "titlu": "Certificatele de urbanism și autorizațiile de construire",
+      "explicatie": "Lista actelor emise. Legea permite și afișarea la sediu, deci lipsa de pe site nu e neapărat o încălcare.",
+      "temei": "Legea nr. 50/1991, art. 7",
+      "temei_de_verificat": true,
+      "cauta": ["\\bautorizati\\w* de construi", "\\bcertificat\\w* de urbanism", "\\bautorizati\\w* de desfiint"],
+      "wp": "autorizații de construire",
+      "actualitate": {"tip": "an_curent"},
+      "petitie": "lista certificatelor de urbanism și a autorizațiilor de construire emise în anul {an} (art. 7 din Legea nr. 50/1991)"
+    },
+    {
+      "id": "intreprinderi", "zona": "alte", "pondere": 1,
+      "titlu": "Raportul despre întreprinderile publice",
+      "explicatie": "Dacă primăria are regii sau societăți, raportul anual despre activitatea lor. Unde nu are, se marchează „nu se aplică”.",
+      "temei": "OUG nr. 109/2011, art. 58 alin. (1)",
+      "cauta": ["\\bintreprinder\\w* public", "\\bguvernant\\w* corporativ", "\\boug (nr )?109\\b", "\\b109 2011\\b"],
+      "wp": "guvernanță corporativă",
+      "petitie": "raportul anual privind activitatea întreprinderilor publice aflate sub autoritatea consiliului local (art. 58 alin. (1) din OUG nr. 109/2011)"
+    },
+    {
+      "id": "consilieri", "zona": "alte", "pondere": 0,
+      "titlu": "Componența consiliului local",
+      "explicatie": "Consilierii, partidele lor și comisiile de specialitate.",
+      "temei": "Bune practici",
+      "cauta": ["\\bconsilier\\w* local\\w*", "\\bcomponent\\w* consiliului", "\\bcomisi\\w* de specialitate"]
+    },
+    {
+      "id": "declaratii", "zona": "alte", "pondere": 0, "informativ": true,
+      "titlu": "Declarațiile de avere și de interese",
+      "explicatie": "După Decizia CCR nr. 297/2025, declarațiile nu se mai publică pe site-urile instituțiilor. Le arătăm doar dacă există, fără să intre în scor.",
+      "temei": "Legea nr. 176/2010; Decizia CCR nr. 297/2025",
+      "cauta": ["\\bdeclarati\\w* de avere", "\\bdeclarati\\w* de interese"]
+    }
+  ]
+}

@@ -29,6 +29,7 @@ from . import config
 ACCESSINFO_URL = os.environ.get("ACCESSINFO_URL", "https://monitor.accessinfo.ro/")
 RADACINA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = ("index.html", "date.php")   # niciodată .htaccess: acolo stă parola pusă din cPanel
+VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php")
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}
@@ -158,6 +159,8 @@ def pagina(copiaza=False):
     with Intern() as I:
         for n in PAGINA:
             I.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
+        for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
+            I.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
         I.urca(reg, "accessinfo/uat/index.json")
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)
@@ -165,7 +168,7 @@ def pagina(copiaza=False):
                 I.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
         for u in toate:
             I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, toate, v))
-        print("pagina urcată:", ", ".join(PAGINA), "+ aplicația pentru", ", ".join(u["slug"] for u in toate))
+        print("pagina urcată:", ", ".join(PAGINA), "+ verifica/ + aplicația pentru", ", ".join(u["slug"] for u in toate))
         if copiaza:
             for slug in I.lista("intern/uat"):
                 if "." in slug:
