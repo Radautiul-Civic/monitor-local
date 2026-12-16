@@ -119,6 +119,7 @@
   // 2: linkul însuși (textul sau adresa) se potrivește; 1: doar împreună cu contextul (meniul părinte, titlul secțiunii)
   function potriveste(ind, it) {
     if (!ind._re.length) return 0;
+    if (it.tip === "text" && !ind.in_text) return 0;
     textItem(it);
     for (var i = 0; i < ind._ex.length; i++) if (ind._ex[i].test(it._tc)) return 0;
     var prinContext = 0;
@@ -188,6 +189,7 @@
       var p = parseaza(r.corp, r.url || adresa);
       pagini++;
       items.push({ url: r.url || adresa, text: p.titlu, ctx: "", tip: "pagina" });
+      if (p.text) items.push({ url: r.url || adresa, text: p.text.slice(0, 6000), ctx: "", tip: "text" });   // doar pentru regulile cu „in_text”
       p.linkuri.forEach(function (l) {
         var k = cheie(l.url) + "|" + norm(l.text);
         if (vazute[k]) return; vazute[k] = 1;
@@ -226,7 +228,7 @@
     function candidati() {
       var lipsa = negasite(), scor = {};
       items.forEach(function (it) {
-        if (it.tip === "document" || DOC.test(it.url) || INUTIL.test(it.url)) return;
+        if (it.tip === "document" || it.tip === "text" || DOC.test(it.url) || INUTIL.test(it.url)) return;
         var k = cheie(it.url); if (aduse[k]) return;
         var ext = !intern(it.url), s = 0;
         O.indicatori.forEach(function (ind) {
@@ -292,13 +294,14 @@
       dovezi.forEach(function (it) { var a = ani(it, azi); it._an = a.length ? Math.max.apply(null, a) : 0; });
       dovezi.sort(function (a, b) { return (b._an - a._an) || ((a.tip === "document") ? -1 : 0) - ((b.tip === "document") ? -1 : 0); });
       var unice = {}, lista = [];
-      dovezi.forEach(function (it) { var k = it.url; if (!unice[k] && lista.length < 5) { unice[k] = 1; lista.push({ url: it.url, text: it.text || it.url, an: it._an || null, tip: it.tip, pe: it.pe || null }); } });
+      dovezi.forEach(function (it) { var k = it.url; if (it.tip !== "text" && !unice[k] && lista.length < 5) { unice[k] = 1; lista.push({ url: it.url, text: it.text || it.url, an: it._an || null, tip: it.tip, pe: it.pe || null }); } });
       r.dovezi = lista;
       if (dovezi.length) {
         r.stare = "gasit";
         if (as) {
           var maxAn = dovezi.reduce(function (m, it) { return Math.max(m, it._an || 0); }, 0);
-          if (!directe.length) { maxAn = 0; }
+          // o pagină fără an (de obicei cea curentă, lângă arhivele pe ani) nu se judecă după arhive
+          if (!directe.length || directe.some(function (it) { return !it._an && it.tip !== "document" && it.tip !== "text"; })) { maxAn = 0; }
           if (!maxAn) r.nota = "Am găsit secțiunea, dar nu am putut citi anul documentelor. Verifică dacă e la zi (" + (as.termen || as.an) + ").";
           else if (maxAn < as.an) { r.stare = "vechi"; r.nota = "Cel mai recent document găsit e din " + maxAn + "; ne așteptam la " + (as.termen || as.an) + "."; }
         }

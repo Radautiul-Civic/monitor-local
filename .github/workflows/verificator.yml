@@ -51,7 +51,7 @@ jobs:
       - name: Proxy-ul PHP (ca pe hosting)
         run: |
           php -m | grep -E -i "curl|openssl|mbstring|iconv"
-          (cd site_accessinfo && PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
+          (cd site_accessinfo && VERIFICA_LIMITA=100000 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
           sleep 2
       - name: Scanarea, prin proxy
         env:

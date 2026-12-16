@@ -12,7 +12,7 @@
 const VERIFICA_MAX = 3145728;
 const VERIFICA_UA = 'MonitorLocal-Verificator/1.0 (+https://monitor.accessinfo.ro/verifica; Asociatia Radautiul Civic)';
 const VERIFICA_CACHE_ORE = 12;
-const VERIFICA_LIMITA = 400;            // cereri pe IP la 15 minute (o scanare face 60-100)
+const VERIFICA_LIMITA = 400;            // cereri pe IP la 15 minute (o scanare face 80-130); VERIFICA_LIMITA din mediu, doar în teste
 const VERIFICA_FEREASTRA = 900;
 
 function verifica_dosar($nume) {
@@ -198,7 +198,7 @@ function verifica_limita($ip) {
     $t = json_decode(stream_get_contents($h), true) ?: array();
     $acum = time();
     $t = array_values(array_filter($t, function ($x) use ($acum) { return $x > $acum - VERIFICA_FEREASTRA; }));
-    $ok = count($t) < VERIFICA_LIMITA;
+    $ok = count($t) < (getenv('VERIFICA_LIMITA') ? (int)getenv('VERIFICA_LIMITA') : VERIFICA_LIMITA);
     if ($ok) $t[] = $acum;
     ftruncate($h, 0); rewind($h); fwrite($h, json_encode($t));
     flock($h, LOCK_UN); fclose($h);
