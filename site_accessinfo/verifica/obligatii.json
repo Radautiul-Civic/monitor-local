@@ -195,7 +195,7 @@
       "titlu": "Raportul anual privind aplicarea Legii nr. 544/2001",
       "explicatie": "Raportul de evaluare pe anul trecut, publicat până la 30 aprilie, cu arhiva rapoartelor vechi.",
       "temei": "HG nr. 123/2002, art. 27 și Anexa nr. 1, pct. 2.1.5",
-      "cauta": ["\\braport\\w*.{0,80}\\b544\\b", "\\b544\\b.{0,60}\\braport", "\\braport\\w* de evaluare\\b.{0,100}(interes public|544|liberul acces)", "\\braport\\w* (privind|de|al) (accesul|liberul acces) la informati"],
+      "cauta": ["\\brapo?a?rt\\w*.{0,80}\\b544\\b", "\\b544\\b.{0,60}\\braport", "\\brapo?a?rt\\w* de evaluare\\b.{0,100}(interes public|544|liberul acces)", "\\brapo?a?rt\\w* (privind|de|al) (accesul|liberul acces) la informati"],
       "wp": "raport 544",
       "actualitate": {"tip": "an_anterior", "termen": "04-30"},
       "petitie": "raportul anual privind aplicarea Legii nr. 544/2001 pentru anul {an} (art. 27 și Anexa nr. 1, pct. 2.1.5 din Normele aprobate prin HG nr. 123/2002)"
@@ -205,7 +205,7 @@
       "titlu": "Raportul anual de activitate",
       "explicatie": "Raportul de activitate al primăriei pe anul trecut, făcut public până la sfârșitul lui aprilie.",
       "temei": "Legea nr. 544/2001, art. 5 alin. (3); HG nr. 123/2002, art. 10 alin. (3)-(5)",
-      "cauta": ["\\braport\\w* (anual )?de activitate", "\\braport\\w* (anual )?privind starea economica", "\\braport\\w* (anual )?al primarului"],
+      "cauta": ["\\brapo?a?rt\\w* (anual |periodic )?de activitate", "\\brapo?a?rt\\w* (anual )?privind starea economica", "\\brapo?a?rt\\w* (anual )?al primarului"],
       "wp": "raport de activitate",
       "actualitate": {"tip": "an_anterior", "termen": "04-30"},
       "petitie": "raportul de activitate pentru anul {an} (art. 5 alin. (3) din Legea nr. 544/2001 și art. 10 din Normele aprobate prin HG nr. 123/2002)"
@@ -234,7 +234,7 @@
       "titlu": "Raportul anual privind transparența decizională",
       "explicatie": "Raportul pe anul trecut despre consultări, propuneri primite și ședințe publice.",
       "temei": "Legea nr. 52/2003, art. 13; HG nr. 123/2002, Anexa nr. 1, secțiunea 3",
-      "cauta": ["\\braport\\w*.{0,80}\\btransparent\\w* decizional", "\\braport\\w*.{0,60}\\b52 2003\\b", "\\braport\\w*.{0,40}\\blegii (nr )?52\\b", "\\braport\\w* de evaluare\\b.{0,100}transparent\\w* decizional"],
+      "cauta": ["\\brapo?a?rt\\w*.{0,80}\\btransparent\\w* decizional", "\\brapo?a?rt\\w*.{0,60}\\b52 2003\\b", "\\brapo?a?rt\\w*.{0,40}\\blegii (nr )?52\\b", "\\brapo?a?rt\\w* de evaluare\\b.{0,100}transparent\\w* decizional"],
       "wp": "raport transparență decizională",
       "actualitate": {"tip": "an_anterior", "termen": "04-30"},
       "petitie": "raportul anual privind transparența decizională pentru anul {an} (art. 13 din Legea nr. 52/2003)"

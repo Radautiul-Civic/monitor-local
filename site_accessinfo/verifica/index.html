@@ -207,7 +207,7 @@ footer a{color:#fff}
     var asteapta = OBLIG ? Promise.resolve() : fetch("obligatii.json").then(function (r) { return r.json(); }).then(function (o) { OBLIG = o; });
     asteapta.then(function () {
       return Verificator.scaneaza({
-        url: url, obligatii: OBLIG, aduce: aduce, paralel: 3, maxPagini: 60,
+        url: url, obligatii: OBLIG, aduce: aduce, paralel: 3, maxPagini: 80,
         progres: function (p) {
           n++; $("pas").textContent = p.text;
           var li = document.createElement("li"); li.textContent = p.text; $("jurnal").appendChild(li); $("jurnal").scrollTop = 1e6;

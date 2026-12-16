@@ -37,7 +37,7 @@
       return ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m;
     });
   }
-  function curat(s) { return entitati(s).replace(/\s+/g, " ").trim(); }
+  function curat(s) { s = entitati(s); if (/&[a-z]+;|&#\d+;/i.test(s)) s = entitati(s); return s.replace(/\s+/g, " ").trim(); }   // unele site-uri codează de două ori
   function attr(attrs, nume) {
     var m = new RegExp("\\b" + nume + "\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i").exec(attrs || "");
     return m ? (m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]) : null;
@@ -170,7 +170,7 @@
     var O = compileaza(JSON.parse(JSON.stringify(opt.obligatii)));
     var aduce = opt.aduce, azi = opt.azi ? new Date(opt.azi) : new Date();
     var progres = opt.progres || function () { };
-    var maxPagini = opt.maxPagini || 60, maxWp = opt.maxCautari || 30, paralel = opt.paralel || 4;
+    var maxPagini = opt.maxPagini || 80, maxWp = opt.maxCautari || 30, paralel = opt.paralel || 4;
     var start = adresaStart(opt.url), cereri = 0;
 
     async function ia(url) { cereri++; try { return await aduce(url); } catch (e) { return { ok: false, status: 0, url: url, eroare: String(e && e.message || e) }; } }
@@ -234,7 +234,9 @@
           var lipseste = lipsa.indexOf(ind) >= 0;
           s += lipseste ? 2 + ind.pondere : 0.3;   // o pagină care adună mai multe obligații merită deschisă chiar dacă le-am găsit
         });
-        if (/informati\w* de interes public|monitor\w* oficial|transparent\w* decizional|primari|consiliul local|buget|achizit/.test(textItem(it)._t)) s += 0.5;
+        if (/informati\w* de interes public|monitor\w* oficial|transparent\w* decizional|primari|consiliul local|buget|achizit/.test(textItem(it)._tc)) s += 0.5;
+        if (it.ctx && it.ctx.indexOf("›") >= 0) s += 1;          // element de meniu
+        if ((it.text || "").length > 90) s *= 0.3;                // titluri lungi: știri și anunțuri, nu secțiuni
         if (ext) { if (!O.indicatori.some(function (ind) { return ind.id === "mol" && potriveste(ind, it); }) || externe >= 2) return; s += 3; }
         if (s > 0 && (!scor[k] || scor[k].s < s)) scor[k] = { s: s, url: it.url, ext: ext };
       });
@@ -280,7 +282,7 @@
       if (!ind._re) compileaza({ indicatori: [ind] });
       var toate = items.filter(function (it) { return potriveste(ind, it); });
       var directe = toate.filter(function (it) { return potriveste(ind, it) === 2; });
-      var dovezi = directe.length ? directe : toate;   // anul se citește din linkurile care se potrivesc ele însele
+      var dovezi = directe.length ? directe : toate;   // anul se citește doar din linkurile care se potrivesc ele însele
       var as = asteptat(ind.actualitate, azi), r = {
         id: ind.id, zona: ind.zona, titlu: ind.titlu, explicatie: ind.explicatie, temei: ind.temei, pondere: ind.pondere,
         informativ: !!ind.informativ, temei_de_verificat: !!ind.temei_de_verificat, an: as && as.an, termen: as && as.termen,
@@ -296,6 +298,7 @@
         r.stare = "gasit";
         if (as) {
           var maxAn = dovezi.reduce(function (m, it) { return Math.max(m, it._an || 0); }, 0);
+          if (!directe.length) { maxAn = 0; }
           if (!maxAn) r.nota = "Am găsit secțiunea, dar nu am putut citi anul documentelor. Verifică dacă e la zi (" + (as.termen || as.an) + ").";
           else if (maxAn < as.an) { r.stare = "vechi"; r.nota = "Cel mai recent document găsit e din " + maxAn + "; ne așteptam la " + (as.termen || as.an) + "."; }
         }
