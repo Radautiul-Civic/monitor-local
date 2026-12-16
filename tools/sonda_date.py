@@ -453,7 +453,12 @@ elif fel == "pdf-text":   # textul unui PDF public (stratul de text, fără OCR)
     u, _, lung = arg.partition(" ")
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=90) as r:
         b = r.read()
-    t = "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(b)).pages)
+    if b[:2] == b"PK":   # .docx: textul din word/document.xml, paragraf cu paragraf
+        import zipfile
+        x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode("utf-8", "replace")
+        t = "\n".join(re.sub(r"<[^>]+>", "", p) for p in re.findall(r"<w:p[ >].*?</w:p>", x, re.S))
+    else:
+        t = "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(b)).pages)
     print("PDF", len(b), "octeți |", len(t), "caractere de text")
     print(ascunde(t[: int(lung or 15000)]))
 elif fel == "html":   # HTML-ul brut al unei pagini publice, de la prima potrivire a expresiei: „html <url> <regex> [caractere]”
