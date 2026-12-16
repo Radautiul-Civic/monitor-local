@@ -446,6 +446,16 @@ elif fel == "src-text":   # ultimele N documente cu text ale unei surse (ex. „
                 t = f.read()
             print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
             print(ascunde(t[: int(lung)]))
+elif fel == "pdf-text":   # textul unui PDF public (stratul de text, fără OCR): „pdf-text <url> [caractere]”
+    import io
+    import urllib.request
+    from pypdf import PdfReader
+    u, _, lung = arg.partition(" ")
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=90) as r:
+        b = r.read()
+    t = "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(b)).pages)
+    print("PDF", len(b), "octeți |", len(t), "caractere de text")
+    print(ascunde(t[: int(lung or 15000)]))
 elif fel == "html":   # HTML-ul brut al unei pagini publice, de la prima potrivire a expresiei: „html <url> <regex> [caractere]”
     import urllib.request
     u, rx, lung = (arg.split(" ", 2) + ["", "6000"])[:3]
