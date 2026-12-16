@@ -1139,7 +1139,7 @@ nav.main .nav-mai-l a{border-radius:10px}
 .page-head.cer>p,.page-head.cer details.info p{color:var(--ink-2);font-size:1.05rem}
 .page-head.cer .subnav a{background:var(--surface);border-color:transparent;font-weight:600}
 .page-head.cer .subnav a[aria-current="page"],.page-head.cer .subnav.sub2 a[aria-current="page"]{background:var(--sec-ink);border-color:var(--sec-ink);color:#fff}
-.page-head.cer .svc-nav a{background:var(--surface)}
+.page-head.cer .svc-nav a:not([aria-current="page"]){background:var(--surface)}
 @media (max-width:640px){
   .erou.cer{margin:14px 0 22px;border-radius:22px}
   .erou-in{padding:24px 20px 0;gap:18px}
