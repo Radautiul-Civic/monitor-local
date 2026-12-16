@@ -55,30 +55,82 @@ def sol(y, cul=G4): return f'<rect x="0" y="{y}" width="{W}" height="{H-y}" fill
 random.seed(7)
 O = {}
 
-# ---------------- Rădăuți: câmpia Bucovinei, Biserica Bogdana cu clopotnița, case
-b = soare() + nor(180, 70, 1.1) + nor(700, 52, .8) + nor(930, 96, .7)
-b += val(205, 10, 6, G1, 0.3, 12) + val(228, 8, 8, G2, 1.2)
-# câmpuri
-b += '<path d="M0 250 L1200 238 L1200 300 L0 300 Z" fill="#9fcc8a"/><path d="M0 266 L1200 258 L1200 300 L0 300 Z" fill="#7fb46f"/>'
-b += '<path d="M0 282 L1200 276 L1200 300 L0 300 Z" fill="#e8d9a0"/>'
-# Bogdana: navă lungă, acoperiș foarte înalt, absida rotunjită, clopotniță separată
-bx, by = 520, 246
-b += f'<rect x="{bx}" y="{by-58}" width="190" height="58" fill="{WALL}"/>'
-b += f'<path d="M{bx+190} {by-58} Q{bx+236} {by-58} {bx+236} {by-24} L{bx+236} {by} L{bx+190} {by} Z" fill="{WALL2}"/>'
-b += f'<path d="M{bx-16} {by-54} L{bx+34} {by-128} L{bx+196} {by-128} L{bx+252} {by-54} Z" fill="{ROOF2}"/>'
-b += f'<path d="M{bx+34} {by-128} L{bx+196} {by-128}" stroke="#5e3b2c" stroke-width="3"/><path d="M{bx-16} {by-54} L{bx+252} {by-54}" stroke="#5e3b2c" stroke-width="3"/>'
-b += f'<path d="M{bx+108} {by-128} L{bx+108} {by-150} M{bx+100} {by-142} L{bx+116} {by-142}" stroke="#c9a24a" stroke-width="3"/>'
-for i in range(4):
-    b += f'<path d="M{bx+22+i*44} {by-16} L{bx+22+i*44} {by-34} Q{bx+28+i*44} {by-42} {bx+34+i*44} {by-34} L{bx+34+i*44} {by-16} Z" fill="{WIN}"/>'
-b += f'<path d="M{bx+18} {by} L{bx+18} {by-26} Q{bx+30} {by-40} {bx+42} {by-26} L{bx+42} {by} Z" fill="#6b4a36"/>'
-tx = 430
-b += f'<rect x="{tx}" y="{by-92}" width="44" height="92" fill="{WALL}"/><path d="M{tx-8} {by-90} L{tx+22} {by-140} L{tx+52} {by-90} Z" fill="{ROOF2}"/>'
-b += f'<path d="M{tx+15} {by-60} L{tx+15} {by-74} Q{tx+22} {by-82} {tx+29} {by-74} L{tx+29} {by-60} Z" fill="{WIN}"/>'
-b += f'<path d="M{tx+22} {by-140} L{tx+22} {by-158} M{tx+15} {by-151} L{tx+29} {by-151}" stroke="#c9a24a" stroke-width="3"/>'
-for x in (360, 395, 800, 840, 1110): b += plop(x, 250, random.randint(58, 76))
-for x, w in ((90, 52), (160, 46), (230, 56), (900, 50), (970, 46), (1040, 54)): b += casa(x, 256, w, 30)
-for x in (40, 300, 870, 1160): b += copac(x, 252, 17)
-O["radauti"] = svg(b, "Rădăuți, ilustrație: câmpia Bucovinei și Biserica Bogdana")
+# ---------------- Rădăuți: centrul cu fațade austriece și clădirea cu turn cu ceas, Biserica Bogdana, caii hergheliei
+def fatada(x, y, w, h, cul, et=2, acop="#6f7f8c", fronton=False, ornament="#fffaf0"):
+    s = f'<rect x="{x}" y="{y-h}" width="{w}" height="{h}" fill="{cul}"/>'
+    s += f'<rect x="{x-3}" y="{y-h-6}" width="{w+6}" height="7" fill="{ornament}"/>'          # cornișa
+    s += f'<path d="M{x+2} {y-h-6} L{x+12} {y-h-30} L{x+w-12} {y-h-30} L{x+w-2} {y-h-6} Z" fill="{acop}"/>'   # mansarda
+    if fronton:   # fronton cu volute, ca la clădirile austriece din centru
+        cx = x + w / 2
+        s += (f'<path d="M{cx-26:.0f} {y-h-6} Q{cx-26:.0f} {y-h-26} {cx-12:.0f} {y-h-28} L{cx-8:.0f} {y-h-40} Q{cx:.0f} {y-h-50} {cx+8:.0f} {y-h-40} '
+              f'L{cx+12:.0f} {y-h-28} Q{cx+26:.0f} {y-h-26} {cx+26:.0f} {y-h-6} Z" fill="{cul}"/>'
+              f'<circle cx="{cx:.0f}" cy="{y-h-24}" r="6" fill="{ornament}"/>')
+    else:
+        for i in range(max(1, int(w // 38))):   # lucarne
+            dx = x + 18 + i * (w - 24) / max(1, int(w // 38))
+            s += f'<rect x="{dx:.0f}" y="{y-h-24}" width="9" height="12" rx="4" fill="{ornament}"/>'
+    col = max(2, int(w // 24))
+    for r in range(et):
+        yy = y - h + 12 + r * (h - 30) / et
+        for c in range(col):
+            fx = x + 8 + c * (w - 16) / col + ((w - 16) / col - 10) / 2
+            s += f'<path d="M{fx:.0f} {yy+18:.0f} L{fx:.0f} {yy+5:.0f} Q{fx+5:.0f} {yy-1:.0f} {fx+10:.0f} {yy+5:.0f} L{fx+10:.0f} {yy+18:.0f} Z" fill="{WIN}"/>'
+            s += f'<rect x="{fx-2:.0f}" y="{yy+18:.0f}" width="14" height="2.5" fill="{ornament}"/>'
+    s += f'<rect x="{x}" y="{y-20}" width="{w}" height="3" fill="{ornament}"/>'               # brâul parterului
+    for c in range(max(1, int(w // 30))):
+        dx = x + 8 + c * (w - 16) / max(1, int(w // 30)) + ((w - 16) / max(1, int(w // 30)) - 14) / 2
+        s += f'<path d="M{dx:.0f} {y} L{dx:.0f} {y-11} Q{dx+7:.0f} {y-17} {dx+14:.0f} {y-11} L{dx+14:.0f} {y} Z" fill="#6b4a36" opacity=".85"/>'
+    return s
+def felinar(x, y):
+    return (f'<rect x="{x-1.5}" y="{y-42}" width="3" height="42" fill="#3b4148"/><path d="M{x-6} {y-42} L{x+6} {y-42} L{x+4} {y-52} L{x-4} {y-52} Z" fill="#3b4148"/>'
+            f'<rect x="{x-3}" y="{y-50}" width="6" height="7" fill="#ffe7a3"/>')
+def cal(x, y, cul="#8a5a3c", coama="#4a3426", s=1.0, intors=False):
+    t = f' transform="translate({x} {y}) scale({-s if intors else s} {s})"'
+    return (f'<g{t}><path d="M-22 -30 Q-24 -38 -14 -40 L14 -40 Q24 -40 26 -32 L26 -24 Q24 -18 14 -18 L-14 -18 Q-24 -18 -22 -30 Z" fill="{cul}"/>'
+            f'<path d="M14 -38 L24 -56 Q27 -62 33 -60 L38 -54 Q40 -50 36 -48 L30 -48 L22 -34 Z" fill="{cul}"/>'
+            f'<path d="M18 -40 L26 -56 L22 -57 L14 -42 Z" fill="{coama}"/><path d="M28 -60 L27 -66 L31 -61 Z" fill="{cul}"/>'
+            f'<rect x="-19" y="-22" width="5" height="22" rx="2" fill="{cul}"/><rect x="-10" y="-22" width="5" height="22" rx="2" fill="{cul}"/>'
+            f'<rect x="12" y="-22" width="5" height="22" rx="2" fill="{cul}"/><rect x="20" y="-22" width="5" height="22" rx="2" fill="{cul}"/>'
+            f'<path d="M-22 -34 Q-34 -30 -32 -12 Q-28 -22 -23 -26 Z" fill="{coama}"/></g>')
+
+b = soare(1100, 64, 30) + nor(120, 60, 1.0) + nor(560, 42, .8) + nor(880, 70, .8)
+b += val(200, 10, 6, G1, 0.3, 10) + val(224, 7, 8, G2, 1.2)
+# stânga: Biserica Bogdana (mai mică), cu clopotnița, pe câmp
+bx, by = 120, 236
+b += f'<rect x="{bx}" y="{by-34}" width="110" height="34" fill="{WALL}"/>'
+b += f'<path d="M{bx+110} {by-34} Q{bx+136} {by-34} {bx+136} {by-14} L{bx+136} {by} L{bx+110} {by} Z" fill="{WALL2}"/>'
+b += f'<path d="M{bx-9} {by-32} L{bx+20} {by-74} L{bx+114} {by-74} L{bx+146} {by-32} Z" fill="{ROOF2}"/>'
+b += f'<path d="M{bx+66} {by-74} L{bx+66} {by-88} M{bx+60} {by-83} L{bx+72} {by-83}" stroke="#c9a24a" stroke-width="2.5"/>'
+for i in range(3): b += f'<path d="M{bx+18+i*30} {by-8} L{bx+18+i*30} {by-20} Q{bx+22+i*30} {by-26} {bx+26+i*30} {by-20} L{bx+26+i*30} {by-8} Z" fill="{WIN}"/>'
+tx = 66
+b += f'<rect x="{tx}" y="{by-56}" width="28" height="56" fill="{WALL}"/><path d="M{tx-5} {by-55} L{tx+14} {by-86} L{tx+33} {by-55} Z" fill="{ROOF2}"/>'
+b += f'<path d="M{tx+14} {by-86} L{tx+14} {by-98} M{tx+9} {by-93} L{tx+19} {by-93}" stroke="#c9a24a" stroke-width="2.5"/>'
+for x in (30, 290, 318): b += plop(x, 240, random.randint(56, 70))
+# centru: fațadele austriece și clădirea cu turn cu ceas
+y0 = 262
+b += fatada(352, y0, 82, 92, "#f0c9b8", 2)
+b += fatada(436, y0, 92, 110, "#f2d27a", 3, fronton=True)
+cxT = 530
+b += fatada(cxT, y0, 120, 124, "#f3e6cc", 3, acop="#5f8f86", fronton=False)
+b += f'<rect x="{cxT+42}" y="{y0-170}" width="36" height="46" fill="#f3e6cc"/><rect x="{cxT+39}" y="{y0-174}" width="42" height="6" fill="#fffaf0"/>'
+b += f'<circle cx="{cxT+60}" cy="{y0-150}" r="11" fill="#fffaf0" stroke="#3b4148" stroke-width="2"/><path d="M{cxT+60} {y0-150} L{cxT+60} {y0-157} M{cxT+60} {y0-150} L{cxT+65} {y0-148}" stroke="#3b4148" stroke-width="2"/>'
+b += f'<path d="M{cxT+40} {y0-174} Q{cxT+40} {y0-198} {cxT+60} {y0-204} Q{cxT+80} {y0-198} {cxT+80} {y0-174} Z" fill="#5f8f86"/>'
+b += f'<path d="M{cxT+60} {y0-204} L{cxT+60} {y0-220}" stroke="#3b4148" stroke-width="2.5"/><circle cx="{cxT+60}" cy="{y0-209}" r="3" fill="#c9a24a"/>'
+b += fatada(652, y0, 90, 104, "#cfe3c4", 3, fronton=True)
+b += fatada(744, y0, 80, 88, "#cddff0", 2)
+b += fatada(826, y0, 70, 96, "#f2d27a", 2, acop="#b4502b")
+# strada și trotuarul, cu felinare
+b += f'<rect x="0" y="{y0}" width="{W}" height="{H-y0}" fill="#d9d2c2"/><rect x="0" y="{y0+12}" width="{W}" height="{H-y0-12}" fill="#9aa1a8"/>'
+b += f'<path d="M0 {y0+26} L{W} {y0+26}" stroke="#eef0f2" stroke-width="2" stroke-dasharray="18 14"/>'
+for x in (346, 534, 650, 900): b += felinar(x, y0 + 10)
+# dreapta: pajiștea hergheliei, cu gard și cai
+b += f'<path d="M906 {y0} L906 228 Q1050 214 1200 222 L1200 {y0} Z" fill="#9fcc8a"/>'
+for x in range(916, 1200, 34): b += f'<rect x="{x}" y="{y0-26}" width="4" height="26" fill="#a8734f"/>'
+b += f'<rect x="906" y="{y0-22}" width="294" height="3.5" fill="#a8734f"/><rect x="906" y="{y0-12}" width="294" height="3.5" fill="#a8734f"/>'
+b += cal(946, y0 - 4, "#8a5a3c", "#4a3426", 1.1)
+b += cal(1046, y0 - 8, "#f2eee6", "#b9b2a5", .95, intors=True)
+b += cal(1142, y0 - 2, "#5e3b2c", "#2e1f17", 1.1)
+O["radauti"] = svg(b, "Rădăuți, ilustrație: clădirile austriece din centru cu turnul cu ceas, Biserica Bogdana și caii hergheliei")
 
 # ---------------- Suceava: Cetatea de Scaun pe deal, blocuri și case
 b = soare(980, 70) + nor(140, 80) + nor(520, 50, .9) + nor(1110, 110, .7)
