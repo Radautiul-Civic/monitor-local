@@ -446,6 +446,15 @@ elif fel == "src-text":   # ultimele N documente cu text ale unei surse (ex. „
                 t = f.read()
             print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
             print(ascunde(t[: int(lung)]))
+elif fel == "html":   # HTML-ul brut al unei pagini publice, de la prima potrivire a expresiei: „html <url> <regex> [caractere]”
+    import urllib.request
+    u, rx, lung = (arg.split(" ", 2) + ["", "6000"])[:3]
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60) as r:
+        h = r.read().decode("utf-8", "replace")
+    m = re.search(rx, h, re.I) if rx else None
+    i = m.start() if m else 0
+    print("HTTP", r.status, "| potrivire la", i, "din", len(h))
+    print(ascunde(h[i: i + int(lung or 6000)]))
 elif fel == "pagina":   # o pagină publică a primăriei: titlul, textul și linkurile (filtrate cu o expresie, opțional): „pagina <url> [regex]”
     import html as _h
     import urllib.request
