@@ -81,8 +81,11 @@ jobs:
       - name: Litigii (portalul instanțelor, după numele municipiului)
         if: inputs.sonda == ''
         continue-on-error: true
-        timeout-minutes: 40
-        run: python -m monitor_colector litigii
+        timeout-minutes: 45
+        # oprit din interior (timeout trimite SIGTERM și așteaptă), ca baza să nu rămână blocată pentru pașii următori;
+        # ce nu apucă azi, continuă la următoarea rulare
+        run: |
+          timeout -k 60 30m python -m monitor_colector litigii || echo "litigii - oprit după 30 de minute, continuă data viitoare"
       - name: Documente
         if: inputs.sonda == ''
         continue-on-error: true
