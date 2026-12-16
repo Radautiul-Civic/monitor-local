@@ -141,3 +141,23 @@ jobs:
               print(f"\n\n########## CERERE: {c}", flush=True)
               subprocess.run(["python", "tools/sonda_date.py", c])
           PY
+
+  # Cache-ul depozitului are o limită (10 GB); cele vechi, înlocuite de unul nou, ar împinge afară datele altor fluxuri
+  # (așa s-au pierdut pe 16.12.2026 datele orașelor din „Colectare alte municipii”). Păstrăm ultimele 2 cu același început.
+  curata-cache:
+    needs: pilot
+    if: always() && inputs.sonda == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for p in "oras-falticeni-" "oras-vatradornei-" "oras-campulung-" "oras-suceava-"; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$p" --sort created_at --order desc --limit 100 --json id,key,createdAt \
+              -q '.[2:][] | "\(.id) \(.key) \(.createdAt)"' | while read -r id key la; do
+              echo "șterg $key ($la)"; gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true
+            done
+          done
