@@ -55,13 +55,13 @@ def _int(s):
 
 
 SEP = r"\s*'?\s*[-:=]?\s*'?\s*"
-PENTRU = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?voturi?\s*'?\s*pentru\b"),
+PENTRU = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?voturi?\s*[',]{0,3}\s*pentru\b"),
           re.compile(r"\b" + NR + r"\s*'pentru'"),
           re.compile(r"'?pentru'?\s*[-:=]\s*" + NR + r"\b"),
           re.compile(r"\bcu\s+" + NR + r"\s+(?:de\s+)?voturi\b(?!\s*'?\s*(?:impotriva|contra))")]
-IMPOTRIVA = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?(?:voturi?\s*)?'?\s*(?:impotriva|contra)\b"),
+IMPOTRIVA = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?(?:voturi?\s*)?[',]{0,3}\s*(?:impotriva|contra)\b"),
              re.compile(r"'?(?:impotriva|contra)'?\s*[-:=]\s*" + NR + r"\b")]
-ABTINERI = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?(?:voturi?\s+)?'?abtiner[ei]\w*"),
+ABTINERI = [re.compile(r"\b" + NR + r"\s+(?:de\s+)?(?:voturi?\s+)?[',]{0,3}\s*abtiner[ei]\w*"),
             re.compile(r"\babtiner[ei]\w*'?\s*[-:=]\s*" + NR + r"\b")]
 NU_VOTEAZA = [re.compile(r"\b" + NR + r"\s+(?:consilieri?\s+)?(?:(?:locali?|prezenti)\s+)?(?:nu\s+(?:au\s+|a\s+)?vot(?:eaza|at|ez)|nevot)"),
               re.compile(r"\bnu\s+(?:au\s+)?vot(?:eaza|at)'?\s*[-:=]\s*" + NR + r"\b")]
@@ -74,7 +74,7 @@ PROIECT = re.compile(r"proiect(?:ul|ului)?\s+de\s+hotarare\s+(?:nr\.?\s*\d+\s+)?
                      r"de\s+aprobare|prin\s+care)[^.;]{10,260}")
 PUNCT = re.compile(r"\bpunct(?:ul|ului)?\s+(?:nr\.?\s*)?(\d{1,2})\b")
 NUME = re.compile(r"(?:\b(?:dl|dna|d-l|d-na|domnul|doamna|domnii|doamnele|consilier(?:ul|ii|a)?(?:\s+local)?)\.?\s+)?"
-                  r"([A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ\-]{2,}(?:\s+[A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţA-ZĂÂÎȘŞȚŢ\-]{2,}){1,2})")
+                  r"([A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ]+(?:-[A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ]+)*(?:\s+[A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţA-ZĂÂÎȘŞȚŢ\-]{2,}){1,2})")
 CUVINTE_NU_NUME = {"Consiliul", "Local", "Municipiului", "Rădăuți", "Rădăuţi", "Proiectul", "Hotărâre", "Primar",
                    "Primarul", "Domnul", "Doamna", "Președintele", "Preşedintele", "Secretarul", "Comisia", "Punctul"}
 
@@ -99,7 +99,15 @@ def _nume_dupa(orig, start, sfarsit):
         n = re.sub(r"\s+", " ", m.group(1)).strip()
         if not any(w in CUVINTE_NU_NUME for w in n.split()) and n not in out:
             out.append(n)
-    return out[:10]
+    if p:   # „(Alboi-Țuvec, Berențan, Boicu ... și Simion)”: doar numele de familie, despărțite prin virgulă (Câmpulung)
+        parti = []
+        for b in re.split(r",|;|\s+(?:și|şi|si)\s+", zona):
+            b = re.sub(r"^\s*(?:(?:dl|dna|d-l|d-na|domnul|doamna|dnii)\.?\s*)?(?:consilier\w*\s+)?(?:local\w*\s+)?", "", b).strip(" .")
+            if re.fullmatch(rf"[{_MARE}][\w\-]+(?: [{_MARE}][\w\-]+){{0,2}}", b) and b not in CUVINTE_NU_NUME:
+                parti.append(b)
+        if len(parti) > len(out):
+            out = parti
+    return out[:25]
 
 
 def _extrage_general(text):
@@ -151,6 +159,8 @@ def _extrage_general(text):
         rez = "respins" if RESPINS.search(fer) else ("adoptat" if ADOPTAT.search(fer) else None)
         if rez is None and pentru is not None and pr:
             rez = "adoptat" if pentru > pr / 2 else None
+        if rez is None and imp and pentru is not None and imp > pentru:
+            rez = "respins"
         voturi.append({
             "punct": int(mpn[-1].group(1)) if mpn else None, "titlu": titlu,
             "pentru": pentru, "impotriva": imp or 0, "abtineri": abt or 0, "nu_voteaza": nv or 0,
@@ -180,7 +190,7 @@ R_FUNCTIE = re.compile(r"din\s+(?:cei\s+|totalul\s+de\s+)?" + NO + r"\s+consilie
 R_PREZ = re.compile(r"in\s+functie[^.]{0,30}?(?:sunt|fiind)\s+prezen\w*(?:\s+la\s+sedinta)?\s+(?:toti\s+(?:cei\s+)?)?" + NO)
 R_ABSENT = re.compile(r"absenteaza[^.]{0,80}?(?:respectiv|:)\s*:?\s*([^.]{3,400})\.")
 # „Lipsesc nemotivat de la şedinţă consilierii locali Airinei Cristina, Ihnatiuc Maria şi Lorin Iosif.”
-R_LIPSESC = re.compile(r"\blipse(?:sc|ste)\s+(?:ne)?(?:motivat\s+)?(?:de\s+la\s+sedinta\s+)?(?:consilier\w*\s+)?(?:local\w*\s+)?"
+R_LIPSESC = re.compile(r"\blipse(?:sc|ste)\s+(?:ne)?(?:motivat\s+)?(?:de\s+la\s+sedinta\s+)?(?:(?:dnii|dl|dna|domnii|doamnele)\.?\s*)?(?:consilier\w*\s+)?(?:local\w*\s*)?:?\s*"
                        r"(?:respectiv\s*:?\s*)?([^.]{3,300})\.")
 R_CONFLICT = re.compile(r"\b(?:dl|dna|domnul|doamna)\.?\s+(\w[\w\- ]{2,40}?)\s+intervine\s+si\s+precizeaza\s+ca\s+nu\s+participa"
                         r"[^.]{0,60}?punctul\s+(\d{1,2})")
@@ -411,7 +421,34 @@ def mostra(text, maxim=3500):
     return (text or "")[:600].strip() + "\n[...]\n" + "\n".join(out)
 
 
-def export(store, mostre=8):
+def completeaza_nume(voturi, text, cunoscuti=()):
+    """Numele doar de familie din voturi („Berențan”) -> numele întreg, când îl știm fără dubiu: din același
+    proces-verbal („consilier local Berențan Corneliu Petru”, absenții) sau din componența consiliului."""
+    pline = list(cunoscuti)
+    for m in NUME.finditer(text or ""):
+        n = re.sub(r"\s+", " ", m.group(1)).strip()
+        if len(n.split()) >= 2 and not any(w in CUVINTE_NU_NUME for w in n.split()):
+            pline.append(n)
+    for v in voturi:
+        for k in ("nume_impotriva", "nume_abtineri", "nume_nu_voteaza"):
+            for n in v.get(k) or []:
+                if len(n.split()) >= 2:
+                    pline.append(n)
+    for v in voturi:
+        for k in ("nume_impotriva", "nume_abtineri", "nume_nu_voteaza"):
+            L = v.get(k) or []
+            for i, n in enumerate(L):
+                if len(n.split()) != 1:
+                    continue
+                t = cheie_nume(n)
+                gasite = {x for x in pline if t and set(t.split()) <= set(_tok(x)) and len(_tok(x)) > len(t.split())}
+                # același om scris cu și fără diacritice/cratimă: o singură cheie
+                if len({cheie_nume(x) for x in gasite}) == 1:
+                    L[i] = sorted(gasite, key=len)[-1]
+    return voturi
+
+
+def export(store, mostre=8, cunoscuti=()):
     db = store.db
     sedinte = {}
     for r in db.execute("SELECT wp_id, session_type, session_date, title FROM pv WHERE kind='pv_sedinta' "
@@ -420,6 +457,7 @@ def export(store, mostre=8):
         if not text:
             continue
         pr, vot = extrage(text)
+        completeaza_nume(vot, text, cunoscuti)
         k = (r["session_date"], r["session_type"])
         if k in sedinte and len(sedinte[k]["voturi"]) >= len(vot):
             continue
@@ -480,7 +518,12 @@ def raport(ex, n=6):
 
 
 def scrie(store, data_dir):
-    ex = export(store)
+    try:   # componența consiliului (rularea anterioară), pentru numele scrise doar cu numele de familie
+        with open(os.path.join(data_dir, "componenta.json"), encoding="utf-8") as f:
+            cunoscuti = [x["nume"] for x in json.load(f).get("consilieri") or [] if x.get("nume")]
+    except (OSError, ValueError):
+        cunoscuti = []
+    ex = export(store, cunoscuti=cunoscuti)
     ev = evenimente_mandat(store.db)
     ex["consilieri"], ex["legislaturi"] = consilieri(ex["sedinte"], evenimente=ev)
     ex["mandate"] = {l["eticheta"]: l["start"] for l in ex["legislaturi"]}
