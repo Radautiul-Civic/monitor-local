@@ -60,15 +60,24 @@ def stare(db_path, slug):
 
 def protejat(url=ACCESSINFO_URL):
     """True doar dacă adresa cere autentificare (HTTP 401)."""
-    try:
-        r = urlopen(Request(url, headers={"User-Agent": "MonitorLocal-publicare"}), timeout=30)
-        print(f"::warning::{url} răspunde HTTP {r.status} fără parolă; nu urc nimic acolo", flush=True)
-        return False
-    except HTTPError as e:
-        return e.code == 401
-    except Exception as e:
-        print(f"::warning::nu pot verifica {url}: {e}", flush=True)
-        return False
+    # de câteva ori: firewall-ul hostingului răspunde uneori altfel unei adrese de GitHub (16.12.2026: HTTP 200
+    # pentru runner, deși în browser pagina cerea parola). Urcăm doar dacă vedem 401; altfel spunem ce am primit.
+    import time
+    for i in range(3):
+        try:
+            r = urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0 (MonitorLocal-publicare)"}), timeout=30)
+            corp = r.read(400).decode("utf-8", "replace")
+            titlu = re.search(r"<title>(.*?)</title>", corp, re.S | re.I)
+            print(f"::warning::{url} răspunde HTTP {r.status} fără parolă (adresa finală {r.geturl()}, server {r.headers.get('server')}, "
+                  f"titlu {titlu.group(1).strip()[:80] if titlu else '-'}); încercarea {i + 1}", flush=True)
+        except HTTPError as e:
+            if e.code == 401:
+                return True
+            print(f"::warning::{url} răspunde HTTP {e.code}; încercarea {i + 1}", flush=True)
+        except Exception as e:
+            print(f"::warning::nu pot verifica {url}: {e}; încercarea {i + 1}", flush=True)
+        time.sleep(20)
+    return False
 
 
 def urca(slug, data_dir=None, db_path=None):
