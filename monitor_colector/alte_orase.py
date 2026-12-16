@@ -223,7 +223,8 @@ def _randuri_domino(html):
     """Rândurile unei vederi Domino („domino-viewentry”): (text simplu, [(href, text link)])."""
     import html as H
     out = []
-    for bucata in re.split(r'<tr[^>]*class="domino-viewentry"[^>]*>', html or "")[1:]:
+    # din 2023: <tr class="domino-viewentry">; până în 2022: <tr valign="top"> (aceeași vedere, alt șablon)
+    for bucata in re.split(r'<tr(?=[^>]*(?:class="domino-viewentry"|valign="top"))[^>]*>', html or "")[1:]:
         bucata = bucata.split("</tr>")[0]
         lk = [(H.unescape(h), " ".join(H.unescape(re.sub(r"<[^>]+>", " ", t)).split()))
               for h, t in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', bucata, flags=re.S)]
