@@ -162,13 +162,17 @@
       return '<a href="#servicii/' + x[0] + '"' + (x[0] === activ ? ' aria-current="page"' : "") + (x[2] ? ' title="' + esc(x[2]) + '"' : "") + ">" + svcIc(x[0]) + "<span>" + esc(x[1]) + "</span></a>";
     }).join("") + "</nav>";
   }
+  function orasIlu(cls) {
+    return '<img class="' + cls + '" src="' + BASE + "assets/img/orase/" + encodeURIComponent(UAT || "radauti") + '.svg" alt="" decoding="async" onerror="this.remove()">';
+  }
   function head(title, text, r, share) {
     var rr = r || route(), sid = (rr.s || {}).id, icn = SEC_IC[sid];
-    var ilu = !share && (!rr.rest.length || rr.sub === "urbanism") ? (ILU[sid + "/" + rr.sub] || ILU[sid]) : null;
-    if (sid === "consiliu" && rr.sub === "hcl") ilu = null;   // la hotărâri rămâne fotografia reală a consiliului
-    var foto = !ALT && sid === "consiliu" && rr.sub === "hcl" && r && !r.rest.length && !share ? '<figure class="ph-foto"><picture><source type="image/webp" srcset="' + BASE + 'assets/img/consiliu.webp">' +
-      '<img src="' + BASE + 'assets/img/consiliu.jpg" alt="Ședință a Consiliului Local al Municipiului ' + esc(ORAS) + '" width="1024" height="541" loading="lazy"></picture></figure>' : "";
-    var h = foto + '<div class="page-head' + (foto ? " cu-foto" : "") + (ilu ? " cu-ilu" : "") + '">' + (ilu ? '<div class="ph-top"><div class="ph-main">' : "") +
+    // design din 16.12.2026: în locul fotografiilor secțiunilor, peisajul orașului jos în antet (doar pe paginile principale)
+    var tab = TAB3[sid + "/" + rr.sub], peisaj = !share && rr.rest && (!rr.rest.length || (rr.rest.length === 1 && !!tab && tab[0].some(function (x) { return x[0] === rr.rest[0]; }))), ilu = null, foto = "", S = rr.s || {};
+    var subN = S.sub && rr.sub ? (S.sub.filter(function (x) { return x[0] === rr.sub; })[0] || [])[1] : "";
+    var fir = sid && sid !== "acasa" ? '<nav class="fir" aria-label="Unde ești"><a href="#acasa">Acasă</a> › ' + (subN && S.sub.length > 1 ? '<a href="#' + esc(sid) + '">' + esc(S.nume) + "</a> › " +
+      (rr.rest.length ? '<a href="#' + esc(sid + "/" + rr.sub) + '">' + esc(subN) + "</a>" : esc(subN)) : rr.rest.length ? '<a href="#' + esc(sid) + '">' + esc(S.nume) + "</a>" : esc(S.nume || "")) + "</nav>" : "";
+    var h = fir + '<div class="page-head cer' + (peisaj ? " cu-peisaj" : "") + '">' +
       '<div class="ph-t">' + (rr.s && rr.s.logo ? '<img class="ph-logo" src="' + BASE + "assets/img/sigle/" + rr.s.logo + '.png" alt="" width="56" height="56">' : icn ? '<span class="ph-ic">' + ic(icn) + "</span>" : "") + "<h1>" + esc(title) + "</h1>" + (share ? shareBtn(share[0], share[1]) : "") + "</div>" + scurtText(text) +
       (ilu ? '</div><figure class="ph-ilu"><img src="' + BASE + "assets/img/sec/" + ilu + '.webp" alt="" width="720" height="480" decoding="async"></figure></div>' : "");
     if (r && r.s.id === "servicii") h += svcNav(r.sub);
@@ -182,7 +186,7 @@
         return '<a href="#' + r.s.id + "/" + r.sub + "/" + x[0] + '"' + (x[0] === t2 ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a>";
       }).join("") + "</div>";
     }
-    return h + "</div>";
+    return h + (peisaj ? orasIlu("ph-oras") : "") + "</div>";
   }
 
   // ---------- distribuie ----------
@@ -620,14 +624,14 @@
   // ---------- pagini ----------
   function acasa() {
     // prima pagină (design din 16.12.2026, Claude Design): salut, titlu pe înțelesul tuturor, căutare și ședința următoare
-    var h = '<section class="erou"><div class="erou-t"><p class="erou-s">' + (INTERN ? "Versiunea internă a monitorului" : "Bună! Aici afli ce se hotărăște în orașul tău.") + "</p>" +
+    var h = '<section class="erou cer"><div class="erou-in"><div class="erou-t"><p class="erou-s">' + (INTERN ? "Versiunea internă a monitorului" : "Bună! Aici afli ce se hotărăște în orașul tău.") + "</p>" +
       "<h1>" + (INTERN ? "Ce publică Primăria Municipiului " + esc(ORAS) : "Ce se întâmplă în " + esc(ORAS) + ", pe înțelesul tuturor") + "</h1>" +
       '<p class="erou-p">' + (INTERN ? "Monitorul verifică zilnic actele publicate de primărie și consiliul local, din surse publice." : ALT ? "Hotărârile consiliului local și banii orașului, adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei." :
         "Hotărârile consiliului, banii orașului, ce se construiește și cine se angajează. Adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei.") + "</p>" +
       '<form class="erou-c" role="search" id="erou-f"><label for="erou-q" class="sr">Caută în monitor</label><input id="erou-q" type="search" placeholder="Caută o stradă, o firmă sau un subiect" autocomplete="off">' +
       '<button type="submit" class="btn-p">Caută</button></form>' +
       (!ALT && !INTERN ? '<p class="erou-d">Des căutate: <a href="#servicii/termoficare">prețul căldurii</a> · <a href="#servicii/salubrizare">salubrizare</a> · <a href="#strada">autorizații pe strada mea</a></p>' : "") +
-      '</div><div id="urm-card" class="erou-u"></div></section>';
+      '</div><div id="urm-card" class="erou-u"></div></div>' + orasIlu("erou-ill") + "</section>";
     var pe = IND.hcl_pe_ani || {}, ani = Object.keys(pe).sort();
     var total = ani.reduce(function (a, y) { return a + pe[y].gasite; }, 0);
     var lag = IND.hcl_intarziere_publicare || {}, ultim = Object.keys(lag).filter(function (y) { return lag[y].fiabil !== false; }).sort().pop();

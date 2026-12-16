@@ -1112,3 +1112,41 @@ nav.main .nav-mai-l a{border-radius:10px}
   .an>h2,.semn>h2,.ghid-s>h2{font-size:1.35rem}
   .sapt,.duo #nou-flux>.section{padding:16px}
 }
+
+/* ======================================================================
+   Peisajul orașului (16.12.2026, din Claude Design): în antetul primei pagini
+   și al fiecărei secțiuni, pe un card cu cer; traseul „Acasă › ...” deasupra
+   ====================================================================== */
+:root{--cer:#dcebf8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cer:#1b2836}
+  :root:not([data-theme="light"]) .erou-ill,:root:not([data-theme="light"]) .ph-oras{filter:brightness(.8) saturate(.85)}}
+:root[data-theme="dark"]{--cer:#1b2836}
+:root[data-theme="dark"] .erou-ill,:root[data-theme="dark"] .ph-oras{filter:brightness(.8) saturate(.85)}
+.erou-ill,.ph-oras{display:block;width:100%;object-fit:cover;object-position:center bottom;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16%);mask-image:linear-gradient(to bottom,transparent,#000 16%)}
+.erou.cer{display:block;padding:0;margin:22px 0 30px;background:var(--cer);border-radius:28px;overflow:hidden}
+.erou-in{display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:40px 40px 0}
+.erou-ill{height:230px;margin-top:-6px}
+.erou.cer .erou-c input{border-color:var(--surface)}
+.fir{font-size:.88rem;color:var(--muted);margin:18px 0 10px}
+.fir a{color:var(--muted);text-underline-offset:3px}
+.fir a:hover{color:var(--accent)}
+.page-head.cer{background:var(--cer);border-radius:28px;padding:28px 32px 24px;margin:0 0 8px;overflow:hidden}
+.page-head.cer.cu-peisaj{padding-bottom:0}
+.page-head.cer .ph-oras{height:190px;margin:14px -32px 0;width:calc(100% + 64px);max-width:none}
+.page-head.cer h1{font-size:2.15rem}
+.page-head.cer .ph-ic{width:56px;height:56px;border-radius:16px;background:var(--surface)}
+.page-head.cer .ph-ic .ic{width:28px;height:28px}
+.page-head.cer>p,.page-head.cer details.info p{color:var(--ink-2);font-size:1.05rem}
+.page-head.cer .subnav a{background:var(--surface);border-color:transparent;font-weight:600}
+.page-head.cer .subnav a[aria-current="page"],.page-head.cer .subnav.sub2 a[aria-current="page"]{background:var(--sec-ink);border-color:var(--sec-ink);color:#fff}
+.page-head.cer .svc-nav a{background:var(--surface)}
+@media (max-width:640px){
+  .erou.cer{margin:14px 0 22px;border-radius:22px}
+  .erou-in{padding:24px 20px 0;gap:18px}
+  .erou-ill{height:140px}
+  .page-head.cer{padding:20px 20px 18px;border-radius:22px}
+  .page-head.cer .ph-oras{height:110px;margin:10px -20px 0;width:calc(100% + 40px)}
+  .page-head.cer .subnav{margin-left:-20px;margin-right:-20px;padding:0 20px}
+  .page-head.cer h1{font-size:1.6rem}
+  .page-head.cer .ph-ic{width:44px;height:44px;border-radius:12px}
+}

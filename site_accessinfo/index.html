@@ -40,13 +40,17 @@ select:focus{outline:none;border-color:var(--accent)}
 h2{margin:0;font-size:1.6rem;font-weight:800}
 .note{font-size:.9rem;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-.uat{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.uat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.corp{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 22px 22px}
+.ill{display:block;width:100%;height:120px;object-fit:cover;object-position:center bottom}
+.uat.gol .ill{opacity:.6}
+@media (prefers-color-scheme:dark){.ill{filter:brightness(.85) saturate(.9)}}
 a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .uat.princ{border:2px solid var(--accent)}
 .uat.gol{background:transparent;border:2px dashed var(--line)}
 .cap{display:flex;align-items:center;gap:12px}
 .lit{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.35rem;background:var(--t);color:var(--i)}
-.cap>span:nth-child(2){flex:1;min-width:0}
+.cap>span:first-child{flex:1;min-width:0}
 .uat b{display:block;font-size:1.25rem;line-height:1.2}
 .t{font-size:.88rem;color:var(--muted)}
 .pill{flex:none;font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px}
@@ -145,17 +149,18 @@ footer a{color:#fff}
       document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
       g.innerHTML = U.map(function (u, i) {
         var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
-        var cap = '<div class="cap"><span class="lit">' + esc((u.nume || "?").charAt(0)) + "</span><span><b>" + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
+        var ill = '<img class="ill" src="assets/img/orase/' + encodeURIComponent(u.slug) + '.svg" alt="" onerror="this.remove()">';
+        var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
           (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
-        if (!s.hcl) return '<div class="uat gol"' + sty + ">" + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
-          "<p>Monitorul orașului se deschide după prima colectare completă.</p></div>";
+        if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
+          "<p>Monitorul orașului se deschide după prima colectare completă.</p></div></div>";
         var x0 = ani[0], x1 = ani[ani.length - 1];
-        return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + encodeURIComponent(u.slug) + '/"' + sty + ">" + cap +
+        return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + encodeURIComponent(u.slug) + '/"' + sty + ">" + ill + '<div class="corp">' + cap +
           '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" +
           '<div><div class="bara"><i style="left:' + (100 * (x0 - a0) / span).toFixed(1) + "%;width:" + (100 * (x1 - x0 + 1) / span).toFixed(1) + '%"></i></div>' +
           '<span class="ani">' + x0 + (x1 > x0 ? " - " + x1 : "") + (!u.principal && x0 > a0 + 2 ? " · anii mai vechi nu sunt încă în monitor" : "") + "</span></div>" +
           '<div class="chips">' + chips(u, s).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" +
-          '<span class="go">Deschide monitorul →</span></a>';
+          '<span class="go">Deschide monitorul →</span></div></a>';
       }).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
         '<a class="btn" href="https://monitor.radautiulcivic.ro/#despre" rel="noopener">Scrie-ne</a></div>';
     });
