@@ -9,6 +9,9 @@ on:
       cerere:
         description: "pv-text <AAAA-LL-ZZ> | pv-grep <regex> | hcl-grep <regex> | doc-grep <regex> | sc-lista | sc-grep <regex> | sc-text <regex> <N> (mai multe: separate prin ;;)"
         required: true
+      oras:
+        description: "gol = Rădăuți; altfel slugul orașului (campulung, falticeni, vatradornei, suceava): datele lui"
+        default: ""
 
 permissions:
   contents: read
@@ -23,11 +26,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Restaurare date (doar citire)
+        if: inputs.oras == ''
         uses: actions/cache/restore@v4
         with:
           path: data
           key: date-sonda-${{ github.run_id }}
           restore-keys: date-
+      - name: Restaurare date oraș (doar citire)
+        if: inputs.oras != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: data-${{ inputs.oras }}
+          key: oras-${{ inputs.oras }}-sonda-${{ github.run_id }}
+          restore-keys: oras-${{ inputs.oras }}-
+      - if: inputs.oras != ''
+        run: ln -s "data-${{ inputs.oras }}" data && ls data | head
       - run: pip install -q pypdf requests
       - env:
           CERERE: ${{ inputs.cerere }}

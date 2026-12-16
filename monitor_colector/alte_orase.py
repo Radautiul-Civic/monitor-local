@@ -311,6 +311,13 @@ def colecteaza(store, oras):
             from datetime import date as _date
             store.upsert_hcl({"year": d["an"], "number": d["nr"], "date": _date.fromisoformat(d["data"]) if d.get("data") else None, "title": d["titlu"], "origin": "site",
                               "wp_id": sid, "pdf_url": d["url"], "issues": []})
+        if d["sursa"] == "pv" and d.get("data"):   # tabelul pv: din el se extrag voturile, prezența și consilierii
+            from datetime import date as _date
+            from .parse import parse_pv
+            pv = parse_pv(d["titlu"] or "")
+            if pv["kind"] == "pv_sedinta":
+                pv["session_date"] = _date.fromisoformat(d["data"])
+                store.upsert_pv(sid, pv, None, d["titlu"])
         stats[d["sursa"]] = stats.get(d["sursa"], 0) + 1
     store.db.commit()
     return stats

@@ -436,6 +436,33 @@ elif fel == "convocare":   # ordinea de zi a unei ședințe (din data/sedinte.js
             print(f"-- {x.get('nr')}. {x.get('text')}")
             if ex:
                 print("     ", json.dumps(ex, ensure_ascii=False)[:600])
+elif fel == "src-text":   # ultimele N documente cu text ale unei surse (ex. „src-text pv 2 20000”), pentru orașele fără tabelul pv
+    sursa, n, lung = (arg.split() + ["3", "15000"])[:3]
+    for d, ti, url, tp in c.execute("SELECT p.date, p.title, d.url, d.text_path FROM documents d JOIN posts p ON p.wp_id=d.wp_id "
+                                     "WHERE p.source=? AND d.text_path IS NOT NULL ORDER BY p.date DESC LIMIT ?", (sursa, int(n))):
+        if tp and os.path.exists(tp):
+            with open(tp, encoding="utf-8", errors="replace") as f:
+                t = f.read()
+            print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
+            print(ascunde(t[: int(lung)]))
+elif fel == "pagina":   # o pagină publică a primăriei: titlul, textul și linkurile (filtrate cu o expresie, opțional): „pagina <url> [regex]”
+    import html as _h
+    import urllib.request
+    u, _, filtru = arg.partition(" ")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60) as r:
+            st, h = r.status, r.read().decode("utf-8", "replace")
+    except Exception as e:   # noqa: BLE001
+        st, h = getattr(e, "code", 0), str(e)
+    print("HTTP", st, "|", len(h), "octeți |", re.sub(r"\s+", " ", (re.search(r"<title[^>]*>(.*?)</title>", h, re.S | re.I) or [None, ""])[1])[:120])
+    corp = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)
+    print(ascunde(re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", corp)))[:6000]))
+    rx = re.compile(filtru or ".", re.I)
+    L = [(x, re.sub(r"<[^>]+>|\s+", " ", t).strip()) for x, t in re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', h, re.S | re.I)]
+    L = [(x, t) for x, t in L if rx.search(x + " " + t)]
+    print("== linkuri:", len(L))
+    for x, t in L[:150]:
+        print("  ", t[:90], "|", x)
 elif fel == "post":   # o postare din baza colectorului după wp_id (sau ultimele N postări ale unei surse: post sursa:dispozitii 10)
     import sqlite3
     db = sqlite3.connect(os.path.join("data", "monitor.sqlite"))
