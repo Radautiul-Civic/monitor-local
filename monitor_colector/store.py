@@ -117,11 +117,14 @@ class Store:
             (url, wp_id, origin, link_text))
 
     def documents_to_fetch(self, limit=None):
+        from . import config
         # întâi convocările și proiectele (ședința următoare trebuie să apară la timp), apoi în ordinea adăugării
         # dispozițiile vechi din arhivă le folosim doar după titlu (sunt mii): nu le descărcăm aici
         q = ("SELECT d.* FROM documents d LEFT JOIN posts p ON p.wp_id = d.wp_id WHERE d.fetched_at IS NULL "
              "AND COALESCE(p.source, '') != 'dispozitii_arhiva' "
-             "ORDER BY (p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'rapoarte') DESC, d.rowid")
+             "ORDER BY " + ("(p.source = 'pv') DESC, (p.source LIKE 'decl_%') DESC, (p.source = 'hcl') DESC, " if config.ALT_UAT else "")
+             + "(p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'rapoarte') DESC, d.rowid")
+        # la orașele noi, întâi procesele-verbale (voturile), declarațiile și hotărârile; proiectele sunt mii și vin după
         return self.db.execute(q + (f" LIMIT {int(limit)}" if limit else "")).fetchall()
 
     def documents_to_ocr(self, limit=None):
