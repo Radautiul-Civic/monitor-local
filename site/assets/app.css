@@ -1260,3 +1260,9 @@ b.rau,.rau{color:var(--bad)}
 .ko-l li{padding:10px 0;border-top:1px solid var(--line)}
 .ko-l p{margin:4px 0 0}.ko-s{font-size:.9rem;color:var(--ink-2)}
 #corectura{scroll-margin-top:130px}
+/* caseta „Cere o versiune îmbunătățită” și în pașii de publicare */
+.pb-prev{position:static}
+.pb-prev .ko{margin-top:18px}
+.pb-prev .ko h2{font-size:1.15rem}
+.pb-ko{margin:12px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--t5) 55%,var(--surface))}
+.ko-n{font-size:.9rem;color:var(--ink-2);margin:4px 0 12px}

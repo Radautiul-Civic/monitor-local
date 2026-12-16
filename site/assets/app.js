@@ -3844,10 +3844,10 @@
   var KO_ST = { in_asteptare: ["În așteptare", "n"], gata: ["Aplicată", "c"], neschimbat: ["Nimic schimbat", "muted"], eroare: ["Nu s-a putut", "p"] };
   function corecturaHtml(x, KO, KOS) {
     var L = KO.filter(function (k) { return k.tinta === x.id; }).slice(0, 6);
-    return '<section class="card section ko" id="corectura"><h2>Corectează cu un prompt</h2><p class="note">Scrie ce vrei să schimbi, ca unui coleg. Se aplică doar ce ceri; faptele noi pe care le aduci trebuie verificate pe documente. ' +
+    return '<section class="card section ko" id="corectura"><h2>Cere o versiune îmbunătățită</h2><p class="ko-n">Scrie ce vrei schimbat sau adăugat pe cartoane și în texte, ca unui coleg. Se aplică doar ce ceri. Voturile, cifrele și numele noi le scrii tu, exact; AI-ul nu vede înregistrarea și nu le inventează. ' +
       "Se aplică la următoarea rulare a fluxului de publicare; dacă te grăbești, " + GH_FLUX + ".</p>" +
-      '<label class="sr" for="ko-t">Ce vrei să schimbi</label><textarea id="ko-t" rows="4" maxlength="2000" placeholder="De exemplu: pe cartonul 3, scrie suma și în euro; scurtează textul pentru Instagram; scoate cartonul cu poziția asociației."></textarea>' +
-      '<div class="filters"><button type="button" class="btn-p" id="ko-go">Trimite corectura</button> <span id="ko-m" class="muted"></span></div>' +
+      '<label class="sr" for="ko-t">Ce vrei să schimbi</label><textarea id="ko-t" rows="4" maxlength="2000" placeholder="De exemplu: pe cartonul cu votul, scrie pe partide: pentru - 7 consilieri PNL și ...; abțineri - ... Pune asta și în textul pentru Facebook."></textarea>' +
+      '<div class="filters"><button type="button" class="btn-p" id="ko-go">Cere versiunea nouă</button> <span id="ko-m" class="muted"></span></div>' +
       (L.length ? '<ul class="ko-l">' + L.map(function (k) { var st = KOS[k.id] || {}, t = KO_ST[st.stare || k.stare] || [st.stare || k.stare, "muted"];
         return '<li><span class="rz ' + t[1] + '">' + esc(t[0]) + '</span> <span class="muted">' + esc(zi((k.creat_la || "").slice(0, 10))) + "</span><p>„" + esc(k.text) + "”</p>" +
           (st.schimbari ? '<p class="ko-s">' + esc(st.schimbari) + "</p>" : "") + (st.mesaj ? '<p class="ko-s rau">' + esc(st.mesaj) + "</p>" : "") + "</li>"; }).join("") + "</ul>" : "") + "</section>";
@@ -3965,7 +3965,7 @@
         return '<div class="pn-cw"><a class="pn-c' + (mare ? " mare" : "") + '" href="#publicare/' + encodeURIComponent(x.id) + '">' + (n ? '<img loading="lazy" src="' + esc(poza(x)) + '" alt="">' : "") +
           "<span><b>" + esc(x.titlu || x.id) + "</b><small>" + (x.data ? esc(zi(x.data)) + " · " : "") + n + (n === 1 ? " carton" : " cartoane") + (sub ? " · " + esc(sub) : "") + "</small>" +
           (u && u.cand ? "<small>programată " + esc(u.cand.replace("T", " ")) + "</small>" : "") + '<i class="pn-b ' + (u ? "st" : x.ciorna || x.de_verificat ? "ver" : "go") + '">' + esc(btn) + " &rarr;</i></span></a>" +
-          '<span class="pn-ac"><a href="#analize/' + encodeURIComponent(x.id) + '?ko=1" title="Corectează cu un prompt">corectează</a><button type="button" data-arh="' + esc(x.id) + '" data-v="1" title="Arhivează: nu mai apare în Panou">arhivează</button></span></div>';
+          '<span class="pn-ac"><a href="#analize/' + encodeURIComponent(x.id) + '?ko=1" title="Cere o versiune îmbunătățită, cu un prompt">îmbunătățește</a><button type="button" data-arh="' + esc(x.id) + '" data-v="1" title="Arhivează: nu mai apare în Panou">arhivează</button></span></div>';
       };
       var coloana = function (cls, titlu, eticheta, L, gol) {
         return '<div class="pn-col ' + cls + '"><div class="pn-ch"><b>' + esc(titlu) + "</b><span>" + esc(eticheta) + "</span></div>" +
@@ -4052,7 +4052,7 @@
           apiPost({ act: "publicare", id: b.dataset.anuleaza, anuleaza: 1 }).then(function () { publicareIntern(el); }).catch(function (e) { b.disabled = false; alert(e.message); });
         }); });
       };
-      var x = A.concat(C).filter(function (a) { return a.id === cine; })[0];
+      var x = A.concat(C).filter(function (a) { return a.id === cine; })[0], eCiorna = !!x && C.indexOf(x) >= 0;
       if (!x) { var ARHp = d[2].arhivate || {}; A = A.filter(function (a) { return !ARHp[a.id]; }); C = C.filter(function (a) { return !ARHp[a.id]; }); }
       if (!x) {
         var tile = function (a) { var u = ultima(a);
@@ -4079,6 +4079,7 @@
       var corp = [
         '<p>' + (x.ciorna ? "Ciornă automată: transcrierea greșește des rezultatul votului și numele. " : "") + (x.de_verificat ? "De verificat: " + esc(x.de_verificat) + ". " : "") +
           "Verifică pe înregistrare voturile și citatele, iar cifrele pe documentele primăriei (regula din „Ghid pentru analize”).</p>" +
+          '<p class="pb-ko">Vrei ceva în plus pe cartoane, de exemplu voturile pe partide? <a href="#corectura" data-la-ko>Cere o versiune îmbunătățită</a>: caseta de sub previzualizarea postării.</p>' +
           '<p class="pb-lk"><a href="#analize/' + encodeURIComponent(x.id) + '">pagina analizei, cu sursele</a>' + (x.data ? ' · <a href="#consiliu/sedinte/' + esc(x.data) + '">ședința din ' + esc(zi(x.data)) + "</a>" : "") + "</p>" +
           '<label class="cr-f cr-ck"><input type="checkbox" id="pb-ver"' + (ciorna.ver ? " checked" : "") + "> Am verificat voturile, cifrele și citatele.</label>",
         '<p class="note">Bifa de sus: intră în postare, carusel și reel (cel mult 10, în ordinea de aici). „Story”: apare și ca story.</p><div class="pb-g">' +
@@ -4089,7 +4090,7 @@
           '<label class="cr-f cr-w pb-tx" data-t="fb"><span class="sr">Facebook</span><textarea id="pb-fb" rows="12" maxlength="6000">' + esc(areC("fb") ? ciorna.fb : txt.facebook || "") + "</textarea></label>" +
           '<label class="cr-f cr-w pb-tx" data-t="ig" hidden><span class="sr">Instagram</span><textarea id="pb-ig" rows="10" maxlength="2200">' + esc(areC("ig") ? ciorna.ig : txt.instagram || "") + "</textarea></label>" +
           '<label class="cr-f cr-w pb-tx" data-t="re" hidden><span class="sr">Reel</span><textarea id="pb-re" rows="4" maxlength="2200" placeholder="Gol: se folosește textul pentru Instagram">' + esc(ciorna.re || "") + "</textarea></label>" +
-          '<p class="note"><span id="pb-ign"></span> · <span id="pb-pii"></span></p><p class="note">Vrei să schimbi și cartoanele? <a href="#analize/' + encodeURIComponent(x.id) + '?ko=1">Corectează cu un prompt &rarr;</a></p>',
+          '<p class="note"><span id="pb-ign"></span> · <span id="pb-pii"></span></p><p class="note">Vrei să schimbi și cartoanele? <a href="#corectura" data-la-ko>Cere o versiune îmbunătățită</a> (caseta de sub previzualizare).</p>',
         '<div class="pb-f">' + PUB_F.map(function (f) { return '<label class="pb-o"><input type="checkbox" class="pb-f" value="' + f[0] + '"' + bif("form", f[0], f[0] === "fb_postare" || f[0] === "ig_carusel") + "> <b>" + esc(f[1]) + "</b><span>" + esc(f[2]) + "</span></label>"; }).join("") +
           '</div><label class="cr-f">Secunde pe carton, în reel <input id="pb-sec" type="number" min="2" max="8" value="' + esc(ciorna.sec || 4) + '"></label>' +
           '<div class="filters"><label><input type="radio" name="pb-c" value="acum"' + (ciorna.la ? "" : " checked") + '> La următoarea rulare a fluxului</label>' +
@@ -4103,9 +4104,11 @@
               '<button type="button" class="btn-p" data-mergi="' + (i + 2) + '">Mai departe: ' + esc(PASI[i + 1][0].toLowerCase()) + " &rarr;</button></div>" : "") + "</div></section>";
         }).join("") + "</div>" +
         '<aside class="pb-prev" aria-label="Cum arată postarea"><p class="pb-pt">Cum arată pe Facebook</p><div class="fbp"><div class="fbp-h"><img src="' + BASE + 'assets/img/sigla.png" alt="" width="40" height="41"><span><b>Asociația Rădăuțiul Civic</b><small id="pv-cand">acum · public</small></span></div>' +
-          '<p id="pv-t"></p><img id="pv-i" alt=""><div class="fbp-d" id="pv-d"></div></div><p class="note">Previzualizare aproximativă; Facebook poate tăia textul altfel.</p></aside></div>' +
+          '<p id="pv-t"></p><img id="pv-i" alt=""><div class="fbp-d" id="pv-d"></div></div><p class="note">Previzualizare aproximativă; Facebook poate tăia textul altfel.</p>' + corecturaHtml(x, d[2].corecturi || [], d[2].corecturi_stare || {}) + "</aside></div>" +
         '<section class="card section"><h2>Ce s-a trimis pentru această analiză</h2>' + istoric(P.filter(function (c) { return c.analiza === x.id; })) + "</section>";
       leagaAnulare();
+      corecturaLeaga(el, { id: x.id, auto: eCiorna });
+      el.querySelectorAll("[data-la-ko]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); $("corectura").scrollIntoView({ behavior: "smooth", block: "start" }); $("ko-t").focus({ preventScroll: true }); }); });
       var val = function (sel) { return [].map.call(el.querySelectorAll(sel + ":checked"), function (i) { return i.value; }); };
       var cand = function () { return el.querySelector('input[name="pb-c"]:checked').value === "la" ? $("pb-la").value : ""; };
       var salveaza = function () {
