@@ -15,6 +15,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from monitor_colector.ascunde import ascunde  # noqa: E402
 
 
+def _ctx():
+    import ssl
+    return ssl.create_default_context(cafile=os.environ.get("REQUESTS_CA_BUNDLE") or None)
+
+
 def texte(tabel, data_col):
     for d, tp in c.execute(f"SELECT t.{data_col}, d.text_path FROM documents d JOIN {tabel} t ON t.wp_id=d.wp_id "
                            f"WHERE d.text_path IS NOT NULL ORDER BY t.{data_col}"):
@@ -464,7 +469,7 @@ elif fel == "pdf-text":   # textul unui PDF public (stratul de text, fără OCR)
 elif fel == "html":   # HTML-ul brut al unei pagini publice, de la prima potrivire a expresiei: „html <url> <regex> [caractere]”
     import urllib.request
     u, rx, lung = (arg.split(" ", 2) + ["", "6000"])[:3]
-    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60, context=_ctx()) as r:
         h = r.read().decode("utf-8", "replace")
     m = re.search(rx, h, re.I) if rx else None
     i = m.start() if m else 0
@@ -475,7 +480,7 @@ elif fel == "pagina":   # o pagină publică a primăriei: titlul, textul și li
     import urllib.request
     u, _, filtru = arg.partition(" ")
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (monitor-local; Asociatia Radautiul Civic)"}), timeout=60, context=_ctx()) as r:
             st, h = r.status, r.read().decode("utf-8", "replace")
     except Exception as e:   # noqa: BLE001
         st, h = getattr(e, "code", 0), str(e)

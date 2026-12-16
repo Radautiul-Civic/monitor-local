@@ -59,7 +59,7 @@ jobs:
           restore-keys: oras-${{ env.ORAS }}-
       - run: mkdir -p "$MC_DATA_DIR"
       - name: Certificatul site-ului (completat cu intermediarul, ca în browser, dacă lipsește; aprobat 15.12.2026)
-        if: inputs.sonda == '' && (env.ORAS == 'suceava')
+        if: env.ORAS == 'suceava'
         run: python -m monitor_colector.alte_orase "$ORAS" --certificat "$MC_BASE_URL"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (alte site-uri)
         if: inputs.sonda == '' && (env.ORAS == 'vatradornei' || env.ORAS == 'campulung' || env.ORAS == 'suceava')
