@@ -8,6 +8,8 @@
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
      intern/date/publicari.json  cererile de publicare pe Facebook și Instagram (le publică fluxul GitHub „Publicare pe rețele”,
                                  care scrie rezultatul separat, în intern/date/publicari-stare.json)
+     intern/date/cartoane-cereri.json  cererile „Fă cartoane” din Panou (ordinea de zi a unei ședințe, săptămâna); le desenează
+                                 același flux, cu tools/cartoane.py cereri, care scrie starea în intern/date/cartoane-cereri-stare.json
      date/rezumate.json          rezumatele aprobate, citite de pagina publică
    Fișierul e urcat de tools/publica.py la fiecare rulare; modificările se fac în repo (site_intern/api.php). */
 
@@ -29,7 +31,8 @@ $PUBLIC = dirname(__DIR__) . '/date/';
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
   iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
     'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'),
-    'publicari' => citeste($INTERN . 'publicari.json'), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'), 'ok' => true]);
+    'publicari' => citeste($INTERN . 'publicari.json'), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'),
+    'cartoane_cereri' => citeste($INTERN . 'cartoane-cereri.json'), 'cartoane_cereri_stare' => (object) citeste($INTERN . 'cartoane-cereri-stare.json'), 'ok' => true]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
 // doar de pe pagina monitorului (o pagină străină nu poate trimite decizii în numele echipei)
@@ -131,6 +134,24 @@ switch ($in['act'] ?? '') {
       'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine, 'verificat' => true];
     $P[] = $nou;
     scrie($INTERN . 'publicari.json', $P);
+    iesire(200, ['ok' => true, 'id' => $nou['id']]);
+
+  case 'cartoane':   // „Fă cartoane”: ordinea de zi a unei ședințe (din date/sedinte.json) sau săptămâna (rândurile trimise de panou)
+    $fel = $in['fel'] ?? '';
+    if (!in_array($fel, ['ordinea', 'saptamana'], true)) iesire(400, ['eroare' => 'fel necunoscut']);
+    $data = (string) ($in['data'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) iesire(400, ['eroare' => 'data e invalidă']);
+    $randuri = [];
+    if ($fel === 'saptamana') {
+      foreach (array_slice((array) ($in['randuri'] ?? []), 0, 12) as $r) { $r = trim(strip_tags((string) $r)); if ($r !== '') $randuri[] = mb_substr($r, 0, 300); }
+      if (!$randuri) iesire(400, ['eroare' => 'săptămâna nu are nimic de pus pe carton']);
+    }
+    $K = citeste($INTERN . 'cartoane-cereri.json');
+    foreach ($K as $x) if (($x['fel'] ?? '') === $fel && ($x['data'] ?? '') === $data && ($x['stare'] ?? '') === 'in_asteptare') iesire(200, ['ok' => true, 'id' => $x['id'], 'deja' => true]);
+    $nou = ['id' => 'c' . date('Ymd-His') . '-' . substr(bin2hex(random_bytes(3)), 0, 6), 'fel' => $fel, 'data' => $data,
+      'titlu' => mb_substr(trim(strip_tags((string) ($in['titlu'] ?? ''))), 0, 160), 'randuri' => $randuri, 'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine];
+    $K[] = $nou;
+    scrie($INTERN . 'cartoane-cereri.json', array_slice($K, -50));
     iesire(200, ['ok' => true, 'id' => $nou['id']]);
 
   case 'mesaj':   // marchează un mesaj din formularul public ca rezolvat (sau nerezolvat)

@@ -37,6 +37,16 @@ jobs:
       - name: Ce e de publicat
         id: n
         run: python -m monitor_colector.social --numara
+      - name: Cartoane cerute din Panou („Fă cartoane”)
+        id: k
+        continue-on-error: true
+        run: python tools/cartoane.py cereri --numara
+      - name: Desenează cartoanele cerute (ordinea de zi, săptămâna) și le urcă în zona internă
+        if: steps.k.outputs.cartoane != '' && steps.k.outputs.cartoane != '0'
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          python tools/cartoane.py cereri
       - name: ffmpeg (pentru reel)
         if: steps.n.outputs.de_publicat != '0'
         run: |

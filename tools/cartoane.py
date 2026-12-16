@@ -346,7 +346,8 @@ def cmd_analize():
             os.replace(os.path.join(out, n), os.path.join(out, f"{i}.png"))
         nume = [f"{i}.png" for i in range(1, len(nume) + 1)]
         idx.append({"id": slug, "fisier": spec.get("fisier") or slug, "titlu": spec.get("titlu"), "data": spec.get("data"), "pe_scurt": spec.get("pe_scurt"), "cartoane": nume,
-                    "titluri": [k.get("titlu") for k in spec["cartoane"]], "postari": spec.get("postari") or {}, "surse": spec.get("surse") or [], "note": spec.get("note") or []})
+                    "titluri": [k.get("titlu") for k in spec["cartoane"]], "postari": spec.get("postari") or {}, "surse": spec.get("surse") or [], "note": spec.get("note") or [],
+                    "ciorna": bool(spec.get("ciorna")), "de_verificat": spec.get("de_verificat") or ""})
     idx.sort(key=lambda a: a.get("data") or "", reverse=True)
     with open(os.path.join(ANALIZE_OUT, "index.json"), "w", encoding="utf-8") as fh:
         json.dump({"analize": idx}, fh, ensure_ascii=False, indent=1)
@@ -391,6 +392,108 @@ def cmd_auto(maxim=4):
             print(f"  {x['id']} ({fel}): {len(nume)} cartoane urcate")
 
 
+# ---------- cartoane cerute din Panou („Fă cartoane”): ordinea de zi a unei ședințe, săptămâna ----------
+
+CERERI_K, STARE_K = "intern/date/cartoane-cereri.json", "intern/date/cartoane-cereri-stare.json"
+TIP_SED = {"ordinara": "ordinară", "extraordinara": "extraordinară", "extraordinara_de_indata": "extraordinară, convocată de îndată"}
+
+
+def de_desenat(cereri, stare):
+    return [c for c in cereri or [] if c.get("stare") == "in_asteptare" and (stare.get(c.get("id")) or {}).get("stare") not in ("gata", "eroare")]
+
+
+def punct_scurt(t):
+    """„Proiect de hotărâre înregistrat cu nr. ... privind aprobarea X ... - inițiator ...” -> „Aprobarea X”."""
+    t = re.sub(r"\s+", " ", t or "").replace("—", "-").replace("–", "-").strip()
+    m = re.search(r"\bprivind\s+(.*)", t, re.I)
+    if m:
+        t = m.group(1)
+    t = re.split(r"\s*-\s*ini[tţț]iator|;\s*-\s*Exist|\s*Not[aă]:", t, flags=re.I)[0].strip(" ;,.-")
+    return _scurt(t[:1].upper() + t[1:], 140)
+
+
+def din_ordinea(sed, data):
+    """Ciornă din ordinea de zi publicată a unei ședințe (date/sedinte.json): ce se votează, pe scurt."""
+    S = next((x for x in (sed.get("urmatoare") or []) + (sed.get("recente") or []) if x.get("data") == data), None)
+    if not S:
+        raise ValueError(f"nu găsesc ședința din {data} în sedinte.json")
+    P = [punct_scurt(p.get("text")) for p in S.get("ordinea_de_zi") or [] if p.get("text")]
+    if not P:
+        raise ValueError(f"ședința din {data} nu are încă ordinea de zi publicată")
+    cand = zi_lunga(data) + (f", ora {S['ora']}" if S.get("ora") else "")
+    tip = TIP_SED.get(S.get("tip"), "")
+    K = [{"titlu": f"Ce se votează în Consiliul Local, {cand}", "blocuri": [
+        {"tip": "cifra", "mare": f"{len(P)} {'punct' if len(P) == 1 else 'puncte'}", "text": "pe ordinea de zi" + (f" a ședinței {tip}" if tip else ""), "culoare": "albastru"},
+        {"tip": "lista", "puncte": P[:6]}] + ([{"tip": "mic", "text": f"Și încă {len(P) - 6} puncte, pe cartoanele următoare."}] if len(P) > 6 else [])}]
+    for i in range(6, len(P), 8):
+        K.append({"titlu": "Tot pe ordinea de zi", "blocuri": [{"tip": "lista", "puncte": P[i:i + 8]}]})
+    K.append({"titlu": "Poți urmări ședința", "blocuri": [{"tip": "text", "text": "Ședințele consiliului local sunt publice. Proiectele de hotărâre sunt publicate pe site-ul primăriei."},
+                                                       {"tip": "nota", "text": "Monitor local adună ordinea de zi și proiectele, cu linkul la documentul primăriei.", "culoare": "albastru"}]})
+    z = f"{data[8:10]}.{data[5:7]}.{data[:4]}"
+    sursa = f"Sursa: dispoziția de convocare și ordinea de zi a ședinței Consiliului Local din {z}, publicate pe primariaradauti.ro"
+    fb = "\n".join([f"🏛️ Ce se votează în Consiliul Local, {cand}", "", f"Pe ordinea de zi: {len(P)} {'punct' if len(P) == 1 else 'puncte'}."] +
+                   [f"• {x}" for x in P[:12]] + ([f"• și încă {len(P) - 12}"] if len(P) > 12 else []) + ["", sursa, "Asociația Rădăuțiul Civic"])
+    ig = "\n".join([f"🏛️ Consiliul Local, {cand}: {len(P)} {'punct' if len(P) == 1 else 'puncte'} pe ordinea de zi.", "", "Glisează pentru lista lor. " + sursa + ". Asociația Rădăuțiul Civic"])
+    return {"titlu": f"Ordinea de zi: {zi_lunga(data)}", "data": data, "antet": f"Consiliul Local Rădăuți · {zi_lunga(data)}", "sursa": sursa,
+            "fisier": f"Ordinea de zi {data}", "ciorna": True, "scara_max": 1.6, "cartoane": K, "postari": {"facebook": fb.replace("—", "-"), "instagram": ig.replace("—", "-")}}
+
+
+def din_saptamana(c):
+    """Ciornă din „Săptămâna în Rădăuți” (rândurile trimise de panou, deja calculate din datele monitorului)."""
+    R, titlu = [x for x in c.get("randuri") or [] if x][:12], c.get("titlu") or "Săptămâna în Rădăuți"
+    K = [{"titlu": titlu, "blocuri": [{"tip": "lista", "puncte": R[:7]}]}]
+    if len(R) > 7:
+        K.append({"titlu": "Tot săptămâna aceasta", "blocuri": [{"tip": "lista", "puncte": R[7:]}]})
+    sursa = "Sursa: documentele publicate de Primăria Municipiului Rădăuți și SICAP, adunate de Monitor local"
+    fb = "\n".join([f"📅 {titlu}", ""] + [f"• {re.sub('<[^>]+>', '', x)}" for x in R] + ["", sursa, "Asociația Rădăuțiul Civic"]).replace("—", "-")
+    return {"titlu": titlu, "data": c["data"], "antet": "Săptămâna în Rădăuți", "sursa": sursa, "fisier": f"Saptamana {c['data']}", "ciorna": True,
+            "scara_max": 1.6, "cartoane": K, "postari": {"facebook": fb, "instagram": fb[:2200]}}
+
+
+def cmd_cereri(numara=False):
+    sys.path.insert(0, ROOT)
+    from monitor_colector.intern_ftp import Intern
+    INDEX, FOLDER = "intern/date/cartoane.json", "intern/cartoane"
+    if numara:
+        try:
+            with Intern() as I:
+                n = len(de_desenat(I.json(CERERI_K, []), I.json(STARE_K, {}) or {}))
+        except Exception as e:   # noqa: BLE001 - hostingul nu răspunde: se reia la rularea următoare
+            print(f"::warning::zona internă nu răspunde ({e})")
+            n = 0
+        print(f"cartoane cerute: {n}")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"cartoane={n}\n")
+        return 0
+    with Intern() as I:
+        stare = I.json(STARE_K, {}) or {}
+        L = de_desenat(I.json(CERERI_K, []), stare)
+        if L and os.environ.get("GITHUB_ACTIONS"):
+            import subprocess
+            subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"], check=True, stdout=subprocess.DEVNULL)
+        for c in L:
+            try:
+                spec = din_ordinea(I.json("date/sedinte.json", {}) or {}, c["data"]) if c["fel"] == "ordinea" else din_saptamana(c)
+                cid = f"cerere-{c['id']}"
+                with tempfile.TemporaryDirectory() as out:
+                    nume = fa(spec, out)
+                    for i, n in enumerate(nume, 1):
+                        with open(os.path.join(out, n), "rb") as fh:
+                            I.scrie(f"{FOLDER}/{cid}/{i}.png", fh.read())
+                idx = I.json(INDEX, {}) or {}
+                idx[cid] = {"data": spec["data"], "titlu": spec["titlu"], "sursa": "cerere", "fel": c["fel"], "versiune": f"cerere:{c['id']}",
+                            "generat_la": datetime.now().isoformat(timespec="seconds"), "cartoane": [f"{i}.png" for i in range(1, len(nume) + 1)],
+                            "titluri": [k["titlu"] for k in spec["cartoane"]], "postari": spec["postari"]}
+                I.scrie(INDEX, idx)
+                stare[c["id"]] = {"stare": "gata", "cartoane": cid, "la": datetime.now().isoformat(timespec="seconds")}
+                print(f"  {c['id']} ({c['fel']}): {len(nume)} cartoane urcate")
+            except Exception as e:   # noqa: BLE001 - o cerere greșită nu le oprește pe celelalte; motivul apare în panou
+                stare[c["id"]] = {"stare": "eroare", "mesaj": str(e)[:300], "la": datetime.now().isoformat(timespec="seconds")}
+                print(f"::warning::{c['id']}: {e}")
+            I.scrie(STARE_K, stare)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="cartoane", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -402,7 +505,11 @@ def main(argv=None):
     c.add_argument("rezumat")
     c.add_argument("--out")
     sub.add_parser("auto")
+    k = sub.add_parser("cereri")
+    k.add_argument("--numara", action="store_true", help="doar numără cererile (pentru flux)")
     a = ap.parse_args(argv)
+    if a.cmd == "cereri":
+        return cmd_cereri(a.numara)
     if a.cmd == "analize":
         return cmd_analize()
     if a.cmd == "auto":
