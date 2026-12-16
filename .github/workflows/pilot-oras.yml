@@ -20,6 +20,9 @@ on:
       tot:
         description: "colectare de la zero (da/nu)"
         default: "nu"
+      sonda:
+        description: "doar sondă în datele orașului (tools/sonda_date.py, cereri separate prin ;;), fără colectare și fără salvare"
+        default: ""
 
 permissions:
   contents: read
@@ -56,15 +59,16 @@ jobs:
           restore-keys: oras-${{ env.ORAS }}-
       - run: mkdir -p "$MC_DATA_DIR"
       - name: Certificatul site-ului (completat cu intermediarul, ca în browser, dacă lipsește; aprobat 15.12.2026)
-        if: env.ORAS == 'suceava'
+        if: inputs.sonda == '' && (env.ORAS == 'suceava')
         run: python -m monitor_colector.alte_orase "$ORAS" --certificat "$MC_BASE_URL"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (alte site-uri)
-        if: env.ORAS == 'vatradornei' || env.ORAS == 'campulung' || env.ORAS == 'suceava'
+        if: inputs.sonda == '' && (env.ORAS == 'vatradornei' || env.ORAS == 'campulung' || env.ORAS == 'suceava')
         run: python -m monitor_colector.alte_orase "$ORAS"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (același șablon WordPress ca Rădăuți)
-        if: env.ORAS != 'vatradornei' && env.ORAS != 'campulung' && env.ORAS != 'suceava'
+        if: inputs.sonda == '' && (env.ORAS != 'vatradornei' && env.ORAS != 'campulung' && env.ORAS != 'suceava')
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)
       - name: Bugetul (transparenta.eu) și achizițiile publice (SICAP), după CUI-ul municipiului
+        if: inputs.sonda == ''
         continue-on-error: true
         timeout-minutes: 50
         run: |
@@ -75,15 +79,19 @@ jobs:
           python -m monitor_colector buget
           python -m monitor_colector sicap
       - name: Documente
+        if: inputs.sonda == ''
         continue-on-error: true
         run: python -m monitor_colector descarca --max ${{ inputs.max || '1000' }}
       - name: Recunoașterea textului (documente scanate)
+        if: inputs.sonda == ''
         continue-on-error: true
         run: python -m monitor_colector ocr --minute 75
       - name: Indicatori
+        if: inputs.sonda == ''
         continue-on-error: true
         run: python -m monitor_colector indicatori
       - name: Pe intern (intern/uat/<oraș>/ și monitor.accessinfo.ro, ambele cu parolă; nimic pe site-ul public)
+        if: inputs.sonda == ''
         continue-on-error: true
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
@@ -91,6 +99,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python -m monitor_colector.uat_intern "$ORAS"
       - name: Ce s-a strâns
+        if: inputs.sonda == ''
         run: |
           python - <<'PY'
           import os, sqlite3, json
@@ -116,7 +125,19 @@ jobs:
               print("  fișier", f, os.path.getsize(os.path.join(d, f)))
           PY
       - uses: actions/cache/save@v4
-        if: always()
+        if: inputs.sonda == '' && (always())
         with:
           path: data-${{ env.ORAS }}
           key: oras-${{ env.ORAS }}-${{ github.run_id }}
+      - name: Sondă în datele orașului (doar citire)
+        if: inputs.sonda != ''
+        env:
+          CERERE: ${{ inputs.sonda }}
+        run: |
+          rm -rf data && ln -s "$MC_DATA_DIR" data
+          python - <<'PY'
+          import os, subprocess
+          for c in [x.strip() for x in os.environ["CERERE"].split(" ;; ") if x.strip()]:
+              print(f"\n\n########## CERERE: {c}", flush=True)
+              subprocess.run(["python", "tools/sonda_date.py", c])
+          PY
