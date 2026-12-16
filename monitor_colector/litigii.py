@@ -61,6 +61,33 @@ GENERICE = {"RADAUTI", "MUNICIPIUL", "MUNICIPALA", "MUNICIPAL", "SCOALA", "GIMNA
             "LICEUL", "TEHNOLOGIC", "GRADINITA", "CU", "PROGRAM", "PRELUNGIT", "NORMAL", "CLUBUL", "SPORTIV", "DE", "SI",
             "NR", "SA", "S", "A", "SC", "SRL", "DIRECTIA", "CENTRUL", "ASOCIATIA", "PENTRU", "AL", "A", "DIN", "LA", "SFINTII"}
 INSTITUTII_SICAP = []   # [(nume afișat, set de cuvinte distinctive)], încărcate din sicap_ca
+ORAS_RX = re.compile(r"RADAUTI")   # numele orașului în numele unei părți (fără diacritice, cu majuscule)
+JUDETEAN = None                    # la alte orașe: părțile județene (consiliul județean, județul) nu sunt ale municipiului
+
+
+def _alt_oras():
+    """Alt municipiu decât Rădăuți (fluxul „Colectare alte municipii”): termenii, instanțele și instituțiile lui.
+    Orașul vine din ORAS (slugul din surse/uat/uat.json), pe care îl pune fluxul."""
+    import os
+    slug = os.environ.get("ORAS", "")
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "uat.json"), encoding="utf-8") as f:
+            nume = next((u["nume"] for u in json.load(f)["uat"] if u["slug"] == slug), None)
+    except (OSError, ValueError, KeyError):
+        nume = None
+    if not nume:
+        return None
+    N = _n(nume)
+    rx = r"\s*".join(re.escape(w) for w in N.split())
+    instanta = "Judecatoria" + N.replace(" ", "")
+    if N == "SUCEAVA":   # numele județului: căutăm doar autoritățile municipiului, nu tot ce conține „Suceava”
+        termeni = ("MUNICIPIUL SUCEAVA", "MUNICIPIULUI SUCEAVA", "POLITIA LOCALA SUCEAVA", "POLIȚIA LOCALĂ SUCEAVA")
+    else:
+        termeni = tuple(dict.fromkeys([N, nume.upper()]))
+    return {"nume": nume, "rx": re.compile(r"\b" + rx + r"\b"), "termeni": termeni,
+            "instante": tuple(dict.fromkeys((instanta, "TribunalulSUCEAVA", "CurteadeApelSUCEAVA", "JudecatoriaSUCEAVA")))}
+
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS litigii_dosar (
@@ -84,6 +111,18 @@ def _n(s):
     s = unicodedata.normalize("NFD", s or "")
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"[^A-Z0-9 ]+", " ", s.upper()).strip()
+
+
+if config.ALT_UAT:
+    _A = _alt_oras()
+    if _A:
+        TERMENI, TERMENI_FARA_ORAS, INSTANTE_REZERVA = _A["termeni"], (), _A["instante"]
+        MUNICIPIUL, ORAS_RX = "Municipiul " + _A["nume"], _A["rx"]
+        JUDETEAN = re.compile(r"\bJUDET(UL|EAN|ULUI)?\b|\bCONSILIUL JUDETEAN\b")
+        # doar instituțiile cu numele orașului în nume (spitalul, asistența socială...); cele fără oraș sunt ale Rădăuțiului
+        ALIASURI = [(f"Spitalul Municipal {_A['nume']}", r"\bSPITAL", False), (f"Direcția de Asistență Socială {_A['nume']}", r"\bASISTENTA SOCIALA\b", False),
+                    ("Casa de Cultură", r"\bCASA (MUNICIPALA )?DE CULTURA\b", False), ("Clubul Sportiv Municipal", r"\bCLUBUL SPORTIV MUNICIPAL\b", False),
+                    ("Muzeul", r"\bMUZEUL\b", False)]
 
 
 # ---------- cine e „administrația municipiului” ----------
@@ -112,7 +151,9 @@ def autoritate(nume, institutie=None, numar=None):
     n = re.sub(r"\s+", " ", _n(nume))
     if re.search(r"RADAUTI\s*PRUT|SUCEVEI SI RADAUTILOR", n) or NU_AUTORITATE.search(n):
         return None
-    oras = "RADAUTI" in n
+    oras = bool(ORAS_RX.search(n))
+    if JUDETEAN is not None and JUDETEAN.search(n):
+        return None
     in_judet = bool(INSTANTE_SUCEAVA.search(institutie or "")) if institutie else True
     for afisat, rx, fara_oras in ALIASURI:
         if fara_oras == "radauti":   # ACET lucrează în tot județul: doar dosarele de la Judecătoria Rădăuți
@@ -132,7 +173,7 @@ def autoritate(nume, institutie=None, numar=None):
 def entitate(nume):
     """Eticheta entității municipiului pentru o parte, sau None dacă partea nu e administrația locală."""
     n = re.sub(r"\s+", " ", _n(nume))
-    if "RADAUTI" not in n or re.search(r"RADAUTI\s*PRUT", n):
+    if not ORAS_RX.search(n) or re.search(r"RADAUTI\s*PRUT", n) or (JUDETEAN is not None and JUDETEAN.search(n)):
         return None
     if re.search(r"\bPOLITIA LOCALA\b", n):
         return "Poliția Locală"

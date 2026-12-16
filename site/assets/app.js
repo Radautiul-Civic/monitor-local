@@ -44,7 +44,7 @@
       ["termoficare", "Căldura (termoficare)", "Prețul căldurii, subvenția și pierderile acoperite din buget"], ["hotarari", "Hotărâri", "Toate hotărârile consiliului local despre societate, pe teme"]].concat(INTERN ? [["documente", "Documentele societății", "Ce publică Servicii Comunale pe site-ul ei: bilanțuri, audit, hotărâri AGA, achiziții, regulamente"]] : []) },
     { id: "acet", nume: "ACET (apa)", def: "apa", logo: "acet", sub: [["apa", "Apa rece și canalizarea", "ACET S.A. Suceava, operatorul regional de apă și canalizare"]] },
     { id: "teme", nume: "Pe teme", def: "drumuri", sub: [["drumuri", "Străzi și trotuare"], ["parcari", "Parcări"], ["scoli", "Școli și grădinițe"], ["parcuri", "Parcuri și spații verzi"], ["pug", "PUG și urbanism"]] }
-  ].concat(INTERN ? [{ id: "litigii", nume: "Litigii", def: "noutati", sub: [["noutati", "Noutăți"], ["dosare", "Dosare"], ["statistici", "Statistici"]] }] : [])
+  ].concat(INTERN || ALT ? [{ id: "litigii", nume: "Litigii", def: "noutati", sub: [["noutati", "Noutăți"], ["dosare", "Dosare"], ["statistici", "Statistici"]] }] : [])
    .concat([{ id: "cauta", nume: "Caută", def: "cauta", sub: [["cauta", "Caută în monitor"], ["texte", "Textele documentelor"]] }]);
   var URB_TABS = [["harta", "Harta"], ["ac", "Autorizații de construire"], ["cu", "Certificate de urbanism"]];
   var TAB3 = { "primarie/urbanism": [URB_TABS, "harta"], "primarie/angajari": [[["statistici", "Statistici"], ["concursuri", "Concursuri"], ["posturi", "Organigramă și posturi"]], "statistici"],
@@ -76,7 +76,9 @@
   var ALT_SUB = { consiliu: { sedinte: "sedinte.json", proiecte: 1, hcl: 1 },
     primarie: { urbanism: "urbanism.json", dispozitii: "teme.json", angajari: "concursuri.json" },
     bani: { investitii: "teme.json", buget: "buget.json", achizitii: "sicap-explorer.json", patrimoniu: "teme.json", finantari: "teme.json" },
-    cauta: { cauta: 1 } };
+    cauta: { cauta: 1 },
+    // orașele noi sunt deocamdată doar cu parolă (intern/uat, monitor.accessinfo.ro); când unul iese public, litigiile se scot de aici
+    litigii: { noutati: "litigii.json", dosare: "litigii.json", statistici: "litigii.json" } };
   function filtreazaAlt() {
     var mare = function (f) { return f === 1 || (ARE[f] || 0) > 300; };
     SECTIUNI = SECTIUNI.filter(function (s) {
@@ -2754,7 +2756,7 @@
     var sub = r.sub || "noutati";
     var desc = { noutati: "Dosarele noi și soluțiile pronunțate, cele mai recente întâi.", dosare: "Toate dosarele, cu căutare și filtre; tabel sau fișe detaliate.",
       statistici: "Cifrele dosarelor: pe ani, rezultate, instituții, obiecte, instanțe și părți adverse." }[sub];
-    var cap = head("Litigii", "Dosarele din instanțe în care e parte o autoritate publică din Rădăuți: municipiul (primăria, primarul, consiliul local, poliția locală) și instituțiile pentru care urmărim achizițiile în SICAP. Sursa: portal.just.ro, verificat zilnic. " + desc, r);
+    var cap = head("Litigii", "Dosarele din instanțe în care e parte o autoritate publică din " + ORAS + ": municipiul (primăria, primarul, consiliul local, poliția locală) și instituțiile pentru care urmărim achizițiile în SICAP. Sursa: portal.just.ro, verificat zilnic. " + desc, r);
     if (!LIT) {
       el.innerHTML = cap + '<p class="updated">Se încarcă dosarele...</p>';
       get(DATA + "litigii.json").then(function (d) { LIT = d; render(); }).catch(function () { el.innerHTML = cap + '<section class="card section"><p>Dosarele apar după prima colectare din portalul instanțelor.</p></section>'; });
@@ -6040,7 +6042,7 @@
       else (r.sub === "proiecte" ? proiecte : hcl)(el, r);
     }
     else if (id === "cauta") (r.sub === "texte" ? texte : cauta)(el, r);
-    else if (id === "litigii" && INTERN) litigii(el, r);
+    else if (id === "litigii" && (INTERN || ALT)) litigii(el, r);
     else if (id === "primarie") {
       if (r.sub === "angajari") angajari(el, r);
       else if (TEME_PAG[r.sub]) temaPagina(el, r);

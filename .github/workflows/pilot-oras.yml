@@ -78,6 +78,11 @@ jobs:
           echo "MC_CUI_UAT=$cui" >> "$GITHUB_ENV"
           python -m monitor_colector buget
           python -m monitor_colector sicap
+      - name: Litigii (portalul instanțelor, după numele municipiului)
+        if: inputs.sonda == ''
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python -m monitor_colector litigii
       - name: Documente
         if: inputs.sonda == ''
         continue-on-error: true
