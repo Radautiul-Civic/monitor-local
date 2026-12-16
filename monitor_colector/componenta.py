@@ -137,7 +137,55 @@ def _imagine(sesiune, url, cale, latura):
         im.convert("RGB").save(cale, "JPEG", quality=84, optimize=True, progressive=True)
 
 
+def parse_campulung(pagina, baza="https://campulungmoldovenesc.ro"):
+    """Pagina „Consiliul Local” de la Câmpulung Moldovenesc: câte un <div class="consilier"> cu fotografia, numele,
+    partidul (ex. „P.N.L.”) și linkurile spre declarațiile de avere și de interese."""
+    from urllib.parse import urljoin
+    out = []
+    for bloc in re.split(r'<div class="consilier">', pagina or "")[1:]:
+        nume = re.search(r'<p class="link-bold center">(.*?)</p>', bloc, re.S)
+        if not nume:
+            continue
+        part = re.search(r'<p class="paragraph-standard[^"]*">(.*?)</p>', bloc, re.S)
+        lk = [(html.unescape(u), _text(t)) for u, t in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', bloc, re.S)]
+        decl = lambda fel: [{"text": t or "declarație", "url": urljoin(baza, u)} for u, t in lk if fel in t.lower()]
+        out.append({"nume": _text(nume.group(1)), "foto": None, "sigla": None,
+                    "partid": partid_din(re.sub(r"[.\s]", "", _text(part.group(1)) if part else "")) or (_text(part.group(1)) if part else None),
+                    "avere": decl("avere"), "interese": decl("interese")})
+    return out
+
+
+# orașele noi care nu au pagina „Componența” din șablonul WordPress: adresa paginii și cititorul ei
+PAGINI_ALT = {"campulung": ("https://campulungmoldovenesc.ro/consiliul-local/", parse_campulung)}
+
+
+def _scrie_alt(data_dir, oras):
+    """La celelalte orașe: doar numele, partidul și linkurile declarațiilor (fără fotografii copiate la noi)."""
+    import requests
+    from . import config
+    url, citeste = PAGINI_ALT[oras]
+    r = requests.get(url, timeout=60, headers={"User-Agent": config.USER_AGENT})
+    r.raise_for_status()
+    rows = citeste(r.text)
+    if not rows:
+        return {"eroare": "nu am găsit consilierii pe pagină"}
+    try:
+        with open(os.path.join(data_dir, "intern-date", "voturi.json"), encoding="utf-8") as f:
+            cons = json.load(f).get("consilieri") or []
+    except (OSError, ValueError):
+        cons = []
+    for x in rows:
+        x["id"] = leaga(x["nume"], cons)
+    from datetime import date
+    with open(os.path.join(data_dir, "componenta.json"), "w", encoding="utf-8") as f:
+        json.dump({"sursa": url, "actualizat": date.today().isoformat(), "consilieri": rows}, f, ensure_ascii=False, separators=(",", ":"))
+    return {"consilieri": len(rows), "legati": sum(1 for x in rows if x["id"]), "partide": sorted({x["partid"] or "?" for x in rows})}
+
+
 def scrie(data_dir, client=None, slug="componenta"):
+    from . import config
+    if config.ALT_UAT and os.environ.get("ORAS") in PAGINI_ALT:
+        return _scrie_alt(data_dir, os.environ["ORAS"])
     from .wp import WPClient
     c = client or WPClient()
     r = c._get("/wp-json/wp/v2/pages", {"slug": slug, "_fields": "link,modified,content"})
@@ -170,17 +218,18 @@ def scrie(data_dir, client=None, slug="componenta"):
                 erori += 1
                 x[camp] = None
         out.append(x)
-    out = corecteaza(out, cons)
+    if not config.ALT_UAT:   # corecțiile și fotografiile din surse/componenta sunt ale Rădăuțiului
+        out = corecteaza(out, cons)
     # fotografiile lipsă de pe pagina primăriei, din surse/componenta/foto/<id>.jpg (primite de la echipă)
     manual = os.path.join(os.path.dirname(CORECTII), "foto")
-    for x in out:
+    for x in (out if not config.ALT_UAT else []):
         cheie = x.get("id") or "-".join(sorted(_tok(x["nume"])))
         f = os.path.join(manual, cheie + ".jpg")
         if not x.get("foto") and os.path.exists(f):
             os.makedirs(folder, exist_ok=True)
             shutil.copyfile(f, os.path.join(folder, cheie + ".jpg"))
             x["foto"] = "consilieri/" + cheie + ".jpg"
-    rez = {"sursa": d[0]["link"], "actualizat": d[0]["modified"][:10], "consilieri": out, "performanta": _performanta_manual()}
+    rez = {"sursa": d[0]["link"], "actualizat": d[0]["modified"][:10], "consilieri": out, "performanta": _performanta_manual() if not config.ALT_UAT else {}}
     with open(os.path.join(data_dir, "componenta.json"), "w", encoding="utf-8") as f:
         json.dump(rez, f, ensure_ascii=False, separators=(",", ":"))
     return {"consilieri": len(out), "legati": sum(1 for x in out if x["id"]), "fara_foto": sum(1 for x in out if not x["foto"]),

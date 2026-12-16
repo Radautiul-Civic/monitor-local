@@ -73,7 +73,7 @@
   SECTIUNI.push({ id: "despre", nume: "Despre", def: "despre", sub: [["despre", "Despre monitor"], ["glosar", "Glosar"]] });
 
   // alt UAT: păstrăm doar secțiunile și paginile pentru care există fișierele de date (date/fisiere.json, scris la urcare)
-  var ALT_SUB = { consiliu: { sedinte: "sedinte.json", proiecte: 1, hcl: 1 },
+  var ALT_SUB = { consiliu: { sedinte: "sedinte.json", consilieri: "voturi.json", proiecte: 1, hcl: 1 },
     primarie: { urbanism: "urbanism.json", dispozitii: "teme.json", angajari: "concursuri.json" },
     bani: { investitii: "teme.json", buget: "buget.json", achizitii: "sicap-explorer.json", patrimoniu: "teme.json", finantari: "teme.json" },
     cauta: { cauta: 1 },

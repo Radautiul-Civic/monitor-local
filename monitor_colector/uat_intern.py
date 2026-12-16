@@ -90,11 +90,19 @@ def urca(slug, data_dir=None, db_path=None):
                and os.path.isfile(os.path.join(data_dir, f)) and os.path.getsize(os.path.join(data_dir, f)) <= MAX]
     st["fisiere"] = len(fisiere)
     reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
-    marimi = {f: os.path.getsize(os.path.join(data_dir, f)) for f in fisiere}   # ce secțiuni arată monitorul UAT-ului
+    surse = {f: os.path.join(data_dir, f) for f in fisiere}
+    # voturile și consilierii (la Rădăuți, în zona internă): paginile orașelor noi sunt deocamdată toate cu parolă
+    for f in ("voturi.json",):
+        p = os.path.join(data_dir, "intern-date", f)
+        if f not in surse and os.path.isfile(p) and os.path.getsize(p) <= MAX:
+            surse[f] = p
+    fisiere = sorted(surse)
+    st["fisiere"] = len(fisiere)
+    marimi = {f: os.path.getsize(surse[f]) for f in fisiere}   # ce secțiuni arată monitorul UAT-ului
     with Intern() as I:
         for d in dosare:
             for f in fisiere:
-                I.urca(os.path.join(data_dir, f), f"{d}/{slug}/date/{f}")
+                I.urca(surse[f], f"{d}/{slug}/date/{f}")
             I.scrie(f"{d}/{slug}/date/fisiere.json", marimi)
             I.scrie(f"{d}/{slug}/stare.json", st)
             if os.path.exists(reg):   # lista UAT-urilor înrolate, pentru selector
