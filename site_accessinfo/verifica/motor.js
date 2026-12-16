@@ -109,17 +109,24 @@
     if (it._t == null) {
       var u = it.url || "";
       try { var x = new URL(u); u = x.hostname.replace(/^www\./, "") + " " + x.pathname + " " + x.search; } catch (e) { }
-      it._t = norm(it.text + " " + (it.ctx || ""));
+      it._t = norm(it.text);
+      it._c = norm(it.ctx || "");
+      it._tc = it._c ? it._t + " " + it._c : it._t;
       it._u = norm(decodUrl(u).replace(/\.(html?|php|aspx?)$/i, ""));
     }
     return it;
   }
+  // 2: linkul însuși (textul sau adresa) se potrivește; 1: doar împreună cu contextul (meniul părinte, titlul secțiunii)
   function potriveste(ind, it) {
-    if (!ind._re.length) return false;
+    if (!ind._re.length) return 0;
     textItem(it);
-    for (var i = 0; i < ind._ex.length; i++) if (ind._ex[i].test(it._t)) return false;
-    for (var j = 0; j < ind._re.length; j++) if (ind._re[j].test(it._t) || ind._re[j].test(it._u)) return true;
-    return false;
+    for (var i = 0; i < ind._ex.length; i++) if (ind._ex[i].test(it._tc)) return 0;
+    var prinContext = 0;
+    for (var j = 0; j < ind._re.length; j++) {
+      if (ind._re[j].test(it._t) || ind._re[j].test(it._u)) return 2;
+      if (!prinContext && it._c && ind._re[j].test(it._tc)) prinContext = 1;
+    }
+    return prinContext;
   }
 
   // ---- date ----
@@ -138,11 +145,14 @@
     }
     return null;
   }
+  // anii din textul și adresa linkului; anii din trimiterile la legi („Legea 544/2001”) nu contează
+  var LEGI = /\b(544|52|273|153|57|176|350|98|50|27|109|112|123|1336|830|478|831|215|161|188|286|24|7|51|31|82|227|207|10) (19|20)\d\d\b/g;
   function ani(it, azi) {
     textItem(it);
-    var max = anulDe(azi) + 1, gasite = [];
-    (it._t + " " + it._u).replace(/\b(20[0-4]\d)\b/g, function (m, a) { a = +a; if (a <= max) gasite.push(a); return m; });
-    return gasite;
+    var max = anulDe(azi) + 1;
+    function din(t) { var g = []; t.replace(LEGI, " ").replace(/\b(20[0-4]\d)\b/g, function (m, a) { a = +a; if (a <= max) g.push(a); return m; }); return g; }
+    var g = din(it._t + " " + it._u);
+    return g.length ? g : din(it._c || "");
   }
 
   // ---- scanarea ----
@@ -258,6 +268,7 @@
     progres({ pas: "evaluare", text: "Calculez scorul" });
     var raport = evalueaza(O, items, { azi: azi, url: finala, emailuri: Object.keys(emailuri), pagini: pagini, wp: wp });
     raport.cereri = cereri;
+    if (opt.cuItemi) raport.itemi = items.map(function (it) { return { url: it.url, text: it.text, ctx: it.ctx, tip: it.tip }; });
     raport.cerut = opt.url;
     return raport;
   }
@@ -267,7 +278,9 @@
     var azi = info.azi, rezultate = [];
     O.indicatori.forEach(function (ind) {
       if (!ind._re) compileaza({ indicatori: [ind] });
-      var dovezi = items.filter(function (it) { return potriveste(ind, it); });
+      var toate = items.filter(function (it) { return potriveste(ind, it); });
+      var directe = toate.filter(function (it) { return potriveste(ind, it) === 2; });
+      var dovezi = directe.length ? directe : toate;   // anul se citește din linkurile care se potrivesc ele însele
       var as = asteptat(ind.actualitate, azi), r = {
         id: ind.id, zona: ind.zona, titlu: ind.titlu, explicatie: ind.explicatie, temei: ind.temei, pondere: ind.pondere,
         informativ: !!ind.informativ, temei_de_verificat: !!ind.temei_de_verificat, an: as && as.an, termen: as && as.termen,

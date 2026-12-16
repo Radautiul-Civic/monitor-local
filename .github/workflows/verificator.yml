@@ -12,6 +12,9 @@ on:
       site:
         description: "adresa site-ului sau „toate”"
         default: "toate"
+      cauta_in_jurnal:
+        description: "expresie regulată: ce linkuri găsite să apară în jurnal"
+        default: "raport|544|accesibil|regulament|responsabil|contesta|reclama|activitate|declarat"
 
 permissions:
   contents: read
@@ -45,7 +48,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - name: Scanarea
+      - name: Proxy-ul PHP (ca pe hosting)
+        run: |
+          php -m | grep -E -i "curl|openssl|mbstring|iconv"
+          (cd site_accessinfo && PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
+          sleep 2
+      - name: Scanarea, prin proxy
+        env:
+          VERIFICA_PROXY: http://127.0.0.1:8099/verifica/scanare.php
         run: |
           if [ "${{ inputs.site }}" = "toate" ]; then
             node tools/verifica_site.js --toate --dosar rezultate-verificator
@@ -54,6 +64,15 @@ jobs:
             node tools/verifica_site.js "${{ inputs.site }}" --json rezultate-verificator/raport.json --md rezultate-verificator/rezumat.md
           fi
           cat rezultate-verificator/rezumat.md >> "$GITHUB_STEP_SUMMARY"
+          grep -v " 200\]:" /tmp/php.log | grep -i -E "error|warning|fatal" | head -20 || true
+      - name: Linkurile găsite, pentru reglarea regulilor (cuvintele din „cauta_in_jurnal”)
+        if: always()
+        run: |
+          for f in rezultate-verificator/*-linkuri.json; do
+            [ -f "$f" ] || continue
+            echo "== $f"
+            node -e 'const L=require("./"+process.argv[1]);const re=new RegExp(process.argv[2],"i");const v=new Set();for(const x of L){const t=(x.text||"")+" | "+(x.ctx||"")+" | "+x.url;if(re.test(t)&&!v.has(x.url)){v.add(x.url);console.log(x.tip+"  "+t.slice(0,220));}if(v.size>=60)break;}' "$f" "${{ inputs.cauta_in_jurnal }}"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

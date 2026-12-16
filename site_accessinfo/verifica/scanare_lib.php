@@ -85,8 +85,43 @@ function verifica_utf8($corp, $tip) {
     return $corp;
 }
 
+/* Unele site-uri (primariasv.ro) trimit doar certificatul lor, fără intermediarul emitentului. Browserele îl iau
+   singure din adresa „CA Issuers” a certificatului; curl nu. Facem la fel: aducem intermediarul (tot printr-o adresă
+   publică verificată) și îl adăugăm la autoritățile de încredere ale sistemului. Verificarea rămâne completă: lanțul
+   trebuie să ajungă tot la o autoritate rădăcină cunoscută. Întoarce calea unui fișier de autorități sau null. */
+function verifica_lant($gazda, $port, $ip) {
+    $f = verifica_dosar('lant') . DIRECTORY_SEPARATOR . sha1($gazda) . '.pem';
+    if (is_file($f) && filemtime($f) > time() - 7 * 86400) return $f;
+    $ctx = stream_context_create(array('ssl' => array('capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false, 'SNI_enabled' => true, 'peer_name' => $gazda)));
+    $ipc = strpos($ip, ':') !== false ? '[' . $ip . ']' : $ip;
+    $s = @stream_socket_client('ssl://' . $ipc . ':' . $port, $en, $es, 6, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$s) return null;
+    $p = stream_context_get_params($s); fclose($s);
+    if (empty($p['options']['ssl']['peer_certificate'])) return null;
+    $info = openssl_x509_parse($p['options']['ssl']['peer_certificate']);
+    $aia = isset($info['extensions']['authorityInfoAccess']) ? $info['extensions']['authorityInfoAccess'] : '';
+    if (!preg_match('~CA Issuers - URI:(https?://\S+)~', $aia, $m)) return null;
+    $t = verifica_tinta($m[1]);
+    if (is_string($t)) return null;
+    $der = ''; $ch = curl_init($m[1]);
+    curl_setopt_array($ch, array(CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_RESOLVE => array($t[1] . ':' . $t[2] . ':' . $t[3]), CURLOPT_USERAGENT => VERIFICA_UA));
+    $der = curl_exec($ch); curl_close($ch);
+    if (!$der || strlen($der) > 20000) return null;
+    $pem = strpos($der, '-----BEGIN CERTIFICATE-----') !== false ? $der
+        : "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+    if (!@openssl_x509_parse($pem)) return null;
+    $loc = openssl_get_cert_locations();
+    $sistem = '';
+    foreach (array(ini_get('curl.cainfo'), ini_get('openssl.cafile'), $loc['default_cert_file'], '/etc/ssl/certs/ca-certificates.crt', '/etc/pki/tls/certs/ca-bundle.crt') as $c) {
+        if ($c && is_readable($c)) { $sistem = file_get_contents($c); break; }
+    }
+    if ($sistem === '') return null;
+    file_put_contents($f, $sistem . "\n" . $pem);
+    return $f;
+}
+
 /* o cerere, fără redirecționări automate */
-function verifica_o_cerere($t) {
+function verifica_o_cerere($t, $ca = null) {
     list($url, $gazda, $port, $ip) = $t;
     $tip = ''; $status = 0; $loc = ''; $corp = ''; $text = null;
     $ch = curl_init($url);
@@ -113,8 +148,15 @@ function verifica_o_cerere($t) {
         },
     ));
     if (defined('CURLOPT_PROTOCOLS')) curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+    if ($ca) curl_setopt($ch, CURLOPT_CAINFO, $ca);
     curl_exec($ch);
     $err = curl_errno($ch);
+    if ($err === 60 && !$ca && stripos($url, 'https:') === 0) {   // lanț de certificate incomplet: îl completăm și reîncercăm
+        curl_close($ch);
+        $lant = verifica_lant($gazda, $port, $ip);
+        if ($lant) return verifica_o_cerere($t, $lant);
+        return array('ok' => false, 'status' => 0, 'url' => $url, 'eroare' => 'certificatul site-ului nu poate fi verificat');
+    }
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
     if ($err && $err !== 23 && !$status) return array('ok' => false, 'status' => 0, 'url' => $url, 'eroare' => 'conexiune eșuată (' . $err . ')');

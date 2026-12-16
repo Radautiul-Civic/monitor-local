@@ -6,6 +6,7 @@
  *   node tools/verifica_site.js --toate --dosar rezultate                # toate UAT-urile din surse/uat/uat.json
  *   node tools/verifica_site.js URL --json raport.json --md raport.md
  *   node tools/verifica_site.js URL --azi 2026-12-16                     # altă dată de referință (teste)
+ *   VERIFICA_PROXY=http://127.0.0.1:8099/scanare.php node tools/verifica_site.js URL   # prin proxy-ul PHP
  */
 "use strict";
 const fs = require("fs");
@@ -25,8 +26,17 @@ function charset(tip, buf) {
   return c === "iso-8859-2" || c === "windows-1250" || c === "windows-1252" || c === "iso-8859-1" ? c : "utf-8";
 }
 
+// VERIFICA_PROXY=http://127.0.0.1:8099/scanare.php: cererile trec prin proxy-ul PHP, exact ca în pagină
+const PROXY = process.env.VERIFICA_PROXY || "";
+async function prinProxy(url) {
+  const r = await fetch(PROXY + "?u=" + encodeURIComponent(url));
+  const j = await r.json().catch(() => ({ ok: false, status: r.status }));
+  return j;
+}
+
 let ultima = 0;
 async function aduce(url) {
+  if (PROXY) return prinProxy(url);
   const asteapta = ultima + PAUZA - Date.now();
   if (asteapta > 0) await new Promise((r) => setTimeout(r, asteapta));
   ultima = Date.now();
@@ -63,7 +73,7 @@ function markdown(nume, r) {
 }
 
 async function unul(url, azi) {
-  const r = await V.scaneaza({ url, obligatii: OBLIGATII, aduce, azi, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
+  const r = await V.scaneaza({ url, obligatii: OBLIGATII, aduce, azi, cuItemi: true, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
   return r;
 }
 
@@ -81,6 +91,8 @@ async function main() {
       process.stderr.write(`\n== ${u.nume} (${u.site})\n`);
       try {
         const r = await unul(u.site, azi);
+        fs.writeFileSync(path.join(dosar, `${u.slug}-linkuri.json`), JSON.stringify(r.itemi || []));
+        delete r.itemi;
         fs.writeFileSync(path.join(dosar, `${u.slug}.json`), JSON.stringify(r, null, 1));
         const n = r.numar;
         rezumat.push(`| ${u.nume} | ${r.scor} | ${r.nota} | ${n.gasit} | ${n.vechi} | ${n.partial} | ${n.negasit} | ${r.pagini} | ${r.incredere} |`);
@@ -97,6 +109,8 @@ async function main() {
   const url = a.find((x) => !x.startsWith("--") && a[a.indexOf(x) - 1] !== "--json" && a[a.indexOf(x) - 1] !== "--md" && a[a.indexOf(x) - 1] !== "--azi");
   if (!url) { console.error("folosire: node tools/verifica_site.js <adresa> [--json f] [--md f] | --toate [--dosar d]"); process.exit(2); }
   const r = await unul(url, azi);
+  if (opt("--linkuri")) fs.writeFileSync(opt("--linkuri"), JSON.stringify(r.itemi || []));
+  delete r.itemi;
   if (opt("--json")) fs.writeFileSync(opt("--json"), JSON.stringify(r, null, 1));
   const md = markdown(url, r);
   if (opt("--md")) fs.writeFileSync(opt("--md"), md);
