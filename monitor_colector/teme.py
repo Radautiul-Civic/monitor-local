@@ -683,6 +683,11 @@ def rapoarte(db):
     return {"lista": out, "feluri": {k: n for k, n, _ in TIP_RAPORT}}
 
 
+def _alt():
+    from . import config
+    return bool(getattr(config, "ALT_UAT", False))
+
+
 def scrie(store, data_dir, azi=None):
     from . import geocod
     db = store.db
@@ -692,7 +697,7 @@ def scrie(store, data_dir, azi=None):
     except (OSError, ValueError):
         sx = None
     rez, stats = {"generat_la": (azi or date.today()).isoformat()}, {}
-    for nume, fn in (("investitii", lambda: investitii(db, sx)), ("categorii_investitii", lambda: {k: n for k, n, _ in CATEG_INV}), ("patrimoniu", lambda: patrimoniu(db, geocod.coordonate(db))),
+    for nume, fn in (("investitii", lambda: investitii(db, sx)), ("categorii_investitii", lambda: {k: n for k, n, _ in CATEG_INV}), ("patrimoniu", lambda: patrimoniu(db, None if _alt() else geocod.coordonate(db))),
                      ("dispozitii", lambda: dispozitii(db)), ("finantari", lambda: finantari(db)), ("taxe", lambda: taxe(db)),
                      ("rapoarte", lambda: rapoarte(db))):
         try:
@@ -736,8 +741,11 @@ def scrie(store, data_dir, azi=None):
         stats["termoficare"] = termoficare.scrie(db, data_dir)
     except Exception as e:
         stats["termoficare"] = f"eroare: {e}"
-    # harta investițiilor: geometria străzilor pomenite (OpenStreetMap) și, ca rezervă, poziția străzii din registrele de urbanism
+    # harta investițiilor: geometria străzilor pomenite (OpenStreetMap) și, ca rezervă, poziția străzii din registrele de urbanism.
+    # Străzile și coordonatele sunt ale Rădăuțiului: pentru alt oraș nu se pun pe hartă (16.12.2026: Suceava apărea pe harta Rădăuțiului).
     try:
+        if _alt():
+            raise RuntimeError("alt oraș: fără hartă")
         osm, coord = strazi_osm(data_dir), geocod.coordonate(db)
         geo = {}
         for x in rez.get("investitii") or []:

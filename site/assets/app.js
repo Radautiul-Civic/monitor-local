@@ -2225,13 +2225,13 @@
       '<div><h3 class="an-h">Valoarea aprobată</h3>' + hbl(cats.filter(function (k) { return pc[k].v; }).sort(function (a, b) { return pc[b].v - pc[a].v; }).map(function (k) { return { l: numeCat(k), v: pc[k].v }; }), lei, tot) + "</div></div>" +
       (ani.length > 2 ? '<h3 class="an-h">Obiective noi pe ani, după prima hotărâre</h3>' + legend(cats.map(function (k) { return [numeCat(k), CAT_INV[k]]; })) + '<div class="chart" id="ch-inv"></div>' : "") + "</section>") +
       asfSectiune() +
-      '<section class="card section" id="inv-hl"><h2>Pe hartă și în listă</h2><p class="note">Alege categoriile (de exemplu doar „Străzi și asfaltări”) și trage de bara anilor ca să vezi cum s-a schimbat orașul; ▶ pornește anii pe rând. „Adunat” arată tot ce a fost aprobat până în anul ales, cu anul ales mai aprins; altfel vezi doar obiectivele cu hotărâri chiar în anul acela (aprobare, modificare, finanțare, finalizare).</p>' +
+      '<section class="card section" id="inv-hl"><h2>' + (ALT ? "Pe ani și în listă" : "Pe hartă și în listă") + "</h2>" + '<p class="note">Alege categoriile (de exemplu doar „Străzi și asfaltări”) și trage de bara anilor ca să vezi cum s-a schimbat orașul; ▶ pornește anii pe rând. „Adunat” arată tot ce a fost aprobat până în anul ales, cu anul ales mai aprins; altfel vezi doar obiectivele cu hotărâri chiar în anul acela (aprobare, modificare, finanțare, finalizare).</p>' +
       '<div class="inv-ani"><button type="button" class="btn-s inv-play" id="inv-play" aria-label="Pornește anii pe rând">▶</button><input type="range" id="inv-sl" min="0" max="' + aniHcl.length + '" value="' + aniHcl.length + '" step="1" aria-label="Anul">' +
       '<output id="inv-ao">Toți anii</output><label class="cx-c"><input type="checkbox" id="inv-cum" checked> adunat</label></div>' +
       '<div class="filters inv-fl"><button type="button" class="btn-s" data-toate="1">Toate categoriile</button><button type="button" class="btn-s" data-toate="0">Nicio categorie</button></div>' +
       '<div class="legend inv-lg">' + cats.map(function (k) { return '<button type="button" class="on" data-k="' + k + '" aria-pressed="true"><i style="background:' + CAT_INV[k] + '"></i>' + esc(numeCat(k)) + ' <small class="muted" data-n="' + k + '"></small></button>'; }).join("") + "</div>" +
       '<p class="count inv-cnt" aria-live="polite"></p>' +
-      (peHarta.length ? '<div class="map" id="inv-map"></div><p class="note">Străzile pomenite în numele obiectivelor, desenate după OpenStreetMap (sau, unde strada nu a fost găsită acolo, un punct pe stradă). Linia arată strada întreagă, nu exact tronsonul lucrat.</p>' : "") +
+      (peHarta.length && !ALT ? '<div class="map" id="inv-map"></div><p class="note">Străzile pomenite în numele obiectivelor, desenate după OpenStreetMap (sau, unde strada nu a fost găsită acolo, un punct pe stradă). Linia arată strada întreagă, nu exact tronsonul lucrat.</p>' : "") +
       "</section>" +
       '<section class="card section" id="inv-sec"><h2>Obiectivele</h2><p class="note">Hotărârile sunt grupate după numele obiectivului, citit din titlu. Valoarea e cea din ultima hotărâre cu indicatori; achizițiile din SICAP sunt cele cu titlu asemănător, publicate după prima hotărâre, deci pot fi și altele legate de obiectiv sau, rar, unele nelegate. Verifică în documente.</p><div id="inv-l"></div></section>';
     var act = {}; cats.forEach(function (k) { act[k] = true; });
@@ -2295,7 +2295,7 @@
     if (aniAsf.length && $("ch-asf")) chart($("ch-asf"), { cats: aniAsf, grouped: true, label: "Kilometri de străzi în obiectivele de modernizare, pe ani",
       series: [{ name: "în obiective aprobate", color: "var(--c1)", values: aniAsf.map(function (a) { return ASF[a].aprobat.km; }) }, { name: "în obiective finalizate", color: "var(--ok, #1baf7a)", values: aniAsf.map(function (a) { return ASF[a].finalizat.km; }) }],
       tooltip: function (i) { var a = ASF[aniAsf[i]]; return "<b>" + aniAsf[i] + "</b><br>aprobate: " + dec(a.aprobat.km.toFixed(1)) + " km (" + a.aprobat.strazi + " străzi, " + a.aprobat.obiective + " obiective)<br>finalizate: " + dec(a.finalizat.km.toFixed(1)) + " km (" + a.finalizat.strazi + " străzi)"; } });
-    if (!peHarta.length) return;
+    if (!peHarta.length || !$("inv-map")) return;
     incarcaLeaflet().then(function () {
       var Lf = window.L, m = harta = Lf.map("inv-map", { scrollWheelZoom: false }).setView([47.8445, 25.9195], 14);
       Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
@@ -2467,12 +2467,12 @@
     var pe = {}; D.forEach(function (x) { pe[x.fel] = (pe[x.fel] || 0) + 1; });
     var anC = String(new Date().getFullYear()), vAn = D.filter(function (x) { return x.fel === "vanzare" && x.an == anC; }).length;
     el.innerHTML = cap + '<div class="grid">' + tile("Hotărâri despre terenuri și clădiri", nr(D.length), "", "din 2013 până azi") + tile("Vânzări", nr(pe.vanzare || 0), "", vAn + " în " + anC) +
-      tile("Concesionări și închirieri", nr((pe.concesionare || 0) + (pe.inchiriere || 0)), "", "") + tile("Pe hartă", nr(D.filter(function (x) { return x.lat; }).length), "", "unde strada din titlu a putut fi găsită") +
+      tile("Concesionări și închirieri", nr((pe.concesionare || 0) + (pe.inchiriere || 0)), "", "") + (ALT ? "" : tile("Pe hartă", nr(D.filter(function (x) { return x.lat; }).length), "", "unde strada din titlu a putut fi găsită")) +
       tile("Vânzări cu prețul în hotărâre", nr(Math.round(totV)), "lei", nr(vanz.length) + " hotărâri; prețuri de vânzare sau de pornire la licitație, citite automat") + "</div>" +
       '<section class="card section"><h2>Pe tipuri</h2>' + hbl(Object.keys(FEL_PAT).filter(function (k) { return pe[k]; }).map(function (k) { return { l: FEL_PAT[k][0], v: pe[k] }; }), nr, D.length) + "</section>" +
-      '<section class="card section"><h2>Pe hartă</h2><p class="note">Poziția e cea a străzii (sau a adresei) din titlul hotărârii, găsită automat; e aproximativă. Hotărârile despre aceeași stradă sunt așezate una lângă alta, în jurul punctului. Apasă pe un tip din legendă ca să-l ascunzi sau să-l arăți.</p>' +
+      (ALT ? "" : '<section class="card section"><h2>Pe hartă</h2><p class="note">Poziția e cea a străzii (sau a adresei) din titlul hotărârii, găsită automat; e aproximativă. Hotărârile despre aceeași stradă sunt așezate una lângă alta, în jurul punctului. Apasă pe un tip din legendă ca să-l ascunzi sau să-l arăți.</p>' +
       '<div class="legend inv-lg pat-lg">' + Object.keys(FEL_PAT).filter(function (k) { return pe[k]; }).map(function (k) { return '<button type="button" class="on" data-k="' + k + '"><i class="pm-l" style="--c:' + FEL_PAT[k][1] + '"><svg viewBox="0 0 24 24">' + PAT_IC[k] + "</svg></i>" + esc(FEL_PAT[k][0]) + " (" + pe[k] + ")</button>"; }).join("") + "</div>" +
-      '<div class="map" id="pat-map"></div></section>' +
+      '<div class="map" id="pat-map"></div></section>') +
       '<section class="card section"><h2>Cum se dau: cu sau fără licitație</h2>' + hbl(Object.keys(MOD_PATR).filter(function (k) { return peMod[k]; }).map(function (k) { return { l: MOD_PATR[k], v: peMod[k] }; }), nr, (peMod.directa || 0) + (peMod.licitatie || 0)) +
       '<p class="note">După titlul hotărârii: „fără licitație”, „vânzare directă”, „drept de preempțiune” sau „prin licitație publică”. Hotărârile al căror titlu nu spune cum nu sunt numărate.</p></section>' +
       '<section class="card section"><h2>Cine primește</h2>' + hbl(Object.keys(BEN_TIP).filter(function (k) { return peTip[k]; }).sort(function (a, b) { return peTip[b] - peTip[a]; }).map(function (k) { return { l: BEN_TIP[k], v: peTip[k] }; }), nr, D.length) +
@@ -2504,7 +2504,7 @@
     if ($("pat-bm")) $("pat-bm").addEventListener("click", function () { Array.prototype.forEach.call(el.querySelectorAll("tr.pat-mai"), function (t) { t.hidden = false; }); $("pat-bm").hidden = true; });
     Array.prototype.forEach.call(el.querySelectorAll("a[data-ben]"), function (a) { a.addEventListener("click", function (e) {
       e.preventDefault(); var q = $("pat-l").querySelector("input"); q.value = a.dataset.ben; q.dispatchEvent(new Event("input")); $("pat-l").scrollIntoView({ block: "start" }); }); });
-    incarcaLeaflet().then(function () {
+    if ($("pat-map")) incarcaLeaflet().then(function () {
       var Lf = window.L, m = Lf.map("pat-map", { scrollWheelZoom: false }).setView([47.8445, 25.9195], 14);
       Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
       // fără grupare: fiecare hotărâre își are eticheta; cele de pe aceeași stradă (aceleași coordonate) sunt întinse în spirală, în pixeli
