@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # corecturile analizelor se salvează în depozit (surse/analize, site_intern/analize)
 
 jobs:
   publica:
@@ -47,6 +47,25 @@ jobs:
         run: |
           pip install -q playwright
           python tools/cartoane.py cereri
+      - name: Corecturi cerute din panou („Corectează cu un prompt”)
+        id: c
+        continue-on-error: true
+        run: python tools/corecturi.py --numara
+      - name: Aplică corecturile (AI), redesenează cartoanele și le urcă în zona internă
+        if: steps.c.outputs.corecturi != '' && steps.c.outputs.corecturi != '0'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pip install -q playwright
+          python tools/corecturi.py
+          if [ -n "$(git status --porcelain surse/analize site_intern/analize)" ]; then
+            git config user.name "Monitor local"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add surse/analize site_intern/analize
+            git commit -q -m "Analize: corectură cerută din panoul intern"
+            git pull -q --rebase && git push -q
+          fi
       - name: ffmpeg (pentru reel)
         if: steps.n.outputs.de_publicat != '0'
         run: |

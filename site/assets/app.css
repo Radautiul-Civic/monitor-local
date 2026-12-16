@@ -1245,3 +1245,18 @@ b.rau,.rau{color:var(--bad)}
 .fbp img#pv-i{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
 .fbp-d{text-align:center;font-size:.78rem;color:#65676b;padding:8px}
 @media (max-width:760px){.pb-pasi{grid-template-columns:repeat(5,auto);overflow-x:auto}.pb-pasi button{white-space:nowrap}.pb-prev{position:static}.pn-h h1{font-size:1.6rem}}
+
+/* arhivare și corectura cu un prompt (16.12.2026) */
+.pn-cw{position:relative;display:flex;flex-direction:column}
+.pn-ac{display:flex;gap:12px;justify-content:flex-end;padding:4px 6px 0;font-size:.78rem}
+.pn-ac a,.pn-ac button{font:inherit;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.pn-ac a:hover,.pn-ac button:hover{color:var(--accent)}
+.pn-arh{margin:12px 0 0}
+.an-arh{margin:8px 0 14px}
+.ko{border-radius:22px;background:color-mix(in srgb,var(--t5) 55%,var(--surface))}
+.ko textarea{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--surface);color:var(--ink);resize:vertical}
+.ko textarea:focus{outline:none;border-color:var(--accent)}
+.ko-l{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.ko-l li{padding:10px 0;border-top:1px solid var(--line)}
+.ko-l p{margin:4px 0 0}.ko-s{font-size:.9rem;color:var(--ink-2)}
+#corectura{scroll-margin-top:130px}

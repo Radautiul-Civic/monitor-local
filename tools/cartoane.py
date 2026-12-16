@@ -83,6 +83,7 @@ ul.r li:before{background:#c94a3a}
 .sclogo{display:block;height:50px;width:auto;border-radius:6px;margin-bottom:10px}
 .cph{margin-top:12px;height:170px;border-radius:14px;overflow:hidden;position:relative}.cph img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .cph span{position:absolute;left:10px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:16px;padding:3px 9px;border-radius:6px}
+.foto{margin:20px 0 4px;height:290px;border-radius:22px;overflow:hidden;background:#e9e4d8}.foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%}
 .ciorna{position:absolute;top:46px;right:150px;background:#c94a3a;color:#fff;font-size:18px;font-weight:700;border-radius:99px;padding:4px 14px}
 """
 SIGLE = {"pnl": "pnl.png", "psd": "psd.png", "aur": "aur.jpg", "sc": "sc.png", "rc": "sigla.png"}
@@ -209,6 +210,8 @@ def pagina(spec, i, folder):
     n = len(spec["cartoane"])
     corp = (f'<img class="sclogo" src="{SIGLE.get(k["sigla"], k["sigla"])}" alt="">' if k.get("sigla") else "")
     antet = f'<div class="k">{_t(k.get("antet") or spec.get("antet") or "")}</div>'
+    if i == 0 and spec.get("foto", True) is not False:   # pe primul carton, mereu sala Consiliului Local (cerut de Luca, 16.12.2026)
+        antet += f'<div class="foto"><img src="{esc(spec.get("foto") if isinstance(spec.get("foto"), str) else "sala-cl.jpg")}" alt=""></div>'
     z = f'<h1>{_t(k.get("titlu"))}</h1>' + (f'<p class="sub">{_t(k["sub"])}</p>' if k.get("sub") else "")
     for b in k.get("blocuri") or []:
         if b.get("tip") not in BLOCURI:
@@ -233,13 +236,19 @@ async def _deseneaza(spec, out, folder):
             await pg.goto("file://" + f)
             await pg.evaluate("document.fonts.ready")
             await pg.wait_for_timeout(150)
-            z, gol = float(spec.get("scara_max") or 1.45), 0
-            while z > 0.5:   # conținutul se mărește cât încape deasupra subsolului
-                await pg.evaluate("z=>document.getElementById('z').style.zoom=z", z)
-                gol = await pg.evaluate("document.querySelector('.f').getBoundingClientRect().top-document.getElementById('z').getBoundingClientRect().bottom")
-                if gol >= 22:
+            foto = 290 if await pg.evaluate("!!document.querySelector('.foto')") else 0
+            while True:
+                z, gol = float(spec.get("scara_max") or 1.45), 0
+                while z > 0.5:   # conținutul se mărește cât încape deasupra subsolului
+                    await pg.evaluate("z=>document.getElementById('z').style.zoom=z", z)
+                    gol = await pg.evaluate("document.querySelector('.f').getBoundingClientRect().top-document.getElementById('z').getBoundingClientRect().bottom")
+                    if gol >= 22:
+                        break
+                    z -= 0.03
+                if not foto or z >= 0.97 or foto <= 140:
                     break
-                z -= 0.03
+                foto -= 30   # textul ar ieși prea mic: fotografia sălii se face mai joasă
+                await pg.evaluate("h=>document.querySelector('.foto').style.height=h+'px'", foto)
             n = f'{spec.get("fisier") or "carton"} {i + 1}.png'
             await pg.screenshot(path=os.path.join(out, n))
             nume.append(n)
@@ -329,28 +338,32 @@ def din_rezumat(x):
 
 # ---------- comenzi ----------
 
-def cmd_analize():
-    """Toate analizele din surse/analize: cartoanele + index.json în site_intern/analize (urcate apoi în zona internă)."""
-    idx = []
-    for f in sorted(os.listdir(ANALIZE_SRC)):
-        if not f.endswith(".json"):
-            continue
-        with open(os.path.join(ANALIZE_SRC, f), encoding="utf-8") as fh:
-            spec = json.load(fh)
-        slug = f[:-5]
-        print(slug)
-        out = os.path.join(ANALIZE_OUT, slug)
-        shutil.rmtree(out, ignore_errors=True)
-        nume = fa(spec, out, os.path.join(ANALIZE_SRC, spec.get("resurse") or slug))
-        for i, n in enumerate(nume, 1):   # pe site, nume simple; numele frumos e pus la descărcare
-            os.replace(os.path.join(out, n), os.path.join(out, f"{i}.png"))
-        nume = [f"{i}.png" for i in range(1, len(nume) + 1)]
-        idx.append({"id": slug, "fisier": spec.get("fisier") or slug, "titlu": spec.get("titlu"), "data": spec.get("data"), "pe_scurt": spec.get("pe_scurt"), "cartoane": nume,
-                    "titluri": [k.get("titlu") for k in spec["cartoane"]], "postari": spec.get("postari") or {}, "surse": spec.get("surse") or [], "note": spec.get("note") or [],
-                    "ciorna": bool(spec.get("ciorna")), "de_verificat": spec.get("de_verificat") or ""})
+def analiza(slug):
+    """Desenează o analiză din surse/analize în site_intern/analize/<slug>/ și întoarce rândul ei din index."""
+    with open(os.path.join(ANALIZE_SRC, slug + ".json"), encoding="utf-8") as fh:
+        spec = json.load(fh)
+    print(slug)
+    out = os.path.join(ANALIZE_OUT, slug)
+    shutil.rmtree(out, ignore_errors=True)
+    nume = fa(spec, out, os.path.join(ANALIZE_SRC, spec.get("resurse") or slug))
+    for i, n in enumerate(nume, 1):   # pe site, nume simple; numele frumos e pus la descărcare
+        os.replace(os.path.join(out, n), os.path.join(out, f"{i}.png"))
+    nume = [f"{i}.png" for i in range(1, len(nume) + 1)]
+    return {"id": slug, "fisier": spec.get("fisier") or slug, "titlu": spec.get("titlu"), "data": spec.get("data"), "pe_scurt": spec.get("pe_scurt"), "cartoane": nume,
+            "titluri": [k.get("titlu") for k in spec["cartoane"]], "postari": spec.get("postari") or {}, "surse": spec.get("surse") or [], "note": spec.get("note") or [],
+            "ciorna": bool(spec.get("ciorna")), "de_verificat": spec.get("de_verificat") or "", "generat_la": datetime.now().isoformat(timespec="seconds")}
+
+
+def scrie_index(idx):
     idx.sort(key=lambda a: a.get("data") or "", reverse=True)
     with open(os.path.join(ANALIZE_OUT, "index.json"), "w", encoding="utf-8") as fh:
         json.dump({"analize": idx}, fh, ensure_ascii=False, indent=1)
+
+
+def cmd_analize():
+    """Toate analizele din surse/analize: cartoanele + index.json în site_intern/analize (urcate apoi în zona internă)."""
+    idx = [analiza(f[:-5]) for f in sorted(os.listdir(ANALIZE_SRC)) if f.endswith(".json")]
+    scrie_index(idx)
     print(f"{len(idx)} analize -> {ANALIZE_OUT}")
 
 
@@ -373,7 +386,7 @@ def cmd_auto(maxim=4):
             if cid in gata or (decizii.get(cid) or {}).get("stare") in ("aprobat", "respins") or not (c.get("rezumat") or {}).get("puncte"):
                 continue
             surse.append(({"id": cid, "data": c.get("data_sedinta") or c.get("data"), "rezumat": c["rezumat"]}, "ciorna", c.get("generat_la") or c.get("creat_la")))
-        de_facut = [(x, fel, v) for x, fel, v in surse if (idx.get(x["id"]) or {}).get("versiune") != f"{fel}:{v}"][:maxim]
+        de_facut = [(x, fel, v) for x, fel, v in surse if (idx.get(x["id"]) or {}).get("versiune") != f"{fel}:{v}:foto"][:maxim]
         print(f"{len(aprobate)} rezumate aprobate, {len(surse) - len(gata)} ciorne, {len(de_facut)} de făcut")
         if de_facut and os.environ.get("GITHUB_ACTIONS"):   # browserul pentru desenat se instalează doar când e ceva de făcut
             import subprocess
@@ -385,7 +398,8 @@ def cmd_auto(maxim=4):
                 for i, n in enumerate(nume, 1):
                     with open(os.path.join(out, n), "rb") as fh:
                         I.scrie(f"{FOLDER}/{x['id']}/{i}.png", fh.read())
-            idx[x["id"]] = {"data": x["data"], "titlu": spec["titlu"], "sursa": fel, "versiune": f"{fel}:{v}", "aprobat_la": x.get("aprobat_la"),
+                I.scrie(f"{FOLDER}/{x['id']}/descriere.json", spec)   # pentru corecturile cu un prompt
+            idx[x["id"]] = {"data": x["data"], "titlu": spec["titlu"], "sursa": fel, "versiune": f"{fel}:{v}:foto", "aprobat_la": x.get("aprobat_la"),
                             "generat_la": datetime.now().isoformat(timespec="seconds"), "cartoane": [f"{i}.png" for i in range(1, len(nume) + 1)],
                             "titluri": [k["titlu"] for k in spec["cartoane"]], "postari": spec["postari"]}
             I.scrie(INDEX, idx)
@@ -481,6 +495,7 @@ def cmd_cereri(numara=False):
                     for i, n in enumerate(nume, 1):
                         with open(os.path.join(out, n), "rb") as fh:
                             I.scrie(f"{FOLDER}/{cid}/{i}.png", fh.read())
+                    I.scrie(f"{FOLDER}/{cid}/descriere.json", spec)
                 idx = I.json(INDEX, {}) or {}
                 idx[cid] = {"data": spec["data"], "titlu": spec["titlu"], "sursa": "cerere", "fel": c["fel"], "versiune": f"cerere:{c['id']}",
                             "generat_la": datetime.now().isoformat(timespec="seconds"), "cartoane": [f"{i}.png" for i in range(1, len(nume) + 1)],

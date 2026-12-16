@@ -8,6 +8,9 @@
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
      intern/date/publicari.json  cererile de publicare pe Facebook și Instagram (le publică fluxul GitHub „Publicare pe rețele”,
                                  care scrie rezultatul separat, în intern/date/publicari-stare.json)
+     intern/date/analize-arhiva.json   analizele și ciornele arhivate din Panou (nu mai apar în flux; se pot scoate din arhivă)
+     intern/date/corecturi.json  corecturile cerute cu un prompt pentru o analiză sau o ciornă; le aplică fluxul „Publicare pe rețele”
+                                 (tools/corecturi.py, cu AI), care scrie rezultatul în intern/date/corecturi-stare.json
      intern/date/cartoane-cereri.json  cererile „Fă cartoane” din Panou (ordinea de zi a unei ședințe, săptămâna); le desenează
                                  același flux, cu tools/cartoane.py cereri, care scrie starea în intern/date/cartoane-cereri-stare.json
      date/rezumate.json          rezumatele aprobate, citite de pagina publică
@@ -32,7 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
   iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
     'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'),
     'publicari' => citeste($INTERN . 'publicari.json'), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'),
-    'cartoane_cereri' => citeste($INTERN . 'cartoane-cereri.json'), 'cartoane_cereri_stare' => (object) citeste($INTERN . 'cartoane-cereri-stare.json'), 'ok' => true]);
+    'cartoane_cereri' => citeste($INTERN . 'cartoane-cereri.json'), 'cartoane_cereri_stare' => (object) citeste($INTERN . 'cartoane-cereri-stare.json'),
+    'arhivate' => (object) citeste($INTERN . 'analize-arhiva.json'), 'corecturi' => citeste($INTERN . 'corecturi.json'), 'corecturi_stare' => (object) citeste($INTERN . 'corecturi-stare.json'), 'ok' => true]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
 // doar de pe pagina monitorului (o pagină străină nu poate trimite decizii în numele echipei)
@@ -134,6 +138,27 @@ switch ($in['act'] ?? '') {
       'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine, 'verificat' => true];
     $P[] = $nou;
     scrie($INTERN . 'publicari.json', $P);
+    iesire(200, ['ok' => true, 'id' => $nou['id']]);
+
+  case 'arhiva':   // arhivează o analiză sau o ciornă (nu mai apare în Panou); arhivat=0 o scoate din arhivă
+    $id = preg_replace('/[^a-z0-9\-]/', '', strtolower($in['id'] ?? ''));
+    if ($id === '') iesire(400, ['eroare' => 'lipsește analiza']);
+    $A = citeste($INTERN . 'analize-arhiva.json');
+    if (!empty($in['arhivat'])) $A[$id] = ['la' => $acum, 'de' => $cine]; else unset($A[$id]);
+    scrie($INTERN . 'analize-arhiva.json', (object) $A);
+    iesire(200, ['ok' => true]);
+
+  case 'corectura':   // corectura unei analize (surse/analize) sau a unei ciorne (intern/cartoane), cerută în cuvinte
+    $id = preg_replace('/[^a-z0-9\-]/', '', strtolower($in['tinta'] ?? ''));
+    $tip = $in['tip'] ?? '';
+    $text = trim((string) ($in['text'] ?? ''));
+    if ($id === '' || !in_array($tip, ['analiza', 'ciorna'], true)) iesire(400, ['eroare' => 'ținta corecturii e invalidă']);
+    if (mb_strlen($text) < 5) iesire(400, ['eroare' => 'scrie ce vrei să schimbi']);
+    $K = citeste($INTERN . 'corecturi.json');
+    $nou = ['id' => 'k' . date('Ymd-His') . '-' . substr(bin2hex(random_bytes(3)), 0, 6), 'tinta' => $id, 'tip' => $tip, 'text' => mb_substr($text, 0, 2000),
+      'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine];
+    $K[] = $nou;
+    scrie($INTERN . 'corecturi.json', array_slice($K, -100));
     iesire(200, ['ok' => true, 'id' => $nou['id']]);
 
   case 'cartoane':   // „Fă cartoane”: ordinea de zi a unei ședințe (din date/sedinte.json) sau săptămâna (rândurile trimise de panou)

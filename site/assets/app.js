@@ -3792,10 +3792,11 @@
     if (!INTERN) return;
     var cine = decodeURIComponent((location.hash.split("/")[1] || "").split("?")[0]);
     el.innerHTML = head("Analizele Rădăuțiul Civic", "") + '<p class="updated">Se încarcă...</p>';
-    Promise.all([get("analize/index.json?v=" + Date.now()).catch(function () { return {}; }), get(DATA + "cartoane.json?v=" + Date.now()).catch(function () { return {}; })]).then(function (d) {
+    Promise.all([get("analize/index.json?v=" + Date.now()).catch(function () { return {}; }), get(DATA + "cartoane.json?v=" + Date.now()).catch(function () { return {}; }), get(API).catch(function () { return {}; })]).then(function (d) {
       var A = (d[0].analize || []).map(function (a) { return Object.assign({ baza: "analize/" + a.id + "/" }, a); });
-      var C = Object.keys(d[1] || {}).map(function (k) { return Object.assign({ id: k, ciorna: 1, baza: "cartoane/" + k + "/", fisier: "Sedinta " + d[1][k].data }, d[1][k]); })
+      var C = Object.keys(d[1] || {}).map(function (k) { return Object.assign({ id: k, ciorna: 1, auto: 1, baza: "cartoane/" + k + "/", fisier: "Sedinta " + d[1][k].data }, d[1][k]); })
         .sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); });
+      var ARH = (d[2] || {}).arhivate || {}, KO = ((d[2] || {}).corecturi || []).slice().reverse(), KOS = (d[2] || {}).corecturi_stare || {};
       var x = A.concat(C).filter(function (a) { return a.id === cine; })[0];
       var poza = function (a, n, i) { return a.baza + encodeURIComponent(n) + (a.generat_la ? "?v=" + encodeURIComponent(a.generat_la) : ""); };
       if (x) {
@@ -3810,14 +3811,53 @@
           ((x.postari || {}).facebook ? postBox(x.postari.facebook, "Facebook") : "") + ((x.postari || {}).instagram ? postBox(x.postari.instagram, "Instagram") : "") + "</section>" +
           ((x.surse || []).length ? '<section class="card section"><h2>Surse</h2><ul>' + x.surse.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" : "") +
           ((x.note || []).length ? '<section class="card section"><h2>Note de lucru</h2><ul>' + x.note.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" : "");
+        var inapoi = el.querySelector('a[href="#analize"]'); (inapoi ? inapoi.closest("p") : el.firstChild).insertAdjacentHTML("afterend", corecturaHtml(x, KO, KOS) + arhivaBtn(x.id, ARH));
+        corecturaLeaga(el, x); arhivaLeaga(el, function () { analizeIntern(el); });
+        if (/[?&]ko=1/.test(location.hash) && $("corectura")) { $("corectura").scrollIntoView({ block: "start" }); $("ko-t").focus(); }
         return;
       }
+      var arh = A.concat(C).filter(function (a) { return ARH[a.id]; });
+      A = A.filter(function (a) { return !ARH[a.id]; }); C = C.filter(function (a) { return !ARH[a.id]; });
       var lista = function (L) { return '<div class="an-l">' + L.map(function (a) { return '<a class="an-c" href="#analize/' + encodeURIComponent(a.id) + '">' + ((a.cartoane || []).length ? '<img loading="lazy" src="' + esc(poza(a, a.cartoane[0])) + '" alt="">' : "") +
         "<div><b>" + esc(a.titlu || a.id) + "</b><small>" + (a.data ? esc(zi(a.data)) + " · " : "") + (a.cartoane || []).length + " cartoane</small>" + (a.pe_scurt ? "<p>" + esc(a.pe_scurt) + "</p>" : "") + "</div></a>"; }).join("") + "</div>"; };
       el.innerHTML = head("Analizele Rădăuțiul Civic", "Analizele noastre pe deciziile locale: cartoanele pentru rețelele sociale, textele postărilor și sursele. Deocamdată doar în versiunea internă.") +
         '<section class="card section"><h2>Analize</h2>' + (A.length ? lista(A) : '<p class="empty">Nicio analiză încă.</p>') + "</section>" +
         '<section class="card section"><h2>Ciorne din rezumatele ședințelor</h2><p class="note">Se fac automat, cu același șablon, pentru fiecare rezumat aprobat în panoul „Rezumate”. Sunt un punct de plecare: se verifică și se completează de mână înainte de postare.</p>' +
-        (C.length ? lista(C) : '<p class="empty">Nicio ciornă încă. Apar după ce aprobi un rezumat de ședință (la următoarea rulare a fluxului de transcriere).</p>') + "</section>";
+        (C.length ? lista(C) : '<p class="empty">Nicio ciornă încă. Apar după ce aprobi un rezumat de ședință (la următoarea rulare a fluxului de transcriere).</p>') + "</section>" +
+        (arh.length ? '<details class="card section"><summary><b>Arhivate (' + arh.length + ")</b> <span class=\"muted\">nu mai apar în Panou; le poți scoate din arhivă</span></summary>" + lista(arh) + "</details>" : "");
+    });
+  }
+  // arhivarea unei analize sau ciorne vechi (nu mai apare în Panou și în Publicare)
+  function arhivaBtn(id, ARH) {
+    return '<p class="an-arh">' + (ARH[id] ? '<span class="rz muted">Arhivată</span> <button type="button" class="btn-s" data-arh="' + esc(id) + '" data-v="0">Scoate din arhivă</button>' :
+      '<button type="button" class="btn-s" data-arh="' + esc(id) + '" data-v="1">Arhivează</button> <span class="muted">dacă n-o mai publici; dispare din Panou, rămâne aici la „Arhivate”.</span>') + "</p>";
+  }
+  function arhivaLeaga(el, dupa) {
+    el.querySelectorAll("[data-arh]").forEach(function (b) { b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation(); b.disabled = true;
+      apiPost({ act: "arhiva", id: b.dataset.arh, arhivat: +b.dataset.v }).then(dupa).catch(function (er) { b.disabled = false; alert(er.message); });
+    }); });
+  }
+  // corectura cu un prompt: cererea pleacă la fluxul „Publicare pe rețele”, care o aplică cu AI și redesenează cartoanele
+  var KO_ST = { in_asteptare: ["În lucru (câteva minute)", "n"], gata: ["Aplicată", "c"], neschimbat: ["Nimic schimbat", "muted"], eroare: ["Nu s-a putut", "p"] };
+  function corecturaHtml(x, KO, KOS) {
+    var L = KO.filter(function (k) { return k.tinta === x.id; }).slice(0, 6);
+    return '<section class="card section ko" id="corectura"><h2>Corectează cu un prompt</h2><p class="note">Scrie ce vrei să schimbi, ca unui coleg. Se aplică doar ce ceri; faptele noi pe care le aduci trebuie verificate pe documente. ' +
+      "Cartoanele se redesenează în câteva minute.</p>" +
+      '<label class="sr" for="ko-t">Ce vrei să schimbi</label><textarea id="ko-t" rows="4" maxlength="2000" placeholder="De exemplu: pe cartonul 3, scrie suma și în euro; scurtează textul pentru Instagram; scoate cartonul cu poziția asociației."></textarea>' +
+      '<div class="filters"><button type="button" class="btn-p" id="ko-go">Trimite corectura</button> <span id="ko-m" class="muted"></span></div>' +
+      (L.length ? '<ul class="ko-l">' + L.map(function (k) { var st = KOS[k.id] || {}, t = KO_ST[st.stare || k.stare] || [st.stare || k.stare, "muted"];
+        return '<li><span class="rz ' + t[1] + '">' + esc(t[0]) + '</span> <span class="muted">' + esc(zi((k.creat_la || "").slice(0, 10))) + "</span><p>„" + esc(k.text) + "”</p>" +
+          (st.schimbari ? '<p class="ko-s">' + esc(st.schimbari) + "</p>" : "") + (st.mesaj ? '<p class="ko-s rau">' + esc(st.mesaj) + "</p>" : "") + "</li>"; }).join("") + "</ul>" : "") + "</section>";
+  }
+  function corecturaLeaga(el, x) {
+    var b = $("ko-go"); if (!b) return;
+    b.addEventListener("click", function () {
+      var t = $("ko-t").value.trim(); if (t.length < 5) return alert("Scrie ce vrei să schimbi.");
+      b.disabled = true; $("ko-m").textContent = "Se trimite...";
+      apiPost({ act: "corectura", tinta: x.id, tip: x.auto ? "ciorna" : "analiza", text: t })
+        .then(function () { $("ko-m").textContent = "Trimisă. Cartoanele se redesenează în cel mult un sfert de oră; reîncarcă pagina ca să vezi rezultatul."; $("ko-t").value = ""; })
+        .catch(function (e) { b.disabled = false; $("ko-m").textContent = ""; alert(e.message); });
     });
   }
   // ---------- Alte UAT-uri (doar intern): ce s-a colectat pentru celelalte municipii (intern/uat/<slug>/) ----------
@@ -3901,7 +3941,9 @@
       if (location.hash.split("?")[0] !== "#panou" && location.hash) return;
       var A = ((d[0] || {}).analize || []).map(function (a) { return Object.assign({ baza: "analize/" + a.id + "/" }, a); });
       var Cr = d[1] || {}, C = Object.keys(Cr).map(function (k) { var c = Cr[k]; return Object.assign({ id: k, baza: "cartoane/" + k + "/", ciorna: 1, auto: true }, c, { titlu: c.sursa === "cerere" ? c.titlu : "Ciornă: ședința din " + zi(c.data) }); });
-      var st = d[2] || {}, P = (st.publicari || []).slice().reverse(), S = st.publicari_stare || {}, KC = (st.cartoane_cereri || []).slice().reverse(), KS = st.cartoane_cereri_stare || {};
+      var st = d[2] || {}, P = (st.publicari || []).slice().reverse(), S = st.publicari_stare || {}, KC = (st.cartoane_cereri || []).slice().reverse(), KS = st.cartoane_cereri_stare || {}, ARH = st.arhivate || {};
+      var nArh = A.concat(C).filter(function (x) { return ARH[x.id]; }).length;
+      A = A.filter(function (x) { return !ARH[x.id]; }); C = C.filter(function (x) { return !ARH[x.id]; });
       A.concat(C).forEach(function (x) { CMD_X.push(["Publică: " + (x.titlu || x.id), "#publicare/" + encodeURIComponent(x.id)]); });
       var lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), faraAcces = false;
       var col = { ver: [], gata: [], prog: [], pub: [] };
@@ -3918,9 +3960,10 @@
         var x = r[0], u = r[1], k = r[2], n = (x.cartoane || []).length;
         var sub = x.de_verificat ? "de verificat: " + x.de_verificat : x.auto ? (x.sursa === "cerere" ? "ciornă cerută din panou" : "ciornă automată din rezumat") : x.ciorna ? "ciornă" : "";
         var btn = u ? (PUB_ST[k] || [k])[0] : x.ciorna || x.de_verificat ? "Verifică" : "Programează";
-        return '<a class="pn-c' + (mare ? " mare" : "") + '" href="#publicare/' + encodeURIComponent(x.id) + '">' + (n ? '<img loading="lazy" src="' + esc(poza(x)) + '" alt="">' : "") +
+        return '<div class="pn-cw"><a class="pn-c' + (mare ? " mare" : "") + '" href="#publicare/' + encodeURIComponent(x.id) + '">' + (n ? '<img loading="lazy" src="' + esc(poza(x)) + '" alt="">' : "") +
           "<span><b>" + esc(x.titlu || x.id) + "</b><small>" + (x.data ? esc(zi(x.data)) + " · " : "") + n + (n === 1 ? " carton" : " cartoane") + (sub ? " · " + esc(sub) : "") + "</small>" +
-          (u && u.cand ? "<small>programată " + esc(u.cand.replace("T", " ")) + "</small>" : "") + '<i class="pn-b ' + (u ? "st" : x.ciorna || x.de_verificat ? "ver" : "go") + '">' + esc(btn) + " &rarr;</i></span></a>";
+          (u && u.cand ? "<small>programată " + esc(u.cand.replace("T", " ")) + "</small>" : "") + '<i class="pn-b ' + (u ? "st" : x.ciorna || x.de_verificat ? "ver" : "go") + '">' + esc(btn) + " &rarr;</i></span></a>" +
+          '<span class="pn-ac"><a href="#analize/' + encodeURIComponent(x.id) + '?ko=1" title="Corectează cu un prompt">corectează</a><button type="button" data-arh="' + esc(x.id) + '" data-v="1" title="Arhivează: nu mai apare în Panou">arhivează</button></span></div>';
       };
       var coloana = function (cls, titlu, eticheta, L, gol) {
         return '<div class="pn-col ' + cls + '"><div class="pn-ch"><b>' + esc(titlu) + "</b><span>" + esc(eticheta) + "</span></div>" +
@@ -3958,13 +4001,15 @@
         coloana("ver", "De verificat", "pe înregistrare", col.ver, "Nimic de verificat. Ciornele din rezumatele ședințelor și cartoanele cerute din panou apar aici.") +
         coloana("gata", "Gata de publicat", "bifate ca verificate", col.gata, "Nicio analiză gata. Analizele noi se scriu în surse/analize.") +
         coloana("prog", "Programate", "Facebook, Instagram", col.prog, faraAcces ? "<b>Publicarea nu e încă legată de pagină.</b> Cererile așteaptă datele de acces Meta în GitHub. Până atunci, descarcă cartoanele și postează manual." : "Nimic programat.") +
-        coloana("pub", "Publicate", "ultimele 30 de zile", col.pub, "Nimic publicat din panou în ultima lună. Aici apar postările, cu linkul și data.") + "</div></section>" +
+        coloana("pub", "Publicate", "ultimele 30 de zile", col.pub, "Nimic publicat din panou în ultima lună. Aici apar postările, cu linkul și data.") + "</div>" +
+        (nArh ? '<p class="note pn-arh"><a href="#analize">' + nArh + (nArh === 1 ? " analiză arhivată" : " analize arhivate") + "</a>: nu mai apar aici.</p>" : "") + "</section>" +
         '<div class="pn-dou"><section class="card section pn-idei"><h2>Subiecte bune pentru o postare</h2><p class="note">Găsite de monitor în datele publice din ultimele zile. Fiecare duce la documente; analiza o faci tu.</p>' +
           (I.length ? I.map(function (x) { return '<div class="pn-i"><span class="pn-ic ' + x[1] + '">' + ic(x[0]) + "</span><span><b>" + esc(x[2]) + "</b><small>" + esc(x[3]) + "</small></span>" + x[4] + "</div>"; }).join("") : '<p class="empty">Nimic deocamdată.</p>') + "</section>" +
         '<aside class="pn-side"><section class="card section"><h2>De făcut</h2>' + R.L.map(function (c) {
           return '<a class="pn-f" href="' + c[3] + '"><span>' + esc(c[1]) + "</span><b class=\"" + (c[0] ? (c[5] ? "urg" : "are") : "nu") + '">' + (c[0] == null ? "-" : c[0]) + "</b></a>";
         }).join("") + '<a class="pn-tot" href="#sarcini">toate, cu explicații &rarr;</a></section>' +
         '<section class="card section pn-reg"><h2>Înainte de orice postare</h2><ul><li>Voturile și citatele se verifică pe înregistrare.</li><li>Cifrele se verifică pe documentul primăriei.</li><li>Nicio dată personală: CNP, adresă, act de identitate.</li></ul></section></aside></div>';
+      arhivaLeaga(el, function () { panouIntern(el); });
       el.querySelectorAll("[data-fel]").forEach(function (b) { b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Se trimite...";
         apiPost({ act: "cartoane", fel: b.dataset.fel, data: b.dataset.data, titlu: b.dataset.fel === "saptamana" ? "Săptămâna în " + ORAS + (per ? ": " + per : "") : "", randuri: b.dataset.fel === "saptamana" ? randuri : [] })
@@ -4006,6 +4051,7 @@
         }); });
       };
       var x = A.concat(C).filter(function (a) { return a.id === cine; })[0];
+      if (!x) { var ARHp = d[2].arhivate || {}; A = A.filter(function (a) { return !ARHp[a.id]; }); C = C.filter(function (a) { return !ARHp[a.id]; }); }
       if (!x) {
         var tile = function (a) { var u = ultima(a);
           return '<a class="an-c" href="#publicare/' + encodeURIComponent(a.id) + '">' + ((a.cartoane || []).length ? '<img loading="lazy" src="' + esc(poza(a, a.cartoane[0])) + '" alt="">' : "") +
@@ -4041,7 +4087,7 @@
           '<label class="cr-f cr-w pb-tx" data-t="fb"><span class="sr">Facebook</span><textarea id="pb-fb" rows="12" maxlength="6000">' + esc(areC("fb") ? ciorna.fb : txt.facebook || "") + "</textarea></label>" +
           '<label class="cr-f cr-w pb-tx" data-t="ig" hidden><span class="sr">Instagram</span><textarea id="pb-ig" rows="10" maxlength="2200">' + esc(areC("ig") ? ciorna.ig : txt.instagram || "") + "</textarea></label>" +
           '<label class="cr-f cr-w pb-tx" data-t="re" hidden><span class="sr">Reel</span><textarea id="pb-re" rows="4" maxlength="2200" placeholder="Gol: se folosește textul pentru Instagram">' + esc(ciorna.re || "") + "</textarea></label>" +
-          '<p class="note"><span id="pb-ign"></span> · <span id="pb-pii"></span></p>',
+          '<p class="note"><span id="pb-ign"></span> · <span id="pb-pii"></span></p><p class="note">Vrei să schimbi și cartoanele? <a href="#analize/' + encodeURIComponent(x.id) + '?ko=1">Corectează cu un prompt &rarr;</a></p>',
         '<div class="pb-f">' + PUB_F.map(function (f) { return '<label class="pb-o"><input type="checkbox" class="pb-f" value="' + f[0] + '"' + bif("form", f[0], f[0] === "fb_postare" || f[0] === "ig_carusel") + "> <b>" + esc(f[1]) + "</b><span>" + esc(f[2]) + "</span></label>"; }).join("") +
           '</div><label class="cr-f">Secunde pe carton, în reel <input id="pb-sec" type="number" min="2" max="8" value="' + esc(ciorna.sec || 4) + '"></label>' +
           '<div class="filters"><label><input type="radio" name="pb-c" value="acum"' + (ciorna.la ? "" : " checked") + '> Acum (în cel mult un sfert de oră)</label>' +
