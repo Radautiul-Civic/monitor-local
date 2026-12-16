@@ -979,3 +979,136 @@ details.vid{margin:10px 0}details.vid summary{cursor:pointer;font-weight:600}
 .cr-q{width:100%;max-width:520px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;margin-bottom:10px}
 table.tbl{border-collapse:collapse;width:100%}
 table.tbl th,table.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e5e5e5);vertical-align:top}
+
+/* ======================================================================
+   Design mai prietenos (16.12.2026, din Claude Design): fonturi rotunjite,
+   colțuri mai mari, meniu cu „Mai mult”, prima pagină cu salut și căutare
+   ====================================================================== */
+@font-face{font-family:"Nunito";src:url("fonts/nunito.woff") format("woff");font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url("fonts/nunito-sans.woff") format("woff");font-weight:400 700;font-style:normal;font-display:swap}
+:root{--bg:#f7f5ef;--surface-2:#f1eee6;--line:#e7e3d8;--radius:18px;
+  --erou:#1c5cab;--erou-2:#dbe7f7;--cald:#b4502b;--cald-bg:#fff8ec;--cald-line:#f1e2c4;
+  --t1:#e3edfa;--i1:#1c5cab;--t2:#fde9dc;--i2:#b4502b;--t3:#ddf3ea;--i3:#137a55;--t4:#fff1cf;--i4:#8a5a00;--t5:#ece8fb;--i5:#5442b8;--t6:#fbe4ec;--i6:#a8325e;
+  --ff:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--fh:"Nunito","Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --erou:#1d4a85;--erou-2:#c9dcf5;--cald:#f0a27f;--cald-bg:#2a2218;--cald-line:#4a3b22;
+  --t1:#1d2f47;--i1:#8cbcf2;--t2:#3d2619;--i2:#f0a27f;--t3:#16352a;--i3:#6fd3a8;--t4:#3a2f12;--i4:#f2c45c;--t5:#2a2546;--i5:#b3a8f5;--t6:#3d1f2b;--i6:#f09bbb}}
+:root[data-theme="dark"]{
+  --erou:#1d4a85;--erou-2:#c9dcf5;--cald:#f0a27f;--cald-bg:#2a2218;--cald-line:#4a3b22;
+  --t1:#1d2f47;--i1:#8cbcf2;--t2:#3d2619;--i2:#f0a27f;--t3:#16352a;--i3:#6fd3a8;--t4:#3a2f12;--i4:#f2c45c;--t5:#2a2546;--i5:#b3a8f5;--t6:#3d1f2b;--i6:#f09bbb}
+body{font-family:var(--ff)}
+h1,h2,h3,.brand b,.tile .val,.an-i b,.urm-x b{font-family:var(--fh)}
+h1{font-weight:800}h2,h3{font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{border-radius:var(--radius)}
+.section>h2,.section>.h-row>h2{font-size:1.35rem}
+.page-head h1{font-size:2rem}
+
+/* antet și meniu */
+.bar{position:relative}
+.brand b{font-size:1.25rem;font-weight:800}
+nav.main{gap:2px;align-items:center}
+nav.main a,.nav-mai>summary{border-radius:999px;padding:9px 14px;font-weight:600;font-size:.95rem}
+.nav-mai{flex:none}
+.nav-mai>summary{list-style:none;cursor:pointer;white-space:nowrap;color:var(--ink-2)}
+.nav-mai>summary::-webkit-details-marker{display:none}
+.nav-mai>summary::after{content:"▾";margin-left:6px;font-size:.8em}
+.nav-mai>summary:hover{background:var(--surface-2)}
+.nav-mai>summary.activ{background:var(--sec-ink);color:#fff}
+.nav-mai-l{position:absolute;right:0;top:calc(100% - 2px);z-index:6;display:flex;flex-direction:column;gap:2px;min-width:230px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgba(20,20,20,.14)}
+nav.main .nav-mai-l a{border-radius:10px}
+@media (min-width:900px){.nav-mai{position:relative}.nav-mai-l{right:auto;left:0;top:calc(100% + 6px)}}
+
+/* cifrele mari: fără bara colorată din stânga, eticheta în litere obișnuite */
+.tile{border-radius:var(--radius);padding:18px}
+.tile::before{display:none}
+.tile .lbl{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600;color:var(--ink-2)}
+.tile .val{font-weight:800}
+
+/* prima pagină: salut, titlu, căutare, ședința următoare */
+.erou{display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 0 28px}
+.erou-t{flex:999 1 480px;min-width:0}
+.erou-s{margin:0 0 10px;font-weight:700;color:var(--cald);font-size:.95rem}
+.erou h1{margin:0;font-size:2.75rem;line-height:1.1;letter-spacing:-.01em}
+.erou-p{margin:16px 0 22px;font-size:1.1rem;color:var(--ink-2);max-width:58ch}
+.erou-c{display:flex;gap:8px;flex-wrap:wrap;max-width:600px}
+.erou-c input{flex:1 1 180px;min-width:0;height:52px;border-radius:14px;border:2px solid var(--line);font:inherit;font-size:1rem;color:var(--ink);padding-right:16px}
+.erou-c input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.btn-p{height:52px;padding:0 24px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}
+.btn-p:hover{filter:brightness(1.08)}
+.erou-d{margin:12px 0 0;font-size:.9rem;color:var(--muted)}
+.erou-u{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.erou-u:empty{display:none}
+.urm-x{display:flex;flex-direction:column;gap:12px;background:var(--erou);color:#fff;border-radius:24px;padding:26px;text-decoration:none;transition:filter .15s}
+.urm-x:hover{filter:brightness(1.07)}
+.urm-x.mic{padding:18px 22px;gap:8px}
+.urm-x.mic b{font-size:1.15rem}
+.urm-z{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.17);padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+.urm-z svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.urm-x b{font-size:1.5rem;line-height:1.2;font-weight:800}
+.urm-p{color:var(--erou-2)}
+.urm-b{align-self:flex-start;background:#fff;color:#1c5cab;font-weight:700;padding:11px 18px;border-radius:12px}
+
+/* „Ce vrei să afli?” */
+.ghid-s{margin:8px 0 32px}
+.ghid-s>h2{font-size:1.6rem;margin:0 0 14px}
+.ghid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ghid-i{grid-template-columns:48px minmax(0,1fr);column-gap:14px;padding:14px 16px;border-radius:18px;transition:border-color .15s,transform .15s}
+.ghid-i:hover{transform:translateY(-1px)}
+.ghid-i .ic{width:48px;height:48px;padding:12px;border-radius:14px;background:var(--t1);color:var(--i1)}
+.ghid-i:nth-child(6n+2) .ic{background:var(--t2);color:var(--i2)}
+.ghid-i:nth-child(6n+3) .ic{background:var(--t3);color:var(--i3)}
+.ghid-i:nth-child(6n+4) .ic{background:var(--t4);color:var(--i4)}
+.ghid-i:nth-child(6n+5) .ic{background:var(--t5);color:var(--i5)}
+.ghid-i:nth-child(6n+6) .ic{background:var(--t6);color:var(--i6)}
+.ghid-i b{font-size:1rem}
+.ghid-i span{font-size:.86rem}
+
+/* săptămâna, anul în cifre, ședința următoare și consultarea */
+.sapt,.urm{border-radius:24px}
+.sapt{padding:22px 24px}
+.an,.semn{background:none;border:0;box-shadow:none;padding:0;margin:32px 0}
+.an>h2,.semn>h2{font-size:1.6rem}
+.an>.note,.semn>.note{margin:2px 0 14px}
+.an-g{gap:12px}
+.an-i{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.an-i .ic{color:var(--i1)}
+.an-i b{font-weight:800}
+.an-fapt{border-left:0;border-radius:16px;background:var(--t4);padding:14px 18px}
+.semn .grid{margin:0}
+
+/* noutățile, cu rezumatele și abonarea alături */
+.duo{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}
+.duo>#nou-flux{flex:999 1 560px;min-width:0}
+.duo>#nou-flux:empty{display:none}
+.duo>aside{flex:1 1 300px;min-width:0}
+.duo>aside:empty{display:none}
+.duo #nou-flux>.section,.duo>aside>.section{border-radius:24px}
+.duo #nou-flux>.section{padding:22px 24px}
+.rez-s{background:var(--cald-bg);border-color:var(--cald-line)}
+.rez-s>.note{margin:2px 0 6px}
+.rez-i{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--cald-line);color:var(--ink);text-decoration:none}
+.rez-i b{font-size:.98rem}
+.rez-i span{font-size:.9rem;color:var(--ink-2)}
+.rez-i:hover b{color:var(--accent);text-decoration:underline}
+.duo .alerte{background:var(--t1);border-color:transparent;padding:20px}
+.duo .alerte>summary{list-style:none;cursor:pointer}
+.duo .alerte>summary::-webkit-details-marker{display:none}
+.duo .alerte>summary b{font-family:var(--fh);font-size:1.2rem;display:block;margin-bottom:2px}
+.duo .alerte:not([open])>summary::after{content:"Abonează-te pe e-mail";display:block;margin-top:12px;text-align:center;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:12px;border-radius:12px}
+.seg.nt-seg button{padding:8px 14px;font-weight:600}
+
+@media (max-width:640px){
+  .erou{padding:24px 0 12px;gap:18px}
+  .erou h1{font-size:1.95rem}
+  .erou-p{font-size:1rem;margin:12px 0 16px}
+  .urm-x{padding:20px;border-radius:20px}.urm-x b{font-size:1.25rem}
+  .ghid{grid-template-columns:1fr 1fr;gap:10px}
+  .ghid-i{grid-template-columns:minmax(0,1fr);row-gap:8px;padding:14px}
+  .ghid-i .ic{grid-row:auto;width:40px;height:40px;padding:9px;border-radius:12px}
+  .ghid-i span{display:none}
+  .page-head h1{font-size:1.6rem}
+  .tile{padding:14px}.tile .lbl{font-size:.8rem}
+  .an>h2,.semn>h2,.ghid-s>h2{font-size:1.35rem}
+  .sapt,.duo #nou-flux>.section{padding:16px}
+}

@@ -5,161 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Monitor local - AccessInfo</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <style>
-:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2430;--muted:#5d6675;--line:#e3ddd0;--accent:#1f5f8b;--accent-soft:#e6eff6;--warn:#8a5a00;--warn-soft:#fbf1dc}
-@media (prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1c222b;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2d3542;--accent:#7fb6e0;--accent-soft:#1f3242;--warn:#f0c46a;--warn-soft:#3a2f17}}
+/* design din 16.12.2026 (Claude Design), la fel ca monitorul Rădăuți */
+@font-face{font-family:"Nunito";src:url("assets/fonts/nunito.woff") format("woff");font-weight:600 800;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url("assets/fonts/nunito-sans.woff") format("woff");font-weight:400 700;font-display:swap}
+:root{--bg:#f7f5ef;--card:#fff;--ink:#1f2328;--ink-2:#4a5057;--muted:#5d636a;--line:#e7e3d8;--track:#efebe1;--chip:#f1eee6;--accent:#1c5cab;--accent-ink:#fff;--soft:#e3edfa;--soft-ink:#2f3e52;
+  --warn:#7a4f00;--warn-soft:#fff1cf;--cald:#b4502b;--foot:#1f2328;--foot-ink:#d5d8dc;
+  --t1:#e3edfa;--i1:#1c5cab;--t2:#fde9dc;--i2:#b4502b;--t3:#ddf3ea;--i3:#137a55;--t4:#ece8fb;--i4:#5442b8;--t5:#fbe4ec;--i5:#a8325e;--t6:#fff1cf;--i6:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1a1d20;--ink:#eceef0;--ink-2:#c3c8cd;--muted:#99a0a7;--line:#2c3136;--track:#2a2f34;--chip:#22262a;--accent:#6aaef0;--accent-ink:#0d1a2a;--soft:#1d2f47;--soft-ink:#c9dcf5;
+  --warn:#f2c45c;--warn-soft:#3a2f12;--cald:#f0a27f;--foot:#0c0e10;--foot-ink:#c3c8cd;
+  --t1:#1d2f47;--i1:#8cbcf2;--t2:#3d2619;--i2:#f0a27f;--t3:#16352a;--i3:#6fd3a8;--t4:#2a2546;--i4:#b3a8f5;--t5:#3d1f2b;--i5:#f09bbb;--t6:#3a2f12;--i6:#f2c45c}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand,.uat b,.n,.lit{font-family:"Nunito","Nunito Sans",system-ui,sans-serif}
 a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 header{background:var(--card);border-bottom:1px solid var(--line)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--ink)}
+header .wrap{display:flex;align-items:center;gap:12px 16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--ink)}
+.brand i{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
 .brand span{color:var(--accent)}
-.tag{font-size:.8rem;background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px}
-main{padding:24px 0 48px}
-h1{font-size:1.6rem;margin:0 0 6px}
-h2{font-size:1.15rem;margin:0 0 10px}
-.lead{color:var(--muted);margin:0 0 20px;max-width:760px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.uat{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink);transition:border-color .15s}
-.uat:hover{border-color:var(--accent)}
-.uat b{font-size:1.1rem}
-.uat .t{color:var(--muted);font-size:.85rem}
-.uat .n{font-size:1.6rem;font-weight:700;margin-top:10px}
-.uat .s{color:var(--muted);font-size:.85rem}
-.pill{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:middle}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.nav a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.9rem}
-.nav a.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-input[type=search]{flex:1;min-width:200px}
-.doc{padding:10px 0;border-top:1px solid var(--line)}
-.doc:first-child{border-top:0}
-.doc .h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:.9rem}
-.id{font-weight:700}
-.muted{color:var(--muted)}
-.doc .m{margin-top:2px}
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);font-size:.92rem}
-th{color:var(--muted);font-weight:600;border-top:0}
-.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;background:var(--warn-soft);color:var(--warn);padding:6px 12px;border-radius:99px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:0 0 56px}
+.erou{padding:44px 0 32px;max-width:760px}
+.salut{margin:0 0 10px;font-weight:700;color:var(--cald);font-size:.95rem}
+h1{margin:0;font-size:2.75rem;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.lead{margin:16px 0 24px;font-size:1.1rem;color:var(--ink-2)}
+label{display:block;font-weight:700;margin-bottom:6px}
+select{width:100%;max-width:420px;height:52px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+select:focus{outline:none;border-color:var(--accent)}
+.h-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:16px}
+h2{margin:0;font-size:1.6rem;font-weight:800}
+.note{font-size:.9rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.uat{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
+.uat.princ{border:2px solid var(--accent)}
+.uat.gol{background:transparent;border:2px dashed var(--line)}
+.cap{display:flex;align-items:center;gap:12px}
+.lit{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.35rem;background:var(--t);color:var(--i)}
+.cap>span:nth-child(2){flex:1;min-width:0}
+.uat b{display:block;font-size:1.25rem;line-height:1.2}
+.t{font-size:.88rem;color:var(--muted)}
+.pill{flex:none;font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px}
+.n{font-size:1.9rem;font-weight:800;line-height:1.1}
+.n small{font-family:"Nunito Sans",system-ui,sans-serif;font-size:1rem;font-weight:400;color:var(--ink-2);margin-left:6px}
+.bara{height:8px;border-radius:99px;background:var(--track);position:relative;overflow:hidden}
+.bara i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--i)}
+.ani{font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.chips span{background:var(--chip);padding:4px 10px;border-radius:99px}
+.go{font-weight:700;color:var(--accent);margin-top:auto}
+.st{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;font-family:"Nunito",system-ui,sans-serif}
+.st svg{width:22px;height:22px;color:var(--i)}
+.uat p{margin:0;font-size:.92rem;color:var(--ink-2)}
+.vrei{display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--soft);border-radius:22px;padding:22px}
+.vrei b{font-family:"Nunito",system-ui,sans-serif;font-size:1.25rem}
+.vrei p{margin:0;color:var(--soft-ink);font-size:.95rem}
+.btn{align-self:flex-start;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px}
+.cum{margin-top:48px}
+.pasi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:16px}
+.pas{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.pas>span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-family:"Nunito",system-ui,sans-serif}
+.pas h3{margin:10px 0 4px;font-size:1.1rem}
+.pas p{margin:0;font-size:.95rem;color:var(--ink-2)}
 .empty{color:var(--muted)}
-.back{display:inline-block;margin-bottom:10px;font-size:.9rem}
-footer{color:var(--muted);font-size:.85rem;padding:20px 0;border-top:1px solid var(--line)}
-@media (max-width:560px){h1{font-size:1.3rem}.uat .n{font-size:1.35rem}}
+footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem}
+footer .wrap{padding-top:28px;padding-bottom:28px}
+footer a{color:#fff}
+@media (max-width:560px){.erou{padding:28px 0 20px}h1{font-size:2rem}.lead{font-size:1rem}.grid{grid-template-columns:1fr}.n{font-size:1.6rem}h2{font-size:1.35rem}.tag{font-size:.75rem}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="#">Monitor local <span>AccessInfo</span></a><span class="tag">Versiune internă, date în verificare</span></div></header>
-<main><div class="wrap" id="app"><p class="muted">Se încarcă...</p></div></main>
-<footer><div class="wrap">Date strânse automat de pe site-urile primăriilor, cu trimitere la documentul original. Asociația Rădăuțiul Civic.</div></footer>
+<header><div class="wrap"><a class="brand" href="./"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></i>Monitor local&nbsp;<span>AccessInfo</span></a>
+  <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Versiune internă, datele sunt în verificare</span></div></header>
+<main><div class="wrap">
+  <section class="erou">
+    <p class="salut">Începem cu municipiile din județul Suceava</p>
+    <h1>Ce hotărăsc primăriile din jurul tău</h1>
+    <p class="lead">Hotărârile consiliilor locale, bugetele și achizițiile publice, strânse automat de pe site-urile primăriilor. Alege un oraș: se deschide monitorul lui, cu aceleași secțiuni ca la Rădăuți, pe măsură ce avem datele.</p>
+    <label for="oras">Alege orașul</label>
+    <select id="oras"><option value="">Se încarcă lista...</option></select>
+  </section>
+  <section aria-labelledby="uat-h">
+    <div class="h-row"><h2 id="uat-h">Orașele înrolate</h2><span class="note" id="scala"></span></div>
+    <div class="grid" id="g"><p class="empty">Se încarcă...</p></div>
+  </section>
+  <section class="cum" aria-labelledby="cum-h">
+    <h2 id="cum-h">Cum lucrează monitorul</h2>
+    <div class="pasi">
+      <div class="pas"><span>1</span><h3>Citim site-ul primăriei</h3><p>În fiecare noapte, automat: hotărâri, proiecte, procese-verbale, dispoziții.</p></div>
+      <div class="pas"><span>2</span><h3>Adăugăm banii publici</h3><p>Bugetul din Transparență bugetară și achizițiile din SICAP, după codul fiscal al primăriei.</p></div>
+      <div class="pas"><span>3</span><h3>Te trimitem la sursă</h3><p>Fiecare rând duce la documentul original, publicat de primărie.</p></div>
+    </div>
+  </section>
+</div></main>
+<footer><div class="wrap">Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original.</div></footer>
 <script>
 (function () {
   "use strict";
-  var app = document.getElementById("app"), cache = {};
+  var g = document.getElementById("g"), sel = document.getElementById("oras");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
-  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
-  var LUNI = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sep.", "oct.", "nov.", "dec."];
-  function zi(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? (+m[3]) + " " + LUNI[+m[2] - 1] + " " + m[1] : esc(d || ""); }
-  function get(url, fresh) {
-    if (!fresh && cache[url]) return cache[url];
-    var p = fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" })
+  function get(url) {
+    return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-    cache[url] = p; p.catch(function () { delete cache[url]; });
-    return p;
   }
-  function baza(u) { return u.principal ? "date.php?f=" : "uat/" + encodeURIComponent(u.slug) + "/date/"; }
+  function nr(n) { return Number(n || 0).toLocaleString("ro-RO"); }
+  var CUL = 6, SURSE = { dispozitii: "Dispoziții", angajari: "Angajări", ac: "Urbanism", pv: "Procese-verbale" };
+  // ce știe monitorul despre fiecare oraș: hotărârile pe ani (stare.json) și ce fișiere de date are (fisiere.json)
   function stare(u) {
-    if (!u.principal) return get("uat/" + encodeURIComponent(u.slug) + "/stare.json").catch(function () { return {}; });
-    return get(baza(u) + "liste.json").then(function (L) {
+    if (u.principal) return get("date.php?f=liste.json").then(function (L) {
       var A = {}; (L.hcl || []).forEach(function (x) { A[x.an] = (A[x.an] || 0) + 1; });
-      return { hcl: (L.hcl || []).length, hcl_pe_ani: A, pv: (L.pv || []).length, proiecte: (L.proiecte || []).length };
+      return { hcl: (L.hcl || []).length, hcl_pe_ani: A };
     }).catch(function () { return {}; });
+    var b = "uat/" + encodeURIComponent(u.slug) + "/";
+    return Promise.all([get(b + "stare.json").catch(function () { return {}; }), get(b + "date/fisiere.json").catch(function () { return {}; })])
+      .then(function (d) { d[0].fis = d[1]; return d[0]; });
   }
-  function ani(s) { var a = Object.keys(s.hcl_pe_ani || {}).sort(); return a.length ? a[0] + (a.length > 1 ? "-" + a[a.length - 1] : "") : ""; }
-
-  function acasa(U) {
-    app.innerHTML = "<h1>UAT-uri înrolate</h1><p class=\"lead\">Hotărârile consiliilor locale, procesele-verbale și proiectele, strânse de pe site-urile primăriilor. Începem cu municipiile din județul Suceava. Alege un UAT: se deschide monitorul lui, cu aceleași secțiuni ca la Rădăuți, pe măsură ce avem datele.</p><div class=\"grid\" id=\"g\"></div>";
-    var g = document.getElementById("g");
-    g.innerHTML = U.map(function (u) {
-      return '<a class="uat" href="' + encodeURIComponent(u.slug) + '/" id="u-' + esc(u.slug) + '"><b>' + esc(u.nume) + "</b>" + (u.principal ? '<span class="pill">monitor complet</span>' : "") +
-        '<div class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + '</div><div class="n">...</div><div class="s"></div></a>';
-    }).join("");
-    U.forEach(function (u) {
-      stare(u).then(function (s) {
-        var el = document.getElementById("u-" + u.slug); if (!el) return;
-        el.querySelector(".n").textContent = s.hcl != null ? s.hcl.toLocaleString("ro-RO") + " hotărâri" : "în colectare";
-        el.querySelector(".s").textContent = (ani(s) ? "ani: " + ani(s) : "") + (s.actualizat ? (ani(s) ? ", " : "") + "actualizat " + zi(s.actualizat.slice(0, 10)).replace(/<[^>]+>/g, "") : "");
-      });
+  function chips(u, s) {
+    if (u.principal) return ["Hotărâri și voturi", "Buget", "Achiziții", "Urbanism", "Litigii"];
+    var F = s.fis || {}, are = function (f) { return (F[f] || 0) > 300; }, c = ["Hotărâri"];
+    if (are("buget.json")) c.push("Buget");
+    if (are("sicap-explorer.json")) c.push("Achiziții");
+    Object.keys(SURSE).forEach(function (k) { if ((s.surse || {})[k] && c.indexOf(SURSE[k]) < 0) c.push(SURSE[k]); });
+    return c;
+  }
+  get("uat/index.json").then(function (R) {
+    var U = R.uat || [], p = location.hash.replace(/^#/, "").split("/"), vechi = U.filter(function (x) { return x.slug === decodeURIComponent(p[0] || ""); })[0];
+    if (vechi) { location.replace(encodeURIComponent(vechi.slug) + "/"); return; }   // adresele vechi (#suceava) duc la pagina orașului
+    sel.innerHTML = '<option value="">Alege din listă</option>' + U.map(function (u) { return '<option value="' + esc(u.slug) + '">' + esc(u.nume) + "</option>"; }).join("");
+    sel.addEventListener("change", function () { if (sel.value) location.href = encodeURIComponent(sel.value) + "/"; });
+    return Promise.all(U.map(stare)).then(function (S) {
+      var toti = [];
+      S.forEach(function (s) { Object.keys(s.hcl_pe_ani || {}).forEach(function (a) { toti.push(+a); }); });
+      var a0 = toti.length ? Math.min.apply(null, toti) : 2013, a1 = toti.length ? Math.max.apply(null, toti) : new Date().getFullYear(), span = a1 - a0 + 1;
+      document.getElementById("scala").textContent = "Bara arată anii pentru care avem hotărâri, din " + a0 + " până în " + a1;
+      document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
+      g.innerHTML = U.map(function (u, i) {
+        var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
+        var cap = '<div class="cap"><span class="lit">' + esc((u.nume || "?").charAt(0)) + "</span><span><b>" + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
+          (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
+        if (!s.hcl) return '<div class="uat gol"' + sty + ">" + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
+          "<p>Monitorul orașului se deschide după prima colectare completă.</p></div>";
+        var x0 = ani[0], x1 = ani[ani.length - 1];
+        return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + encodeURIComponent(u.slug) + '/"' + sty + ">" + cap +
+          '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" +
+          '<div><div class="bara"><i style="left:' + (100 * (x0 - a0) / span).toFixed(1) + "%;width:" + (100 * (x1 - x0 + 1) / span).toFixed(1) + '%"></i></div>' +
+          '<span class="ani">' + x0 + (x1 > x0 ? " - " + x1 : "") + (!u.principal && x0 > a0 + 2 ? " · anii mai vechi nu sunt încă în monitor" : "") + "</span></div>" +
+          '<div class="chips">' + chips(u, s).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" +
+          '<span class="go">Deschide monitorul →</span></a>';
+      }).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
+        '<a class="btn" href="https://monitor.radautiulcivic.ro/#despre" rel="noopener">Scrie-ne</a></div>';
     });
-  }
-
-  var FILE = [["hcl", "Hotărâri"], ["pv", "Procese-verbale"], ["proiecte", "Proiecte"], ["stadiu", "Stadiul colectării"]];
-  function pagina(U, u, fila) {
-    var site = (u.site || "").replace(/^https?:\/\/(www\.)?/, "");
-    app.innerHTML = '<a class="back" href="#">&larr; Toate UAT-urile</a><h1>' + esc(u.nume) + '</h1><p class="lead">' + esc((u.tip || "").replace(/^./, function (c) { return c.toUpperCase(); })) +
-      ", județul " + esc(u.judet || "") + ". Sursa: " + (safeUrl(u.site) ? '<a href="' + esc(u.site) + '" target="_blank" rel="noopener">' + esc(site) + "</a>" : esc(site)) +
-      (u.monitor ? '. Tot monitorul: <a href="' + esc(u.monitor) + '" target="_blank" rel="noopener">' + esc(u.monitor.replace(/^https?:\/\//, "")) + "</a>" : "") + '.</p><div class="nav" id="nav"></div><section class="card" id="c"><p class="muted">Se încarcă...</p></section>';
-    Promise.all([get(baza(u) + "liste.json").catch(function () { return {}; }), stare(u), get(baza(u) + "sedinte.json").catch(function () { return {}; })]).then(function (d) {
-      var L = d[0], s = d[1], Sd = d[2];
-      var liste = {
-        hcl: (L.hcl || []).slice().sort(function (a, b) { return (b.an - a.an) || (b.nr - a.nr); }),
-        pv: (L.pv || []).slice().sort(function (a, b) { return String(b.data || "").localeCompare(String(a.data || "")); }),
-        proiecte: (L.proiecte || []).slice().sort(function (a, b) { return String(b.postat || b.data || "").localeCompare(String(a.postat || a.data || "")); })
-      };
-      document.getElementById("nav").innerHTML = FILE.map(function (f) {
-        return '<a class="' + (f[0] === fila ? "on" : "") + '" href="#' + encodeURIComponent(u.slug) + "/" + f[0] + '">' + f[1] + (liste[f[0]] ? " (" + liste[f[0]].length.toLocaleString("ro-RO") + ")" : "") + "</a>";
-      }).join("");
-      var c = document.getElementById("c");
-      if (fila === "stadiu") {
-        var A = s.hcl_pe_ani || {}, urm = (Sd.urmatoare || []);
-        c.innerHTML = "<h2>Stadiul colectării</h2><p>" + (s.hcl || 0).toLocaleString("ro-RO") + " hotărâri" +
-          (s.documente != null ? ", " + s.documente.toLocaleString("ro-RO") + " documente găsite, din care " + (s.cu_text || 0).toLocaleString("ro-RO") + " cu textul extras" : "") +
-          (s.actualizat ? ". Actualizat la " + zi(s.actualizat.slice(0, 10)) : "") + ".</p>" +
-          '<table><thead><tr><th>Anul</th><th>Hotărâri</th></tr></thead><tbody>' + Object.keys(A).sort().reverse().map(function (a) { return "<tr><td>" + esc(a) + "</td><td>" + A[a] + "</td></tr>"; }).join("") + "</tbody></table>" +
-          (urm.length ? "<h2 style=\"margin-top:18px\">Ședințe anunțate</h2>" + urm.map(function (x) { return "<p>" + zi(x.data) + " " + esc(x.ora || "") + " " + esc(x.tip || "") + "</p>"; }).join("") : "");
-        return;
-      }
-      var lista = liste[fila] || [];
-      var aniL = fila === "hcl" ? Object.keys(lista.reduce(function (o, x) { o[x.an] = 1; return o; }, {})).sort().reverse() : [];
-      c.innerHTML = '<div class="tools"><input id="q" type="search" placeholder="Caută în titluri (de exemplu: buget, taxe, parcare, termoficare)">' +
-        (aniL.length ? '<select id="an"><option value="">Toți anii</option>' + aniL.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + "</option>"; }).join("") + "</select>" : "") +
-        '<span class="muted" id="n"></span></div><div id="l"></div><div id="mai"></div>';
-      var cat = 200;
-      var link = function (x) { var p = safeUrl(x.pdf), g = safeUrl(x.pagina); return (p ? '<a href="' + esc(p) + '" target="_blank" rel="noopener">documentul</a>' : "") + (g && g !== p ? (p ? " · " : "") + '<a href="' + esc(g) + '" target="_blank" rel="noopener">pagina</a>' : ""); };
-      var rand = function (x) {
-        if (fila === "hcl") return '<div class="doc"><div class="h"><span class="id">HCL ' + esc(x.nr) + "/" + esc(x.an) + "</span>" + (x.data ? '<span class="muted">' + zi(x.data) + "</span>" : "") + link(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
-        return '<div class="doc"><div class="h"><span class="id">' + zi(x.data || x.postat || "") + "</span>" + (x.tip ? '<span class="muted">' + esc(x.tip) + "</span>" : "") + link(x) + '</div><div class="m">' + esc(x.titlu || "") + "</div></div>";
-      };
-      var arata = function () {
-        var q = norm(document.getElementById("q").value), an = (document.getElementById("an") || {}).value || "";
-        var R = lista.filter(function (x) { return (!an || String(x.an) === an) && (!q || norm((x.titlu || "") + " " + (x.nr || "")).indexOf(q) >= 0); });
-        document.getElementById("n").textContent = R.length.toLocaleString("ro-RO") + " rezultate";
-        document.getElementById("l").innerHTML = R.length ? R.slice(0, cat).map(rand).join("") : '<p class="empty">Nimic găsit.</p>';
-        document.getElementById("mai").innerHTML = R.length > cat ? '<button class="btn" id="b">Arată încă 200</button>' : "";
-        var b = document.getElementById("b"); if (b) b.onclick = function () { cat += 200; arata(); };
-      };
-      document.getElementById("q").addEventListener("input", function () { cat = 200; arata(); });
-      var sa = document.getElementById("an"); if (sa) sa.addEventListener("change", function () { cat = 200; arata(); });
-      arata();
-    });
-  }
-
-  function ruta() {
-    get("uat/index.json").then(function (R) {
-      var U = R.uat || [], p = location.hash.replace(/^#/, "").split("/"), slug = decodeURIComponent(p[0] || ""), fila = p[1] || "hcl";
-      var u = U.filter(function (x) { return x.slug === slug; })[0];
-      if (u) location.replace(encodeURIComponent(u.slug) + "/");   // adresele vechi (#suceava) duc la pagina UAT-ului
-      else acasa(U);
-      window.scrollTo(0, 0);
-    }).catch(function () { app.innerHTML = '<p class="empty">Lista UAT-urilor nu e încă pe server. Apare după prima colectare.</p>'; });
-  }
-  window.addEventListener("hashchange", ruta);
-  ruta();
+  }).catch(function () { g.innerHTML = '<p class="empty">Lista orașelor nu e încă pe server. Apare după prima colectare.</p>'; });
 })();
 </script>
 </body>
