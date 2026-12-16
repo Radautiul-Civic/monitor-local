@@ -3839,11 +3839,13 @@
     }); });
   }
   // corectura cu un prompt: cererea pleacă la fluxul „Publicare pe rețele”, care o aplică cu AI și redesenează cartoanele
-  var KO_ST = { in_asteptare: ["În lucru (câteva minute)", "n"], gata: ["Aplicată", "c"], neschimbat: ["Nimic schimbat", "muted"], eroare: ["Nu s-a putut", "p"] };
+  // fluxul GitHub care desenează cartoanele cerute și aplică corecturile; GitHub îl pornește singur cu întârziere, uneori de ore
+  var GH_FLUX = '<a href="https://github.com/Radautiul-Civic/monitor-local/actions/workflows/social.yml" target="_blank" rel="noopener">pornește-l acum din GitHub</a> (Run workflow)';
+  var KO_ST = { in_asteptare: ["În așteptare", "n"], gata: ["Aplicată", "c"], neschimbat: ["Nimic schimbat", "muted"], eroare: ["Nu s-a putut", "p"] };
   function corecturaHtml(x, KO, KOS) {
     var L = KO.filter(function (k) { return k.tinta === x.id; }).slice(0, 6);
     return '<section class="card section ko" id="corectura"><h2>Corectează cu un prompt</h2><p class="note">Scrie ce vrei să schimbi, ca unui coleg. Se aplică doar ce ceri; faptele noi pe care le aduci trebuie verificate pe documente. ' +
-      "Cartoanele se redesenează în câteva minute.</p>" +
+      "Se aplică la următoarea rulare a fluxului de publicare; dacă te grăbești, " + GH_FLUX + ".</p>" +
       '<label class="sr" for="ko-t">Ce vrei să schimbi</label><textarea id="ko-t" rows="4" maxlength="2000" placeholder="De exemplu: pe cartonul 3, scrie suma și în euro; scurtează textul pentru Instagram; scoate cartonul cu poziția asociației."></textarea>' +
       '<div class="filters"><button type="button" class="btn-p" id="ko-go">Trimite corectura</button> <span id="ko-m" class="muted"></span></div>' +
       (L.length ? '<ul class="ko-l">' + L.map(function (k) { var st = KOS[k.id] || {}, t = KO_ST[st.stare || k.stare] || [st.stare || k.stare, "muted"];
@@ -3856,7 +3858,7 @@
       var t = $("ko-t").value.trim(); if (t.length < 5) return alert("Scrie ce vrei să schimbi.");
       b.disabled = true; $("ko-m").textContent = "Se trimite...";
       apiPost({ act: "corectura", tinta: x.id, tip: x.auto ? "ciorna" : "analiza", text: t })
-        .then(function () { $("ko-m").textContent = "Trimisă. Cartoanele se redesenează în cel mult un sfert de oră; reîncarcă pagina ca să vezi rezultatul."; $("ko-t").value = ""; })
+        .then(function () { $("ko-m").innerHTML = "Trimisă. Se aplică la următoarea rulare a fluxului; dacă te grăbești, " + GH_FLUX + ". Apoi reîncarcă pagina."; $("ko-t").value = ""; })
         .catch(function (e) { b.disabled = false; $("ko-m").textContent = ""; alert(e.message); });
     });
   }
@@ -3976,7 +3978,7 @@
         if (!cc) return "";
         var c = cc[0], s2 = cc[1];
         return s2.stare === "gata" ? '<span class="rz c">Cartoanele sunt gata, în „De verificat”</span>' : s2.stare === "eroare" ? '<span class="rz p">Nu s-au putut face: ' + esc(s2.mesaj || "") + "</span>" :
-          c.stare === "in_asteptare" ? '<span class="rz n">Se desenează (câteva minute)</span>' : "";
+          c.stare === "in_asteptare" ? '<span class="rz n">În așteptare</span>' : "";
       };
       var U = (SEDx.urmatoare || []).filter(function (x) { return x.data >= azi; })[0];
       if (U) { var nU = (U.ordinea_de_zi || []).length, cc = cerere("ordinea", U.data);
@@ -4013,7 +4015,7 @@
       el.querySelectorAll("[data-fel]").forEach(function (b) { b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Se trimite...";
         apiPost({ act: "cartoane", fel: b.dataset.fel, data: b.dataset.data, titlu: b.dataset.fel === "saptamana" ? "Săptămâna în " + ORAS + (per ? ": " + per : "") : "", randuri: b.dataset.fel === "saptamana" ? randuri : [] })
-          .then(function () { b.outerHTML = '<span class="rz n">Cerut. Cartoanele apar în „De verificat” în cel mult un sfert de oră.</span>'; })
+          .then(function () { b.outerHTML = '<span class="rz n">Cerut. Apar în „De verificat” după următoarea rulare a fluxului; dacă te grăbești, ' + GH_FLUX + '.</span>'; })
           .catch(function (e) { b.disabled = false; b.textContent = "Încearcă din nou"; alert(e.message); });
       }); });
     });
@@ -4090,7 +4092,7 @@
           '<p class="note"><span id="pb-ign"></span> · <span id="pb-pii"></span></p><p class="note">Vrei să schimbi și cartoanele? <a href="#analize/' + encodeURIComponent(x.id) + '?ko=1">Corectează cu un prompt &rarr;</a></p>',
         '<div class="pb-f">' + PUB_F.map(function (f) { return '<label class="pb-o"><input type="checkbox" class="pb-f" value="' + f[0] + '"' + bif("form", f[0], f[0] === "fb_postare" || f[0] === "ig_carusel") + "> <b>" + esc(f[1]) + "</b><span>" + esc(f[2]) + "</span></label>"; }).join("") +
           '</div><label class="cr-f">Secunde pe carton, în reel <input id="pb-sec" type="number" min="2" max="8" value="' + esc(ciorna.sec || 4) + '"></label>' +
-          '<div class="filters"><label><input type="radio" name="pb-c" value="acum"' + (ciorna.la ? "" : " checked") + '> Acum (în cel mult un sfert de oră)</label>' +
+          '<div class="filters"><label><input type="radio" name="pb-c" value="acum"' + (ciorna.la ? "" : " checked") + '> La următoarea rulare a fluxului</label>' +
           '<label><input type="radio" name="pb-c" value="la"' + (ciorna.la ? " checked" : "") + '> La data și ora <input id="pb-la" type="datetime-local" min="' + acum + '" value="' + esc(ciorna.la && ciorna.la > acum ? ciorna.la : acum) + '"></label></div>',
         '<ul class="pb-rez" id="pb-rez-l"></ul><div class="filters"><button type="button" class="btn ok" id="pb-go">Trimite la publicare</button> <span id="pb-rez" class="muted"></span></div>'];
       el.innerHTML = head("Publicare: " + (x.titlu || x.id), (x.data ? zi(x.data) + ". " : "") + "Nimic nu pleacă până nu apeși „Trimite la publicare”. Ce alegi rămâne salvat în acest browser.") +
