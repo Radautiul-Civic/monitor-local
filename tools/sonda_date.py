@@ -5,7 +5,8 @@ import re
 import sqlite3
 import sys
 
-c = sqlite3.connect("data/monitor.sqlite")
+# fără bază (ex. „pagina”, sau cache-ul orașului lipsește): o bază goală în memorie
+c = sqlite3.connect("data/monitor.sqlite" if os.path.exists("data/monitor.sqlite") else ":memory:")
 fel, _, arg = sys.argv[1].partition(" ")
 
 

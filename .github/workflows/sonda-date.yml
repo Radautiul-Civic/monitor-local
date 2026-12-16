@@ -40,7 +40,7 @@ jobs:
           key: oras-${{ inputs.oras }}-sonda-${{ github.run_id }}
           restore-keys: oras-${{ inputs.oras }}-
       - if: inputs.oras != ''
-        run: ln -s "data-${{ inputs.oras }}" data && ls data | head
+        run: ln -s "data-${{ inputs.oras }}" data && (ls data/ 2>/dev/null | head || true)
       - run: pip install -q pypdf requests
       - env:
           CERERE: ${{ inputs.cerere }}
