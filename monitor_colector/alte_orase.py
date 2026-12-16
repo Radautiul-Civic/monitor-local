@@ -204,6 +204,16 @@ def campulung(ses, baza="https://campulungmoldovenesc.ro", ani=None, pagini_max=
                         out.append({"sursa": "hcl_anexe", "url": du, "titlu": titlu, "pagina": url, "data": zi})
                 elif "/infophcl/" in du.lower():
                     out.append({"sursa": "proiecte", "url": du, "titlu": titlu, "pagina": url, "data": zi})
+    # declarațiile de avere și de interese ale consilierilor din mandatul curent (pagina Consiliului Local)
+    try:
+        from .componenta import parse_campulung
+        pag = f"{baza}/consiliul-local/"
+        for c in parse_campulung(ses.html(pag), baza):
+            for fel, src in (("avere", "decl_avere_cl"), ("interese", "decl_interese_cl")):
+                for d in c.get(fel) or []:
+                    out.append({"sursa": src, "url": d["url"], "titlu": f"Declarație de {fel} - {c['nume']}", "pagina": pag, "data": None})
+    except requests.RequestException as e:
+        log.info("declarațiile consilierilor: %s", e)
     return out
 
 
@@ -315,7 +325,7 @@ def colecteaza(store, oras):
             from datetime import date as _date
             from .parse import parse_pv
             pv = parse_pv(d["titlu"] or "")
-            if pv["kind"] == "pv_sedinta":
+            if pv["kind"] == "pv_sedinta" and "minut" not in norm(d["titlu"] or ""):   # minuta e un rezumat; voturile se iau din PV
                 pv["session_date"] = _date.fromisoformat(d["data"])
                 store.upsert_pv(sid, pv, None, d["titlu"])
         stats[d["sursa"]] = stats.get(d["sursa"], 0) + 1
