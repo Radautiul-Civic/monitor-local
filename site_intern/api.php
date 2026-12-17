@@ -22,16 +22,16 @@ header('Cache-Control: no-store');
 /* Pornește imediat fluxul GitHub „Cereri din panou” (corecturi, cartoane), ca să nu se aștepte rularea programată.
    Cheia: un token GitHub cu acces doar la „Actions” pe depozitul monitor-local, pus de echipă în fișierul
    ~/monitor-chei/github-token (în folderul contului de hosting, în afara site-ului). Fără el, cererea așteaptă rularea programată. */
-function porneste_flux($INTERN) {
+function porneste_flux($INTERN, $flux = 'cereri-intern.yml') {
   $h = getenv('HOME') ?: '';
   if ($h === '' && preg_match('#^(/home\d*/[^/]+)/#', __DIR__, $m)) $h = $m[1];
   $f = $h . '/monitor-chei/github-token';
   if ($h === '' || !@is_readable($f)) return false;
   $tok = trim((string) @file_get_contents($f));
   if (!preg_match('/^[A-Za-z0-9_]{20,255}$/', $tok) || !function_exists('curl_init')) return false;
-  $s = $INTERN . 'flux-pornit.json'; $u = citeste($s);
+  $s = $INTERN . ($flux === 'cereri-intern.yml' ? 'flux-pornit.json' : 'flux-pornit-' . basename($flux, '.yml') . '.json'); $u = citeste($s);
   if (time() - intval($u['la'] ?? 0) < 45) return true;   // pornit de curând: fluxul mai caută cereri noi câteva minute
-  $ch = curl_init('https://api.github.com/repos/Radautiul-Civic/monitor-local/actions/workflows/cereri-intern.yml/dispatches');
+  $ch = curl_init('https://api.github.com/repos/Radautiul-Civic/monitor-local/actions/workflows/' . $flux . '/dispatches');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '{"ref":"main"}', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $tok, 'Accept: application/vnd.github+json', 'X-GitHub-Api-Version: 2022-11-28',
       'User-Agent: monitor-local-intern', 'Content-Type: application/json']]);
@@ -159,7 +159,8 @@ switch ($in['act'] ?? '') {
       'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine, 'verificat' => true];
     $P[] = $nou;
     scrie($INTERN . 'publicari.json', $P);
-    iesire(200, ['ok' => true, 'id' => $nou['id']]);
+    // „acum”: fluxul de publicare pornește imediat (cele programate le ia rularea lui obișnuită)
+    iesire(200, ['ok' => true, 'id' => $nou['id'], 'pornit' => $cand === '' ? porneste_flux($INTERN, 'social.yml') : false]);
 
   case 'arhiva':   // arhivează o analiză sau o ciornă (nu mai apare în Panou); arhivat=0 o scoate din arhivă
     $id = preg_replace('/[^a-z0-9\-]/', '', strtolower($in['id'] ?? ''));
