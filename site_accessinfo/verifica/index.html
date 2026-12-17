@@ -93,6 +93,37 @@ footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem;margin-top:4
 footer .wrap{padding-top:28px;padding-bottom:28px}
 footer a{color:#fff}
 #tiparire{display:none}
+.erou h1 span{color:var(--accent)}
+.statj{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px;max-width:900px}
+.statj div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:.88rem;color:var(--muted)}
+.statj b{display:block;font-family:"Nunito",sans-serif;font-size:1.35rem;color:var(--ink)}
+.loc{margin-top:6px;font-weight:700;color:var(--ink-2)}
+.loc a{font-weight:600}
+.semnale{display:grid;gap:10px;margin-top:16px}
+.semnal{display:flex;gap:12px;align-items:flex-start;background:var(--bad-soft);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:.95rem}
+.semnal.galben{background:var(--warn-soft)}
+.semnal i{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--bad);color:#fff}
+.semnal.galben i{background:var(--warn)}
+.cardbtn{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#clasament{margin-top:8px}
+.filtre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filtre button{border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-weight:700;font-size:.88rem;padding:7px 14px;border-radius:99px;cursor:pointer}
+.filtre button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.filtre input{height:40px;flex:1;min-width:180px;border:1px solid var(--line);border-radius:99px;padding:0 16px;font:inherit;font-size:.92rem;background:var(--card)}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rnd{display:grid;grid-template-columns:44px minmax(140px,1.3fr) 2fr 54px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.rnd:first-child{border-top:0}
+.rnd:hover{background:var(--chip)}
+.rnd .l{font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);text-align:right}
+.rnd .n b{display:block}
+.rnd .n small{color:var(--muted)}
+.rnd .b{height:12px;border-radius:99px;background:var(--track);position:relative}
+.rnd .b i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.rnd .b span{position:absolute;right:-2px;top:-20px;font-size:.8rem;font-weight:700;color:var(--ink-2)}
+.rnd .s{font-size:.78rem;color:var(--bad);font-weight:700;grid-column:2/4}
+.rnd .nt{font-family:"Nunito",sans-serif;font-weight:800;text-align:center;border-radius:10px;padding:3px 0;background:var(--chip)}
+.rnd.gol{cursor:default;opacity:.7}
+@media (max-width:640px){.rnd{grid-template-columns:34px 1fr 48px}.rnd .b{grid-column:2/3}.rnd .s{grid-column:2/4}}
 @media (max-width:640px){h1{font-size:1.9rem}.sus{grid-template-columns:1fr}.ind{grid-template-columns:1fr}.grila{grid-template-columns:1fr}}
 @media print{
   body{background:#fff}
@@ -108,14 +139,16 @@ footer a{color:#fff}
 <main><div class="wrap">
   <section class="erou">
     <p class="salut">Verificatorul de transparență</p>
-    <h1>Ce publică primăria ta pe site?</h1>
-    <p class="lead">Scrie adresa site-ului primăriei. Căutăm pe site informațiile pe care legea le cere publicate (Codul administrativ, Legea nr. 544/2001, Legea nr. 52/2003 și altele), îți arătăm ce am găsit și ce nu, cu un scor, și te ajutăm să ceri printr-o petiție ce lipsește.</p>
+    <h1>Cât de <span>transparentă</span> e primăria ta?</h1>
+    <p class="lead">Verificăm pe site-ul primăriei ce cere legea să fie public: hotărârile consiliului local, ordinea de zi a ședințelor, bugetul, salariile, rapoartele și altele. Primești un scor, vezi ce lipsește și poți cere printr-o petiție să fie publicat.</p>
     <form id="f" autocomplete="off">
-      <label for="adresa">Adresa site-ului primăriei</label>
-      <div class="rand"><input type="text" id="adresa" placeholder="ex. www.primariaradauti.ro" inputmode="url" required>
+      <label for="adresa">Comuna, orașul sau adresa site-ului primăriei</label>
+      <div class="rand"><input type="text" id="adresa" list="uat-lista" placeholder="ex. Frătăuții Noi sau www.primariaradauti.ro" required>
+        <datalist id="uat-lista"></datalist>
         <button class="btn" id="porneste" type="submit">Verifică</button></div>
     </form>
     <div class="rapide" id="rapide"></div>
+    <div class="statj" id="statj"></div>
     <div class="card" id="progres"><b id="pas">Pornesc...</b><div class="bara"><i id="bara"></i></div><ol id="jurnal"></ol></div>
     <div class="eroare" id="eroare"></div>
   </section>
@@ -126,10 +159,13 @@ footer a{color:#fff}
         <div class="scor" id="cerc" style="--p:0;--c:var(--accent)"><div><b id="scor">0</b><small>din 100</small></div></div>
         <div>
           <div><span class="nota" id="nota">-</span><b id="site"></b></div>
+          <div class="loc" id="loc"></div>
           <div class="cifre" id="cifre"></div>
           <div style="font-size:.9rem;color:var(--muted)" id="detalii"></div>
         </div>
       </div>
+      <div class="semnale" id="semnale"></div>
+      <div class="cardbtn"><button class="btn mic" type="button" id="cardBtn">Descarcă cardul</button><button class="btn mic al" type="button" id="shareBtn" hidden>Distribuie</button><a class="btn mic al" href="#clasament" id="laClasament" hidden>Vezi clasamentul</a></div>
       <div class="avert"><b>Cum să citești rezultatul.</b> Verificarea e automată: „nu am găsit” înseamnă că nu am găsit noi pe site, nu că primăria sigur nu publică. Dacă știi unde e o informație, marchează-o mai jos ca găsită: scorul se recalculează și punctul iese din petiție.</div>
     </div>
     <div id="zone"></div>
@@ -189,6 +225,14 @@ footer a{color:#fff}
       <div class="previz" id="previz2" style="margin-top:14px"></div>
     </div>
   </section>
+  <section id="clasament" hidden>
+    <h2 id="clasH">Clasamentul transparenței</h2>
+    <p style="margin-top:-4px;color:var(--ink-2)" id="clasP"></p>
+    <div class="filtre" id="filtre"><button type="button" data-tip="" aria-pressed="true">Toate</button><button type="button" data-tip="municipiu" aria-pressed="false">Municipii</button><button type="button" data-tip="oraș" aria-pressed="false">Orașe</button><button type="button" data-tip="comună" aria-pressed="false">Comune</button>
+      <input type="search" id="cauta" placeholder="Caută o comună sau un oraș"><button type="button" id="cardClas">Cardul clasamentului</button></div>
+    <div class="tab" id="tab"></div>
+    <p style="font-size:.88rem;color:var(--muted)">Verificare automată, refăcută săptămânal; „nu am găsit” nu înseamnă sigur că lipsește. Apasă pe o primărie ca să vezi ce am găsit și ce nu.</p>
+  </section>
   <div id="tiparire"></div>
 </div></main>
 <footer><div class="wrap">Un instrument al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Rezultatul e o verificare automată și orientativă a site-ului, nu o constatare oficială. Lista obligațiilor și temeiurile lor: <a href="obligatii.json">obligatii.json</a>.</div></footer>
@@ -219,7 +263,11 @@ footer a{color:#fff}
     });
   }
 
-  $("f").addEventListener("submit", function (e) { e.preventDefault(); porneste(); });
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var x = CLAS && CLAS.uat.filter(function (u) { return cheieNume(u.nume) === cheieNume($("adresa").value); })[0];
+    if (x) { $("eroare").style.display = "none"; deschide(x.slug); } else porneste();
+  });
   function porneste() {
     var url = $("adresa").value.trim();
     if (!url) return;
@@ -255,7 +303,8 @@ footer a{color:#fff}
     var r = RAPORT, culoare = r.scor >= 70 ? "var(--ok)" : r.scor >= 50 ? "var(--warn)" : "var(--bad)";
     $("cerc").style.setProperty("--p", r.scor); $("cerc").style.setProperty("--c", culoare);
     $("scor").textContent = r.scor; $("nota").textContent = r.nota;
-    $("site").textContent = r.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    var gz = r.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), xs = randDin(r);
+    $("site").textContent = xs ? (xs.tip === "comună" ? "Comuna " : xs.tip === "oraș" ? "Orașul " : "Municipiul ") + xs.nume + " · " + gz : gz;
     var c = r.numar;
     $("cifre").innerHTML = ["gasit", "vechi", "partial", "negasit", "nu_se_aplica"].filter(function (k) { return c[k]; })
       .map(function (k) { return '<span class="st-' + k + '">' + c[k] + " " + ETICHETA[k] + "</span>"; }).join("");
@@ -263,6 +312,11 @@ footer a{color:#fff}
       (r.wp ? " · site WordPress, am folosit și căutarea lui" : "") + " · încrederea în rezultat: " + r.incredere;
     if (!$("zone").dataset.facut || $("zone").dataset.facut !== r.url + r.data) { deseneaza(); $("zone").dataset.facut = r.url + r.data; }
     else actualizeazaChipuri();
+    var xr = randDin(r);
+    $("loc").innerHTML = xr && xr.loc ? "Locul " + xr.loc + " din " + CLAS.scanate + " în județul " + esc(CLAS.judet) + " · " + esc(xr.tip) : "";
+    $("laClasament").hidden = !CLAS;
+    $("semnale").innerHTML = semnaleDin(r).map(function (s) { return '<div class="semnal' + (s.g ? " galben" : "") + '"><i>!</i><span>' + esc(s.t) + "</span></div>"; }).join("");
+    $("shareBtn").hidden = !(navigator.canShare && window.File);
     $("rezultat").style.display = "block";
     petitie();
     cutieCorectii();
@@ -399,6 +453,180 @@ footer a{color:#fff}
   $("plgBtn").addEventListener("click", function () {
     var gazda = RAPORT.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
     salveaza(docx(Verificator.plangere(RAPORT, OBLIG, ALESE, dateUrmare()), "Plângere"), "Plangere Legea 544 " + gazda + ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  });
+
+  // ---- clasamentul județului: lista primăriilor, căutarea după nume, rândul fiecăreia ----
+  var JUDET = "suceava", CLAS = null, FILTRU = "";
+  function cheieNume(s) { return Verificator.norm(String(s || "").replace(/^\s*(comuna|orasul|oraș|orașul|municipiul|primaria|primăria)\s+/i, "")); }
+  function gazdaDin(u) { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).host.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function randDin(r) { if (!CLAS || !r) return null; if (r._slug) return CLAS.uat.filter(function (x) { return x.slug === r._slug; })[0] || null; var h = gazdaDin(r.url); return CLAS.uat.filter(function (x) { return x.site && gazdaDin(x.site) === h; })[0] || null; }
+  function fd(d) { return String(d || "").split("-").reverse().join("."); }
+  function culoare(sc) { return sc >= 70 ? "var(--ok)" : sc >= 50 ? "var(--warn)" : "var(--bad)"; }
+  function stat(v, t) { return "<div><b>" + esc(v) + "</b>" + esc(t) + "</div>"; }
+  function arataEroare(m) { $("eroare").textContent = m; $("eroare").style.display = "block"; }
+  fetch("../clasament/" + JUDET + ".json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (C) {
+    if (!C || !C.uat) return;
+    CLAS = C;
+    $("uat-lista").innerHTML = C.uat.map(function (x) { return '<option value="' + esc(x.nume) + '">' + esc(x.tip) + "</option>"; }).join("");
+    var cu = C.uat.filter(function (x) { return x.scor != null; });
+    var med = cu.length ? Math.round(cu.reduce(function (s, x) { return s + x.scor; }, 0) / cu.length) : 0;
+    var are = function (re) { return cu.filter(function (x) { return (x.semnale || []).some(function (s) { return re.test(s); }); }).length; };
+    $("statj").innerHTML = stat(cu.length, " primării verificate în județul " + C.judet) + stat(med, " scorul mediu din 100") +
+      stat(are(/hotărâri lipsă|luni fără/), " unde par să lipsească hotărâri") + stat(are(/ordine de zi/), " cu ședințe fără ordine de zi găsită");
+    $("clasH").textContent = "Clasamentul transparenței, județul " + C.judet;
+    $("clasP").textContent = "Verificare automată din " + fd(C.data) + ": " + cu.length + " din " + C.numar + " primării au putut fi verificate.";
+    $("clasament").hidden = false;
+    tabel();
+    var m = /[?&]uat=([a-z0-9-]+)/.exec(location.search), h = /^#([a-z0-9-]+)$/.exec(location.hash);
+    if (!m && h && h[1] !== "clasament") deschide(h[1]);
+  }).catch(function () { });
+  function tabel() {
+    var q = cheieNume($("cauta").value);
+    var L = CLAS.uat.filter(function (x) { return (!FILTRU || x.tip === FILTRU) && (!q || cheieNume(x.nume).indexOf(q) >= 0); });
+    $("tab").innerHTML = L.map(function (x) {
+      if (x.scor == null) return '<div class="rnd gol"><span class="l">-</span><span class="n"><b>' + esc(x.nume) + "</b><small>" + esc(x.tip) + '</small></span><span style="color:var(--muted);font-size:.88rem">' +
+        (x.site ? "site-ul nu a putut fi verificat" : "nu am găsit un site oficial") + "</span><span></span></div>";
+      return '<button type="button" class="rnd" data-slug="' + esc(x.slug) + '"><span class="l">' + x.loc + '</span><span class="n"><b>' + esc(x.nume) + "</b><small>" + esc(x.tip) + "</small></span>" +
+        '<span class="b"><i style="width:' + x.scor + "%;background:" + culoare(x.scor) + '"></i><span>' + x.scor + '</span></span><span class="nt">' + esc(x.nota) + "</span>" +
+        ((x.semnale || []).length ? '<span class="s">' + esc(x.semnale.join(" · ")) + "</span>" : "") + "</button>";
+    }).join("") || '<p style="padding:14px 16px;margin:0">Nicio primărie găsită.</p>';
+  }
+  $("tab").addEventListener("click", function (e) { var b = e.target.closest("[data-slug]"); if (b) deschide(b.getAttribute("data-slug")); });
+  $("cauta").addEventListener("input", tabel);
+  $("filtre").addEventListener("click", function (e) {
+    var t = e.target.getAttribute("data-tip"); if (t == null) return;
+    FILTRU = t; Array.prototype.forEach.call(document.querySelectorAll("#filtre [data-tip]"), function (b) { b.setAttribute("aria-pressed", String(b === e.target)); });
+    tabel();
+  });
+  function curataNote() { Array.prototype.forEach.call(document.querySelectorAll("#rezultat > .avert"), function (e) { e.remove(); }); }
+  function incarca(r, mesaj) {
+    RAPORT = r; CORECTII = {}; UNDE = {}; ALESE = null; $("zone").dataset.facut = ""; curataNote();
+    $("eroare").style.display = "none";
+    arata();
+    if (mesaj) { var n = document.createElement("div"); n.className = "avert"; n.textContent = mesaj; $("rezultat").insertBefore(n, $("rezultat").firstChild); }
+    $("rezultat").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function deschide(slug) {
+    var x = CLAS && CLAS.uat.filter(function (u) { return u.slug === slug; })[0];
+    if (!x) return;
+    $("adresa").value = x.nume;
+    if (x.scor == null) {
+      arataEroare(x.site ? "Site-ul primăriei " + x.nume + " (" + x.site + ") nu a putut fi verificat la ultima rulare. Apasă „Verifică” pe adresa site-ului ca să încerci acum."
+        : "Nu am găsit un site oficial al primăriei " + x.nume + ". Fără site, informațiile pe care legea le cere publicate nu se pot consulta online.");
+      if (x.site) $("adresa").value = x.site;
+      return;
+    }
+    Promise.all([fetch("../clasament/" + JUDET + "/" + slug + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      OBLIG ? Promise.resolve(OBLIG) : fetch("obligatii.json").then(function (r) { return r.json(); })])
+      .then(function (z) { OBLIG = z[1]; z[0]._slug = slug; incarca(z[0], "Rezultatul verificării automate din " + fd(z[0].data) + ", folosit în clasament. Apasă „Verifică” ca să scanezi site-ul din nou acum."); history.replaceState(null, "", "#" + slug); })
+      .catch(function () { arataEroare("Nu am putut încărca raportul pentru " + x.nume + "."); });
+  }
+  $("adresa").addEventListener("change", function () {
+    var x = CLAS && CLAS.uat.filter(function (u) { return cheieNume(u.nume) === cheieNume($("adresa").value); })[0];
+    if (x) deschide(x.slug);
+  });
+
+  // ---- ce iese în evidență: hotărâri lipsă, ședințe neanunțate, obligațiile importante negăsite ----
+  function semnaleDin(r) {
+    var o = [], by = {}, st = function (i) { return i.stare_finala || i.stare; };
+    r.indicatori.forEach(function (i) { by[i.id] = i; });
+    ["hcl", "ordine_zi"].forEach(function (id) { var i = by[id]; if (i && st(i) === "partial" && i.nota) { var t = i.nota.replace(/^Am găsit secțiunea, dar nu am putut citi anul documentelor\. Verifică dacă e la zi \(\d{4}\)\.\s*/, ""); if (t) o.push({ t: t }); } });
+    r.indicatori.filter(function (i) { return !i.informativ && i.pondere >= 3 && st(i) === "negasit"; }).slice(0, 4)
+      .forEach(function (i) { o.push({ t: "Nu am găsit: " + i.titlu.charAt(0).toLowerCase() + i.titlu.slice(1) + "." }); });
+    r.indicatori.filter(function (i) { return !i.informativ && i.pondere >= 3 && st(i) === "vechi"; }).slice(0, 2)
+      .forEach(function (i) { o.push({ t: i.titlu + ": " + (i.nota || "nu e la zi."), g: true }); });
+    return o.slice(0, 6);
+  }
+  function scurt(r) {   // pentru card: cel mult 4 rânduri scurte
+    var o = [], by = {}, st = function (i) { return i.stare_finala || i.stare; };
+    r.indicatori.forEach(function (i) { by[i.id] = i; });
+    if (by.hcl && st(by.hcl) === "partial") o.push("Hotărâri care par să lipsească de pe site");
+    if (by.ordine_zi && st(by.ordine_zi) === "partial") o.push("Ședințe fără ordinea de zi publicată");
+    r.indicatori.filter(function (i) { return !i.informativ && i.pondere >= 2 && st(i) === "negasit"; })
+      .sort(function (a, b) { return b.pondere - a.pondere; }).forEach(function (i) { o.push(i.titlu); });
+    return o.slice(0, 4);
+  }
+
+  // ---- cardul de distribuit (PNG 1080 × 1080, desenat în browser) ----
+  var HEX = function (sc) { return sc >= 70 ? "#46d39a" : sc >= 50 ? "#ffc34d" : "#ff7d9c"; };
+  function linii(g, t, x, y, w, lh, max) {
+    var cuv = String(t).split(" "), rand = "", n = 0;
+    for (var i = 0; i < cuv.length; i++) {
+      var p = rand ? rand + " " + cuv[i] : cuv[i];
+      if (g.measureText(p).width > w && rand) { g.fillText(rand, x, y); y += lh; rand = cuv[i]; if (++n >= (max || 9) - 1) { rand = cuv.slice(i).join(" "); break; } } else rand = p;
+    }
+    while (rand && g.measureText(rand).width > w) rand = rand.replace(/\s*\S+$/, "…").replace(/……$/, "…");
+    if (rand) { g.fillText(rand, x, y); y += lh; }
+    return y;
+  }
+  function fundal(g, W) {
+    var grad = g.createLinearGradient(0, 0, W, W); grad.addColorStop(0, "#1c5cab"); grad.addColorStop(1, "#0e2a52");
+    g.fillStyle = grad; g.fillRect(0, 0, W, W);
+    g.fillStyle = "rgba(255,255,255,.06)"; g.beginPath(); g.arc(W - 40, 80, 260, 0, 2 * Math.PI); g.fill();
+  }
+  function subsol(g, W, data) {
+    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(0, W - 120, W, 120);
+    g.fillStyle = "#fff"; g.font = '800 30px Nunito, sans-serif'; g.fillText("Verifică și primăria ta: monitor.accessinfo.ro/verifica", 80, W - 66);
+    g.fillStyle = "rgba(255,255,255,.8)"; g.font = '600 24px "Nunito Sans", sans-serif';
+    g.fillText("Verificare automată din " + fd(data) + " · Asociația Rădăuțiul Civic", 80, W - 30);
+  }
+  function fonturi() { return document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 60px Nunito'), document.fonts.load('600 24px "Nunito Sans"')]).catch(function () { }) : Promise.resolve(); }
+  function cardPrimarie() {
+    var r = RAPORT, x = randDin(r), W = 1080, c = document.createElement("canvas"); c.width = c.height = W;
+    var g = c.getContext("2d"), sc = r.scor_automat != null ? r.scor_automat : r.scor, nota = Verificator.calculeaza(JSON.parse(JSON.stringify(r)), {}).nota;
+    var nume = x ? (x.tip === "comună" ? "Comuna " : x.tip === "oraș" ? "Orașul " : "Municipiul ") + x.nume : gazdaDin(r.url);
+    fundal(g, W);
+    g.fillStyle = "rgba(255,255,255,.75)"; g.font = '800 30px Nunito, sans-serif'; g.fillText("CÂT DE TRANSPARENTĂ E PRIMĂRIA?", 80, 118);
+    g.fillStyle = "#fff"; g.font = '800 72px Nunito, sans-serif'; linii(g, nume, 80, 205, 920, 82, 2);
+    var cx = 290, cy = 545, R = 175;
+    g.lineWidth = 34; g.strokeStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
+    g.strokeStyle = HEX(sc); g.lineCap = "round"; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(sc, 1) / 100); g.stroke();
+    g.textAlign = "center"; g.fillStyle = "#fff"; g.font = '800 140px Nunito, sans-serif'; g.fillText(String(sc), cx, cy + 40);
+    g.fillStyle = "rgba(255,255,255,.75)"; g.font = '700 32px Nunito, sans-serif'; g.fillText("din 100", cx, cy + 92); g.textAlign = "left";
+    g.fillStyle = HEX(sc); g.beginPath(); g.roundRect ? g.roundRect(540, 400, 200, 96, 22) : g.rect(540, 400, 200, 96); g.fill();
+    g.fillStyle = "#0e2a52"; g.font = '800 56px Nunito, sans-serif'; g.fillText("Nota " + nota, 560, 468);
+    g.fillStyle = "#fff"; g.font = '700 34px "Nunito Sans", sans-serif';
+    var yy = 560;
+    if (x && x.loc && CLAS) { yy = linii(g, "Locul " + x.loc + " din " + CLAS.scanate + " în județul " + CLAS.judet, 540, yy, 470, 44, 2); }
+    var L = scurt(r);
+    if (L.length) {
+      g.fillStyle = "rgba(255,255,255,.75)"; g.font = '800 28px Nunito, sans-serif'; g.fillText("CE N-AM GĂSIT PE SITE", 80, 805);
+      g.fillStyle = "#fff"; g.font = '600 32px "Nunito Sans", sans-serif';
+      L.forEach(function (t, i) { var y = 855 + i * 44; if (y > W - 140) return; g.fillStyle = HEX(sc); g.fillRect(80, y - 22, 12, 12); g.fillStyle = "#fff"; linii(g, t, 108, y, 900, 44, 1); });
+    }
+    subsol(g, W, r.data);
+    return { canvas: c, nume: "Card transparenta " + (x ? x.nume : gazdaDin(r.url)) + ".png", titlu: nume + ": " + sc + " din 100 la transparență" };
+  }
+  function cardClasament() {
+    var W = 1080, c = document.createElement("canvas"); c.width = c.height = W; var g = c.getContext("2d");
+    var cu = CLAS.uat.filter(function (x) { return x.scor != null && (!FILTRU || x.tip === FILTRU); }).slice(0, 10);
+    fundal(g, W);
+    g.fillStyle = "rgba(255,255,255,.75)"; g.font = '800 30px Nunito, sans-serif'; g.fillText("CLASAMENTUL TRANSPARENȚEI", 80, 118);
+    g.fillStyle = "#fff"; g.font = '800 64px Nunito, sans-serif';
+    var y = linii(g, "Cele mai transparente " + (FILTRU === "comună" ? "comune" : FILTRU === "oraș" ? "orașe" : FILTRU === "municipiu" ? "municipii" : "primării") + " din județul " + CLAS.judet, 80, 200, 920, 72, 2) + 10;
+    cu.forEach(function (x, i) {
+      var yy = y + i * 64;
+      g.fillStyle = "rgba(255,255,255,.7)"; g.font = '800 34px Nunito, sans-serif'; g.textAlign = "right"; g.fillText(String(i + 1), 130, yy + 12); g.textAlign = "left";
+      g.fillStyle = "#fff"; g.font = '700 34px "Nunito Sans", sans-serif'; linii(g, x.nume, 160, yy + 12, 360, 40, 1);
+      g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(540, yy - 10, 380, 26);
+      g.fillStyle = HEX(x.scor); g.fillRect(540, yy - 10, 380 * x.scor / 100, 26);
+      g.fillStyle = "#fff"; g.font = '800 34px Nunito, sans-serif'; g.fillText(String(x.scor), 940, yy + 12);
+    });
+    subsol(g, W, CLAS.data);
+    return { canvas: c, nume: "Clasament transparenta " + CLAS.judet + ".png", titlu: "Clasamentul transparenței, județul " + CLAS.judet };
+  }
+  function descarca(k) { fonturi().then(function () { var o = k(); o.canvas.toBlob(function (b) { salveaza(b, o.nume); }, "image/png"); }); }
+  $("cardBtn").addEventListener("click", function () { descarca(cardPrimarie); });
+  $("cardClas").addEventListener("click", function () { if (CLAS) descarca(cardClasament); });
+  $("shareBtn").addEventListener("click", function () {
+    fonturi().then(function () {
+      var o = cardPrimarie();
+      o.canvas.toBlob(function (b) {
+        var f = new File([b], o.nume, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: o.titlu, text: o.titlu + ". Verifică și primăria ta: monitor.accessinfo.ro/verifica" }).catch(function () { });
+        else salveaza(b, o.nume);
+      }, "image/png");
+    });
   });
 
   // ---- corecțiile, trimise anonim ----
