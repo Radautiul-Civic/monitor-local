@@ -451,6 +451,18 @@ elif fel == "src-text":   # ultimele N documente cu text ale unei surse (ex. „
                 t = f.read()
             print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
             print(ascunde(t[: int(lung)]))
+elif fel == "voturi-stat":   # ce s-a extras din procesele-verbale (data/intern-date/voturi.json): totaluri și câteva voturi cu nume
+    V = json.load(open("data/intern-date/voturi.json", encoding="utf-8"))
+    S = V.get("sedinte") or []
+    vot = [v for s_ in S for v in s_.get("voturi") or []]
+    cu_nume = [v for v in vot if v.get("nume_impotriva") or v.get("nume_abtineri")]
+    print("ședințe", len(S), "| voturi", len(vot), "| cu abțineri/împotrivă", sum(1 for v in vot if v.get("abtineri") or v.get("impotriva")),
+          "| cu nume", len(cu_nume), "| consilieri", len(V.get("consilieri") or []))
+    print("ani:", sorted({(s_.get("data") or "")[:4] for s_ in S}))
+    for v in cu_nume[: int(arg or 8)]:
+        print(" -", v.get("data") or "", "p.", v.get("punct"), v.get("pentru"), "/", v.get("impotriva"), "/", v.get("abtineri"),
+              "| împotrivă:", ", ".join(v.get("nume_impotriva") or []), "| abțineri:", ", ".join(v.get("nume_abtineri") or []))
+    print("consilieri:", "; ".join(f"{c.get('nume')} ({c.get('voturi', c.get('n', ''))})" for c in (V.get("consilieri") or [])[:40]))
 elif fel == "pdf-text":   # textul unui PDF public (stratul de text, fără OCR): „pdf-text <url> [caractere]”
     import io
     import urllib.request
