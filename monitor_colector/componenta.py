@@ -155,8 +155,25 @@ def parse_campulung(pagina, baza="https://campulungmoldovenesc.ro"):
     return out
 
 
-# orașele noi care nu au pagina „Componența” din șablonul WordPress: adresa paginii și cititorul ei
-PAGINI_ALT = {"campulung": ("https://campulungmoldovenesc.ro/consiliul-local/", parse_campulung)}
+def parse_falticeni(pagina, baza="https://www.falticeni.ro"):
+    """Pagina „Componență” de la Fălticeni: un tabel Nr.crt | Nume și prenume (cu majuscule) | Apartenența politică.
+    Declarațiile sunt pe altă pagină; aici doar numele și partidul."""
+    t = (pagina or "").split("Componența consiliului local", 1)[-1]
+    t = t.split("</table>", 1)[0]
+    out = []
+    for rand in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+        c = [_text(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", rand, re.S)]
+        if len(c) < 3 or not c[0].strip().isdigit():
+            continue
+        nume = " ".join("-".join(p.capitalize() for p in w.split("-")) for w in c[1].split())
+        out.append({"nume": nume, "foto": None, "sigla": None,
+                    "partid": partid_din(re.sub(r"[.\s]", "", c[2])) or (c[2].strip() or None), "avere": [], "interese": []})
+    return out
+
+
+# orașele noi care nu au pagina „Componența” din șablonul WordPress al Rădăuțiului: adresa paginii și cititorul ei
+PAGINI_ALT = {"campulung": ("https://campulungmoldovenesc.ro/consiliul-local/", parse_campulung),
+              "falticeni": ("https://www.falticeni.ro/componenta/", parse_falticeni)}
 
 
 def _scrie_alt(data_dir, oras):
