@@ -177,3 +177,20 @@ test("completitudinea: hotărâri lipsă, luni fără hotărâri, ședințe nean
     assert.match(tot, /ordinii de zi pentru ședințele consiliului local din lunile iunie, septembrie, octombrie 2026/);
   } finally { s.close(); }
 });
+
+test("completitudinea nu acuză: titluri fără număr la început, date ale hotărârilor citate", async () => {
+  let li = "";
+  for (let k = 1; k <= 12; k++) li += `<li><a href="/wp-content/uploads/2026/hotarare-privind-aprobarea-${k}.pdf">Hotărâre privind aprobarea documentației ${k}</a></li>`;
+  for (let k = 13; k <= 40; k++) li += `<li><a href="/wp-content/uploads/2026/hcl-${k}-2026.pdf">HCL nr. ${k}/2026 privind modificarea HCL nr. 8/19.01.2026</a></li>`;
+  const SITE = { "/": `<html><body><nav><a href="/registrul-hotararilor/">Hotărâri adoptate</a></nav></body></html>`,
+    "/registrul-hotararilor/": `<html><body><h2>Registrul pentru evidența hotărârilor autorității deliberative 2026</h2><ul>${li}</ul></body></html>` };
+  const s = await new Promise((ok) => { const x = http.createServer((req, res) => {
+    if (SITE[req.url]) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(SITE[req.url]); return; }
+    res.writeHead(404, { "content-type": "text/html" }); res.end("<title>404</title>"); }); x.listen(0, "127.0.0.1", () => ok(x)); });
+  try {
+    const r = await V.scaneaza({ url: `http://127.0.0.1:${s.address().port}/`, obligatii: OBLIGATII, aduce, azi: AZI });
+    const z = r.completitudine.hcl.ani[2026];
+    assert.ok(!z.lipsa, JSON.stringify(z));
+    assert.ok(!z.luni_lipsa, JSON.stringify(z));
+  } finally { s.close(); }
+});

@@ -181,10 +181,15 @@
   function numeLuni(l) { return l.map(function (x) { return LUNI[x - 1]; }).join(", "); }
   // luna (și anul) de care ține un document: data din titlul lui; altfel luna scrisă în titlu sau în titlul secțiunii;
   // altfel data din titlul secțiunii (poate fi data publicării, deci ultima variantă)
+  function faraTrimiteri(t) {   // „privind modificarea HCL nr. 8/19.01.2026”: data altei hotărâri, nu a documentului
+    var i = 0;
+    return t.replace(RE_HCL, function (m, n, d, l, a, poz) { return poz <= 12 && i++ === 0 ? m : " "; });
+  }
   function lunaDoc(it, max) {
     textItem(it);
-    var d = dateDin(it._t, max); if (d.length) return d;
-    var l = luniDin(it._t + " " + it._c, max); if (l.length) return l;
+    var t = faraTrimiteri(it._t);
+    var d = dateDin(t, max); if (d.length) return d;
+    var l = luniDin(t + " " + it._c, max); if (l.length) return l;
     return dateDin(it._c, max);
   }
   function completitudine(O, items, azi) {
@@ -194,15 +199,17 @@
     var hcl = items.filter(function (it) { return doc(it) && potriveste(ind.hcl, it) && potriveste(ind.proiecte_hcl, it) !== 2 && potriveste(ind.ordine_zi, it) !== 2; });
     var ord = items.filter(function (it) { return doc(it) && potriveste(ind.ordine_zi, it) === 2; });
     var R = { hcl: { ani: {}, ani_lipsa: [], intarzieri: [] }, ordine: { luni_fara: [] }, documente_hcl: hcl.length };
-    var numere = {}, luni = {}, luniOrd = {}, aniVazuti = {}, aniArhiva = {}, vazut = {};
+    var numere = {}, luni = {}, luniOrd = {}, aniVazuti = {}, aniArhiva = {}, vazut = {}, docAn = {}, docData = {};
     items.forEach(function (it) {   // filele pe ani ale arhivei: link cu textul „2019” sau „Anul 2019”, sub hotărâri
       var t = textItem(it)._t, m = /^(anul )?(20[012]\d)$/.exec(t);
       if (m && /hotar|hcl|consiliu/.test(it._c + " " + it._u)) aniArhiva[+m[2]] = 1;
     });
     hcl.forEach(function (it) {
       if (vazut[it.url]) return; vazut[it.url] = 1;
-      (textItem(it)._t + " " + it._u).replace(RE_HCL, function (m, n, d, l, a) { a = +a; if (a <= y && +n > 0) { (numere[a] = numere[a] || {})[+n] = 1; aniVazuti[a] = 1; } return m; });
-      lunaDoc(it, y).forEach(function (x) { (luni[x.an] = luni[x.an] || {})[x.luna] = 1; aniVazuti[x.an] = 1; });
+      (faraTrimiteri(textItem(it)._t) + " " + it._u).replace(RE_HCL, function (m, n, d, l, a) { a = +a; if (a <= y && +n > 0) { (numere[a] = numere[a] || {})[+n] = 1; aniVazuti[a] = 1; } return m; });
+      var ld = lunaDoc(it, y);
+      ld.forEach(function (x) { (luni[x.an] = luni[x.an] || {})[x.luna] = 1; aniVazuti[x.an] = 1; });
+      var an0 = /\b(20\d\d)\b/.exec(it._t); if (an0) { var a0 = +an0[1]; docAn[a0] = (docAn[a0] || 0) + 1; if (ld.length) docData[a0] = (docData[a0] || 0) + 1; }
       var u = /[?&](?:an|year|anul)=(20\d\d)\b|\/(20\d\d)\/?$/.exec(it.url); if (u) aniArhiva[+(u[1] || u[2])] = 1;
       // publicate târziu: titlul secțiunii spune luna ședinței și data publicării
       var ln = luniDin(it._c, y), dt = dateDin(it._c, y);
@@ -221,11 +228,16 @@
       if (nr.length >= 10) {
         var max = Math.max.apply(null, nr), min = Math.min.apply(null, nr), lipsa = [];
         for (var k = min <= 3 ? 1 : min; k <= max; k++) if (!numere[an][k]) lipsa.push(k);
+        // un șir de 5 sau mai multe numere la rând: titluri fără număr sau o pagină necitită, nu hotărâri lipsă
+        var sir = [], bune = [];
+        lipsa.concat([Infinity]).forEach(function (k) { if (sir.length && k !== sir[sir.length - 1] + 1) { if (sir.length < 5) bune = bune.concat(sir); sir = []; } if (k !== Infinity) sir.push(k); });
+        lipsa = bune;
         z.max = max;
         if (lipsa.length && lipsa.length <= (max - (min <= 3 ? 0 : min)) * 0.3) z.lipsa = lipsa;   // mai mult: n-am văzut noi toată lista
       }
       // doar golurile dintre prima și ultima lună găsită în acel an: ce e înainte sau după poate fi o pagină pe care n-am citit-o
-      if (ln.length >= 3) {
+      // lunile contează doar dacă majoritatea hotărârilor din acel an au o dată a lor
+      if (ln.length >= 3 && (docData[an] || 0) >= 0.6 * (docAn[an] || 0)) {
         var ll = []; for (var m = ln[0] + 1; m < ln[ln.length - 1]; m++) if (!luni[an][m]) ll.push(m);
         if (ll.length) z.luni_lipsa = ll;
       }
