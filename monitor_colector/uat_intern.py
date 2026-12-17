@@ -29,7 +29,7 @@ from . import config
 ACCESSINFO_URL = os.environ.get("ACCESSINFO_URL", "https://monitor.accessinfo.ro/")
 RADACINA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = ("index.html", "date.php")   # niciodată .htaccess: acolo stă parola pusă din cPanel
-VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php")
+VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php", "corectii.php")
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}
@@ -60,25 +60,45 @@ def stare(db_path, slug):
 
 
 def protejat(url=ACCESSINFO_URL):
-    """True doar dacă adresa cere autentificare (HTTP 401)."""
-    # de câteva ori: firewall-ul hostingului răspunde uneori altfel unei adrese de GitHub (16.12.2026: HTTP 200
-    # pentru runner, deși în browser pagina cerea parola). Urcăm doar dacă vedem 401; altfel spunem ce am primit.
+    """True dacă monitor.accessinfo.ro e închis cu parolă.
+
+    Întâi prin HTTP (401). Firewall-ul hostingului răspunde însă uneori altfel unei adrese de GitHub (16.12.2026:
+    HTTP 200 pentru runner, deși în browser pagina cerea parola), deci, dacă nu vedem 401, ne uităm direct la
+    regula de parolă pusă din cPanel (Directory Privacy): accessinfo/.htaccess, citit prin FTP."""
     import time
-    for i in range(3):
+    for i in range(2):
         try:
             r = urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0 (MonitorLocal-publicare)"}), timeout=30)
-            corp = r.read(400).decode("utf-8", "replace")
-            titlu = re.search(r"<title>(.*?)</title>", corp, re.S | re.I)
-            print(f"::warning::{url} răspunde HTTP {r.status} fără parolă (adresa finală {r.geturl()}, server {r.headers.get('server')}, "
-                  f"titlu {titlu.group(1).strip()[:80] if titlu else '-'}); încercarea {i + 1}", flush=True)
+            print(f"::notice::{url} răspunde HTTP {r.status} fără parolă (adresa finală {r.geturl()}, server {r.headers.get('server')}); "
+                  f"încercarea {i + 1}", flush=True)
         except HTTPError as e:
             if e.code == 401:
                 return True
-            print(f"::warning::{url} răspunde HTTP {e.code}; încercarea {i + 1}", flush=True)
+            print(f"::notice::{url} răspunde HTTP {e.code}; încercarea {i + 1}", flush=True)
         except Exception as e:
-            print(f"::warning::nu pot verifica {url}: {e}; încercarea {i + 1}", flush=True)
-        time.sleep(20)
+            print(f"::notice::nu pot verifica {url}: {e}; încercarea {i + 1}", flush=True)
+        if i == 0:
+            time.sleep(10)
+    if parola_in_htaccess():
+        print("::notice::accessinfo/.htaccess cere parola (Directory Privacy); răspunsul HTTP de mai sus vine de la firewall", flush=True)
+        return True
     return False
+
+
+def parola_in_htaccess(text=None):
+    """True dacă accessinfo/.htaccess are regula de parolă a cPanel (AuthType, AuthUserFile, require valid-user)."""
+    if text is None:
+        try:
+            from .intern_ftp import Intern
+            with Intern() as I:
+                b = I.citeste("accessinfo/.htaccess")
+        except Exception as e:
+            print(f"::warning::nu pot citi accessinfo/.htaccess: {e}", flush=True)
+            return False
+        text = (b or b"").decode("utf-8", "replace")
+    linii = [x.split("#", 1)[0].strip().lower() for x in text.splitlines()]
+    return (any(x.startswith("authtype ") for x in linii) and any(x.startswith("authuserfile ") for x in linii)
+            and any(x.startswith("require ") and "valid-user" in x for x in linii))
 
 
 def urca(slug, data_dir=None, db_path=None):
@@ -161,6 +181,10 @@ def pagina(copiaza=False):
             I.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             I.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
+        # datele lui de lucru (cache, limită, corecții), închise pentru web; scanare_lib.php scrie aceeași regulă
+        I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
+                "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
+        I.scrie("verificator-date/index.html", "")
         I.urca(reg, "accessinfo/uat/index.json")
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)

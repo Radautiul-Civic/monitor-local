@@ -77,6 +77,16 @@ a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .pas p{margin:0;font-size:.95rem;color:var(--ink-2)}
 .empty{color:var(--muted)}
 .verif{margin:18px 0 0;font-size:.98rem;color:var(--ink-2)}
+.trt{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.trr{display:grid;grid-template-columns:minmax(150px,1.4fr) 92px 1fr 110px;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.trr:first-child{border-top:0}
+.trr:hover{background:var(--chip)}
+.trr b{font-family:"Nunito",sans-serif}
+.trs{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.35rem}
+.trs small{font-size:.8rem;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--ink-2)}
+.trr svg{width:100%;height:30px;stroke:var(--accent);stroke-width:2;fill:none}
+.trr .d{font-size:.85rem;color:var(--muted);text-align:right}
+@media (max-width:560px){.trr{grid-template-columns:1fr 80px}.trr svg,.trr .d{display:none}}
 footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem}
 footer .wrap{padding-top:28px;padding-bottom:28px}
 footer a{color:#fff}
@@ -98,6 +108,11 @@ footer a{color:#fff}
   <section aria-labelledby="uat-h">
     <div class="h-row"><h2 id="uat-h">Orașele înrolate</h2><span class="note" id="scala"></span></div>
     <div class="grid" id="g"><p class="empty">Se încarcă...</p></div>
+  </section>
+  <section aria-labelledby="tr-h" id="tr" style="display:none">
+    <div class="h-row"><h2 id="tr-h">Cât de transparente sunt site-urile primăriilor</h2><span class="note">verificate automat în fiecare noapte</span></div>
+    <div class="trt" id="trt"></div>
+    <p class="note" style="margin-top:10px">Scorul arată cât din ce cere legea am găsit pe site-ul primăriei (0-100). E o verificare automată și orientativă: „nu am găsit” nu înseamnă sigur că lipsește. <a href="verifica/">Verifică orice altă primărie</a>.</p>
   </section>
   <section class="cum" aria-labelledby="cum-h">
     <h2 id="cum-h">Cum lucrează monitorul</h2>
@@ -165,8 +180,30 @@ footer a{color:#fff}
           '<span class="go">Deschide monitorul →</span></div></a>';
       }).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
         '<a class="btn" href="https://monitor.radautiulcivic.ro/#despre" rel="noopener">Scrie-ne</a></div>';
+      return U;
     });
-  }).catch(function () { g.innerHTML = '<p class="empty">Lista orașelor nu e încă pe server. Apare după prima colectare.</p>'; });
+  }).then(function (U) { if (U) transparenta(U); })
+    .catch(function () { g.innerHTML = '<p class="empty">Lista orașelor nu e încă pe server. Apare după prima colectare.</p>'; });
+
+  // scorul de transparență de noapte (verificator-noapte): ultimul scor, evoluția, linkul spre raportul complet
+  function transparenta(U) {
+    Promise.all(U.map(function (u) { return get("uat/" + encodeURIComponent(u.slug) + "/date/transparenta-istoric.json").catch(function () { return null; }); }))
+      .then(function (I) {
+        var rand = U.map(function (u, i) { return { u: u, ist: Array.isArray(I[i]) ? I[i] : [] }; }).filter(function (x) { return x.ist.length; });
+        if (!rand.length) return;
+        rand.sort(function (a, b) { return b.ist[b.ist.length - 1].scor - a.ist[a.ist.length - 1].scor; });
+        document.getElementById("trt").innerHTML = rand.map(function (x) {
+          var ult = x.ist[x.ist.length - 1], ser = x.ist.slice(-60), n = ser.length, v = ser.map(function (h) { return +h.scor || 0; });
+          var lo = Math.min.apply(null, v) - 3, hi = Math.max.apply(null, v) + 3;   // scara evoluției, nu 0-100: altfel orice schimbare pare plată
+          var pts = n > 1 ? v.map(function (y, k) { return (k * 200 / (n - 1)).toFixed(1) + "," + (28 - 26 * (y - lo) / (hi - lo)).toFixed(1); }).join(" ") : "";
+          return '<a class="trr" href="verifica/?uat=' + encodeURIComponent(x.u.slug) + '"><b>' + esc(x.u.nume) + "</b>" +
+            '<span class="trs">' + esc(ult.scor) + "<small>" + esc(ult.nota) + "</small></span>" +
+            '<svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
+            '<span class="d">' + esc((ult.data || "").split("-").reverse().join(".")) + "<br>" + esc(ult.negasit) + " lipsă</span></a>";
+        }).join("");
+        document.getElementById("tr").style.display = "";
+      });
+  }
 })();
 </script>
 </body>

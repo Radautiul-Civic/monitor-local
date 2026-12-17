@@ -107,3 +107,30 @@ test("scanarea unui site simulat", async () => {
     s.close();
   }
 });
+
+test("termenele de după cerere", () => {
+  const t = V.termene({ inregistrare: "2026-12-01" });
+  assert.strictEqual(V.zi(t.raspuns), "11.12.2026");
+  assert.strictEqual(V.zi(t.reclamatie), "10.01.2027");
+  assert.strictEqual(V.zi(t.plangere), "10.01.2027");
+  const p = V.termene({ inregistrare: "01.12.2026", prelungit: true, situatie: "refuz", raspuns: "2026-12-20" });
+  assert.strictEqual(V.zi(p.raspuns), "31.12.2026");
+  assert.strictEqual(V.zi(p.reclamatie), "19.01.2027");
+  assert.strictEqual(V.zi(p.plangere), "30.01.2027");
+});
+
+test("reclamația și plângerea folosesc aceleași puncte ca petiția", () => {
+  const raport = V.evalueaza(V.compileaza(JSON.parse(JSON.stringify(OBLIGATII))), [], { azi: new Date(AZI), url: "https://primaria-test.ro/", pagini: 1 });
+  const d = { nume: "Ion Popescu", adresa: "Rădăuți", email: "ion@example.ro", inregistrare: "2026-12-01", nrInreg: "1234", situatie: "tacit", tribunal: "Tribunalul Suceava", parat: "UAT Municipiul Test, prin Primar" };
+  const r = V.textDin(V.reclamatie(raport, OBLIGATII, ["pv", "raport_544"], d));
+  assert.match(r, /art\. 21 alin\. \(2\)/);
+  assert.match(r, /refuzului tacit/);
+  assert.match(r, /a expirat la data de 11\.12\.2026/);
+  assert.match(r, /procesele-verbale/);
+  assert.doesNotMatch(r, /statutul/);
+  const p = V.textDin(V.plangere(raport, OBLIGATII, ["pv"], d));
+  assert.match(p, /Tribunalul Suceava - Secția de contencios administrativ și fiscal/);
+  assert.match(p, /scutită de taxa judiciară de timbru/);
+  assert.match(p, /Tribunalului Suceava/);
+  assert.match(p, /cu nr\. 1234 din data de 01\.12\.2026/);
+});

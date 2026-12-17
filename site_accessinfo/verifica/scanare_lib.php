@@ -6,7 +6,7 @@
  * se face exact la IP-ul verificat (CURLOPT_RESOLVE), ca un DNS schimbat între timp să nu ducă în rețeaua internă;
  * redirecționările se urmează de mână, fiecare verificată la fel; corpul se taie la 3 MB și se păstrează doar pentru
  * HTML, XML, JSON și text; limită de cereri pe IP și cache de 12 ore pe adresă.
- * VERIFICA_PERMITE_LOCAL=1 (doar în teste) lasă și loopback-ul.
+ * VERIFICA_PERMITE_LOCAL=1 (doar în teste) lasă și loopback-ul. Datele de lucru: verifica_baza().
  */
 
 const VERIFICA_MAX = 3145728;
@@ -15,8 +15,26 @@ const VERIFICA_CACHE_ORE = 12;
 const VERIFICA_LIMITA = 400;            // cereri pe IP la 15 minute (o scanare face 80-130); VERIFICA_LIMITA din mediu, doar în teste
 const VERIFICA_FEREASTRA = 900;
 
+/* Folderul de lucru al verificatorului (cache, limită, corecții): verificator-date/, lângă accessinfo/ și intern/
+   (la rădăcina contului FTP, deci colectorul poate citi corecțiile), închis pentru web prin .htaccess.
+   VERIFICA_DATE îl schimbă (teste); dacă nu se poate scrie acolo, folderul temporar al serverului. */
+function verifica_baza() {
+    static $baza = null;
+    if ($baza !== null) return $baza;
+    $c = getenv('VERIFICA_DATE') ?: dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'verificator-date';
+    if (!is_dir($c)) @mkdir($c, 0700, true);
+    if (is_dir($c) && is_writable($c)) {
+        if (!is_file($c . '/.htaccess')) @file_put_contents($c . '/.htaccess', VERIFICA_HTACCESS);
+        if (!is_file($c . '/index.html')) @file_put_contents($c . '/index.html', '');
+    } else {
+        $c = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'verificator';
+    }
+    return $baza = $c;
+}
+const VERIFICA_HTACCESS = "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+
 function verifica_dosar($nume) {
-    $d = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'verificator-' . $nume;
+    $d = verifica_baza() . DIRECTORY_SEPARATOR . $nume;
     if (!is_dir($d)) @mkdir($d, 0700, true);
     return $d;
 }
@@ -90,7 +108,7 @@ function verifica_utf8($corp, $tip) {
    publică verificată) și îl adăugăm la autoritățile de încredere ale sistemului. Verificarea rămâne completă: lanțul
    trebuie să ajungă tot la o autoritate rădăcină cunoscută. Întoarce calea unui fișier de autorități sau null. */
 function verifica_lant($gazda, $port, $ip) {
-    $f = verifica_dosar('lant') . DIRECTORY_SEPARATOR . sha1($gazda) . '.pem';
+    $f = verifica_dosar('lant') . DIRECTORY_SEPARATOR . sha1($gazda) . '.pem';   // în folderul de lucru, nu în cel temporar comun
     if (is_file($f) && filemtime($f) > time() - 7 * 86400) return $f;
     $ctx = stream_context_create(array('ssl' => array('capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false, 'SNI_enabled' => true, 'peer_name' => $gazda)));
     $ipc = strpos($ip, ':') !== false ? '[' . $ip . ']' : $ip;
@@ -189,9 +207,9 @@ function verifica_absolut($rel, $baza) {
     return $orig . $dir . $rel;
 }
 
-/* true dacă IP-ul mai are cereri; numără cererea */
-function verifica_limita($ip) {
-    $f = verifica_dosar('limita') . DIRECTORY_SEPARATOR . sha1($ip) . '.json';
+/* true dacă IP-ul mai are cereri; numără cererea ($tip: alt contor, de exemplu pentru corecții) */
+function verifica_limita($ip, $tip = '') {
+    $f = verifica_dosar('limita') . DIRECTORY_SEPARATOR . sha1($tip . $ip) . '.json';
     $h = @fopen($f, 'c+');
     if (!$h) return true;
     flock($h, LOCK_EX);

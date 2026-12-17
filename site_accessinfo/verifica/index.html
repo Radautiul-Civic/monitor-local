@@ -133,6 +133,8 @@ footer a{color:#fff}
       <div class="avert"><b>Cum să citești rezultatul.</b> Verificarea e automată: „nu am găsit” înseamnă că nu am găsit noi pe site, nu că primăria sigur nu publică. Dacă știi unde e o informație, marchează-o mai jos ca găsită: scorul se recalculează și punctul iese din petiție.</div>
     </div>
     <div id="zone"></div>
+    <div class="card" id="corectiiBox" style="display:none;margin-top:18px"><b id="corectiiNr"></b> Ne ajuți să facem verificatorul mai bun dacă ni le trimiți: pleacă doar adresa site-ului, punctele corectate și linkurile pe care le-ai scris, fără numele tău și fără date din petiție.
+      <div class="butoane"><button class="btn mic" type="button" id="corectiiBtn">Trimite corecțiile, anonim</button><span id="corectiiStare" style="align-self:center;color:var(--muted)"></span></div></div>
     <div class="butoane"><button class="btn mic al" type="button" id="jsonBtn">Descarcă raportul (JSON)</button></div>
   </section>
 
@@ -164,6 +166,27 @@ footer a{color:#fff}
         <li>Poți face și <b>plângere la secția de contencios administrativ a tribunalului</b>, în 30 de zile de la expirarea termenului de răspuns. Plângerea este scutită de taxa de timbru (art. 22 din Legea nr. 544/2001).</li>
         <li>După ce primăria publică informațiile, verifică din nou site-ul aici: scorul se schimbă.</li>
       </ol>
+    </div>
+    <h2>Dacă primăria nu răspunde sau refuză</h2>
+    <div class="card">
+      <p style="margin-top:0">Completează ce știi despre cererea trimisă: calculăm termenele și pregătim reclamația administrativă și plângerea la tribunal, cu aceleași puncte ca în petiție. Sunt modele orientative: citește-le înainte să le depui.</p>
+      <div class="grila">
+        <div><label for="dInreg">Data înregistrării cererii</label><input type="date" id="dInreg"></div>
+        <div><label for="nrInreg">Numărul de înregistrare</label><input type="text" id="nrInreg" placeholder="ex. 12345"></div>
+        <div class="lat alege"><label><input type="checkbox" id="prelungit"><span>Primăria m-a anunțat în primele 10 zile că îi trebuie mai mult (termen de 30 de zile)</span></label></div>
+        <div><label for="situatie">Ce s-a întâmplat</label><select id="situatie" style="width:100%"><option value="tacit">Nu am primit niciun răspuns</option><option value="refuz">Am primit un refuz</option><option value="partial">Am primit doar o parte din informații</option></select></div>
+        <div class="raspuns-c"><label for="dRasp">Data răspunsului</label><input type="date" id="dRasp"></div>
+        <div class="raspuns-c"><label for="nrRasp">Numărul adresei de răspuns</label><input type="text" id="nrRasp"></div>
+        <div><label for="conducator">Reclamația se adresează</label><input type="text" id="conducator" placeholder="Primarul Municipiului ..."></div>
+        <div><label for="tribunal">Tribunalul</label><input type="text" id="tribunal" placeholder="Tribunalul Suceava"></div>
+        <div class="lat"><label for="parat">Pârâtul, în plângere</label><input type="text" id="parat" placeholder="Unitatea administrativ-teritorială ..., prin Primar, cu sediul în ..."></div>
+        <div><label for="nrRecl">Reclamația, dacă ai făcut-o: numărul</label><input type="text" id="nrRecl"></div>
+        <div><label for="dRecl">și data înregistrării</label><input type="date" id="dRecl"></div>
+      </div>
+      <div class="avert" id="termene">Completează data înregistrării cererii ca să calculăm termenele.</div>
+      <div class="butoane"><button class="btn mic" type="button" id="reclBtn">Reclamația în Word</button><button class="btn mic" type="button" id="plgBtn">Plângerea în Word</button>
+        <select id="previzDoc" style="height:42px"><option value="reclamatie">Previzualizare: reclamația</option><option value="plangere">Previzualizare: plângerea</option></select></div>
+      <div class="previz" id="previz2" style="margin-top:14px"></div>
     </div>
   </section>
   <div id="tiparire"></div>
@@ -202,7 +225,8 @@ footer a{color:#fff}
     if (!url) return;
     $("eroare").style.display = "none"; $("rezultat").style.display = "none"; $("petitie").style.display = "none";
     $("progres").style.display = "block"; $("jurnal").innerHTML = ""; $("bara").style.width = "3%"; $("porneste").disabled = true;
-    CORECTII = {}; UNDE = {}; ALESE = null;
+    CORECTII = {}; UNDE = {}; ALESE = null; $("zone").dataset.facut = "";
+    Array.prototype.forEach.call(document.querySelectorAll("#rezultat > .avert"), function (e) { e.remove(); });
     var n = 0;
     var asteapta = OBLIG ? Promise.resolve() : fetch("obligatii.json").then(function (r) { return r.json(); }).then(function (o) { OBLIG = o; });
     asteapta.then(function () {
@@ -226,6 +250,7 @@ footer a{color:#fff}
   }
 
   function arata() {
+    if (RAPORT.scor_automat == null) RAPORT.scor_automat = Verificator.calculeaza(RAPORT, {}).scor;
     Verificator.calculeaza(RAPORT, CORECTII);
     var r = RAPORT, culoare = r.scor >= 70 ? "var(--ok)" : r.scor >= 50 ? "var(--warn)" : "var(--bad)";
     $("cerc").style.setProperty("--p", r.scor); $("cerc").style.setProperty("--c", culoare);
@@ -240,6 +265,8 @@ footer a{color:#fff}
     else actualizeazaChipuri();
     $("rezultat").style.display = "block";
     petitie();
+    cutieCorectii();
+    urmare();
   }
 
   function deseneaza() {
@@ -283,7 +310,7 @@ footer a{color:#fff}
       ALESE = null; arata();
     }
     var idu = e.target.getAttribute("data-unde");
-    if (idu) UNDE[idu] = e.target.value;
+    if (idu) { UNDE[idu] = e.target.value; cutieCorectii(); }
   });
 
   // ---- petiția ----
@@ -300,6 +327,7 @@ footer a{color:#fff}
       : "Nu am găsit pe site o adresă de e-mail a primăriei. Petiția se poate depune și la registratura primăriei, unde primești un număr de înregistrare.";
     $("petitie").style.display = "block";
     previz();
+    if (!$("conducator").value) $("conducator").value = "Primarul " + $("autoritate").value.replace(/^Primăria\s+/i, "");
   }
   function ghicesteAutoritatea() {
     var t = (RAPORT.indicatori.length && RAPORT.url) || "";
@@ -323,7 +351,7 @@ footer a{color:#fff}
   $("alege").addEventListener("change", function (e) {
     var id = e.target.getAttribute("data-alege"); if (!id) return;
     if (e.target.checked) { if (ALESE.indexOf(id) < 0) ALESE.push(id); } else ALESE = ALESE.filter(function (x) { return x !== id; });
-    previz();
+    previz(); urmare();
   });
   ["autoritate", "nume", "email", "adr"].forEach(function (id) { $(id).addEventListener("input", previz); });
   $("copyBtn").addEventListener("click", function () {
@@ -334,13 +362,81 @@ footer a{color:#fff}
   $("printBtn").addEventListener("click", function () { $("tiparire").textContent = textSimplu(model()); window.print(); });
   $("docxBtn").addEventListener("click", function () {
     var p = model(), gazda = RAPORT.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-    salveaza(docx(p), "Petitie transparenta " + gazda + ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    salveaza(docx(blocuriPetitie(p), p.titlu), "Petitie transparenta " + gazda + ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   });
   $("jsonBtn").addEventListener("click", function () {
     var r = JSON.parse(JSON.stringify(RAPORT)); r.corectii = CORECTII; r.unde = UNDE;
     var gazda = RAPORT.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
     salveaza(new Blob([JSON.stringify(r, null, 1)], { type: "application/json" }), "Raport transparenta " + gazda + " " + r.data + ".json");
   });
+  // ---- după petiție ----
+  function dateUrmare() {
+    var d = date();
+    d.inregistrare = $("dInreg").value; d.nrInreg = $("nrInreg").value.trim(); d.prelungit = $("prelungit").checked;
+    d.situatie = $("situatie").value; d.raspuns = d.situatie === "tacit" ? "" : $("dRasp").value; d.nrRaspuns = d.situatie === "tacit" ? "" : $("nrRasp").value.trim();
+    d.conducator = $("conducator").value.trim(); d.tribunal = $("tribunal").value.trim(); d.parat = $("parat").value.trim();
+    d.nrReclamatie = $("nrRecl").value.trim(); d.dataReclamatie = $("dRecl").value;
+    return d;
+  }
+  function urmare() {
+    if (!RAPORT || !OBLIG) return;
+    var d = dateUrmare(), t = Verificator.termene(d);
+    Array.prototype.forEach.call(document.querySelectorAll(".raspuns-c"), function (e) { e.style.display = d.situatie === "tacit" ? "none" : ""; });
+    $("termene").innerHTML = t ? "Termenul de răspuns: <b>" + Verificator.zi(t.raspuns) + "</b>. Reclamația administrativă: până la <b>" + Verificator.zi(t.reclamatie) + "</b>" +
+      (d.situatie === "tacit" ? " (30 de zile de la expirarea termenului de răspuns)" : " (30 de zile de la răspuns)") + ". Plângerea la tribunal: până la <b>" + Verificator.zi(t.plangere) +
+      "</b> (30 de zile de la expirarea termenului de răspuns). Dacă ultima zi e sâmbătă, duminică sau sărbătoare legală, termenul se prelungește până în prima zi lucrătoare."
+      : "Completează data înregistrării cererii ca să calculăm termenele.";
+    var B = $("previzDoc").value === "plangere" ? Verificator.plangere(RAPORT, OBLIG, ALESE, d) : Verificator.reclamatie(RAPORT, OBLIG, ALESE, d);
+    $("previz2").textContent = Verificator.textDin(B);
+  }
+  ["dInreg", "nrInreg", "prelungit", "situatie", "dRasp", "nrRasp", "conducator", "tribunal", "parat", "nrRecl", "dRecl", "previzDoc", "nume", "email", "adr"].forEach(function (id) {
+    $(id).addEventListener("input", urmare); $(id).addEventListener("change", urmare);
+  });
+  $("reclBtn").addEventListener("click", function () {
+    var gazda = RAPORT.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    salveaza(docx(Verificator.reclamatie(RAPORT, OBLIG, ALESE, dateUrmare()), "Reclamație administrativă"), "Reclamatie administrativa " + gazda + ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  });
+  $("plgBtn").addEventListener("click", function () {
+    var gazda = RAPORT.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    salveaza(docx(Verificator.plangere(RAPORT, OBLIG, ALESE, dateUrmare()), "Plângere"), "Plangere Legea 544 " + gazda + ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  });
+
+  // ---- corecțiile, trimise anonim ----
+  function corectii() {
+    var c = {};
+    RAPORT.indicatori.forEach(function (i) { if (CORECTII[i.id] && CORECTII[i.id] !== i.stare) c[i.id] = { automat: i.stare, corectat: CORECTII[i.id], unde: UNDE[i.id] || "" }; });
+    return c;
+  }
+  function cutieCorectii() {
+    var n = Object.keys(corectii()).length;
+    $("corectiiBox").style.display = n ? "block" : "none";
+    $("corectiiNr").textContent = n === 1 ? "Ai corectat un punct." : "Ai corectat " + n + " puncte.";
+    $("corectiiBtn").disabled = false; $("corectiiStare").textContent = "";
+  }
+  $("corectiiBtn").addEventListener("click", function () {
+    $("corectiiBtn").disabled = true; $("corectiiStare").textContent = "Se trimite...";
+    fetch("corectii.php", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+      body: JSON.stringify({ site: RAPORT.url, versiune: RAPORT.versiune, scor: RAPORT.scor_automat, corectii: corectii() }) })
+      .then(function (r) { return r.json(); }).then(function (j) { $("corectiiStare").textContent = j.ok ? "Mulțumim, am primit corecțiile." : "Nu s-au putut trimite: " + (j.eroare || "eroare"); if (!j.ok) $("corectiiBtn").disabled = false; })
+      .catch(function () { $("corectiiStare").textContent = "Nu s-au putut trimite."; $("corectiiBtn").disabled = false; });
+  });
+
+  // ---- raportul de noapte al unui UAT înrolat: verifica/?uat=radauti ----
+  (function () {
+    var m = /[?&]uat=([a-z0-9-]+)/.exec(location.search);
+    if (!m) return;
+    Promise.all([fetch("../uat/" + m[1] + "/date/transparenta.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      OBLIG ? Promise.resolve(OBLIG) : fetch("obligatii.json").then(function (r) { return r.json(); })])
+      .then(function (x) {
+        OBLIG = x[1]; RAPORT = x[0]; CORECTII = {}; UNDE = {}; ALESE = null;
+        $("adresa").value = RAPORT.url;
+        arata();
+        var n = document.createElement("div"); n.className = "avert";
+        n.textContent = "Acesta e rezultatul verificării automate făcute noaptea, la " + RAPORT.data.split("-").reverse().join(".") + ". Apasă „Verifică” ca să scanezi site-ul din nou acum.";
+        $("rezultat").insertBefore(n, $("rezultat").firstChild);
+      }).catch(function () { });
+  })();
+
   function salveaza(blob, nume, tip) {
     if (!(blob instanceof Blob)) blob = new Blob([blob], { type: tip });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nume;
@@ -356,11 +452,15 @@ footer a{color:#fff}
     var rPr = "<w:rPr>" + (o.b ? "<w:b/>" : "") + "</w:rPr>";
     return "<w:p>" + pPr + (text ? '<w:r>' + rPr + '<w:t xml:space="preserve">' + x(text) + "</w:t></w:r>" : "") + "</w:p>";
   }
-  function docx(p) {
-    var corp = [par(p.catre, { b: true, dupa: 360 }), par(p.titlu.toUpperCase(), { b: true, jc: "center", dupa: 360 }), par(p.introducere, { jc: "both" }), par(p.cerere1, { jc: "both" })];
-    var k = 0;
-    p.puncte.forEach(function (z) { z.elemente.forEach(function (e) { k++; corp.push(par(String.fromCharCode(96 + Math.min(k, 26)) + ") " + e + ";", { jc: "both", stanga: 567, agatat: 283, dupa: 60 })); }); });
-    corp.push(par("", { dupa: 60 }), par(p.cerere2, { jc: "both" }), par(p.cerere3, { jc: "both", dupa: 360 }), par("Data: " + p.final[0], { dupa: 240 }), par(p.final[1], { jc: "right", dupa: 0 }), par(p.final[2], { jc: "right" }));
+  // petiția ca listă de paragrafe, la fel ca reclamația și plângerea din motor.js
+  function blocuriPetitie(p) {
+    var B = [{ t: p.catre, b: true, dupa: 360 }, { t: p.titlu.toUpperCase(), b: true, jc: "center", dupa: 360 }, { t: p.introducere, jc: "both" }, { t: p.cerere1, jc: "both" }], k = 0;
+    p.puncte.forEach(function (z) { z.elemente.forEach(function (e) { k++; B.push({ t: String.fromCharCode(96 + Math.min(k, 26)) + ") " + e + ";", jc: "both", stanga: 567, agatat: 283, dupa: 60 }); }); });
+    B.push({ t: "", dupa: 60 }, { t: p.cerere2, jc: "both" }, { t: p.cerere3, jc: "both", dupa: 360 }, { t: "Data: " + p.final[0], dupa: 240 }, { t: p.final[1], jc: "right", dupa: 0 }, { t: p.final[2], jc: "right" });
+    return B;
+  }
+  function docx(blocuri, titlu) {
+    var corp = blocuri.map(function (b) { return par(b.t, b); });
     var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
     var document_ = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + "><w:body>" + corp.join("") +
       '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="1300" w:bottom="1500" w:left="1300" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -371,7 +471,7 @@ footer a{color:#fff}
       '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
     var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
     var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
-    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + x(p.titlu) + "</dc:title><dc:language>ro-RO</dc:language></cp:coreProperties>";
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + x(titlu || "Document") + "</dc:title><dc:language>ro-RO</dc:language></cp:coreProperties>";
     return zip([["[Content_Types].xml", tipuri], ["_rels/.rels", rels], ["docProps/core.xml", core], ["word/document.xml", document_], ["word/_rels/document.xml.rels", docRels], ["word/styles.xml", styles], ["word/footer1.xml", footer]]);
   }
   // arhivă ZIP fără compresie (suficient pentru câțiva kilobytes de XML)
@@ -392,7 +492,7 @@ footer a{color:#fff}
     var sfarsit = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(fisiere.length), u16(fisiere.length), u32(marime), u32(pozitie), u16(0)));
     return new Blob(parti.concat(central, [sfarsit]), { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   }
-  window.__verifica = { docx: docx, model: model, textSimplu: textSimplu };   // pentru testul paginii
+  window.__verifica = { docx: docx, model: model, textSimplu: textSimplu, blocuriPetitie: blocuriPetitie };   // pentru testul paginii
 })();
 </script>
 </body>

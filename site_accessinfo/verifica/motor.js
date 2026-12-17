@@ -394,5 +394,87 @@
     };
   }
 
-  return { norm: norm, parseaza: parseaza, compileaza: compileaza, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
+  // ---- după petiție: termenele și documentele pentru reclamație (art. 21) și plângere (art. 22) ----
+  // Calculul urmează textul Legii nr. 544/2001; dacă ultima zi e nelucrătoare, termenul se prelungește până la
+  // sfârșitul primei zile lucrătoare (art. 181 alin. (2) din Codul de procedură civilă). Modele orientative.
+  function zi(d) { return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear(); }
+  function plus(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function dataRo(s) {
+    if (!s) return null;
+    if (s instanceof Date) return s;
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s) || null;
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+  }
+  function termene(o) {
+    var inreg = dataRo(o.inregistrare); if (!inreg) return null;
+    var t7 = plus(inreg, o.prelungit ? 30 : 10), rasp = dataRo(o.raspuns);
+    return {
+      raspuns: t7,                                            // art. 7 alin. (1)
+      reclamatie: plus(rasp && o.situatie !== "tacit" ? rasp : t7, 30),   // art. 21 alin. (2): de la luarea la cunoștință
+      plangere: plus(t7, 30)                                  // art. 22 alin. (1): de la expirarea termenului de la art. 7
+    };
+  }
+  function listaCeruta(raport, obligatii, alese) {
+    var L = lipsuri(raport, obligatii).filter(function (l) { return !alese || alese.indexOf(l.id) >= 0; });
+    return L.map(function (l, i) { return { t: String.fromCharCode(97 + Math.min(i, 25)) + ") " + l.text + ";", jc: "both", stanga: 567, agatat: 283, dupa: 60 }; });
+  }
+  function cine(d) {
+    return [d.nume || "[numele și prenumele]", d.adresa ? "cu domiciliul în " + d.adresa : "cu domiciliul în [adresa]", d.email ? "e-mail " + d.email : ""].filter(Boolean).join(", ");
+  }
+  function cerereaMea(d) {
+    return "cererea înregistrată " + (d.nrInreg ? "cu nr. " + d.nrInreg + " " : "") + "din data de " + (dataRo(d.inregistrare) ? zi(dataRo(d.inregistrare)) : "[data]");
+  }
+  function reclamatie(raport, obligatii, alese, d) {
+    d = d || {};
+    var t = termene(d) || {}, rasp = d.nrRaspuns || d.raspuns ? "prin adresa " + (d.nrRaspuns ? "nr. " + d.nrRaspuns + " " : "") + (dataRo(d.raspuns) ? "din " + zi(dataRo(d.raspuns)) : "") : "prin răspunsul primit";
+    var obiect = d.situatie === "refuz" ? "refuzului de a-mi comunica informațiile de interes public solicitate, comunicat " + rasp.trim()
+      : d.situatie === "partial" ? "comunicării incomplete a informațiilor de interes public solicitate, " + rasp.trim()
+      : "refuzului tacit de a-mi comunica informațiile de interes public solicitate";
+    var B = [
+      { t: "Către: " + (d.conducator || "Primarul [denumirea unității administrativ-teritoriale]"), b: true, dupa: 360 },
+      { t: "RECLAMAȚIE ADMINISTRATIVĂ", b: true, jc: "center", dupa: 360 },
+      { t: "Subsemnatul/Subsemnata " + cine(d) + ", formulez, în temeiul art. 21 alin. (2) din Legea nr. 544/2001 privind liberul acces la informațiile de interes public, reclamație administrativă împotriva " + obiect + ", în legătură cu " + cerereaMea(d) + ".", jc: "both" },
+      { t: "Prin această cerere am solicitat publicarea pe pagina de internet a instituției și comunicarea în format electronic a următoarelor informații de interes public:", jc: "both" }
+    ].concat(listaCeruta(raport, obligatii, alese));
+    if (d.situatie === "refuz" || d.situatie === "partial")
+      B.push({ t: "Informațiile solicitate sunt informații de interes public, iar o parte dintre ele trebuie comunicate din oficiu, potrivit art. 5 din Legea nr. 544/2001. " + (d.situatie === "refuz" ? "Refuzul nu se încadrează în excepțiile prevăzute de art. 12 din lege." : "Răspunsul primit nu cuprinde toate informațiile solicitate."), jc: "both" });
+    else
+      B.push({ t: "Termenul de răspuns prevăzut de art. 7 alin. (1) din Legea nr. 544/2001 a expirat la data de " + (t.raspuns ? zi(t.raspuns) : "[data]") + " fără să primesc vreun răspuns, ceea ce constituie un refuz tacit în sensul art. 21 alin. (1) din lege.", jc: "both" });
+    B.push({ t: "Vă rog să dispuneți cercetarea administrativă și să-mi comunicați, în termenul de 15 zile prevăzut de art. 21 alin. (3) din Legea nr. 544/2001, informațiile solicitate inițial, precum și măsurile luate.", jc: "both", dupa: 240 },
+      { t: "Anexez copia cererii" + (d.situatie !== "tacit" && d.situatie ? " și a răspunsului primit" : "") + ".", jc: "both", dupa: 360 },
+      { t: "Data: " + (d.data || zi(new Date())), dupa: 240 }, { t: d.nume || "[numele]", jc: "right", dupa: 0 }, { t: "Semnătura", jc: "right" });
+    return B;
+  }
+  function plangere(raport, obligatii, alese, d) {
+    d = d || {};
+    var t = termene(d) || {};
+    var fapt = d.situatie === "refuz" ? "Prin adresa " + (d.nrRaspuns ? "nr. " + d.nrRaspuns + " " : "") + (dataRo(d.raspuns) ? "din " + zi(dataRo(d.raspuns)) + " " : "") + "pârâtul a refuzat comunicarea informațiilor."
+      : d.situatie === "partial" ? "Prin adresa " + (d.nrRaspuns ? "nr. " + d.nrRaspuns + " " : "") + (dataRo(d.raspuns) ? "din " + zi(dataRo(d.raspuns)) + " " : "") + "pârâtul a comunicat doar o parte dintre informații."
+      : "Termenul de răspuns prevăzut de art. 7 alin. (1) din Legea nr. 544/2001 a expirat la data de " + (t.raspuns ? zi(t.raspuns) : "[data]") + ", fără ca pârâtul să-mi răspundă.";
+    var B = [
+      { t: "Către: " + (d.tribunal || "Tribunalul [județul]") + " - Secția de contencios administrativ și fiscal", b: true, dupa: 360 },
+      { t: "Domnule Președinte,", dupa: 240 },
+      { t: "Subsemnatul/Subsemnata " + cine(d) + ", în calitate de reclamant, formulez, în temeiul art. 22 din Legea nr. 544/2001 privind liberul acces la informațiile de interes public,", jc: "both" },
+      { t: "PLÂNGERE", b: true, jc: "center" },
+      { t: "împotriva pârâtului " + (d.parat || "[autoritatea pârâtă, cu sediul]") + ", prin care vă rog să obligați pârâtul să-mi comunice informațiile de interes public solicitate prin " + cerereaMea(d) + ".", jc: "both", dupa: 240 },
+      { t: "Motive", b: true },
+      { t: "În fapt, prin " + cerereaMea(d) + " am solicitat pârâtului publicarea pe pagina de internet a instituției și comunicarea în format electronic a următoarelor informații de interes public:", jc: "both" }
+    ].concat(listaCeruta(raport, obligatii, alese));
+    B.push({ t: fapt + (d.nrReclamatie || d.dataReclamatie ? " Am formulat și reclamație administrativă, înregistrată " + (d.nrReclamatie ? "cu nr. " + d.nrReclamatie + " " : "") + (dataRo(d.dataReclamatie) ? "din " + zi(dataRo(d.dataReclamatie)) : "") + "." : ""), jc: "both" },
+      { t: "Informațiile solicitate sunt informații de interes public în sensul art. 2 lit. b) din Legea nr. 544/2001, iar o parte dintre ele trebuie comunicate din oficiu, potrivit art. 5 din aceeași lege.", jc: "both" },
+      { t: "În drept, îmi întemeiez plângerea pe art. 1, art. 6, art. 7 și art. 22 din Legea nr. 544/2001.", jc: "both" },
+      { t: "Plângerea este scutită de taxa judiciară de timbru, potrivit art. 22 alin. (5) din Legea nr. 544/2001.", jc: "both" },
+      { t: "În dovedire, solicit proba cu înscrisuri: cererea și dovada înregistrării ei, răspunsul primit (dacă există), reclamația administrativă (dacă a fost formulată).", jc: "both" },
+      { t: "Solicit judecarea cauzei și în lipsă, potrivit art. 411 alin. (1) pct. 2 din Codul de procedură civilă.", jc: "both" },
+      { t: "Depun plângerea în două exemplare, unul pentru instanță și unul pentru pârât.", jc: "both", dupa: 360 },
+      { t: "Data: " + (d.data || zi(new Date())), dupa: 240 }, { t: d.nume || "[numele]", jc: "right", dupa: 0 }, { t: "Semnătura", jc: "right", dupa: 360 },
+      { t: "Domnului Președinte al " + (d.tribunal || "Tribunalului [județul]").replace(/^Tribunalul\b/, "Tribunalului"), b: true, jc: "center" });
+    return B;
+  }
+  function textDin(B) { return B.map(function (b) { return (b.stanga ? "   " : "") + b.t; }).join("\n\n").replace(/;\n\n(?=\s{3}[a-z]\))/g, ";\n"); }
+
+  return { termene: termene, reclamatie: reclamatie, plangere: plangere, textDin: textDin, zi: zi,
+    norm: norm, parseaza: parseaza, compileaza: compileaza, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
 });
