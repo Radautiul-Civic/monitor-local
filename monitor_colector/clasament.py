@@ -39,6 +39,11 @@ def rand(u, r):
     return x
 
 
+def n_gasit(r):
+    n = r.get("numar") or {}
+    return n.get("gasit", 0) + n.get("partial", 0) + n.get("vechi", 0)
+
+
 def construieste(dosar, lista):
     with open(lista, encoding="utf-8") as f:
         L = json.load(f)
@@ -51,6 +56,13 @@ def construieste(dosar, lista):
                 r = json.load(f)
             r.pop("itemi", None)
             rapoarte[u["slug"]] = r
+        if r is not None and n_gasit(r) == 0:
+            # pagina de start fără conținut citibil (aplicație doar JavaScript, pagină goală): nu o punem pe locul 0
+            x = rand(u, None)
+            x["eroare"] = ("Site-ul nu a putut fi citit automat: pagina de start nu are conținut sau linkuri fără JavaScript. "
+                           "Verificarea trebuie făcută de mână.")
+            randuri.append(x)
+            continue
         x = rand(u, r)
         if r is None:
             e = os.path.join(dosar, f"{u['slug']}.eroare.json")

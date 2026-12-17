@@ -194,12 +194,16 @@
     var hcl = items.filter(function (it) { return doc(it) && potriveste(ind.hcl, it) && potriveste(ind.proiecte_hcl, it) !== 2 && potriveste(ind.ordine_zi, it) !== 2; });
     var ord = items.filter(function (it) { return doc(it) && potriveste(ind.ordine_zi, it) === 2; });
     var R = { hcl: { ani: {}, ani_lipsa: [], intarzieri: [] }, ordine: { luni_fara: [] }, documente_hcl: hcl.length };
-    var numere = {}, luni = {}, luniOrd = {}, aniVazuti = {}, vazut = {};
+    var numere = {}, luni = {}, luniOrd = {}, aniVazuti = {}, aniArhiva = {}, vazut = {};
+    items.forEach(function (it) {   // filele pe ani ale arhivei: link cu textul „2019” sau „Anul 2019”, sub hotărâri
+      var t = textItem(it)._t, m = /^(anul )?(20[012]\d)$/.exec(t);
+      if (m && /hotar|hcl|consiliu/.test(it._c + " " + it._u)) aniArhiva[+m[2]] = 1;
+    });
     hcl.forEach(function (it) {
       if (vazut[it.url]) return; vazut[it.url] = 1;
       (textItem(it)._t + " " + it._u).replace(RE_HCL, function (m, n, d, l, a) { a = +a; if (a <= y && +n > 0) { (numere[a] = numere[a] || {})[+n] = 1; aniVazuti[a] = 1; } return m; });
       lunaDoc(it, y).forEach(function (x) { (luni[x.an] = luni[x.an] || {})[x.luna] = 1; aniVazuti[x.an] = 1; });
-      var u = /[?&](?:an|year|anul)=(20\d\d)\b|\/(20\d\d)\/?$/.exec(it.url); if (u) aniVazuti[+(u[1] || u[2])] = 1;
+      var u = /[?&](?:an|year|anul)=(20\d\d)\b|\/(20\d\d)\/?$/.exec(it.url); if (u) aniArhiva[+(u[1] || u[2])] = 1;
       // publicate târziu: titlul secțiunii spune luna ședinței și data publicării
       var ln = luniDin(it._c, y), dt = dateDin(it._c, y);
       if (ln.length && dt.length) {
@@ -214,22 +218,22 @@
     var totalLuni = Object.keys(luni).reduce(function (s, a) { return s + Object.keys(luni[a]).length; }, 0);
     [y, y - 1].forEach(function (an) {
       var nr = Object.keys(numere[an] || {}).map(Number), ln = Object.keys(luni[an] || {}).map(Number).sort(function (a, b) { return a - b; }), z = { numere: nr.length, luni: ln };
-      if (nr.length >= 5) {
-        var max = Math.max.apply(null, nr), lipsa = [];
-        for (var k = 1; k <= max; k++) if (!numere[an][k]) lipsa.push(k);
+      if (nr.length >= 10) {
+        var max = Math.max.apply(null, nr), min = Math.min.apply(null, nr), lipsa = [];
+        for (var k = min <= 3 ? 1 : min; k <= max; k++) if (!numere[an][k]) lipsa.push(k);
         z.max = max;
-        if (lipsa.length && lipsa.length <= max * 0.5) z.lipsa = lipsa;   // mai mult de jumătate: n-am văzut noi toată lista
+        if (lipsa.length && lipsa.length <= (max - (min <= 3 ? 0 : min)) * 0.3) z.lipsa = lipsa;   // mai mult: n-am văzut noi toată lista
       }
-      var pana = an === y ? lunaAzi - 1 : 12;
-      if (totalLuni >= 3 && pana >= 2) {
-        var ll = []; for (var m = 1; m <= pana; m++) if (!(luni[an] || {})[m]) ll.push(m);
-        if (ll.length && ll.length < pana) z.luni_lipsa = ll;
+      // doar golurile dintre prima și ultima lună găsită în acel an: ce e înainte sau după poate fi o pagină pe care n-am citit-o
+      if (ln.length >= 3) {
+        var ll = []; for (var m = ln[0] + 1; m < ln[ln.length - 1]; m++) if (!luni[an][m]) ll.push(m);
+        if (ll.length) z.luni_lipsa = ll;
       }
-      if (totalOrd >= 2) { var lo = luniOrd[an] || {}; ln.forEach(function (m) { if (!lo[m]) R.ordine.luni_fara.push({ an: an, luna: m }); }); }
+      if (Object.keys(luniOrd[an] || {}).length >= 2) { var lo = luniOrd[an]; ln.forEach(function (m) { if (!lo[m]) R.ordine.luni_fara.push({ an: an, luna: m }); }); }
       R.hcl.ani[an] = z;
     });
-    var ani = Object.keys(aniVazuti).map(Number).filter(function (a) { return a >= 2010 && a <= y; });
-    if (ani.length >= 3) { var min = Math.min.apply(null, ani); for (var a = min; a <= y; a++) if (!aniVazuti[a]) R.hcl.ani_lipsa.push(a); }
+    var ani = Object.keys(aniArhiva).map(Number).filter(function (a) { return a >= 2010 && a <= y; });
+    if (ani.length >= 3) { var min = Math.min.apply(null, ani); for (var a = min; a <= Math.max.apply(null, ani); a++) if (!aniArhiva[a] && !aniVazuti[a]) R.hcl.ani_lipsa.push(a); }
     return R;
   }
   function aplicaCompletitudine(rez, C, azi) {

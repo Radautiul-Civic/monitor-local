@@ -148,7 +148,7 @@ const COMUNA = {
     <h3>Ședința ordinară, februarie 2026 (10.03.2026)</h3><a href="/uploads/3/HCL-nr-3-2026.pdf">HCL nr. 3/2026</a><a href="/uploads/5/HCL-nr-5-2026.pdf">HCL nr. 5/2026</a>
     <h3>Ședința ordinară, iunie 2026 (04.11.2026)</h3><a href="/uploads/6/HCL-nr-6-2026.pdf">HCL nr. 6/2026</a>
     <h3>Ședința ordinară, septembrie 2026 (04.11.2026)</h3><a href="/uploads/7/HCL-nr-7-2026.pdf">HCL nr. 7/2026</a><a href="/uploads/9/HCL-nr-9-2026.pdf">HCL nr. 9/2026</a>
-    <h3>Ședința ordinară, octombrie 2026 (04.11.2026)</h3><a href="/uploads/10/HCL-nr-10-2026.pdf">HCL nr. 10/2026</a></body></html>`,
+    <h3>Ședința ordinară, octombrie 2026 (04.11.2026)</h3><a href="/uploads/10/HCL-nr-10-2026.pdf">HCL nr. 10/2026</a><a href="/uploads/11/HCL-nr-11-2026.pdf">HCL nr. 11/2026</a><a href="/uploads/12/HCL-nr-12-2026.pdf">HCL nr. 12/2026</a></body></html>`,
   "/posts/proiecte-sedinte": `<html><head><title>Proiecte ședințe</title></head><body>
     <a href="/uploads/20/convocare.pdf">Dispoziție convocare ședință ordinară 28.01.2026</a>
     <a href="/uploads/21/convocare.pdf">Dispoziție convocare ședință ordinară 25.02.2026</a></body></html>`,
@@ -162,7 +162,8 @@ test("completitudinea: hotărâri lipsă, luni fără hotărâri, ședințe nean
     const r = await V.scaneaza({ url: `http://127.0.0.1:${s.address().port}/`, obligatii: OBLIGATII, aduce, azi: AZI });
     const C = r.completitudine, z = C.hcl.ani[2026];
     assert.deepStrictEqual(z.lipsa, [4, 8]);
-    assert.ok(z.luni_lipsa.includes(3) && z.luni_lipsa.includes(11), JSON.stringify(z));
+    // doar golurile dintre prima și ultima lună găsită (ianuarie-octombrie), nu și noiembrie
+    assert.deepStrictEqual(z.luni_lipsa, [3, 4, 5, 7, 8], JSON.stringify(z));
     assert.ok(C.hcl.intarzieri.some((x) => x.sedinta === "iunie 2026" && x.publicat === "04.11.2026"));
     assert.deepStrictEqual(C.ordine.luni_fara.map((x) => x.luna), [6, 9, 10]);
     const h = r.indicatori.find((i) => i.id === "hcl"), o = r.indicatori.find((i) => i.id === "ordine_zi");
