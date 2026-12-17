@@ -36,6 +36,8 @@ def rand(u, r):
     if r and r.get("scor") is not None:
         x.update({"scor": r["scor"], "nota": r["nota"], "gasit": n.get("gasit", 0), "vechi": n.get("vechi", 0), "partial": n.get("partial", 0),
                   "negasit": n.get("negasit", 0), "pagini": r.get("pagini"), "incredere": r.get("incredere"), "data": r.get("data"), "semnale": semnale})
+        if r.get("din_rularea_anterioara"):
+            x["anterior"] = True
     return x
 
 
@@ -84,10 +86,40 @@ def markdown(C):
          "| Loc | UAT | Tip | Scor | Nota | Lipsă | Semnale |", "|---|---|---|---|---|---|---|"]
     for x in C["uat"]:
         if "scor" in x:
-            L.append(f"| {x['loc']} | {x['nume']} | {x['tip']} | {x['scor']} | {x['nota']} | {x['negasit']} | {', '.join(x['semnale'])} |")
+            nume = x["nume"] + (f" (verificat la {x['data']})" if x.get("anterior") else "")
+            L.append(f"| {x['loc']} | {nume} | {x['tip']} | {x['scor']} | {x['nota']} | {x['negasit']} | {', '.join(x['semnale'])} |")
         else:
             L.append(f"| - | {x['nume']} | {x['tip']} | - | - | - | {x.get('eroare', '')} |")
     return "\n".join(L) + "\n"
+
+
+def din_anterior(dosar, lista, zile=35):
+    """Site-urile care n-au răspuns acum (403, întrerupere) păstrează raportul din rularea anterioară, dacă are cel mult
+    `zile` zile; rândul arată data acelui raport. Unele găzduiri refuză din când în când adresele GitHub."""
+    import datetime
+    from .intern_ftp import Intern
+    with open(lista, encoding="utf-8") as f:
+        L = json.load(f)
+    j, azi, puse = L["judet"].lower(), datetime.date.today(), []
+    with Intern() as I:
+        for u in L["uat"]:
+            e = os.path.join(dosar, f"{u['slug']}.eroare.json")
+            if not u.get("site") or os.path.isfile(os.path.join(dosar, f"{u['slug']}.json")) or not os.path.isfile(e):
+                continue
+            r = I.json(f"intern/clasament/{j}/{u['slug']}.json", None)
+            try:
+                vechime = (azi - datetime.date.fromisoformat(r["data"])).days
+            except Exception:
+                continue
+            if vechime > zile:
+                continue
+            r["din_rularea_anterioara"] = True
+            r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare")
+            with open(os.path.join(dosar, f"{u['slug']}.json"), "w", encoding="utf-8") as f:
+                json.dump(r, f, ensure_ascii=False)
+            puse.append(u["nume"])
+    if puse:
+        print(f"Din rularea anterioară (site-ul n-a răspuns acum): {', '.join(puse)}\n")
 
 
 def urca(C, rapoarte):
@@ -111,6 +143,8 @@ def urca(C, rapoarte):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("folosire: python -m monitor_colector.clasament <dosar> <lista județului> [--urca]")
+    if "--urca" in sys.argv:
+        din_anterior(sys.argv[1], sys.argv[2])
     C, R = construieste(sys.argv[1], sys.argv[2])
     with open(os.path.join(sys.argv[1], "clasament.json"), "w", encoding="utf-8") as f:
         json.dump(C, f, ensure_ascii=False)

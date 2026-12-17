@@ -486,7 +486,7 @@ footer a{color:#fff}
     $("tab").innerHTML = L.map(function (x) {
       if (x.scor == null) return '<div class="rnd gol"><span class="l">-</span><span class="n"><b>' + esc(x.nume) + "</b><small>" + esc(x.tip) + '</small></span><span style="color:var(--muted);font-size:.88rem">' +
         (x.site ? "site-ul nu a putut fi verificat" : "nu am găsit un site oficial") + "</span><span></span></div>";
-      return '<button type="button" class="rnd" data-slug="' + esc(x.slug) + '"><span class="l">' + x.loc + '</span><span class="n"><b>' + esc(x.nume) + "</b><small>" + esc(x.tip) + "</small></span>" +
+      return '<button type="button" class="rnd" data-slug="' + esc(x.slug) + '"><span class="l">' + x.loc + '</span><span class="n"><b>' + esc(x.nume) + "</b><small>" + esc(x.tip) + (x.anterior ? " · verificat la " + fd(x.data) : "") + "</small></span>" +
         '<span class="b"><i style="width:' + x.scor + "%;background:" + culoare(x.scor) + '"></i><span>' + x.scor + '</span></span><span class="nt">' + esc(x.nota) + "</span>" +
         ((x.semnale || []).length ? '<span class="s">' + esc(x.semnale.join(" · ")) + "</span>" : "") + "</button>";
     }).join("") || '<p style="padding:14px 16px;margin:0">Nicio primărie găsită.</p>';
