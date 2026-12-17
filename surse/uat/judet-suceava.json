@@ -1,0 +1,1154 @@
+{
+ "judet": "Suceava",
+ "actualizat": "2026-12-17",
+ "sursa": "Wikidata (UAT-urile cu cod SIRUTA din județ și site-ul oficial), verificat și corectat de mână; municipiile înrolate au site-ul din uat.json",
+ "uat": [
+  {
+   "slug": "adancata",
+   "nume": "Adâncata",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146799",
+   "wikidata": "Q506706",
+   "site": "https://comuna-adancata.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "arbore",
+   "nume": "Arbore",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146860",
+   "wikidata": "Q1744621",
+   "site": "https://primariarbore.ro/",
+   "sursa_site": "căutare web: documentele primăriei sunt pe acest domeniu"
+  },
+  {
+   "slug": "baia",
+   "nume": "Baia",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146904",
+   "wikidata": "Q1044072",
+   "site": "https://www.comunabaia.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "balaceana",
+   "nume": "Bălăceana",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151530",
+   "wikidata": "Q12724616",
+   "site": "https://www.comunabalaceana.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "balcauti",
+   "nume": "Bălcăuți",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146995",
+   "wikidata": "Q12724611",
+   "site": "https://balcauti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "berchisesti",
+   "nume": "Berchișești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151576",
+   "wikidata": "Q12724533",
+   "site": "https://comunaberchisesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "bilca",
+   "nume": "Bilca",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147036",
+   "wikidata": "Q12724545",
+   "site": "https://primaria-bilca.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "bogdanesti",
+   "nume": "Bogdănești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147054",
+   "wikidata": "Q12724553",
+   "site": "https://comunabogdanesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "boroaia",
+   "nume": "Boroaia",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147072",
+   "wikidata": "Q12724563",
+   "site": "https://www.comunaboroaia.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "bosanci",
+   "nume": "Bosanci",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147134",
+   "wikidata": "Q12724565",
+   "site": "https://comunabosanci.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "botosana",
+   "nume": "Botoșana",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147161",
+   "wikidata": "Q12724567",
+   "site": "http://comunabotosana.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "breaza",
+   "nume": "Breaza",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147205",
+   "wikidata": "Q16427453",
+   "site": "https://comuna-breaza.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "brodina",
+   "nume": "Brodina",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147241",
+   "wikidata": "Q12724578",
+   "site": "https://brodinasv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "brosteni",
+   "nume": "Broșteni",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "147358",
+   "wikidata": "Q10860283",
+   "site": "https://primariabrosteni.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "bunesti",
+   "nume": "Bunești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147465",
+   "wikidata": "Q16427457",
+   "site": "https://comunabunesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "burla",
+   "nume": "Burla",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151521",
+   "wikidata": "Q16427460",
+   "site": null,
+   "sursa_site": "nu am găsit un site oficial (Wikidata, căutare web, 17.12.2026)"
+  },
+  {
+   "slug": "cacica",
+   "nume": "Cacica",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147526",
+   "wikidata": "Q1084113",
+   "site": "https://www.comuna-cacica.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "cajvana",
+   "nume": "Cajvana",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "147633",
+   "wikidata": "Q275810",
+   "site": "https://cajvana.ro/",
+   "sursa_site": "căutare web: Monitorul Oficial Local al orașului e pe acest domeniu"
+  },
+  {
+   "slug": "calafindesti",
+   "nume": "Calafindești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147580",
+   "wikidata": "Q16427463",
+   "site": "https://www.comunacalafindesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "campulung-moldovenesc",
+   "nume": "Câmpulung Moldovenesc",
+   "tip": "municipiu",
+   "judet": "Suceava",
+   "siruta": "146502",
+   "wikidata": "Q652802",
+   "site": "https://campulungmoldovenesc.ro",
+   "sursa_site": "monitor (uat.json)",
+   "inrolat": "campulung"
+  },
+  {
+   "slug": "capu-campului",
+   "nume": "Capu Câmpului",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151503",
+   "wikidata": "Q16427466",
+   "site": "http://www.comunacapucampului.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "carlibaba",
+   "nume": "Cârlibaba",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147713",
+   "wikidata": "Q16427473",
+   "site": "https://primariacirlibaba.ro/en-gb",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "ciocanesti",
+   "nume": "Ciocănești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151451",
+   "wikidata": "Q16427470",
+   "site": "http://www.ciocanesti.com/",
+   "sursa_site": "wikidata",
+   "nota": "la verificarea din 17.12.2026 nu a răspuns: HTTP Error 403: Forbidden"
+  },
+  {
+   "slug": "ciprian-porumbescu",
+   "nume": "Ciprian Porumbescu",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151567",
+   "wikidata": "Q15975175",
+   "site": "https://www.ciprian-porumbescu.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "comanesti",
+   "nume": "Comănești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151433",
+   "wikidata": "Q5113520",
+   "site": "http://www.comunacomanesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "cornu-luncii",
+   "nume": "Cornu Luncii",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147786",
+   "wikidata": "Q16427476",
+   "site": "https://www.comunacornuluncii.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "cosna",
+   "nume": "Coșna",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151497",
+   "wikidata": "Q16427480",
+   "site": "https://www.comunacosna.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "crucea",
+   "nume": "Crucea",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147884",
+   "wikidata": "Q2604473",
+   "site": "https://www.primariacruceasv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "darmanesti",
+   "nume": "Dărmănești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147937",
+   "wikidata": "Q10753859",
+   "site": "https://primariadarmanestisv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dolhasca",
+   "nume": "Dolhasca",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "148006",
+   "wikidata": "Q276117",
+   "site": "http://www.primariadolhasca.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dolhesti",
+   "nume": "Dolhești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148097",
+   "wikidata": "Q907850",
+   "site": "https://comuna-dolhesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dorna-arini",
+   "nume": "Dorna-Arini",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148131",
+   "wikidata": "Q2549801",
+   "site": "http://www.dornaarinisv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dorna-candrenilor",
+   "nume": "Dorna Candrenilor",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148202",
+   "wikidata": "Q16427487",
+   "site": "https://primaria-dornacandrenilor.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dornesti",
+   "nume": "Dornești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148293",
+   "wikidata": "Q16427491",
+   "site": "https://primariadornesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dragoiesti",
+   "nume": "Drăgoiești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148328",
+   "wikidata": "Q10756854",
+   "site": "https://www.comunadragoiesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "draguseni",
+   "nume": "Drăgușeni",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148382",
+   "wikidata": "Q16427495",
+   "site": "https://comunadragusenisv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "dumbraveni",
+   "nume": "Dumbrăveni",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148426",
+   "wikidata": "Q12724754",
+   "site": "https://comuna-dumbraveni.ro/",
+   "sursa_site": "Wikipedia; certificatul răspunde pe forma fără www"
+  },
+  {
+   "slug": "falticeni",
+   "nume": "Fălticeni",
+   "tip": "municipiu",
+   "judet": "Suceava",
+   "siruta": "146539",
+   "wikidata": "Q303015",
+   "site": "https://www.falticeni.ro",
+   "sursa_site": "monitor (uat.json)",
+   "inrolat": "falticeni"
+  },
+  {
+   "slug": "fantana-mare",
+   "nume": "Fântâna Mare",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151488",
+   "wikidata": "Q16427498",
+   "site": "https://comunafantanamare.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "fantanele",
+   "nume": "Fântânele",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148453",
+   "wikidata": "Q10760347",
+   "site": "https://primariafintinele.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "forasti",
+   "nume": "Forăști",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148514",
+   "wikidata": "Q12724771",
+   "site": "http://www.primariaforasti.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "frasin",
+   "nume": "Frasin",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "148612",
+   "wikidata": "Q276128",
+   "site": "http://www.primariaorasuluifrasin.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "fratautii-noi",
+   "nume": "Frătăuții Noi",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148667",
+   "wikidata": "Q12724782",
+   "site": "http://www.primaria-fratautii-noi.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "fratautii-vechi",
+   "nume": "Frătăuții Vechi",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148694",
+   "wikidata": "Q12724781",
+   "site": "https://www.primariafratautiivechi.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "frumosu",
+   "nume": "Frumosu",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148729",
+   "wikidata": "Q16427502",
+   "site": "https://comunafrumosu.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "fundu-moldovei",
+   "nume": "Fundu Moldovei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148765",
+   "wikidata": "Q16427505",
+   "site": "https://fundumoldovei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "galanesti",
+   "nume": "Gălănești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148872",
+   "wikidata": "Q12724837",
+   "site": "https://galanesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "gramesti",
+   "nume": "Grămești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148916",
+   "wikidata": "Q16427508",
+   "site": "https://comunagramesti.ro/en-gb",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "granicesti",
+   "nume": "Grănicești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "148970",
+   "wikidata": "Q16427511",
+   "site": "https://comunagranicesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "gura-humorului",
+   "nume": "Gura Humorului",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "146584",
+   "wikidata": "Q837170",
+   "site": "https://primariagurahumorului.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "hantesti",
+   "nume": "Hănțești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151512",
+   "wikidata": "Q12724865",
+   "site": "https://hantesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "hartop",
+   "nume": "Hârtop",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151549",
+   "wikidata": "Q12724862",
+   "site": "https://comunahirtop.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "horodnic-de-jos",
+   "nume": "Horodnic de Jos",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149101",
+   "wikidata": "Q12724854",
+   "site": "https://horodnicdejos.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "horodnic-de-sus",
+   "nume": "Horodnic de Sus",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151479",
+   "wikidata": "Q12724855",
+   "site": "https://horodnicdesus.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "horodniceni",
+   "nume": "Horodniceni",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149049",
+   "wikidata": "Q12724856",
+   "site": "https://comunahorodnicenisv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "iacobeni",
+   "nume": "Iacobeni",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149138",
+   "wikidata": "Q16427516",
+   "site": "https://iacobeni-suceava.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "iaslovat",
+   "nume": "Iaslovăț",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151442",
+   "wikidata": "Q16427519",
+   "site": "https://comunaiaslovat.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "ilisesti",
+   "nume": "Ilișești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "147660",
+   "wikidata": "Q16427522",
+   "site": "http://comuna-ilisesti.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "ipotesti",
+   "nume": "Ipotești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146281",
+   "wikidata": "Q16427525",
+   "site": "https://primariaipotesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "izvoarele-sucevei",
+   "nume": "Izvoarele Sucevei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149183",
+   "wikidata": "Q12074009",
+   "site": "https://www.primariaizvoarelesucevei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "liteni",
+   "nume": "Liteni",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "149227",
+   "wikidata": "Q276119",
+   "site": "https://primaria-liteni.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "malini",
+   "nume": "Mălini",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149316",
+   "wikidata": "Q12724973",
+   "site": "https://www.comunamalini.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "manastirea-humorului",
+   "nume": "Mănăstirea Humorului",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149370",
+   "wikidata": "Q12724978",
+   "site": "https://www.manastirea-humorului.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "marginea",
+   "nume": "Marginea",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149290",
+   "wikidata": "Q12724925",
+   "site": "https://comuna-marginea.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "milisauti",
+   "nume": "Milișăuți",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "146931",
+   "wikidata": "Q276137",
+   "site": "http://www.primariamilisauti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "mitocu-dragomirnei",
+   "nume": "Mitocu Dragomirnei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146325",
+   "wikidata": "Q16427532",
+   "site": "https://mitocudragomirnei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "moara",
+   "nume": "Moara",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149414",
+   "wikidata": "Q2720042",
+   "site": "https://comunamoara.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "moldova-sulita",
+   "nume": "Moldova-Sulița",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149502",
+   "wikidata": "Q12724944",
+   "site": "https://moldovasulita.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "moldovita",
+   "nume": "Moldovița",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149539",
+   "wikidata": "Q12724945",
+   "site": "https://primariamoldovita.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "musenita",
+   "nume": "Mușenița",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149584",
+   "wikidata": "Q16427536",
+   "site": "https://primariamusenita.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "ostra",
+   "nume": "Ostra",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149655",
+   "wikidata": "Q12725014",
+   "site": "https://www.primariacomuneiostra.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "paltinoasa",
+   "nume": "Păltinoasa",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149753",
+   "wikidata": "Q16427540",
+   "site": "https://primariapaltinoasa.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "panaci",
+   "nume": "Panaci",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149682",
+   "wikidata": "Q12725021",
+   "site": "https://panaci.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "partestii-de-jos",
+   "nume": "Pârteștii de Jos",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149780",
+   "wikidata": "Q12725066",
+   "site": "http://www.comunapirtestiidejos.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "patrauti",
+   "nume": "Pătrăuți",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149833",
+   "wikidata": "Q16427542",
+   "site": "https://primariapatrautisv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "poiana-stampei",
+   "nume": "Poiana Stampei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149851",
+   "wikidata": "Q12725046",
+   "site": "https://www.poianastampei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "poieni-solca",
+   "nume": "Poieni-Solca",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151585",
+   "wikidata": "Q12725049",
+   "site": "https://comunapoienisolca.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "pojorata",
+   "nume": "Pojorâta",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149931",
+   "wikidata": "Q12725051",
+   "site": "https://primariapojorata.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "preutesti",
+   "nume": "Preutești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "149968",
+   "wikidata": "Q16427547",
+   "site": "https://www.comunapreutesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "putna",
+   "nume": "Putna",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150043",
+   "wikidata": "Q16427550",
+   "site": "https://primariaputna.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "radaseni",
+   "nume": "Rădășeni",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150070",
+   "wikidata": "Q16427553",
+   "site": "https://www.comunaradaseni.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "radauti",
+   "nume": "Rădăuți",
+   "tip": "municipiu",
+   "judet": "Suceava",
+   "siruta": "146628",
+   "wikidata": "Q431347",
+   "site": "https://www.primariaradauti.ro",
+   "sursa_site": "monitor (uat.json)",
+   "inrolat": "radauti"
+  },
+  {
+   "slug": "rasca",
+   "nume": "Râșca",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150114",
+   "wikidata": "Q16427557",
+   "site": null,
+   "sursa_site": "nu am găsit un site oficial (Wikidata, căutare web, 17.12.2026)"
+  },
+  {
+   "slug": "sadova",
+   "nume": "Sadova",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150178",
+   "wikidata": "Q12725114",
+   "site": "https://comunasadova.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "salcea",
+   "nume": "Salcea",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "146370",
+   "wikidata": "Q253825",
+   "site": "http://www.primariasalcea.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "saru-dornei",
+   "nume": "Șaru Dornei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150445",
+   "wikidata": "Q3320733",
+   "site": "https://saru-dornei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "satu-mare",
+   "nume": "Satu Mare",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150196",
+   "wikidata": "Q1089034",
+   "site": "https://primariasatumaresv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "scheia",
+   "nume": "Șcheia",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "146432",
+   "wikidata": "Q16427566",
+   "site": "https://www.primariascheia.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "serbauti",
+   "nume": "Șerbăuți",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151460",
+   "wikidata": "Q16427569",
+   "site": "https://www.primariaserbauti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "siminicea",
+   "nume": "Siminicea",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150221",
+   "wikidata": "Q12725140",
+   "site": "https://primariasiminicea.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "siret",
+   "nume": "Siret",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "146655",
+   "wikidata": "Q587746",
+   "site": "http://www.siretromania.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "slatina",
+   "nume": "Slatina",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150258",
+   "wikidata": "Q12725138",
+   "site": "https://www.comunaslatina.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "solca",
+   "nume": "Solca",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "146708",
+   "wikidata": "Q602184",
+   "site": "http://www.solca.ro/",
+   "sursa_site": "wikidata",
+   "nota": "la verificarea din 17.12.2026 nu a răspuns: <urlopen error timed out>"
+  },
+  {
+   "slug": "straja",
+   "nume": "Straja",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150294",
+   "wikidata": "Q12725155",
+   "site": "https://primariastrajasv.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "stroiesti",
+   "nume": "Stroiești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150310",
+   "wikidata": "Q15977380",
+   "site": "http://stroiestisuceava.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "stulpicani",
+   "nume": "Stulpicani",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150356",
+   "wikidata": "Q12725165",
+   "site": "http://comuna-stulpicani.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "suceava",
+   "nume": "Suceava",
+   "tip": "municipiu",
+   "judet": "Suceava",
+   "siruta": "146263",
+   "wikidata": "Q46400",
+   "site": "https://www.primariasv.ro",
+   "sursa_site": "monitor (uat.json)",
+   "inrolat": "suceava"
+  },
+  {
+   "slug": "sucevita",
+   "nume": "Sucevița",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150418",
+   "wikidata": "Q16427563",
+   "site": "https://www.primariasucevita.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "todiresti",
+   "nume": "Todirești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150524",
+   "wikidata": "Q16427572",
+   "site": "https://todiresti-suceava.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "udesti",
+   "nume": "Udești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150588",
+   "wikidata": "Q12725234",
+   "site": "https://www.primariaudesti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "ulma",
+   "nume": "Ulma",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150702",
+   "wikidata": "Q12725240",
+   "site": "https://www.comunaulma.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "vadu-moldovei",
+   "nume": "Vadu Moldovei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150766",
+   "wikidata": "Q12725244",
+   "site": "https://comunavadumoldovei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "valea-moldovei",
+   "nume": "Valea Moldovei",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150891",
+   "wikidata": "Q16427577",
+   "site": null,
+   "sursa_site": "nu am găsit un site oficial (Wikidata, căutare web, 17.12.2026)"
+  },
+  {
+   "slug": "vama",
+   "nume": "Vama",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150935",
+   "wikidata": "Q5053568",
+   "site": "https://vamabucovina.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "vatra-dornei",
+   "nume": "Vatra Dornei",
+   "tip": "municipiu",
+   "judet": "Suceava",
+   "siruta": "146744",
+   "wikidata": "Q750239",
+   "site": "https://primariavatradornei.ro",
+   "sursa_site": "monitor (uat.json)",
+   "inrolat": "vatradornei"
+  },
+  {
+   "slug": "vatra-moldovitei",
+   "nume": "Vatra Moldoviței",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "150980",
+   "wikidata": "Q16427580",
+   "site": "https://comunavatramoldovitei.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "veresti",
+   "nume": "Verești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151022",
+   "wikidata": "Q12725255",
+   "site": "https://comunaveresti.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "vicovu-de-jos",
+   "nume": "Vicovu de Jos",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151077",
+   "wikidata": "Q16427583",
+   "site": "https://www.primariavicovudejos.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "vicovu-de-sus",
+   "nume": "Vicovu de Sus",
+   "tip": "oraș",
+   "judet": "Suceava",
+   "siruta": "151095",
+   "wikidata": "Q276145",
+   "site": "https://primaria-vicovudesus.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "voitinel",
+   "nume": "Voitinel",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151558",
+   "wikidata": "Q16427586",
+   "site": "http://www.comunavoitinel.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "volovat",
+   "nume": "Volovăț",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151120",
+   "wikidata": "Q16427591",
+   "site": "http://www.comunavolovat.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "vulturesti",
+   "nume": "Vulturești",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151157",
+   "wikidata": "Q3251038",
+   "site": "https://vulturesti-suceava.ro/",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "zamostea",
+   "nume": "Zamostea",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151246",
+   "wikidata": "Q12725281",
+   "site": "http://zamostea.ro",
+   "sursa_site": "wikidata"
+  },
+  {
+   "slug": "zvoristea",
+   "nume": "Zvoriștea",
+   "tip": "comună",
+   "judet": "Suceava",
+   "siruta": "151344",
+   "wikidata": "Q12725283",
+   "site": "https://primaria-zvoristea.ro/",
+   "sursa_site": "wikidata"
+  }
+ ]
+}

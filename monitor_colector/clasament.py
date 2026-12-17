@@ -1,0 +1,107 @@
+"""Clasamentul de transparență al unui județ, din rapoartele verificatorului (fluxul „Verificator - clasamentul județului”).
+
+    python -m monitor_colector.clasament <dosar cu rapoarte> surse/uat/judet-suceava.json [--urca]
+
+Face clasament-<județ>.json: pe fiecare UAT scorul, nota, câte obligații am găsit / vechi / lipsă, ce spune verificarea
+completitudinii (hotărâri lipsă, ședințe fără ordine de zi, publicare târzie), încrederea și eroarea, dacă a fost.
+Cu --urca, îl pune pe hosting în intern/clasament/ și, dacă adresa cere parola, în accessinfo/clasament/, împreună cu
+raportul complet al fiecărui UAT (<județ>/<slug>.json, pentru verifica/?judet=<județ>&uat=<slug>) și cu istoricul
+scorurilor (un rând pe rulare). Rezumatul Markdown merge în pagina rulării.
+"""
+import json
+import os
+import sys
+
+from .uat_intern import protejat
+from .verificator_noapte import istoric_nou
+
+
+def rand(u, r):
+    n = (r or {}).get("numar") or {}
+    c = (r or {}).get("completitudine") or {}
+    ani = (c.get("hcl") or {}).get("ani") or {}
+    semnale = []
+    for an, z in sorted(ani.items(), reverse=True):
+        if z.get("lipsa"):
+            semnale.append(f"{len(z['lipsa'])} hotărâri lipsă în {an}")
+        if len(z.get("luni_lipsa") or []) >= 2:
+            semnale.append(f"{len(z['luni_lipsa'])} luni fără hotărâri în {an}")
+    if (c.get("hcl") or {}).get("ani_lipsa"):
+        semnale.append("ani lipsă din arhivă")
+    if (c.get("hcl") or {}).get("intarzieri"):
+        semnale.append("hotărâri publicate târziu")
+    if len((c.get("ordine") or {}).get("luni_fara") or []) >= 2:
+        semnale.append("ședințe fără ordine de zi")
+    x = {"slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "site": u.get("site"), "inrolat": u.get("inrolat")}
+    if r and r.get("scor") is not None:
+        x.update({"scor": r["scor"], "nota": r["nota"], "gasit": n.get("gasit", 0), "vechi": n.get("vechi", 0), "partial": n.get("partial", 0),
+                  "negasit": n.get("negasit", 0), "pagini": r.get("pagini"), "incredere": r.get("incredere"), "data": r.get("data"), "semnale": semnale})
+    return x
+
+
+def construieste(dosar, lista):
+    with open(lista, encoding="utf-8") as f:
+        L = json.load(f)
+    rapoarte, randuri = {}, []
+    for u in L["uat"]:
+        cale = os.path.join(dosar, f"{u['slug']}.json")
+        r = None
+        if os.path.isfile(cale):
+            with open(cale, encoding="utf-8") as f:
+                r = json.load(f)
+            r.pop("itemi", None)
+            rapoarte[u["slug"]] = r
+        x = rand(u, r)
+        if r is None:
+            e = os.path.join(dosar, f"{u['slug']}.eroare.json")
+            x["eroare"] = json.load(open(e, encoding="utf-8")).get("eroare") if os.path.isfile(e) else "nescanat"
+        randuri.append(x)
+    cu = sorted([x for x in randuri if "scor" in x], key=lambda x: (-x["scor"], x["nume"]))
+    for i, x in enumerate(cu, 1):
+        x["loc"] = i
+    fara = sorted([x for x in randuri if "scor" not in x], key=lambda x: x["nume"])
+    data = max((x.get("data") or "" for x in cu), default="")
+    C = {"judet": L["judet"], "data": data, "versiune": next((r.get("versiune") for r in rapoarte.values()), None),
+         "numar": len(randuri), "scanate": len(cu), "uat": cu + fara}
+    return C, rapoarte
+
+
+def markdown(C):
+    L = [f"## Clasamentul de transparență, județul {C['judet']} ({C['data']})", "",
+         f"{C['scanate']} din {C['numar']} UAT-uri scanate.", "",
+         "| Loc | UAT | Tip | Scor | Nota | Lipsă | Semnale |", "|---|---|---|---|---|---|---|"]
+    for x in C["uat"]:
+        if "scor" in x:
+            L.append(f"| {x['loc']} | {x['nume']} | {x['tip']} | {x['scor']} | {x['nota']} | {x['negasit']} | {', '.join(x['semnale'])} |")
+        else:
+            L.append(f"| - | {x['nume']} | {x['tip']} | - | - | - | {x.get('eroare', '')} |")
+    return "\n".join(L) + "\n"
+
+
+def urca(C, rapoarte):
+    from .intern_ftp import Intern
+    j = C["judet"].lower()
+    baze = ["intern/clasament"] + (["accessinfo/clasament"] if protejat() else [])
+    with Intern() as I:
+        for b in baze:
+            I.scrie(f"{b}/{j}.json", C)
+            ist = I.json(f"{b}/{j}-istoric.json", {}) or {}
+            for x in C["uat"]:
+                if "scor" in x:
+                    ist[x["slug"]] = istoric_nou(ist.get(x["slug"]), {"data": x["data"], "scor": x["scor"], "nota": x["nota"],
+                                                                     "numar": {k: x[k] for k in ("gasit", "vechi", "partial", "negasit")}})
+            I.scrie(f"{b}/{j}-istoric.json", ist)
+            for slug, r in rapoarte.items():
+                I.scrie(f"{b}/{j}/{slug}.json", r)
+    print("Urcat în: " + ", ".join(baze) + "\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit("folosire: python -m monitor_colector.clasament <dosar> <lista județului> [--urca]")
+    C, R = construieste(sys.argv[1], sys.argv[2])
+    with open(os.path.join(sys.argv[1], "clasament.json"), "w", encoding="utf-8") as f:
+        json.dump(C, f, ensure_ascii=False)
+    print(markdown(C))
+    if "--urca" in sys.argv:
+        urca(C, R)

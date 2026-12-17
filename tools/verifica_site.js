@@ -4,6 +4,7 @@
  *
  *   node tools/verifica_site.js https://www.primariaradauti.ro          # tabelul în terminal
  *   node tools/verifica_site.js --toate --dosar rezultate                # toate UAT-urile din surse/uat/uat.json
+ *   node tools/verifica_site.js --lista surse/uat/judet-suceava.json --parte 1/8 --dosar r   # o parte dintr-un județ
  *   node tools/verifica_site.js URL --json raport.json --md raport.md
  *   node tools/verifica_site.js URL --azi 2026-12-16                     # altă dată de referință (teste)
  *   VERIFICA_PROXY=http://127.0.0.1:8099/scanare.php node tools/verifica_site.js URL   # prin proxy-ul PHP
@@ -81,10 +82,16 @@ async function main() {
   const a = process.argv.slice(2);
   const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
   const azi = opt("--azi") || undefined;
-  if (a.includes("--toate")) {
+  if (a.includes("--toate") || opt("--lista")) {
+    // --lista surse/uat/judet-suceava.json --parte 2/8: o parte din UAT-urile unui județ (fluxul clasamentului)
     const dosar = opt("--dosar") || "rezultate-verificator";
     fs.mkdirSync(dosar, { recursive: true });
-    const uat = JSON.parse(fs.readFileSync(path.join(RADACINA, "surse/uat/uat.json"), "utf8")).uat;
+    let uat = JSON.parse(fs.readFileSync(opt("--lista") ? path.resolve(opt("--lista")) : path.join(RADACINA, "surse/uat/uat.json"), "utf8")).uat;
+    const parte = /^(\d+)\/(\d+)$/.exec(opt("--parte") || "");
+    if (parte) uat = uat.filter((u, i) => i % +parte[2] === +parte[1] - 1);
+    const faraSite = uat.filter((u) => !u.site);
+    uat = uat.filter((u) => u.site);
+    for (const u of faraSite) fs.writeFileSync(path.join(dosar, `${u.slug}.eroare.json`), JSON.stringify({ slug: u.slug, eroare: "fără site oficial găsit" }));
     const rezumat = ["## Verificatorul de transparență: testul pe UAT-urile înrolate", "", "| UAT | Scor | Nota | Găsit | Vechi | Parțial | Nu am găsit | Pagini | Încredere |", "|---|---|---|---|---|---|---|---|---|"];
     const detalii = [];
     for (const u of uat) {
@@ -99,6 +106,7 @@ async function main() {
         detalii.push(markdown(u.nume, r));
       } catch (e) {
         rezumat.push(`| ${u.nume} | - | - | - | - | - | - | - | eroare: ${String(e.message || e).replace(/\|/g, "/")} |`);
+        fs.writeFileSync(path.join(dosar, `${u.slug}.eroare.json`), JSON.stringify({ slug: u.slug, eroare: String(e.message || e) }));
       }
     }
     const md = rezumat.join("\n") + "\n\n" + detalii.join("\n");

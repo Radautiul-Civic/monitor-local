@@ -156,6 +156,109 @@
     return g.length ? g : din(it._c || "");
   }
 
+  // ---- completitudinea: lipsesc hotărâri? se anunță ordinea de zi la fiecare ședință? ----
+  // Consiliul local se întrunește lunar în ședință ordinară (art. 133 alin. (1) din Codul administrativ), deci ne
+  // uităm pe luni: luni fără hotărâri publicate, ședințe fără ordine de zi, goluri în numerotarea hotărârilor,
+  // hotărâri puse pe site la mult timp după ședință. Doar unde site-ul ne dă destule date; altfel nu spunem nimic.
+  var LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+  var RE_LUNA = new RegExp("\\b(" + LUNI.join("|") + ")\\s+(?:anul\\s+)?(20\\d\\d)\\b", "g");
+  var RE_HCL = /\b(?:hcl|hotararea|hotarare|hotararii|hotararile)\s+(?:(?:cl|consiliului local)\s+)?(?:nr\s+)?(\d{1,3})\s+(?:din\s+)?(?:(\d{1,2})\s+(\d{1,2})\s+)?(20\d\d)\b/g;
+  function dateDin(t, max) {
+    var r = [];
+    String(t || "").replace(/\b(\d{1,2})\s(\d{1,2})\s(20\d\d)\b/g, function (m, d, l, a) { d = +d; l = +l; a = +a; if (d >= 1 && d <= 31 && l >= 1 && l <= 12 && a <= max) r.push({ an: a, luna: l, zi: d }); return m; });
+    return r;
+  }
+  function luniDin(t, max) {
+    var r = [];
+    String(t || "").replace(RE_LUNA, function (m, l, a) { a = +a; if (a <= max) r.push({ an: a, luna: LUNI.indexOf(l) + 1 }); return m; });
+    return r;
+  }
+  function interval(nr) {
+    var o = [], i = 0; nr = nr.slice().sort(function (a, b) { return a - b; });
+    while (i < nr.length) { var j = i; while (j + 1 < nr.length && nr[j + 1] === nr[j] + 1) j++; o.push(j > i ? nr[i] + "-" + nr[j] : String(nr[i])); i = j + 1; }
+    return o.join(", ");
+  }
+  function numeLuni(l) { return l.map(function (x) { return LUNI[x - 1]; }).join(", "); }
+  // luna (și anul) de care ține un document: data din titlul lui; altfel luna scrisă în titlu sau în titlul secțiunii;
+  // altfel data din titlul secțiunii (poate fi data publicării, deci ultima variantă)
+  function lunaDoc(it, max) {
+    textItem(it);
+    var d = dateDin(it._t, max); if (d.length) return d;
+    var l = luniDin(it._t + " " + it._c, max); if (l.length) return l;
+    return dateDin(it._c, max);
+  }
+  function completitudine(O, items, azi) {
+    var y = azi.getFullYear(), lunaAzi = azi.getMonth() + 1, ind = {};
+    O.indicatori.forEach(function (i) { ind[i.id] = i; });
+    var doc = function (it) { return it.tip !== "text" && it.tip !== "pagina" && it.tip !== "harta"; };
+    var hcl = items.filter(function (it) { return doc(it) && potriveste(ind.hcl, it) && potriveste(ind.proiecte_hcl, it) !== 2 && potriveste(ind.ordine_zi, it) !== 2; });
+    var ord = items.filter(function (it) { return doc(it) && potriveste(ind.ordine_zi, it) === 2; });
+    var R = { hcl: { ani: {}, ani_lipsa: [], intarzieri: [] }, ordine: { luni_fara: [] }, documente_hcl: hcl.length };
+    var numere = {}, luni = {}, luniOrd = {}, aniVazuti = {}, vazut = {};
+    hcl.forEach(function (it) {
+      if (vazut[it.url]) return; vazut[it.url] = 1;
+      (textItem(it)._t + " " + it._u).replace(RE_HCL, function (m, n, d, l, a) { a = +a; if (a <= y && +n > 0) { (numere[a] = numere[a] || {})[+n] = 1; aniVazuti[a] = 1; } return m; });
+      lunaDoc(it, y).forEach(function (x) { (luni[x.an] = luni[x.an] || {})[x.luna] = 1; aniVazuti[x.an] = 1; });
+      var u = /[?&](?:an|year|anul)=(20\d\d)\b|\/(20\d\d)\/?$/.exec(it.url); if (u) aniVazuti[+(u[1] || u[2])] = 1;
+      // publicate târziu: titlul secțiunii spune luna ședinței și data publicării
+      var ln = luniDin(it._c, y), dt = dateDin(it._c, y);
+      if (ln.length && dt.length) {
+        var sed = ln[0], pub = dt[dt.length - 1], sfarsit = new Date(sed.an, sed.luna, 0), cand = new Date(pub.an, pub.luna - 1, pub.zi);
+        var zile = Math.round((cand - sfarsit) / 864e5);
+        if (zile > 30) R.hcl.intarzieri.push({ sedinta: LUNI[sed.luna - 1] + " " + sed.an, publicat: ("0" + pub.zi).slice(-2) + "." + ("0" + pub.luna).slice(-2) + "." + pub.an, zile: zile });
+      }
+    });
+    ord.forEach(function (it) { lunaDoc(it, y).forEach(function (x) { (luniOrd[x.an] = luniOrd[x.an] || {})[x.luna] = 1; }); });
+    var unice = {}; R.hcl.intarzieri = R.hcl.intarzieri.filter(function (x) { var k = x.sedinta + x.publicat; if (unice[k]) return false; unice[k] = 1; return true; });
+    var totalOrd = Object.keys(luniOrd).reduce(function (s, a) { return s + Object.keys(luniOrd[a]).length; }, 0);
+    var totalLuni = Object.keys(luni).reduce(function (s, a) { return s + Object.keys(luni[a]).length; }, 0);
+    [y, y - 1].forEach(function (an) {
+      var nr = Object.keys(numere[an] || {}).map(Number), ln = Object.keys(luni[an] || {}).map(Number).sort(function (a, b) { return a - b; }), z = { numere: nr.length, luni: ln };
+      if (nr.length >= 5) {
+        var max = Math.max.apply(null, nr), lipsa = [];
+        for (var k = 1; k <= max; k++) if (!numere[an][k]) lipsa.push(k);
+        z.max = max;
+        if (lipsa.length && lipsa.length <= max * 0.5) z.lipsa = lipsa;   // mai mult de jumătate: n-am văzut noi toată lista
+      }
+      var pana = an === y ? lunaAzi - 1 : 12;
+      if (totalLuni >= 3 && pana >= 2) {
+        var ll = []; for (var m = 1; m <= pana; m++) if (!(luni[an] || {})[m]) ll.push(m);
+        if (ll.length && ll.length < pana) z.luni_lipsa = ll;
+      }
+      if (totalOrd >= 2) { var lo = luniOrd[an] || {}; ln.forEach(function (m) { if (!lo[m]) R.ordine.luni_fara.push({ an: an, luna: m }); }); }
+      R.hcl.ani[an] = z;
+    });
+    var ani = Object.keys(aniVazuti).map(Number).filter(function (a) { return a >= 2010 && a <= y; });
+    if (ani.length >= 3) { var min = Math.min.apply(null, ani); for (var a = min; a <= y; a++) if (!aniVazuti[a]) R.hcl.ani_lipsa.push(a); }
+    return R;
+  }
+  function aplicaCompletitudine(rez, C, azi) {
+    var y = azi.getFullYear(), hcl = rez.hcl, ord = rez.ordine_zi, note = [], ce = [];
+    [y, y - 1].forEach(function (an) {
+      var z = C.hcl.ani[an]; if (!z) return;
+      if (z.lipsa) { note.push("Din " + an + " am găsit " + z.numere + " hotărâri numerotate până la nr. " + z.max + "; lipsesc nr. " + interval(z.lipsa) + "."); ce.push("hotărârile nr. " + interval(z.lipsa) + " din " + an); }
+      if (z.luni_lipsa && z.luni_lipsa.length >= 2) { note.push("Nu am găsit hotărâri din lunile " + numeLuni(z.luni_lipsa) + " " + an + ", deși consiliul se întrunește lunar."); ce.push("hotărârile adoptate în lunile " + numeLuni(z.luni_lipsa) + " " + an); }
+    });
+    if (C.hcl.ani_lipsa.length) { note.push("În arhivă lipsesc anii " + C.hcl.ani_lipsa.join(", ") + "."); ce.push("hotărârile din anii " + C.hcl.ani_lipsa.join(", ")); }
+    if (C.hcl.intarzieri.length) {
+      var pe = {}; C.hcl.intarzieri.forEach(function (x) { (pe[x.publicat] = pe[x.publicat] || []).push(x.sedinta); });
+      note.push("Puse pe site târziu: " + Object.keys(pe).map(function (d) { return "hotărârile ședințelor din " + pe[d].join(", ") + " au apărut la " + d; }).join("; ") + ".");
+    }
+    if (hcl && note.length) {
+      if (hcl.stare === "gasit" && ce.length) hcl.stare = "partial";
+      hcl.nota = (hcl.nota ? hcl.nota + " " : "") + note.join(" ");
+      if (ce.length) hcl.petitie = ce.join("; ") + " (art. 197 alin. (5) și Anexa nr. 1 la Codul administrativ)";
+    }
+    var f = C.ordine.luni_fara;
+    if (ord && f.length >= 2) {
+      var pa = {}; f.forEach(function (x) { (pa[x.an] = pa[x.an] || []).push(x.luna); });
+      var txt = Object.keys(pa).sort().map(function (a) { return numeLuni(pa[a]) + " " + a; }).join("; ");
+      if (ord.stare === "gasit") ord.stare = "partial";
+      ord.nota = (ord.nota ? ord.nota + " " : "") + "Am găsit hotărâri din lunile " + txt + ", dar nu și convocarea sau ordinea de zi a acelor ședințe.";
+      ord.petitie = "convocările și proiectele ordinii de zi pentru ședințele consiliului local din lunile " + txt + " (art. 135 alin. (4) din Codul administrativ)";
+    }
+  }
+
   // ---- scanarea ----
   function adresaStart(s) {
     s = String(s || "").trim();
@@ -255,6 +358,31 @@
       });
     }
 
+    // listele de hotărâri și de ședințe, pe ani (pentru completitudine): paginile lor și filele „2026”, „2025”
+    var titluri = {}; items.forEach(function (it) { if (it.tip === "pagina") titluri[cheie(it.url)] = norm(it.text); });
+    var ind = {}; O.indicatori.forEach(function (i) { ind[i.id] = i; });
+    var anC = azi.getFullYear(), extra = 0, maxListe = opt.maxListe || 24;
+    for (var tura = 0; tura < 3 && extra < maxListe; tura++) {
+      var liste = {};
+      items.forEach(function (it) {
+        if (it.tip !== "link" || DOC.test(it.url) || INUTIL.test(it.url) || !intern(it.url) || aduse[cheie(it.url)]) return;
+        var lista = ["hcl", "ordine_zi", "pv"].some(function (k) { return potriveste(ind[k], it) === 2; });
+        var pePagina = it.pe && /hotar|hcl|sedint|ordin\w* de zi|convoc|monitor\w* oficial/.test(titluri[cheie(it.pe)] || "");
+        var fila = new RegExp("^\\s*(anul\\s+)?(" + anC + "|" + (anC - 1) + ")\\s*$").test(it.text || "") || new RegExp("[?&](an|year|anul)=(" + anC + "|" + (anC - 1) + ")\\b").test(it.url);
+        if (lista || (fila && (pePagina || /hotar|hcl|sedint|ordin/.test(textItem(it)._c)))) liste[cheie(it.url)] = it.url;
+      });
+      var deAdus = Object.keys(liste).slice(0, Math.min(8, maxListe - extra));
+      if (!deAdus.length) break;
+      progres({ pas: "liste", text: "Citesc listele de hotărâri și de ședințe (" + deAdus.length + " pagini)" });
+      for (var q = 0; q < deAdus.length; q += paralel) {
+        var grupL = deAdus.slice(q, q + paralel);
+        grupL.forEach(function (k) { aduse[k] = 1; });
+        var rl = await Promise.all(grupL.map(function (k) { return ia(liste[k]); }));
+        rl.forEach(function (r, i) { if (r.ok && r.corp && /html/i.test(r.tip || "text/html")) adaugaPagina(r, liste[grupL[i]]); });
+      }
+      extra += deAdus.length;
+    }
+
     // căutarea WordPress, pentru ce n-am găsit încă
     if (wp) {
       var deCautat = negasite().filter(function (ind) { return ind.wp; }).slice(0, maxWp);
@@ -272,7 +400,7 @@
     progres({ pas: "evaluare", text: "Calculez scorul" });
     var raport = evalueaza(O, items, { azi: azi, url: finala, emailuri: Object.keys(emailuri), pagini: pagini, wp: wp });
     raport.cereri = cereri;
-    if (opt.cuItemi) raport.itemi = items.map(function (it) { return { url: it.url, text: it.text, ctx: it.ctx, tip: it.tip }; });
+    if (opt.cuItemi) raport.itemi = items.map(function (it) { return { url: it.url, text: it.text, ctx: it.ctx, tip: it.tip, pe: it.pe }; });
     raport.cerut = opt.url;
     return raport;
   }
@@ -309,6 +437,8 @@
       rezultate.push(r);
     });
     var dupa = {}; rezultate.forEach(function (r) { dupa[r.id] = r; });
+    var C = completitudine(O, items, azi);
+    aplicaCompletitudine(dupa, C, azi);
     // verificările speciale
     O.indicatori.forEach(function (ind) {
       var r = dupa[ind.id];
@@ -336,7 +466,7 @@
     var raport = {
       versiune: O.versiune, url: info.url, data: azi.toISOString().slice(0, 10), pagini: info.pagini, wp: !!info.wp,
       incredere: info.wp || info.pagini >= 20 ? "mare" : info.pagini >= 8 ? "medie" : "mică",
-      zone: O.zone, note: O.note, indicatori: rezultate
+      zone: O.zone, note: O.note, indicatori: rezultate, completitudine: C
     };
     return calculeaza(raport, {});
   }
@@ -368,7 +498,7 @@
       var st = r.stare_finala || r.stare;
       return !r.informativ && r.pondere > 0 && (st === "negasit" || st === "vechi" || st === "partial") && dupa[r.id] && dupa[r.id].petitie;
     }).map(function (r) {
-      var t = dupa[r.id].petitie.replace(/\{an\}/g, r.an || "").replace(/\{termen\}/g, r.termen || "");
+      var t = (r.petitie || dupa[r.id].petitie).replace(/\{an\}/g, r.an || "").replace(/\{termen\}/g, r.termen || "");
       return { id: r.id, zona: r.zona, titlu: r.titlu, pondere: r.pondere, stare: r.stare_finala || r.stare, text: t };
     });
   }

@@ -181,7 +181,8 @@
         "\\bordin\\w* de zi",
         "\\bconvoca(re|rea|rii|tor|torul)\\b",
         "\\bdispoziti\\w* (privind|de|pentru) convocare",
-        "\\bsedint\\w* (ordinar|extraordinar|de indata)"
+        "\\bsedint\\w* (ordinar|extraordinar|de indata)",
+        "\\b(proiect\\w*|materiale\\w*|documente\\w*) (ale |pentru )?(sedint|cl sedint)"
       ],
       "wp": "ordinea de zi",
       "actualitate": {

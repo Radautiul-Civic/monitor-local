@@ -134,3 +134,45 @@ test("reclamația și plângerea folosesc aceleași puncte ca petiția", () => {
   assert.match(p, /Tribunalului Suceava/);
   assert.match(p, /cu nr\. 1234 din data de 01\.12\.2026/);
 });
+
+// o comună care pune hotărârile pe site în loturi, fără numere, și nu anunță toate ședințele
+const COMUNA = {
+  "/": `<html><head><title>Primăria Comunei Test</title></head><body><nav><ul>
+    <li><a href="/mol">Monitorul Oficial Local</a><ul>
+      <li><a href="/posts/hotarari-autoritati-deliberative">Hotărârile autorității deliberative</a></li></ul></li>
+    <li><a href="/posts/proiecte-sedinte">Proiecte ședințe</a></li></ul></nav></body></html>`,
+  "/posts/hotarari-autoritati-deliberative": `<html><head><title>Hotărârile autorității deliberative</title></head><body>
+    <a href="/posts/hotarari-autoritati-deliberative?an=2026">2026</a> <a href="/posts/hotarari-autoritati-deliberative?an=2025">2025</a></body></html>`,
+  "/posts/hotarari-autoritati-deliberative?an=2026": `<html><head><title>Hotărârile autorității deliberative 2026</title></head><body>
+    <h3>Ședința ordinară, ianuarie 2026 (10.03.2026)</h3><a href="/uploads/1/HCL-nr-1-2026.pdf">HCL nr. 1/2026 buget</a><a href="/uploads/2/HCL-nr-2-2026.pdf">HCL nr. 2/2026 taxe</a>
+    <h3>Ședința ordinară, februarie 2026 (10.03.2026)</h3><a href="/uploads/3/HCL-nr-3-2026.pdf">HCL nr. 3/2026</a><a href="/uploads/5/HCL-nr-5-2026.pdf">HCL nr. 5/2026</a>
+    <h3>Ședința ordinară, iunie 2026 (04.11.2026)</h3><a href="/uploads/6/HCL-nr-6-2026.pdf">HCL nr. 6/2026</a>
+    <h3>Ședința ordinară, septembrie 2026 (04.11.2026)</h3><a href="/uploads/7/HCL-nr-7-2026.pdf">HCL nr. 7/2026</a><a href="/uploads/9/HCL-nr-9-2026.pdf">HCL nr. 9/2026</a>
+    <h3>Ședința ordinară, octombrie 2026 (04.11.2026)</h3><a href="/uploads/10/HCL-nr-10-2026.pdf">HCL nr. 10/2026</a></body></html>`,
+  "/posts/proiecte-sedinte": `<html><head><title>Proiecte ședințe</title></head><body>
+    <a href="/uploads/20/convocare.pdf">Dispoziție convocare ședință ordinară 28.01.2026</a>
+    <a href="/uploads/21/convocare.pdf">Dispoziție convocare ședință ordinară 25.02.2026</a></body></html>`,
+};
+
+test("completitudinea: hotărâri lipsă, luni fără hotărâri, ședințe neanunțate, publicare târzie", async () => {
+  const s = await new Promise((ok) => { const x = http.createServer((req, res) => {
+    const k = req.url; if (COMUNA[k]) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(COMUNA[k]); return; }
+    res.writeHead(404, { "content-type": "text/html" }); res.end("<title>404</title>"); }); x.listen(0, "127.0.0.1", () => ok(x)); });
+  try {
+    const r = await V.scaneaza({ url: `http://127.0.0.1:${s.address().port}/`, obligatii: OBLIGATII, aduce, azi: AZI });
+    const C = r.completitudine, z = C.hcl.ani[2026];
+    assert.deepStrictEqual(z.lipsa, [4, 8]);
+    assert.ok(z.luni_lipsa.includes(3) && z.luni_lipsa.includes(11), JSON.stringify(z));
+    assert.ok(C.hcl.intarzieri.some((x) => x.sedinta === "iunie 2026" && x.publicat === "04.11.2026"));
+    assert.deepStrictEqual(C.ordine.luni_fara.map((x) => x.luna), [6, 9, 10]);
+    const h = r.indicatori.find((i) => i.id === "hcl"), o = r.indicatori.find((i) => i.id === "ordine_zi");
+    assert.strictEqual(h.stare, "partial");
+    assert.match(h.nota, /lipsesc nr\. 4, 8/);
+    assert.match(h.nota, /au apărut la 04\.11\.2026/);
+    assert.strictEqual(o.stare, "partial");
+    const p = V.petitie(r, OBLIGATII, null, {});
+    const tot = p.puncte.map((x) => x.elemente.join(" ")).join(" ");
+    assert.match(tot, /hotărârile nr\. 4, 8 din 2026/);
+    assert.match(tot, /ordinii de zi pentru ședințele consiliului local din lunile iunie, septembrie, octombrie 2026/);
+  } finally { s.close(); }
+});
