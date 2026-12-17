@@ -1,0 +1,28 @@
+name: Lista UAT-urilor unui județ
+
+# tools/uat_judet.py: municipiile, orașele și comunele unui județ cu site-urile oficiale (Wikidata) și starea lor.
+# Lista apare în jurnal și ca artefact; se verifică și se pune în surse/uat/judet-<județ>.json.
+on:
+  workflow_dispatch:
+    inputs:
+      judet:
+        description: "județul"
+        default: "Suceava"
+
+permissions:
+  contents: read
+
+jobs:
+  lista:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python tools/uat_judet.py "${{ inputs.judet }}" | tee judet.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judet
+          path: judet.json
