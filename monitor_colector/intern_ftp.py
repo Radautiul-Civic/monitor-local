@@ -86,7 +86,8 @@ class Intern:
         """Un fișier mare, citit din disc (fără să încapă în memorie); întâi sub un nume temporar."""
         cale = self._cale(p)
         self._mkdirs(os.path.dirname(cale))
-        tmp = os.path.basename(cale) + ".part"
+        # nume temporar unic: orașele urcă în paralel același index.json (două joburi cu același „.part” își strică redenumirea)
+        tmp = f"{os.path.basename(cale)}.{os.getpid()}-{os.urandom(3).hex()}.part"
         with open(local, "rb") as f:
             self.ftp.storbinary("STOR " + tmp, f, blocksize=1 << 20)
         try:
