@@ -70,7 +70,8 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: python -m monitor_colector.clasament rapoarte "surse/uat/judet-${{ inputs.judet || 'suceava' }}.json" --urca | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: set -o pipefail; python -m monitor_colector.clasament rapoarte "surse/uat/judet-${{ inputs.judet || 'suceava' }}.json" --urca | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: clasament

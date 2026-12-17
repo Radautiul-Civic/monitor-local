@@ -144,7 +144,10 @@ if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("folosire: python -m monitor_colector.clasament <dosar> <lista județului> [--urca]")
     if "--urca" in sys.argv:
-        din_anterior(sys.argv[1], sys.argv[2])
+        try:
+            din_anterior(sys.argv[1], sys.argv[2])
+        except Exception as e:   # fără rezultatele vechi clasamentul se face oricum, doar cu ce a răspuns acum
+            print(f"(rezultatele anterioare nu au putut fi citite: {e})\n")
     C, R = construieste(sys.argv[1], sys.argv[2])
     with open(os.path.join(sys.argv[1], "clasament.json"), "w", encoding="utf-8") as f:
         json.dump(C, f, ensure_ascii=False)
