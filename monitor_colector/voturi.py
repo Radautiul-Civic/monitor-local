@@ -76,7 +76,10 @@ PUNCT = re.compile(r"\bpunct(?:ul|ului)?\s+(?:nr\.?\s*)?(\d{1,2})\b")
 NUME = re.compile(r"(?:\b(?:dl|dna|d-l|d-na|domnul|doamna|domnii|doamnele|consilier(?:ul|ii|a)?(?:\s+local)?)\.?\s+)?"
                   r"([A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ]+(?:-[A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ]+)*(?:\s+[A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţA-ZĂÂÎȘŞȚŢ\-]{2,}){1,2})")
 CUVINTE_NU_NUME = {"Consiliul", "Local", "Municipiului", "Rădăuți", "Rădăuţi", "Proiectul", "Hotărâre", "Primar",
-                   "Primarul", "Domnul", "Doamna", "Președintele", "Preşedintele", "Secretarul", "Comisia", "Punctul"}
+                   "Primarul", "Domnul", "Doamna", "Președintele", "Preşedintele", "Secretarul", "Comisia", "Punctul",
+                   # alte orașe: instituțiile care apar în procesele-verbale cu majusculă (Câmpulung: „Adresele Instituției Prefectului”)
+                   "Adresele", "Adresa", "Instituției", "Instituţiei", "Instituția", "Prefectului", "Prefectul", "Județul", "Judeţul",
+                   "Județean", "Judeţean", "Suceava", "Moldovenesc", "Câmpulung", "Fălticeni", "Dornei", "Vatra", "Direcția", "Serviciul"}
 
 
 def _gaseste(tiparuri, s):
@@ -442,9 +445,11 @@ def completeaza_nume(voturi, text, cunoscuti=()):
                     continue
                 t = cheie_nume(n)
                 gasite = {x for x in pline if t and set(t.split()) <= set(_tok(x)) and len(_tok(x)) > len(t.split())}
+                # forme scurte ale aceluiași nume („Simion Alexandru” în „Simion Alexandru-Gheorghe”) nu sunt alt om
+                maxime = {x for x in gasite if not any(set(_tok(x)) < set(_tok(y)) for y in gasite)}
                 # același om scris cu și fără diacritice/cratimă: o singură cheie
-                if len({cheie_nume(x) for x in gasite}) == 1:
-                    L[i] = sorted(gasite, key=len)[-1]
+                if len({cheie_nume(x) for x in maxime}) == 1:
+                    L[i] = sorted(maxime, key=len)[-1]
     return voturi
 
 
