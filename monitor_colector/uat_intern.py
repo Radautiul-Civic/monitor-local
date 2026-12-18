@@ -11,7 +11,7 @@ nimic acolo. Pe hosting ajung doar listele (JSON), cu trimitere la documentele o
 celorlalte UAT-uri nu se păstrează pe hosting (decizie 15.12.2026: spațiul rămâne pentru Rădăuți).
 
   python -m monitor_colector.uat_intern <slug>
-  python -m monitor_colector.uat_intern --pagina [--copiaza]   # pagina accessinfo; --copiaza: intern/uat -> accessinfo/uat
+  python -m monitor_colector.uat_intern --pagina [--copiaza]   # pagina accessinfo; --copiaza: intern/uat -> accessinfo/intern/uat (doar dacă cere parola)
 """
 import hashlib
 import html
@@ -76,7 +76,7 @@ def stare(db_path, slug):
     return s
 
 
-def protejat(url=ACCESSINFO_URL):
+def protejat(url=ACCESSINFO_URL, htaccess="accessinfo/.htaccess"):
     """True dacă monitor.accessinfo.ro e închis cu parolă.
 
     Întâi prin HTTP (401). Firewall-ul hostingului răspunde însă uneori altfel unei adrese de GitHub (16.12.2026:
@@ -96,21 +96,21 @@ def protejat(url=ACCESSINFO_URL):
             print(f"::notice::nu pot verifica {url}: {e}; încercarea {i + 1}", flush=True)
         if i == 0:
             time.sleep(10)
-    if parola_in_htaccess():
-        print("::notice::accessinfo/.htaccess cere parola (Directory Privacy); răspunsul HTTP de mai sus vine de la firewall", flush=True)
+    if parola_in_htaccess(cale=htaccess):
+        print(f"::notice::{htaccess} cere parola (Directory Privacy); răspunsul HTTP de mai sus vine de la firewall", flush=True)
         return True
     return False
 
 
-def parola_in_htaccess(text=None):
-    """True dacă accessinfo/.htaccess are regula de parolă a cPanel (AuthType, AuthUserFile, require valid-user)."""
+def parola_in_htaccess(text=None, cale="accessinfo/.htaccess"):
+    """True dacă .htaccess-ul dat are regula de parolă a cPanel (AuthType, AuthUserFile, require valid-user)."""
     if text is None:
         try:
             from .intern_ftp import Intern
             with Intern() as I:
-                b = I.citeste("accessinfo/.htaccess")
+                b = I.citeste(cale)
         except Exception as e:
-            print(f"::warning::nu pot citi accessinfo/.htaccess: {e}", flush=True)
+            print(f"::warning::nu pot citi {cale}: {e}", flush=True)
             return False
         text = (b or b"").decode("utf-8", "replace")
     linii = [x.split("#", 1)[0].strip().lower() for x in text.splitlines()]
@@ -118,12 +118,23 @@ def parola_in_htaccess(text=None):
             and any(x.startswith("require ") and "valid-user" in x for x in linii))
 
 
+# monitor.accessinfo.ro/intern/ (cu parolă, din 18.12.2026): monitoarele interne ale orașelor, cu toate datele.
+# Se urcă acolo doar dacă folderul cere parola (Directory Privacy pe accessinfo/intern).
+INTERN_AI = "accessinfo/intern"
+
+
+def intern_ai_protejat():
+    return protejat(ACCESSINFO_URL.rstrip("/") + "/intern/", f"{INTERN_AI}/.htaccess")
+
+
 def urca(slug, data_dir=None, db_path=None):
     from .intern_ftp import Intern
     data_dir = data_dir or config.DATA_DIR
     db_path = db_path or config.DB_PATH
     st = stare(db_path, slug)
-    dosare = ["intern/uat", "accessinfo/uat"]   # monitor.accessinfo.ro e public din 18.12.2026: acolo merge doar setul public
+    # intern/uat: pentru panoul de pe monitor.radautiulcivic.ro; accessinfo/uat: public, doar setul public;
+    # accessinfo/intern/uat: monitoarele interne ale orașelor, toate datele, doar cu parolă
+    dosare = ["intern/uat", "accessinfo/uat"] + ([f"{INTERN_AI}/uat"] if intern_ai_protejat() else [])
     fisiere = [f for f in sorted(os.listdir(data_dir)) if f not in NU and f.endswith(".json")
                and os.path.isfile(os.path.join(data_dir, f)) and os.path.getsize(os.path.join(data_dir, f)) <= MAX]
     st["fisiere"] = len(fisiere)
@@ -139,7 +150,7 @@ def urca(slug, data_dir=None, db_path=None):
     marimi = {f: os.path.getsize(surse[f]) for f in fisiere}   # ce secțiuni arată monitorul UAT-ului
     with Intern() as I:
         for d in dosare:
-            public = d.startswith("accessinfo")
+            public = d == "accessinfo/uat"
             for f in fisiere:
                 if public and f not in PUBLIC:
                     continue
@@ -163,8 +174,8 @@ def pagina_uat(u, toate, v, intern=False):
     with open(os.path.join(RADACINA, "site", "index.html"), encoding="utf-8") as f:
         t = f.read()
     nume, slug = u["nume"], u["slug"]
-    date = "date/" if intern else ("../date.php?f=" if u.get("principal") else f"../uat/{slug}/date/")
-    rad = "../../../" if intern else "../"   # de la intern/uat/<oraș>/ la rădăcina monitor.radautiulcivic.ro
+    date = "../date.php?f=" if u.get("principal") else f"../uat/{slug}/date/"   # intern: accessinfo/intern/uat/<oraș>/date/
+    rad = "../../" if intern else "../"   # de la accessinfo/intern/<oraș>/ la rădăcina accessinfo
     t = re.sub(r'\s*<meta (name="description"|property="og:[^"]+"|name="twitter:card")[^>]*>', "", t)
     t = re.sub(r'\s*<link rel="alternate"[^>]*>', "", t)
     t = t.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -180,7 +191,7 @@ def pagina_uat(u, toate, v, intern=False):
                   '<nav class="main" id="nav"', 1)
     if intern:
         t = re.sub(r"(<body[^>]*>)", r'\1\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">Versiune internă, cu parolă: '
-                   r'pe lângă ce e public, are litigiile. Varianta publică e pe monitor.accessinfo.ro. <a href="../../#uat" style="color:#fff">Înapoi la panou</a></div>', t, count=1)
+                   r'pe lângă ce e public, are litigiile. <a href="../" style="color:#fff">Toate orașele (intern)</a> · <a href="../../" style="color:#fff">Varianta publică</a></div>', t, count=1)
     if not u.get("principal"):
         site = html.escape(u.get("site", ""))
         t = re.sub(r"<footer>.*?</footer>", (
@@ -191,7 +202,7 @@ def pagina_uat(u, toate, v, intern=False):
     else:
         t = t.replace("<footer>", '<footer>\n    <p><a href="../">Toate UAT-urile</a></p>', 1)
     if intern:
-        t = t.replace('<a href="../">Toate UAT-urile</a>', '<a href="../../#uat">Toate orașele, în panou</a>')
+        t = t.replace('<a href="../">Toate UAT-urile</a>', '<a href="../">Toate orașele (intern)</a>')
     return t
 
 
@@ -239,10 +250,22 @@ def pagina(copiaza=False):
                 I.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
         for u in toate:
             I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, toate, v))
-            if not u.get("principal"):   # versiunea internă, în zona cu parolă a monitorului, cu toate datele
-                I.scrie(f"intern/uat/{u['slug']}/index.html", pagina_uat(u, [x for x in toate if not x.get("principal")], v, intern=True))
+        if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
+            with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
+                t = f.read()
+            t = t.replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('href="verifica/"', 'href="../verifica/"')
+            t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
+                          'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
+            I.scrie(f"{INTERN_AI}/index.html", t)
+            for u in toate:
+                if not u.get("principal"):
+                    I.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, [x for x in toate if not x.get("principal")], v, intern=True))
+            I.urca(reg, f"{INTERN_AI}/uat/index.json")
+            print("intern: monitor.accessinfo.ro/intern/ cu", ", ".join(u["slug"] for u in toate if not u.get("principal")))
+        else:
+            print("::notice::monitor.accessinfo.ro/intern/ nu cere parola: nu urc acolo nimic intern")
         print("pagina urcată:", ", ".join(PAGINA), "+ verifica/ + aplicația pentru", ", ".join(u["slug"] for u in toate))
-        if copiaza:
+        if copiaza and intern_ai_protejat():   # datele complete din intern/uat/ în monitor.accessinfo.ro/intern/ (cu parolă)
             for slug in I.lista("intern/uat"):
                 if "." in slug:
                     continue
@@ -254,10 +277,10 @@ def pagina(copiaza=False):
                     if f.endswith(".json") and f != "fisiere.json":
                         b = I.citeste(f"intern/uat/{slug}/date/{f}")
                         if b is not None:
-                            I.scrie(f"accessinfo/uat/{slug}/date/{f}", b)
+                            I.scrie(f"{INTERN_AI}/uat/{slug}/date/{f}", b)
                             marimi[f] = len(b)
-                I.scrie(f"accessinfo/uat/{slug}/date/fisiere.json", marimi)
-                I.scrie(f"accessinfo/uat/{slug}/stare.json", st)
+                I.scrie(f"{INTERN_AI}/uat/{slug}/date/fisiere.json", marimi)
+                I.scrie(f"{INTERN_AI}/uat/{slug}/stare.json", st)
                 print("copiat:", slug, json.dumps(marimi))
     return 0
 

@@ -3910,7 +3910,7 @@
         var FILE = { hcl: ["Hotărâri", hcl.length], pv: ["Procese-verbale", pv.length], proiecte: ["Proiecte", pr.length], stare: ["Stadiul colectării", null] };
         el.innerHTML = head(u.nume, (u.tip ? u.tip[0].toUpperCase() + u.tip.slice(1) : "") + ", județul " + esc(u.judet || "") + ". Date de pe " + esc(u.site.replace(/^https?:\/\//, "")) + (s.actualizat ? ", actualizate la " + zi(s.actualizat.slice(0, 10)) : "") + ".") + butoane +
           // monitorul complet al orașului: cel intern are și litigiile și declarațiile; cel de pe accessinfo e public
-          '<p class="filters"><a class="btn-p" href="uat/' + encodeURIComponent(u.slug) + '/">Monitorul intern al orașului (cu litigii) &rarr;</a> ' +
+          '<p class="filters"><a class="btn-p" href="https://monitor.accessinfo.ro/intern/' + encodeURIComponent(u.slug) + '/" target="_blank" rel="noopener">Monitorul intern al orașului (cu litigii) &rarr;</a> ' +
           '<a class="btn-s" href="https://monitor.accessinfo.ro/' + encodeURIComponent(u.slug) + '/" target="_blank" rel="noopener">Versiunea publică</a></p>' +
           '<div class="filters">' + Object.keys(FILE).map(function (k) { return '<a class="btn-s' + (k === fila ? " on" : "") + '" href="#uat/' + encodeURIComponent(u.slug) + "/" + k + '">' + FILE[k][0] + (FILE[k][1] != null ? " (" + FILE[k][1] + ")" : "") + "</a>"; }).join(" ") +
           '</div><section class="card section" id="uat-c"></section>';

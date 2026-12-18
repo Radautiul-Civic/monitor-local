@@ -135,9 +135,13 @@ footer a{color:#fff}
 (function () {
   "use strict";
   var g = document.getElementById("g"), sel = document.getElementById("oras");
+  // aceeași pagină servește și varianta internă (monitor.accessinfo.ro/intern/, cu parolă): acolo datele publice
+  // sunt cu un nivel mai sus (data-rad="../"), iar orașele duc la monitorul lor intern
+  var RAD = document.body.getAttribute("data-rad") || "", INT = document.body.hasAttribute("data-intern");
+  function la(u) { return INT && u.principal ? "https://monitor.radautiulcivic.ro/intern/" : encodeURIComponent(u.slug) + "/"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function get(url) {
-    return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" })
+    return fetch(RAD + url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function nr(n) { return Number(n || 0).toLocaleString("ro-RO"); }
@@ -180,9 +184,9 @@ footer a{color:#fff}
   }
   get("uat/index.json").then(function (R) {
     var U = R.uat || [], p = location.hash.replace(/^#/, "").split("/"), vechi = U.filter(function (x) { return x.slug === decodeURIComponent(p[0] || ""); })[0];
-    if (vechi) { location.replace(encodeURIComponent(vechi.slug) + "/"); return; }   // adresele vechi (#suceava) duc la pagina orașului
+    if (vechi) { location.replace(la(vechi)); return; }   // adresele vechi (#suceava) duc la pagina orașului
     sel.innerHTML = '<option value="">Alege din listă</option>' + U.map(function (u) { return '<option value="' + esc(u.slug) + '">' + esc(u.nume) + "</option>"; }).join("");
-    sel.addEventListener("change", function () { if (sel.value) location.href = encodeURIComponent(sel.value) + "/"; });
+    sel.addEventListener("change", function () { var u = U.filter(function (x) { return x.slug === sel.value; })[0]; if (u) location.href = la(u); });
     return Promise.all(U.map(stare)).then(function (S) {
       var toti = [];
       S.forEach(function (s) { Object.keys(s.hcl_pe_ani || {}).forEach(function (a) { toti.push(+a); }); });
@@ -192,13 +196,13 @@ footer a{color:#fff}
       document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
       g.innerHTML = U.map(function (u, i) {
         var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
-        var ill = '<img class="ill" src="assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
+        var ill = '<img class="ill" src="' + RAD + 'assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
         var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
           (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
         if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
           "<p>Monitorul orașului se deschide după prima colectare completă.</p></div></div>";
         var x0 = ani[0], x1 = ani[ani.length - 1];
-        return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + encodeURIComponent(u.slug) + '/"' + sty + ">" + ill + '<div class="corp">' + cap +
+        return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + la(u) + '"' + sty + ">" + ill + '<div class="corp">' + cap +
           '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" +
           '<div>' + aniStrip(s.hcl_pe_ani, x0, Math.max(x1, a1)) +
           '<span class="ani">' + aniText(s.hcl_pe_ani) + (u.nota_ani ? " " + esc(u.nota_ani) : "") + "</span></div>" +
@@ -222,7 +226,7 @@ footer a{color:#fff}
           var ult = x.ist[x.ist.length - 1], ser = x.ist.slice(-60), n = ser.length, v = ser.map(function (h) { return +h.scor || 0; });
           var lo = Math.min.apply(null, v) - 3, hi = Math.max.apply(null, v) + 3;   // scara evoluției, nu 0-100: altfel orice schimbare pare plată
           var pts = n > 1 ? v.map(function (y, k) { return (k * 200 / (n - 1)).toFixed(1) + "," + (28 - 26 * (y - lo) / (hi - lo)).toFixed(1); }).join(" ") : "";
-          return '<a class="trr" href="verifica/?uat=' + encodeURIComponent(x.u.slug) + '"><b>' + esc(x.u.nume) + "</b>" +
+          return '<a class="trr" href="' + RAD + 'verifica/?uat=' + encodeURIComponent(x.u.slug) + '"><b>' + esc(x.u.nume) + "</b>" +
             '<span class="trs">' + esc(ult.scor) + "<small>" + esc(ult.nota) + "</small></span>" +
             '<svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
             '<span class="d">' + esc((ult.data || "").split("-").reverse().join(".")) + "<br>" + esc(ult.negasit) + " lipsă</span></a>";
