@@ -12,7 +12,7 @@ class TestSocial(unittest.TestCase):
              {"id": "c", "stare": "anulat"}, {"id": "d", "stare": "in_asteptare"}, {"id": "e", "stare": "in_asteptare"}]
         st = {"d": {"stare": "publicat"}, "e": {"stare": "fara_acces"}}
         self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 17, 0, tzinfo=S.RO))], ["a"])   # fara_acces nu pleacă singură
-        self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 18, 0, tzinfo=S.RO))], ["a", "b", "e"])
+        self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 18, 0, tzinfo=S.RO))], ["a", "b"])
 
     def test_vertical(self):
         from PIL import Image
