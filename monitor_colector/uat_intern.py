@@ -33,9 +33,23 @@ VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}
-# ce nu ajunge pe monitor.accessinfo.ro (public): aceeași regulă ca la Rădăuți (tools/publica.py, decizia din 22.11.2026):
-# litigiile și declarațiile rămân doar în zona internă (intern/uat/<oraș>/date)
-NU_PUBLIC = {"litigii.json", "declaratii.json", "arhiva-stare.json", "arhiva-manifest.json", "comunale-documente.json"}
+# ce ajunge pe monitor.accessinfo.ro (public): aceeași listă ca la Rădăuți (tools/publica.py, public_date). Litigiile,
+# declarațiile, semnalele și rapoartele de verificare rămân doar în zona internă (intern/uat/<oraș>/date).
+PUBLIC = {"liste.json", "urbanism.json", "sicap.json", "sicap-explorer.json", "buget.json", "concursuri.json", "sedinte.json",
+          "noutati.json", "acasa.json", "componenta.json", "teme.json", "termoficare.json", "indicatori.json", "voturi.json"}
+PASTRATE = {"fisiere.json", "transparenta-istoric.json"}   # scrise pe accessinfo de alte fluxuri
+
+
+def public_json(f, d):
+    """Forma publică a unui fișier: indicatorii fără litigii și fără ce e de verificat; componența fără declarații."""
+    if f == "indicatori.json":
+        d = dict(d)
+        for k in ("litigii", "hcl_numere_lipsa", "stadiu"):
+            d.pop(k, None)
+        d["hcl_probleme"] = [p for p in d.get("hcl_probleme") or [] if p.get("verificare") == "confirmat"]
+    elif f == "componenta.json":
+        d = dict(d, consilieri=[{k: v for k, v in x.items() if k not in ("avere", "interese")} for x in d.get("consilieri") or []])
+    return d
 
 
 def stare(db_path, slug):
@@ -127,16 +141,14 @@ def urca(slug, data_dir=None, db_path=None):
         for d in dosare:
             public = d.startswith("accessinfo")
             for f in fisiere:
-                if public and f in NU_PUBLIC:
+                if public and f not in PUBLIC:
                     continue
-                if public and f == "indicatori.json":   # fără cifrele despre litigii
+                if public and f in ("indicatori.json", "componenta.json"):
                     with open(surse[f], encoding="utf-8") as fh:
-                        ind = json.load(fh)
-                    ind.pop("litigii", None)
-                    I.scrie(f"{d}/{slug}/date/{f}", ind)
+                        I.scrie(f"{d}/{slug}/date/{f}", public_json(f, json.load(fh)))
                     continue
                 I.urca(surse[f], f"{d}/{slug}/date/{f}")
-            I.scrie(f"{d}/{slug}/date/fisiere.json", {f: n for f, n in marimi.items() if not (public and f in NU_PUBLIC)})
+            I.scrie(f"{d}/{slug}/date/fisiere.json", {f: n for f, n in marimi.items() if not public or f in PUBLIC})
             I.scrie(f"{d}/{slug}/stare.json", st)
             if os.path.exists(reg):   # lista UAT-urilor înrolate, pentru selector
                 I.urca(reg, f"{d}/index.json")
@@ -200,18 +212,20 @@ def pagina(copiaza=False):
             if u.get("principal"):
                 continue
             b = f"accessinfo/uat/{u['slug']}/date"
-            for f in NU_PUBLIC:
-                try:
+            try:
+                existente = [os.path.basename(x) for x in I.lista(b)]
+            except Exception:   # noqa: BLE001 - orașul n-are încă date pe accessinfo
+                continue
+            for f in existente:
+                if f.endswith(".json") and f not in PUBLIC and f not in PASTRATE:
                     I.sterge(f"{b}/{f}")
-                except Exception:   # noqa: BLE001 - fișierul nu era acolo
-                    pass
             fis = I.json(f"{b}/fisiere.json", None)
-            if isinstance(fis, dict) and any(f in fis for f in NU_PUBLIC):
-                I.scrie(f"{b}/fisiere.json", {f: n for f, n in fis.items() if f not in NU_PUBLIC})
-            ind = I.json(f"{b}/indicatori.json", None)
-            if isinstance(ind, dict) and "litigii" in ind:
-                ind.pop("litigii", None)
-                I.scrie(f"{b}/indicatori.json", ind)
+            if isinstance(fis, dict):
+                I.scrie(f"{b}/fisiere.json", {f: n for f, n in fis.items() if f in PUBLIC})
+            for f in ("indicatori.json", "componenta.json"):
+                x = I.json(f"{b}/{f}", None)
+                if isinstance(x, dict):
+                    I.scrie(f"{b}/{f}", public_json(f, x))
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)
             for n in names:
