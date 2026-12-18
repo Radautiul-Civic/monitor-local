@@ -56,8 +56,15 @@ a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .pill{flex:none;font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px}
 .n{font-size:1.9rem;font-weight:800;line-height:1.1}
 .n small{font-family:"Nunito Sans",system-ui,sans-serif;font-size:1rem;font-weight:400;color:var(--ink-2);margin-left:6px}
-.bara{height:8px;border-radius:99px;background:var(--track);position:relative;overflow:hidden}
-.bara i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--i)}
+/* anii cu hotărâri: un pătrățel pe an, pe aceeași axă la toate orașele */
+.ani-s{display:flex;gap:2px}
+.ani-s i{flex:1;height:12px;border-radius:3px;background:var(--track)}
+.ani-s i.da{background:var(--i)}
+.ani-s i.putin{background:var(--i);opacity:.35}
+.ani-ax{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.85rem;color:var(--muted);margin-top:4px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;background:var(--accent)}
+.leg i.putin{opacity:.35}.leg i.nu{background:var(--track)}
 .ani{font-size:.85rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink-2)}
 .chips span{background:var(--chip);padding:4px 10px;border-radius:99px}
@@ -145,6 +152,24 @@ footer a{color:#fff}
     return Promise.all([get(b + "stare.json").catch(function () { return {}; }), get(b + "date/fisiere.json").catch(function () { return {}; })])
       .then(function (d) { d[0].fis = d[1]; return d[0]; });
   }
+  // un pătrățel pe an; „puține” = sub un sfert din mediana anilor orașului (ani cu doar câteva acte găsite)
+  function aniStrip(A, a0, a1) {
+    var v = Object.keys(A || {}).map(function (k) { return A[k]; }).sort(function (x, y) { return x - y; }), med = v.length ? v[Math.floor(v.length / 2)] : 0, h = "";
+    for (var a = a0; a <= a1; a++) {
+      var n = (A || {})[a] || 0;
+      h += '<i class="' + (!n ? "" : n < med / 4 ? "putin" : "da") + '" title="' + a + ": " + (n ? nr(n) + " hotărâri" : "nicio hotărâre pe site") + '"></i>';
+    }
+    return '<div class="ani-s" role="img" aria-label="Anii cu hotărâri">' + h + '</div><div class="ani-ax"><span>' + a0 + "</span><span>" + a1 + "</span></div>";
+  }
+  // „Ani compleți: 2021 - 2026; câteva hotărâri și din 2016 - 2020”
+  function aniText(A) {
+    var k = Object.keys(A || {}).map(Number).sort(function (x, y) { return x - y; }), v = k.map(function (a) { return A[a]; }).sort(function (x, y) { return x - y; });
+    var med = v.length ? v[Math.floor(v.length / 2)] : 0, plini = k.filter(function (a) { return A[a] >= med / 4; }), rare = k.filter(function (a) { return A[a] < med / 4; });
+    if (!plini.length) return "";
+    var t = "Ani compleți: " + plini[0] + (plini[plini.length - 1] > plini[0] ? " - " + plini[plini.length - 1] : "") + ".";
+    if (rare.length) t += " Câteva hotărâri și din " + rare[0] + (rare[rare.length - 1] > rare[0] ? " - " + rare[rare.length - 1] : "") + ".";
+    return t;
+  }
   function chips(u, s) {
     if (u.principal) return ["Hotărâri și voturi", "Buget", "Achiziții", "Urbanism", "Litigii"];
     var F = s.fis || {}, are = function (f) { return (F[f] || 0) > 300; }, c = ["Hotărâri"];
@@ -162,7 +187,8 @@ footer a{color:#fff}
       var toti = [];
       S.forEach(function (s) { Object.keys(s.hcl_pe_ani || {}).forEach(function (a) { toti.push(+a); }); });
       var a0 = toti.length ? Math.min.apply(null, toti) : 2013, a1 = toti.length ? Math.max.apply(null, toti) : new Date().getFullYear(), span = a1 - a0 + 1;
-      document.getElementById("scala").textContent = "Bara arată anii pentru care avem hotărâri, din " + a0 + " până în " + a1;
+      document.getElementById("scala").innerHTML = "Fiecare pătrățel e un an, din " + a0 + " până în " + a1 + ":" +
+        ' <span class="leg"><span><i></i>monitorul are hotărârile anului</span><span><i class="putin"></i>doar câteva</span><span><i class="nu"></i>niciuna găsită pe site-ul primăriei</span></span>';
       document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
       g.innerHTML = U.map(function (u, i) {
         var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
@@ -174,8 +200,8 @@ footer a{color:#fff}
         var x0 = ani[0], x1 = ani[ani.length - 1];
         return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + encodeURIComponent(u.slug) + '/"' + sty + ">" + ill + '<div class="corp">' + cap +
           '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" +
-          '<div><div class="bara"><i style="left:' + (100 * (x0 - a0) / span).toFixed(1) + "%;width:" + (100 * (x1 - x0 + 1) / span).toFixed(1) + '%"></i></div>' +
-          '<span class="ani">' + x0 + (x1 > x0 ? " - " + x1 : "") + (!u.principal && x0 > a0 + 2 ? " · anii mai vechi nu sunt încă în monitor" : "") + "</span></div>" +
+          '<div>' + aniStrip(s.hcl_pe_ani, a0, a1) +
+          '<span class="ani">' + aniText(s.hcl_pe_ani) + (u.nota_ani ? " " + esc(u.nota_ani) : "") + "</span></div>" +
           '<div class="chips">' + chips(u, s).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" +
           '<span class="go">Deschide monitorul →</span></div></a>';
       }).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
