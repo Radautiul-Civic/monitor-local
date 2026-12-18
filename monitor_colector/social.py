@@ -131,6 +131,17 @@ class Meta:
             raise RuntimeError(f"Meta {r.status_code}: {e.get('message') or r.text[:200]}")
         return j
 
+    def ca_pagina(self):
+        """Dacă secretul e tokenul utilizatorului (administrator al paginii), îl schimbă pe al paginii:
+        postările pe Facebook cer tokenul paginii. Din tokenul unui utilizator care nu expiră, nici al paginii nu expiră."""
+        try:
+            t = self._r("GET", self.page, fields="access_token").get("access_token")
+        except RuntimeError:
+            t = None
+        if t:
+            self.token = t
+        return self
+
     def asteapta(self, container, minute=10):
         """Containerul Instagram trebuie să fie FINISHED înainte de publicare (videoclipurile durează)."""
         stop = time.time() + minute * 60
@@ -272,7 +283,7 @@ def ruleaza(proba=False):
             I.scrie(STARE, stare)
             print("::warning::lipsesc datele de acces Meta: cererile rămân în așteptare")
             return 0
-        M = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"])
+        M = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"]).ca_pagina()
         for c in lista:
             print(f"{c['id']}: {c.get('titlu')} -> {', '.join(NUME.get(k, k) for k in c['formate'])}", flush=True)
             if not proba:
@@ -299,13 +310,13 @@ def verifica():
     if lipsa:
         print("::error::lipsesc secretele: " + ", ".join(lipsa))
         return 1
-    M, ok = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"]), True
+    M, ok = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"]).ca_pagina(), True
     for eticheta, fn in (
             ("pagina de Facebook", lambda: M._r("GET", cfg["META_PAGE_ID"], fields="name")["name"]),
             ("contul de Instagram", lambda: "@" + M._r("GET", cfg["META_IG_USER_ID"], fields="username")["username"]),
             ("tokenul", lambda: (lambda d: f"{d.get('type')}, expiră: " + (datetime.fromtimestamp(d['expires_at'], RO).strftime('%d.%m.%Y') if d.get("expires_at") else "niciodată")
                                  + "; drepturi: " + ", ".join(sorted(d.get("scopes") or [])))(
-                M._r("GET", "debug_token", input_token=cfg["META_PAGE_TOKEN"]).get("data") or {}))):
+                M._r("GET", "debug_token", input_token=M.token).get("data") or {}))):
         try:
             print(f"{eticheta}: {fn()}")
         except Exception as e:   # noqa: BLE001
