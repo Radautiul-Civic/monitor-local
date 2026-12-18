@@ -136,6 +136,7 @@ def texte_de_urcat(base):
     files.append((cu_versiune(os.path.join(ROOT, "site_intern", "index.html")), "intern", "index.html", None, None))
     # panoul de aprobare a rezumatelor (PHP, în folderul cu parolă)
     files.append((os.path.join(ROOT, "site_intern", "api.php"), "intern", "api.php", None, None))
+    files.append((os.path.join(ROOT, "site_intern", "programate.php"), "intern", "programate.php", None, None))   # pentru cron-ul din cPanel
     return files, done
 
 
@@ -378,6 +379,7 @@ def main():
         if intern_protejat():
             files.append((cu_versiune(os.path.join(ROOT, "site_intern", "index.html")), "intern", "index.html", None, None, None))
             files.append((os.path.join(ROOT, "site_intern", "api.php"), "intern", "api.php", None, None, None))
+            files.append((os.path.join(ROOT, "site_intern", "programate.php"), "intern", "programate.php", None, None, None))
             an = os.path.join(ROOT, "site_intern", "analize")
             for dirpath, _, names in os.walk(an):
                 rel = os.path.relpath(dirpath, an).replace(os.sep, "/")
