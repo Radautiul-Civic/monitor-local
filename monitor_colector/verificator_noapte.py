@@ -15,7 +15,7 @@ import os
 import sys
 from collections import defaultdict
 
-from .uat_intern import RADACINA, protejat
+from .uat_intern import RADACINA
 
 ISTORIC_MAX = 400
 
@@ -37,7 +37,7 @@ def urca(dosar):
     from .intern_ftp import Intern
     with open(os.path.join(RADACINA, "surse", "uat", "uat.json"), encoding="utf-8") as f:
         uat = json.load(f)["uat"]
-    baze = ["intern/uat"] + (["accessinfo/uat"] if protejat() else [])
+    baze = ["intern/uat", "accessinfo/uat"]   # monitor.accessinfo.ro e public din 18.12.2026
     linii = ["| UAT | Scor | Nota | Găsit | Vechi | Nu am găsit |", "|---|---|---|---|---|---|"]
     with Intern() as I:
         for u in uat:

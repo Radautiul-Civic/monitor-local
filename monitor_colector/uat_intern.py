@@ -33,6 +33,9 @@ VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}
+# ce nu ajunge pe monitor.accessinfo.ro (public): aceeași regulă ca la Rădăuți (tools/publica.py, decizia din 22.11.2026):
+# litigiile și declarațiile rămân doar în zona internă (intern/uat/<oraș>/date)
+NU_PUBLIC = {"litigii.json", "declaratii.json", "arhiva-stare.json", "arhiva-manifest.json", "comunale-documente.json"}
 
 
 def stare(db_path, slug):
@@ -106,7 +109,7 @@ def urca(slug, data_dir=None, db_path=None):
     data_dir = data_dir or config.DATA_DIR
     db_path = db_path or config.DB_PATH
     st = stare(db_path, slug)
-    dosare = ["intern/uat"] + (["accessinfo/uat"] if protejat() else [])
+    dosare = ["intern/uat", "accessinfo/uat"]   # monitor.accessinfo.ro e public din 18.12.2026: acolo merge doar setul public
     fisiere = [f for f in sorted(os.listdir(data_dir)) if f not in NU and f.endswith(".json")
                and os.path.isfile(os.path.join(data_dir, f)) and os.path.getsize(os.path.join(data_dir, f)) <= MAX]
     st["fisiere"] = len(fisiere)
@@ -122,9 +125,18 @@ def urca(slug, data_dir=None, db_path=None):
     marimi = {f: os.path.getsize(surse[f]) for f in fisiere}   # ce secțiuni arată monitorul UAT-ului
     with Intern() as I:
         for d in dosare:
+            public = d.startswith("accessinfo")
             for f in fisiere:
+                if public and f in NU_PUBLIC:
+                    continue
+                if public and f == "indicatori.json":   # fără cifrele despre litigii
+                    with open(surse[f], encoding="utf-8") as fh:
+                        ind = json.load(fh)
+                    ind.pop("litigii", None)
+                    I.scrie(f"{d}/{slug}/date/{f}", ind)
+                    continue
                 I.urca(surse[f], f"{d}/{slug}/date/{f}")
-            I.scrie(f"{d}/{slug}/date/fisiere.json", marimi)
+            I.scrie(f"{d}/{slug}/date/fisiere.json", {f: n for f, n in marimi.items() if not (public and f in NU_PUBLIC)})
             I.scrie(f"{d}/{slug}/stare.json", st)
             if os.path.exists(reg):   # lista UAT-urilor înrolate, pentru selector
                 I.urca(reg, f"{d}/index.json")
@@ -156,7 +168,7 @@ def pagina_uat(u, toate, v):
         site = html.escape(u.get("site", ""))
         t = re.sub(r"<footer>.*?</footer>", (
             '<footer>\n    <p id="actualizat"></p>\n'
-            f'    <p>Monitorul municipiului {html.escape(nume)}: versiune internă, date strânse automat și încă în verificare. '
+            f'    <p>Monitorul municipiului {html.escape(nume)}: date strânse automat de pe site-ul primăriei, în curs de verificare. '
             f'Sursa: <a href="{site}" rel="noopener">{site.replace("https://", "")}</a>; fiecare intrare duce la documentul publicat de primărie. '
             '<a href="../">Toate UAT-urile</a> · un proiect al <a href="https://radautiulcivic.ro">Asociației Rădăuțiul Civic</a>.</p>\n  </footer>'), t, flags=re.S)
     else:
@@ -166,9 +178,6 @@ def pagina_uat(u, toate, v):
 
 def pagina(copiaza=False):
     """Pagina monitor.accessinfo.ro (site_accessinfo/) și, la cerere, datele deja urcate în intern/uat/."""
-    if not protejat():
-        print("::error::monitor.accessinfo.ro nu cere parola; nu urc nimic (UAT-urile sunt deocamdată doar interne)")
-        return 1
     from .intern_ftp import Intern
     reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
     with open(reg, encoding="utf-8") as f:
@@ -186,6 +195,23 @@ def pagina(copiaza=False):
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
         I.scrie("verificator-date/index.html", "")
         I.urca(reg, "accessinfo/uat/index.json")
+        # monitor.accessinfo.ro e public (18.12.2026): din datele urcate înainte, cât era cu parolă, scoatem ce rămâne intern
+        for u in toate:
+            if u.get("principal"):
+                continue
+            b = f"accessinfo/uat/{u['slug']}/date"
+            for f in NU_PUBLIC:
+                try:
+                    I.sterge(f"{b}/{f}")
+                except Exception:   # noqa: BLE001 - fișierul nu era acolo
+                    pass
+            fis = I.json(f"{b}/fisiere.json", None)
+            if isinstance(fis, dict) and any(f in fis for f in NU_PUBLIC):
+                I.scrie(f"{b}/fisiere.json", {f: n for f, n in fis.items() if f not in NU_PUBLIC})
+            ind = I.json(f"{b}/indicatori.json", None)
+            if isinstance(ind, dict) and "litigii" in ind:
+                ind.pop("litigii", None)
+                I.scrie(f"{b}/indicatori.json", ind)
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)
             for n in names:

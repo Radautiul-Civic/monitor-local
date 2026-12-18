@@ -1,10 +1,10 @@
 {
-  "_despre": "UAT-urile înrolate în monitor (monitor.accessinfo.ro). Ordinea e cea din selector. vizibil: intern = doar în panoul cu parolă; public = și pe site-ul public. cui = CUI-ul municipiului (transparenta.eu, verificat 15.12.2026): bugetul și achizițiile se iau după el. nota_ani = de ce lipsesc anii mai vechi, când am verificat pe site-ul primăriei (apare sub anii cu hotărâri pe monitor.accessinfo.ro).",
+  "_despre": "UAT-urile înrolate în monitor (monitor.accessinfo.ro). Ordinea e cea din selector. vizibil: intern = doar în panoul cu parolă; public = și pe monitor.accessinfo.ro (public din 18.12.2026, fără litigii și declarații). cui = CUI-ul municipiului (transparenta.eu, verificat 15.12.2026): bugetul și achizițiile se iau după el. nota_ani = de ce lipsesc anii mai vechi, când am verificat pe site-ul primăriei (apare sub anii cu hotărâri pe monitor.accessinfo.ro).",
   "uat": [
     {"slug": "radauti", "nume": "Rădăuți", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariaradauti.ro", "monitor": "https://monitor.radautiulcivic.ro", "vizibil": "public", "principal": true, "cui": "4244148", "nota_ani": "Arhiva primăriei de pe site începe cu 2013."},
-    {"slug": "suceava", "nume": "Suceava", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariasv.ro", "vizibil": "intern", "cui": "4244792"},
-    {"slug": "falticeni", "nume": "Fălticeni", "tip": "municipiu", "judet": "Suceava", "site": "https://www.falticeni.ro", "vizibil": "intern", "cui": "5432522", "nota_ani": "Primăria publică pe site doar hotărârile din 2024 încoace (verificat 18.12.2026)."},
-    {"slug": "campulung", "nume": "Câmpulung Moldovenesc", "tip": "municipiu", "judet": "Suceava", "site": "https://campulungmoldovenesc.ro", "vizibil": "intern", "cui": "4842400"},
-    {"slug": "vatradornei", "nume": "Vatra Dornei", "tip": "municipiu", "judet": "Suceava", "site": "https://primariavatradornei.ro", "vizibil": "intern", "cui": "7467268"}
+    {"slug": "suceava", "nume": "Suceava", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariasv.ro", "vizibil": "public", "cui": "4244792"},
+    {"slug": "falticeni", "nume": "Fălticeni", "tip": "municipiu", "judet": "Suceava", "site": "https://www.falticeni.ro", "vizibil": "public", "cui": "5432522", "nota_ani": "Primăria publică pe site doar hotărârile din 2024 încoace (verificat 18.12.2026)."},
+    {"slug": "campulung", "nume": "Câmpulung Moldovenesc", "tip": "municipiu", "judet": "Suceava", "site": "https://campulungmoldovenesc.ro", "vizibil": "public", "cui": "4842400"},
+    {"slug": "vatradornei", "nume": "Vatra Dornei", "tip": "municipiu", "judet": "Suceava", "site": "https://primariavatradornei.ro", "vizibil": "public", "cui": "7467268"}
   ]
 }

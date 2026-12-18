@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-from .uat_intern import protejat
+
 from .verificator_noapte import istoric_nou
 
 
@@ -125,7 +125,7 @@ def din_anterior(dosar, lista, zile=35):
 def urca(C, rapoarte):
     from .intern_ftp import Intern
     j = C["judet"].lower()
-    baze = ["intern/clasament"] + (["accessinfo/clasament"] if protejat() else [])
+    baze = ["intern/clasament", "accessinfo/clasament"]   # monitor.accessinfo.ro e public din 18.12.2026
     with Intern() as I:
         for b in baze:
             I.scrie(f"{b}/{j}.json", C)

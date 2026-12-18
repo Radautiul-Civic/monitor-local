@@ -77,7 +77,7 @@
     primarie: { urbanism: "urbanism.json", dispozitii: "teme.json", angajari: "concursuri.json" },
     bani: { investitii: "teme.json", buget: "buget.json", achizitii: "sicap-explorer.json", patrimoniu: "teme.json", finantari: "teme.json" },
     cauta: { cauta: 1 },
-    // orașele noi sunt deocamdată doar cu parolă (intern/uat, monitor.accessinfo.ro); când unul iese public, litigiile se scot de aici
+    // litigiile: doar unde există litigii.json, adică în zona internă (intern/uat); pe monitor.accessinfo.ro (public) nu se urcă
     litigii: { noutati: "litigii.json", dosare: "litigii.json", statistici: "litigii.json" } };
   function filtreazaAlt() {
     var mare = function (f) { return f === 1 || (ARE[f] || 0) > 300; };
