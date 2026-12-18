@@ -3947,7 +3947,7 @@
     ["fb_story", "Facebook: story", "Aceleași cartoane, ca story pe pagina de Facebook."],
     ["reel", "Reel (Instagram și Facebook)", "Un videoclip vertical făcut din cartoanele alese, fără muzică, cu textul pentru reel."]];
   var PUB_ST = { in_asteptare: ["În așteptare", "n"], programat: ["Programată", "n"], in_lucru: ["Se publică acum", "n"], publicat: ["Publicată", "c"], partial: ["Publicată parțial", "par"],
-    eroare: ["Eroare", "p"], fara_acces: ["Lipsesc datele de acces Meta", "p"], anulat: ["Anulată", "muted"], proba: ["Probă (nepublicată)", "muted"] };
+    eroare: ["Eroare", "p"], fara_acces: ["N-a plecat: pagina nu era legată atunci", "muted"], anulat: ["Anulată", "muted"], proba: ["Probă (nepublicată)", "muted"] };
   function pubStare(c, S) {
     var s = (S || {})[c.id] || {};
     if (c.stare === "anulat") return "anulat";
@@ -3970,13 +3970,12 @@
       var nArh = A.concat(C).filter(function (x) { return ARH[x.id]; }).length;
       A = A.filter(function (x) { return !ARH[x.id]; }); C = C.filter(function (x) { return !ARH[x.id]; });
       A.concat(C).forEach(function (x) { CMD_X.push(["Publică: " + (x.titlu || x.id), "#publicare/" + encodeURIComponent(x.id)]); });
-      var lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), faraAcces = false;
+      var lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
       var col = { ver: [], gata: [], prog: [], pub: [] };
       A.concat(C).sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); }).forEach(function (x) {
         var u = P.filter(function (c) { return c.analiza === x.id && c.stare !== "anulat"; })[0], k = u ? pubStare(u, S) : "";
-        if (k === "fara_acces") faraAcces = true;
         if (k === "publicat" || k === "partial") { if ((u.creat_la || "").slice(0, 10) >= lim) col.pub.push([x, u, k]); }
-        else if (u && k !== "proba") col.prog.push([x, u, k]);
+        else if (u && k !== "proba" && k !== "fara_acces") col.prog.push([x, u, k]);   // fara_acces: cererea n-a plecat; analiza se trimite din nou
         else if (x.ciorna || x.de_verificat) col.ver.push([x]);
         else col.gata.push([x]);
       });
@@ -4025,7 +4024,7 @@
         '<section class="card section pn-flux"><div class="h-row"><h2>De la ciornă la postare</h2><span class="note">Fiecare analiză trece prin patru pași; apasă pe ea ca s-o duci mai departe.</span></div><div class="pn-cols">' +
         coloana("ver", "De verificat", "pe înregistrare", col.ver, "Nimic de verificat. Ciornele din rezumatele ședințelor și cartoanele cerute din panou apar aici.") +
         coloana("gata", "Gata de publicat", "bifate ca verificate", col.gata, "Nicio analiză gata. Analizele noi se scriu în surse/analize.") +
-        coloana("prog", "Programate", "Facebook, Instagram", col.prog, faraAcces ? "<b>Publicarea nu e încă legată de pagină.</b> Cererile de până acum nu pleacă singure când pagina va fi legată: anulează-le și trimite-le din nou când vrei să apară. Până atunci, descarcă cartoanele și postează manual." : "Nimic programat.") +
+        coloana("prog", "Programate", "Facebook, Instagram", col.prog, "Nimic programat.") +
         coloana("pub", "Publicate", "ultimele 30 de zile", col.pub, "Nimic publicat din panou în ultima lună. Aici apar postările, cu linkul și data.") + "</div>" +
         (nArh ? '<p class="note pn-arh"><a href="#analize">' + nArh + (nArh === 1 ? " analiză arhivată" : " analize arhivate") + "</a>: nu mai apar aici.</p>" : "") + "</section>" +
         '<div class="pn-dou"><section class="card section pn-idei"><h2>Subiecte bune pentru o postare</h2><p class="note">Găsite de monitor în datele publice din ultimele zile. Fiecare duce la documente; analiza o faci tu.</p>' +
@@ -4069,7 +4068,7 @@
               var links = []; JSON.stringify(r.rezultat || {}).replace(/"link":"(https:[^"]+)"/g, function (m, u) { links.push(u); });
               return "<span>" + esc(n) + ": " + (r.ok ? "publicat" + links.map(function (u, i) { return ' <a class="lk" href="' + esc(safeUrl(u.replace(/\\\//g, "/")) || "#") + '" rel="noopener">' + (links.length > 1 ? "link " + (i + 1) : "vezi") + "</a>"; }).join("") : '<b class="neg">eroare</b> ' + esc(r.eroare || "")) + "</span>"; }).join(" · ") +
             " · " + c.cartoane.length + " cartoane</div>" + (s.mesaj ? '<p class="note">' + esc(s.mesaj) + "</p>" : "") +
-            (k === "in_asteptare" || k === "programat" || k === "fara_acces" ? '<div class="filters"><button type="button" class="btn-s" data-anuleaza="' + esc(c.id) + '">Anulează</button></div>' : "") + "</div>";
+            (k === "in_asteptare" || k === "programat" ? '<div class="filters"><button type="button" class="btn-s" data-anuleaza="' + esc(c.id) + '">Anulează</button></div>' : "") + "</div>";
         }).join("") : '<p class="empty">Nicio cerere de publicare încă.</p>';
       };
       var leagaAnulare = function () {
@@ -4086,9 +4085,8 @@
           return '<a class="an-c" href="#publicare/' + encodeURIComponent(a.id) + '">' + ((a.cartoane || []).length ? '<img loading="lazy" src="' + esc(poza(a, a.cartoane[0])) + '" alt="">' : "") +
             "<div><b>" + esc(a.titlu || a.id) + "</b><small>" + (a.data ? esc(zi(a.data)) + " · " : "") + (a.cartoane || []).length + " cartoane" + (a.ciorna ? " · ciornă automată" : "") + "</small>" +
             "<p>" + (u ? eticheta(u) : '<span class="rz muted">Nepublicată</span>') + "</p></div></a>"; };
-        var fara = Object.keys(S).some(function (k) { return S[k].stare === "fara_acces"; });
         el.innerHTML = head("Publicare pe rețele", "Alegi o analiză, vezi cartoanele și textele, bifezi formatele (postare, carusel, story, reel) și o trimiți la publicare pe Facebook și Instagram, acum sau la o oră aleasă.") +
-          (fara ? '<p class="callout"><b>Publicarea nu e încă legată de Facebook și Instagram.</b> Cererile rămân în așteptare până se adaugă în GitHub datele de acces ale paginii (secretele META_PAGE_ID, META_PAGE_TOKEN, META_IG_USER_ID).</p>' : "") +
+          
           '<section class="card section"><h2>Analize</h2>' + (A.length ? '<div class="an-l">' + A.map(tile).join("") + "</div>" : '<p class="empty">Nicio analiză încă.</p>') + "</section>" +
           (C.length ? '<section class="card section"><h2>Ciorne din rezumatele ședințelor</h2><p class="note">Ciornele automate se verifică pe înregistrare înainte de publicare.</p><div class="an-l">' + C.map(tile).join("") + "</div></section>" : "") +
           '<section class="card section"><h2>Ce s-a trimis la publicare</h2>' + istoric(P) + "</section>";
