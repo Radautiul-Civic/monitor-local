@@ -4025,7 +4025,7 @@
         '<section class="card section pn-flux"><div class="h-row"><h2>De la ciornă la postare</h2><span class="note">Fiecare analiză trece prin patru pași; apasă pe ea ca s-o duci mai departe.</span></div><div class="pn-cols">' +
         coloana("ver", "De verificat", "pe înregistrare", col.ver, "Nimic de verificat. Ciornele din rezumatele ședințelor și cartoanele cerute din panou apar aici.") +
         coloana("gata", "Gata de publicat", "bifate ca verificate", col.gata, "Nicio analiză gata. Analizele noi se scriu în surse/analize.") +
-        coloana("prog", "Programate", "Facebook, Instagram", col.prog, faraAcces ? "<b>Publicarea nu e încă legată de pagină.</b> Cererile așteaptă datele de acces Meta în GitHub. Până atunci, descarcă cartoanele și postează manual." : "Nimic programat.") +
+        coloana("prog", "Programate", "Facebook, Instagram", col.prog, faraAcces ? "<b>Publicarea nu e încă legată de pagină.</b> Cererile de până acum nu pleacă singure când pagina va fi legată: anulează-le și trimite-le din nou când vrei să apară. Până atunci, descarcă cartoanele și postează manual." : "Nimic programat.") +
         coloana("pub", "Publicate", "ultimele 30 de zile", col.pub, "Nimic publicat din panou în ultima lună. Aici apar postările, cu linkul și data.") + "</div>" +
         (nArh ? '<p class="note pn-arh"><a href="#analize">' + nArh + (nArh === 1 ? " analiză arhivată" : " analize arhivate") + "</a>: nu mai apar aici.</p>" : "") + "</section>" +
         '<div class="pn-dou"><section class="card section pn-idei"><h2>Subiecte bune pentru o postare</h2><p class="note">Găsite de monitor în datele publice din ultimele zile. Fiecare duce la documente; analiza o faci tu.</p>' +

@@ -11,7 +11,7 @@ class TestSocial(unittest.TestCase):
         C = [{"id": "a", "stare": "in_asteptare", "cand": ""}, {"id": "b", "stare": "in_asteptare", "cand": "2026-12-14T18:00"},
              {"id": "c", "stare": "anulat"}, {"id": "d", "stare": "in_asteptare"}, {"id": "e", "stare": "in_asteptare"}]
         st = {"d": {"stare": "publicat"}, "e": {"stare": "fara_acces"}}
-        self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 17, 0, tzinfo=S.RO))], ["a", "e"])
+        self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 17, 0, tzinfo=S.RO))], ["a"])   # fara_acces nu pleacă singură
         self.assertEqual([c["id"] for c in S.de_publicat(C, st, datetime(2026, 12, 14, 18, 0, tzinfo=S.RO))], ["a", "b", "e"])
 
     def test_vertical(self):

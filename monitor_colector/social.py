@@ -55,7 +55,8 @@ def de_publicat(cereri, stare, cand=None):
         if c.get("stare") != "in_asteptare":
             continue
         s = (stare or {}).get(c.get("id")) or {}
-        if s.get("stare") in ("publicat", "partial", "eroare", "in_lucru"):
+        # fara_acces: cererea a așteptat datele Meta; nu pleacă singură când apar, se retrimite din panou (poate fi veche)
+        if s.get("stare") in ("publicat", "partial", "eroare", "in_lucru", "fara_acces"):
             continue
         if c.get("cand"):
             try:
@@ -291,11 +292,36 @@ def ruleaza(proba=False):
     return 0
 
 
+def verifica():
+    """Doar citește: pagina, contul de Instagram și cât mai e valabil tokenul. Nu publică nimic, nu afișează tokenul."""
+    cfg = {k: (os.environ.get(k) or "").strip() for k in ("META_PAGE_ID", "META_PAGE_TOKEN", "META_IG_USER_ID")}
+    lipsa = [k for k, v in cfg.items() if not v]
+    if lipsa:
+        print("::error::lipsesc secretele: " + ", ".join(lipsa))
+        return 1
+    M, ok = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"]), True
+    for eticheta, fn in (
+            ("pagina de Facebook", lambda: M._r("GET", cfg["META_PAGE_ID"], fields="name")["name"]),
+            ("contul de Instagram", lambda: "@" + M._r("GET", cfg["META_IG_USER_ID"], fields="username")["username"]),
+            ("tokenul", lambda: (lambda d: f"{d.get('type')}, expiră: " + (datetime.fromtimestamp(d['expires_at'], RO).strftime('%d.%m.%Y') if d.get("expires_at") else "niciodată")
+                                 + "; drepturi: " + ", ".join(sorted(d.get("scopes") or [])))(
+                M._r("GET", "debug_token", input_token=cfg["META_PAGE_TOKEN"]).get("data") or {}))):
+        try:
+            print(f"{eticheta}: {fn()}")
+        except Exception as e:   # noqa: BLE001
+            ok = False
+            print(f"::error::{eticheta}: {e}")
+    return 0 if ok else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--proba", action="store_true", help="pregătește fișierele, fără publicare")
     ap.add_argument("--numara", action="store_true", help="doar spune dacă e ceva de publicat (pentru flux)")
+    ap.add_argument("--verifica", action="store_true", help="verifică datele de acces Meta, fără publicare")
     a = ap.parse_args(argv)
+    if a.verifica:
+        return verifica()
     if a.numara:
         from .intern_ftp import Intern
         try:

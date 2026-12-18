@@ -12,6 +12,10 @@ on:
         description: "Doar pregătește imaginile și videoclipul, fără să publice"
         type: boolean
         default: false
+      verifica:
+        description: "Doar verifică datele de acces Meta (pagina, Instagram, tokenul), fără să publice"
+        type: boolean
+        default: false
 
 concurrency:
   group: social
@@ -34,16 +38,24 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests Pillow
+      - name: Verificare acces Meta
+        if: github.event.inputs.verifica == 'true'
+        env:
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+        run: python -m monitor_colector.social --verifica
       - name: Ce e de publicat
+        if: github.event.inputs.verifica != 'true'
         id: n
         run: python -m monitor_colector.social --numara
       - name: ffmpeg (pentru reel)
-        if: steps.n.outputs.de_publicat != '0'
+        if: github.event.inputs.verifica != 'true' && steps.n.outputs.de_publicat != '0'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
       - name: Publicare
-        if: steps.n.outputs.de_publicat != '0'
+        if: github.event.inputs.verifica != 'true' && steps.n.outputs.de_publicat != '0'
         env:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
