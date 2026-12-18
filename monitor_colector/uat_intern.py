@@ -185,8 +185,13 @@ def pagina_uat(u, toate, v, intern=False):
     t = t.replace('"assets/', f'"{rad}assets/')
     t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
-    opt = "".join(f'<option value="{html.escape(x["slug"])}"{" selected" if x["slug"] == slug else ""}>{html.escape(x["nume"])}</option>' for x in toate)
-    t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege UAT-ul" onchange="location.href=\'../\'+this.value+\'/\'" '
+    def adresa(x):   # Rădăuți are monitorul lui, pe monitor.radautiulcivic.ro (intern: /intern/)
+        if x.get("principal") and intern:
+            return "https://monitor.radautiulcivic.ro/intern/"
+        return f"../{x['slug']}/"
+    opt = f'<option value="../">{"← Toate orașele (intern)" if intern else "← Toate orașele"}</option>' + "".join(
+        f'<option value="{html.escape(adresa(x))}"{" selected" if x["slug"] == slug else ""}>{html.escape(x["nume"])}</option>' for x in toate)
+    t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege orașul" onchange="if(this.value)location.href=this.value" '
                   'style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c9d3df;margin-right:8px;max-width:200px">' + opt + "</select>\n  "
                   '<nav class="main" id="nav"', 1)
     if intern:
@@ -259,7 +264,7 @@ def pagina(copiaza=False):
             I.scrie(f"{INTERN_AI}/index.html", t)
             for u in toate:
                 if not u.get("principal"):
-                    I.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, [x for x in toate if not x.get("principal")], v, intern=True))
+                    I.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, toate, v, intern=True))
             I.urca(reg, f"{INTERN_AI}/uat/index.json")
             print("intern: monitor.accessinfo.ro/intern/ cu", ", ".join(u["slug"] for u in toate if not u.get("principal")))
         else:
