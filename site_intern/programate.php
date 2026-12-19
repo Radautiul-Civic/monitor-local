@@ -4,6 +4,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 date_default_timezone_set('Europe/Bucharest');
 $INTERN = __DIR__ . '/date/';
+@file_put_contents($INTERN . 'programate-rulat.json', json_encode(['la' => date('c')]));   // semn că rulează cron-ul
 function citeste($f) { if (!is_file($f)) return []; $d = json_decode(file_get_contents($f), true); return is_array($d) ? $d : []; }
 $P = citeste($INTERN . 'publicari.json');
 $S = citeste($INTERN . 'publicari-stare.json');
