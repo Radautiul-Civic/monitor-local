@@ -451,6 +451,15 @@ elif fel == "src-text":   # ultimele N documente cu text ale unei surse (ex. „
                 t = f.read()
             print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
             print(ascunde(t[: int(lung)]))
+elif fel == "src-coada":   # finalul ultimelor N documente cu text ale unei surse (numărul și data hotărârii stau des la semnături)
+    sursa, n, lung = (arg.split() + ["3", "800"])[:3]
+    for d, ti, url, tp in c.execute("SELECT p.date, p.title, d.url, d.text_path FROM documents d JOIN posts p ON p.wp_id=d.wp_id "
+                                     "WHERE p.source=? AND d.text_path IS NOT NULL ORDER BY random() LIMIT ?", (sursa, int(n))):
+        if tp and os.path.exists(tp):
+            with open(tp, encoding="utf-8", errors="replace") as f:
+                t = f.read()
+            print("=====", (d or "")[:10], "|", ti, "|", url, "|", len(t), "caractere")
+            print(ascunde(t[-int(lung):]))
 elif fel == "voturi-stat":   # ce s-a extras din procesele-verbale (data/intern-date/voturi.json): totaluri și câteva voturi cu nume
     V = json.load(open("data/intern-date/voturi.json", encoding="utf-8"))
     S = V.get("sedinte") or []
