@@ -460,25 +460,35 @@ def fratautiinoi(ses, baza="https://www.primaria-fratautii-noi.ro"):
 
 def numere_din_text(store, oras):
     """Hotărârile fără număr în pagina sursă (Frătăuții Noi): numărul și data din textul documentului descărcat
-    („HOTĂRÂREA nr. 45 din 28.08.2025”). Doar dacă textul le are clar, în primele rânduri."""
+    de la semnături („Frătăuții Noi, 31.07.2025 Nr. 63”) sau din antet („HOTĂRÂREA nr. 45 din 28.08.2025”). Anexele nu se numără."""
     from datetime import date as _date
     rx = re.compile(r"hotarare(?:a)?\s*(?:nr\.?|numarul)\s*[:.]?\s*(\d{1,3})\b(?:[^\n]{0,40}?\bdin\s*(?:data\s*(?:de)?\s*)?([0-3]?\d[.\-/ ][01]?\d[.\-/ ](?:20)?\d\d|[0-3]?\d\s+[a-z]+\s+20\d\d))?")
     rows = store.db.execute("SELECT p.wp_id, p.title, p.date, d.url, d.text_path FROM posts p JOIN documents d ON d.wp_id=p.wp_id "
-                            "WHERE p.source='hcl' AND d.text_path IS NOT NULL AND NOT EXISTS (SELECT 1 FROM hcl h WHERE h.wp_id=p.wp_id)").fetchall()
+                            "WHERE p.source='hcl' AND d.text_path IS NOT NULL").fetchall()
+    store.db.execute("DELETE FROM hcl WHERE wp_id IN (SELECT wp_id FROM posts WHERE source='hcl')")   # numerele se recitesc de fiecare dată
     n = 0
     for wp_id, titlu, data, url, tp in rows:
         try:
-            txt = norm(open(tp, encoding="utf-8", errors="replace").read()[:4000])
+            _tot = open(tp, encoding="utf-8", errors="replace").read()
+            txt = norm(_tot[:4000])
         except OSError:
             continue
-        m = rx.search(txt)
-        if not m:
+        if norm(titlu or "").startswith("anex"):
             continue
-        nr = int(m.group(1))
-        zi = data_din(m.group(2)) if m.group(2) else None
-        if not zi and m.group(2):
-            mm = re.match(r"([0-3]?\d)[.\-/ ]([01]?\d)[.\-/ ](\d\d)$", m.group(2))
-            zi = f"20{mm.group(3)}-{int(mm.group(2)):02d}-{int(mm.group(1)):02d}" if mm else None
+        # la semnături: „Frătăuții Noi, 31.07.2025 Nr. 63” (cel mai sigur loc); altfel „Hotărârea nr. 63 din ...” în primele rânduri
+        coada = list(re.finditer(r"([0-3]?\d)\s*\.\s*([01]?\d)\s*\.\s*(20\d\d)\s*,?\s*nr\.?\s*(\d{1,3})\b", norm(_tot[-2000:])))
+        if coada:
+            c_ = coada[-1]
+            nr, zi = int(c_.group(4)), f"{c_.group(3)}-{int(c_.group(2)):02d}-{int(c_.group(1)):02d}"
+        else:
+            m = rx.search(txt[:400])   # doar în antet: mai jos, „hotărârea nr. X” e de obicei alta, citată
+            if not m:
+                continue
+            nr = int(m.group(1))
+            zi = data_din(m.group(2)) if m.group(2) else None
+            if not zi and m.group(2):
+                mm = re.match(r"([0-3]?\d)[.\-/ ]([01]?\d)[.\-/ ](\d\d)$", m.group(2))
+                zi = f"20{mm.group(3)}-{int(mm.group(2)):02d}-{int(mm.group(1)):02d}" if mm else None
         an = int(zi[:4]) if zi else (int(data[:4]) if data else None)
         if not an or nr < 1:
             continue
