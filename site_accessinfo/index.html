@@ -193,7 +193,8 @@ footer a{color:#fff}
     sel.addEventListener("change", function () { var u = U.filter(function (x) { return x.slug === sel.value; })[0]; if (u) location.href = la(u); });
     return Promise.all(U.map(stare)).then(function (S) {
       var toti = [];
-      S.forEach(function (s) { Object.keys(s.hcl_pe_ani || {}).forEach(function (a) { toti.push(+a); }); });
+      var acum = new Date().getFullYear();   // un an din viitor e o dată greșit tastată într-un document: nu se arată
+      S.forEach(function (s) { Object.keys(s.hcl_pe_ani || {}).forEach(function (a) { if (+a > acum) delete s.hcl_pe_ani[a]; else toti.push(+a); }); });
       var a0 = toti.length ? Math.min.apply(null, toti) : 2013, a1 = toti.length ? Math.max.apply(null, toti) : new Date().getFullYear(), span = a1 - a0 + 1;
       document.getElementById("scala").innerHTML = "Fiecare pătrățel e un an, de la primele hotărâri găsite până azi:" +
         ' <span class="leg"><span><i></i>monitorul are hotărârile anului</span><span><i class="putin"></i>doar câteva</span><span><i class="nu"></i>niciuna găsită pe site-ul primăriei</span></span>';

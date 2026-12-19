@@ -59,7 +59,7 @@ def stare(db_path, slug):
     c = sqlite3.connect(db_path)
     q = lambda sql: c.execute(sql).fetchall()   # noqa: E731
     try:
-        s["hcl_pe_ani"] = {str(a): n for a, n in q("SELECT year, count(*) FROM hcl GROUP BY year ORDER BY year")}
+        s["hcl_pe_ani"] = {str(a): n for a, n in q("SELECT year, count(*) FROM hcl WHERE year <= strftime('%Y','now') + 0 GROUP BY year ORDER BY year")}
         s["hcl"] = sum(s["hcl_pe_ani"].values())
     except sqlite3.Error:
         pass
