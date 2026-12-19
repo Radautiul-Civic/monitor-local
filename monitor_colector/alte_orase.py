@@ -490,7 +490,7 @@ def numere_din_text(store, oras):
                 mm = re.match(r"([0-3]?\d)[.\-/ ]([01]?\d)[.\-/ ](\d\d)$", m.group(2))
                 zi = f"20{mm.group(3)}-{int(mm.group(2)):02d}-{int(mm.group(1)):02d}" if mm else None
         an = int(zi[:4]) if zi else (int(data[:4]) if data else None)
-        if not an or nr < 1:
+        if not an or nr < 1 or an > _date.today().year or nr > 400:   # o dată greșit tastată („2032”) sau un număr de înregistrare
             continue
         store.upsert_hcl({"year": an, "number": nr, "date": _date.fromisoformat(zi) if zi else None, "title": titlu, "origin": "site",
                           "wp_id": wp_id, "pdf_url": url, "issues": []})
