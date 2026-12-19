@@ -116,6 +116,10 @@ footer a{color:#fff}
     <div class="h-row"><h2 id="uat-h">Orașele înrolate</h2><span class="note" id="scala"></span></div>
     <div class="grid" id="g"><p class="empty">Se încarcă...</p></div>
   </section>
+  <section aria-labelledby="com-h" id="com" style="display:none">
+    <div class="h-row"><h2 id="com-h">Comune din județul Suceava</h2><span class="note">Primăriile comunelor publică mai puține documente; monitorul strânge tot ce găsește pe site-urile lor.</span></div>
+    <div class="grid" id="gc"></div>
+  </section>
   <section aria-labelledby="tr-h" id="tr" style="display:none">
     <div class="h-row"><h2 id="tr-h">Cât de transparente sunt site-urile primăriilor</h2><span class="note">verificate automat în fiecare noapte</span></div>
     <div class="trt" id="trt"></div>
@@ -193,14 +197,15 @@ footer a{color:#fff}
       var a0 = toti.length ? Math.min.apply(null, toti) : 2013, a1 = toti.length ? Math.max.apply(null, toti) : new Date().getFullYear(), span = a1 - a0 + 1;
       document.getElementById("scala").innerHTML = "Fiecare pătrățel e un an, de la primele hotărâri găsite până azi:" +
         ' <span class="leg"><span><i></i>monitorul are hotărârile anului</span><span><i class="putin"></i>doar câteva</span><span><i class="nu"></i>niciuna găsită pe site-ul primăriei</span></span>';
-      document.getElementById("uat-h").textContent = U.length + " orașe înrolate";
-      g.innerHTML = U.map(function (u, i) {
-        var s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
+      var oras = U.filter(function (u) { return u.tip !== "comună" && u.tip !== "comuna"; }), com = U.filter(function (u) { return oras.indexOf(u) < 0; });
+      document.getElementById("uat-h").textContent = oras.length + " municipii și orașe înrolate";
+      var card = function (u) {
+        var i = U.indexOf(u), s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
         var ill = '<img class="ill" src="' + RAD + 'assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
         var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
           (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
         if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
-          "<p>Monitorul orașului se deschide după prima colectare completă.</p></div></div>";
+          "<p>Monitorul se deschide după prima colectare completă.</p></div></div>";
         var x0 = ani[0], x1 = ani[ani.length - 1];
         return '<a class="uat' + (u.principal ? " princ" : "") + '" href="' + la(u) + '"' + sty + ">" + ill + '<div class="corp">' + cap +
           '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" +
@@ -208,7 +213,9 @@ footer a{color:#fff}
           '<span class="ani">' + aniText(s.hcl_pe_ani) + (u.nota_ani ? " " + esc(u.nota_ani) : "") + "</span></div>" +
           '<div class="chips">' + chips(u, s).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" +
           '<span class="go">Deschide monitorul →</span></div></a>';
-      }).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
+      };
+      if (com.length) { document.getElementById("gc").innerHTML = com.map(card).join(""); document.getElementById("com").style.display = ""; document.getElementById("com-h").textContent = com.length + (com.length === 1 ? " comună" : " comune") + " din județul Suceava"; }
+      g.innerHTML = oras.map(card).join("") + '<div class="vrei"><b>Vrei și orașul tău aici?</b><p>Adăugăm pe rând orașele și comunele din județ. Spune-ne de unde ești și ce te interesează.</p>' +
         '<a class="btn" href="https://monitor.radautiulcivic.ro/#despre" rel="noopener">Scrie-ne</a></div>';
       return U;
     });

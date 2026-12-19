@@ -201,7 +201,7 @@ def pagina_uat(u, toate, v, intern=False):
         site = html.escape(u.get("site", ""))
         t = re.sub(r"<footer>.*?</footer>", (
             '<footer>\n    <p id="actualizat"></p>\n'
-            f'    <p>Monitorul municipiului {html.escape(nume)}: date strânse automat de pe site-ul primăriei, în curs de verificare. '
+            f'    <p>Monitorul {"comunei" if u.get("tip", "").startswith("comun") else "orașului" if u.get("tip") == "oraș" else "municipiului"} {html.escape(nume)}: date strânse automat de pe site-ul primăriei, în curs de verificare. '
             f'Sursa: <a href="{site}" rel="noopener">{site.replace("https://", "")}</a>; fiecare intrare duce la documentul publicat de primărie. '
             '<a href="../">Toate UAT-urile</a> · un proiect al <a href="https://radautiulcivic.ro">Asociației Rădăuțiul Civic</a>.</p>\n  </footer>'), t, flags=re.S)
     else:

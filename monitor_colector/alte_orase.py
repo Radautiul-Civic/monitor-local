@@ -305,7 +305,192 @@ def suceava(ses, baza="https://www.primariasv.ro", ani=None, sedinte_ani=None):
     return out
 
 
-ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava}
+# ---------------------------------------------------------------- Comune din județul Suceava
+
+LUNA_AN = re.compile(r"\b(" + "|".join(LUNI) + r")\s+(20\d\d)\b")
+
+
+def _luna_an(text):
+    """„HCL luna august 2021” -> 2021-08-01 (ședința e în luna aceea; ziua exactă vine din textul hotărârii)."""
+    m = LUNA_AN.search(norm(text or ""))
+    return f"{m.group(2)}-{LUNI[m.group(1)]:02d}-01" if m else None
+
+
+PERSONALE = re.compile(r"casatori|public\.?\s*casat|oferta\s*\d|declarat\w*\s+de\s+(avere|interese)|anexa\s*1c|cerere\s+de\s+inscriere", re.I)
+
+
+def bilca(ses, baza="https://primaria-bilca.ro"):
+    """WordPress: lista fișierelor încărcate (wp-json/wp/v2/media), cu titluri ca „Bilca, HCL 88 din 14 decembrie 2026”,
+    „Bilca, DP 357 din 08 decembrie 2026”. Publicațiile de căsătorie, ofertele de vânzare a terenurilor (Legea 17/2013)
+    și alte documente cu date personale nu se iau."""
+    out, pag = [], 1
+    while True:
+        time.sleep(ses.delay)
+        r = ses.s.get(f"{baza}/wp-json/wp/v2/media", params={"per_page": 100, "page": pag, "_fields": "id,date,title,source_url,post,mime_type"},
+                      timeout=config.TIMEOUT)
+        if r.status_code == 400:   # dincolo de ultima pagină
+            break
+        r.raise_for_status()
+        L = r.json()
+        if not L:
+            break
+        for m in L:
+            u = m.get("source_url") or ""
+            if not DOC.search(u):
+                continue
+            import html as H
+            t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", (m.get("title") or {}).get("rendered") or "")).split())
+            tn, fn = norm(t), norm(unquote(u.rsplit("/", 1)[-1]))
+            if PERSONALE.search(tn) or PERSONALE.search(fn):
+                continue
+            zi = data_din(t) or data_din(fn)
+            sursa = None
+            h = re.search(r"\bhcl\b\.?\s*(?:nr\.?\s*)?(\d{1,3})\b", tn) or re.search(r"\bhcl[\s_-]*(?:nr[\s_-]*)?(\d{1,3})\b", fn)
+            if h and "proiect" not in tn:
+                an = int(zi[:4]) if zi else int(m["date"][:4])
+                out.append({"sursa": "hcl", "url": u, "titlu": t, "pagina": baza + "/hotarari-de-consiliu-local/", "nr": int(h.group(1)), "an": an, "data": zi})
+                continue
+            if re.search(r"\b(dp|dispozit)", tn):
+                sursa = "dispozitii"
+            elif "proces" in tn or re.search(r"\bpv\b", tn):
+                sursa = "pv"
+            elif "proiect" in tn or "convoca" in tn or "ordinea de zi" in tn or "ordine de zi" in tn:
+                sursa = "proiecte"
+            elif re.search(r"\bbuget|executi[ae]\s+bug|bilant|cont\s+de\s+executie", tn):
+                sursa = "buget"
+            if sursa:
+                out.append({"sursa": sursa, "url": u, "titlu": t, "pagina": f"{baza}/?p={m.get('post') or ''}", "data": zi or m["date"][:10]})
+        pag += 1
+        if pag > 200:
+            break
+    return out
+
+
+def fratautiivechi(ses, baza="https://www.primariafratautiivechi.ro", ani=None):
+    """Platforma Prometeus („Primăria Ta”): date JSON la /api/<colecție>/search?archiveYear=AAAA&page[number]=N:
+    hotărârile (cu număr și dată), proiectele de hotărâre, convocările și procesele-verbale ale ședințelor."""
+    from datetime import date
+    ani = ani or list(range(date.today().year, 2018, -1))
+    COL = {"adopted_decisions": ("hcl", "/hotarari-adoptate"), "draft_decisions": ("proiecte", "/proiecte-de-hotarari"),
+           "convocation_agendas": ("proiecte", "/convocare-si-ordine-de-zi"), "verbal_sessions": ("pv", "/procese-verbale-sedinte")}
+    out, vazute = [], set()
+    for col, (sursa, pag) in COL.items():
+        for an in ani:
+            n = 1
+            while True:
+                time.sleep(ses.delay)
+                try:
+                    r = ses.s.get(f"{baza}/api/{col}/search", params={"title": "", "archiveYear": an, "page[number]": n}, timeout=config.TIMEOUT)
+                except requests.RequestException as e:
+                    log.info("%s %s: %s", col, an, e)
+                    break
+                if r.status_code != 200:
+                    break
+                j = r.json()
+                L = next((v for v in j.values() if isinstance(v, list)), [])
+                for x in L:
+                    d = x.get("document") or {}
+                    u = d.get("url") if isinstance(d, dict) else None
+                    if not u or (col, x.get("id")) in vazute:
+                        continue
+                    vazute.add((col, x.get("id")))
+                    u = urljoin(baza + "/", u.lstrip("/"))
+                    zi = (x.get("add_date") or "")[:10] or None
+                    t = " ".join((x.get("title") or "").split())
+                    if sursa == "hcl" and x.get("adopted_number"):
+                        nr = int(x["adopted_number"])
+                        out.append({"sursa": "hcl", "url": u, "titlu": f"Hotărârea nr. {nr}/{zi[8:]}.{zi[5:7]}.{zi[:4]}: {t}" if zi else t,
+                                    "pagina": baza + pag, "nr": nr, "an": int(zi[:4]) if zi else an, "data": zi})
+                    else:
+                        out.append({"sursa": "proiecte" if sursa == "hcl" else sursa, "url": u, "titlu": t, "pagina": baza + pag, "data": zi})
+                last = int((j.get("pagination") or {}).get("last_page") or 0)
+                if n >= last or not L:
+                    break
+                n += 1
+    return out
+
+
+def fratautiinoi(ses, baza="https://www.primaria-fratautii-noi.ro"):
+    """Site cu postări pe secțiuni (/posts/<secțiune>?page=N): fiecare postare are un titlu („HCL Ședință ordinară octombrie”,
+    „HCL luna august 2021”), data publicării și fișierele. Numărul hotărârii nu e în titlu: se citește din text, după descărcare
+    (python -m monitor_colector.alte_orase fratautiinoi --numere)."""
+    SECT = {"hotarari-autoritati-deliberative": "hcl", "proiecte-sedinte": "proiecte", "dispozitiile-autoritatii-executive": "dispozitii",
+            "documente-informatii-financiare": "buget", "alte-documente": None}
+    import html as H
+    out = []
+    for sec, sursa in SECT.items():
+        n = 1
+        while n < 300:
+            pag = f"{baza}/posts/{sec}" + (f"?page={n}" if n > 1 else "")
+            try:
+                h = ses.html(pag)
+            except requests.RequestException as e:
+                log.info("%s: %s", pag, e)
+                break
+            posts = re.split(r'<div class="news-post">', h)[1:]
+            if not posts:
+                break
+            for p in posts:
+                tm = re.search(r'<h2 class="post-title">(.*?)</h2>', p, re.S)
+                titlu = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", tm.group(1))).split()) if tm else ""
+                pub = re.search(r'<time datetime="(\d{4}-\d\d-\d\d)"', p)
+                zi = data_din(titlu) or _luna_an(titlu)
+                for href, inner in re.findall(r'<a href="([^"]*/uploads/[^"]+)"[^>]*>(.*?)</a>', p, re.S):
+                    u = urljoin(baza, H.unescape(href))
+                    if not DOC.search(u):
+                        continue
+                    ft = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", inner)).replace("PDF:", "").split())
+                    tn = norm(titlu + " " + ft)
+                    if PERSONALE.search(tn):
+                        continue
+                    s_ = sursa
+                    if s_ is None:
+                        s_ = "pv" if "proces" in tn else "proiecte" if ("proiect" in tn or "convoca" in tn) else None
+                    if s_ is None:
+                        continue
+                    if s_ == "hcl" and "proiect" in norm(ft):
+                        s_ = "proiecte"
+                    out.append({"sursa": s_, "url": u, "titlu": f"{ft} ({titlu})" if titlu else ft, "pagina": pag,
+                                "data": zi or (pub.group(1) if pub else None), "an_titlu": int(zi[:4]) if zi else None})
+            if f"page={n + 1}" not in h:
+                break
+            n += 1
+    return out
+
+
+def numere_din_text(store, oras):
+    """Hotărârile fără număr în pagina sursă (Frătăuții Noi): numărul și data din textul documentului descărcat
+    („HOTĂRÂREA nr. 45 din 28.08.2025”). Doar dacă textul le are clar, în primele rânduri."""
+    from datetime import date as _date
+    rx = re.compile(r"hotarare(?:a)?\s*(?:nr\.?|numarul)\s*[:.]?\s*(\d{1,3})\b(?:[^\n]{0,40}?\bdin\s*(?:data\s*(?:de)?\s*)?([0-3]?\d[.\-/ ][01]?\d[.\-/ ](?:20)?\d\d|[0-3]?\d\s+[a-z]+\s+20\d\d))?")
+    rows = store.db.execute("SELECT p.wp_id, p.title, p.date, d.url, d.text_path FROM posts p JOIN documents d ON d.wp_id=p.wp_id "
+                            "WHERE p.source='hcl' AND d.text_path IS NOT NULL AND NOT EXISTS (SELECT 1 FROM hcl h WHERE h.wp_id=p.wp_id)").fetchall()
+    n = 0
+    for wp_id, titlu, data, url, tp in rows:
+        try:
+            txt = norm(open(tp, encoding="utf-8", errors="replace").read()[:4000])
+        except OSError:
+            continue
+        m = rx.search(txt)
+        if not m:
+            continue
+        nr = int(m.group(1))
+        zi = data_din(m.group(2)) if m.group(2) else None
+        if not zi and m.group(2):
+            mm = re.match(r"([0-3]?\d)[.\-/ ]([01]?\d)[.\-/ ](\d\d)$", m.group(2))
+            zi = f"20{mm.group(3)}-{int(mm.group(2)):02d}-{int(mm.group(1)):02d}" if mm else None
+        an = int(zi[:4]) if zi else (int(data[:4]) if data else None)
+        if not an or nr < 1:
+            continue
+        store.upsert_hcl({"year": an, "number": nr, "date": _date.fromisoformat(zi) if zi else None, "title": titlu, "origin": "site",
+                          "wp_id": wp_id, "pdf_url": url, "issues": []})
+        n += 1
+    store.db.commit()
+    return n
+
+
+ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava,
+         "bilca": bilca, "fratautiivechi": fratautiivechi, "fratautiinoi": fratautiinoi}
 
 
 def colecteaza(store, oras):
@@ -337,6 +522,7 @@ def colecteaza(store, oras):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="monitor_colector.alte_orase")
     ap.add_argument("oras", choices=sorted(ORASE))
+    ap.add_argument("--numere", action="store_true", help="doar numerele hotărârilor din textul documentelor descărcate")
     ap.add_argument("--certificat", metavar="URL", help="doar completează lanțul de certificate al site-ului și scrie "
                     "REQUESTS_CA_BUNDLE în GITHUB_ENV (pentru pașii următori: descărcarea documentelor)")
     a = ap.parse_args(argv)
@@ -356,6 +542,9 @@ def main(argv=None):
         print("lanț completat:", ses.s.verify)
         return 0
     from .store import Store
+    if a.numere:
+        print("hotărâri numerotate din text:", numere_din_text(Store(config.DB_PATH), a.oras))
+        return 0
     print(json.dumps(colecteaza(Store(config.DB_PATH), a.oras), ensure_ascii=False))
     return 0
 

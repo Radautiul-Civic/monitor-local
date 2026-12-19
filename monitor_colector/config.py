@@ -16,7 +16,7 @@ OCR_LANG = os.environ.get("MC_OCR_LANG", "ron")
 CUI_UAT = os.environ.get("MC_CUI_UAT") or "4244148"
 # Alt UAT decât Rădăuți (pilotul „Colectare alte municipii”): bugetul și achizițiile se iau doar după CUI-ul
 # municipiului și al instituțiilor lui din raportările bugetare, nu după numele orașului.
-ALT_UAT = CUI_UAT != "4244148"
+ALT_UAT = CUI_UAT != "4244148" or os.environ.get("ORAS", "radauti") not in ("", "radauti")   # comunele fără CUI cunoscut: după ORAS
 
 # Sursele colectate din API-ul WordPress: tip intern -> slug-ul categoriei.
 # ID-urile observate la 10.10.2026 sunt doar informative; colectorul le rezolvă după slug.

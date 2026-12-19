@@ -72,14 +72,20 @@ def _alt_oras():
     slug = os.environ.get("ORAS", "")
     try:
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "uat.json"), encoding="utf-8") as f:
-            nume = next((u["nume"] for u in json.load(f)["uat"] if u["slug"] == slug), None)
+            u = next((u for u in json.load(f)["uat"] if u["slug"] == slug), {})
+        nume = u.get("nume")
     except (OSError, ValueError, KeyError):
-        nume = None
+        nume, u = None, {}
     if not nume:
         return None
     N = _n(nume)
     rx = r"\s*".join(re.escape(w) for w in N.split())
     instanta = "Judecatoria" + N.replace(" ", "")
+    if (u.get("tip") or "").startswith("comun"):   # comunele țin de judecătoria orașului din zonă (Bilca, Frătăuții: Rădăuți)
+        instanta = "Judecatoria" + _n(u.get("judecatorie") or "Rădăuți").replace(" ", "")
+        return {"nume": nume, "eticheta": "Comuna " + nume, "rx": re.compile(r"\b" + rx + r"\b"),
+                "termeni": tuple(dict.fromkeys(["COMUNA " + N, "COMUNEI " + N, "PRIMARIA " + N, "PRIMARIA COMUNEI " + N, "CONSILIUL LOCAL " + N])),
+                "instante": tuple(dict.fromkeys((instanta, "TribunalulSUCEAVA", "CurteadeApelSUCEAVA")))}
     if N == "SUCEAVA":   # numele județului: căutăm doar autoritățile municipiului, nu tot ce conține „Suceava”
         termeni = ("MUNICIPIUL SUCEAVA", "MUNICIPIULUI SUCEAVA", "POLITIA LOCALA SUCEAVA", "POLIȚIA LOCALĂ SUCEAVA")
     else:
@@ -117,7 +123,7 @@ if config.ALT_UAT:
     _A = _alt_oras()
     if _A:
         TERMENI, TERMENI_FARA_ORAS, INSTANTE_REZERVA = _A["termeni"], (), _A["instante"]
-        MUNICIPIUL, ORAS_RX = "Municipiul " + _A["nume"], _A["rx"]
+        MUNICIPIUL, ORAS_RX = _A.get("eticheta") or "Municipiul " + _A["nume"], _A["rx"]
         JUDETEAN = re.compile(r"\bJUDET(UL|EAN|ULUI)?\b|\bCONSILIUL JUDETEAN\b")
         # doar instituțiile cu numele orașului în nume (spitalul, asistența socială...); cele fără oraș sunt ale Rădăuțiului
         ALIASURI = [(f"Spitalul Municipal {_A['nume']}", r"\bSPITAL", False), (f"Direcția de Asistență Socială {_A['nume']}", r"\bASISTENTA SOCIALA\b", False),
@@ -183,6 +189,8 @@ def entitate(nume):
         return "Primarul"
     if re.search(r"\bPRIMARIA\b", n):
         return "Primăria"
+    if re.search(r"\bCOMUNA\b", n):
+        return "Comuna"
     if re.search(r"\b(MUNICIPIUL|U ?A ?T|UNITATEA ADMINISTRATIV TERITORIALA|ORASUL)\b", n):
         return "Municipiul"
     if re.search(r"\b(DIRECTIA|SERVICIUL PUBLIC|SERVICIUL DE|DAS|DGASPC LOCAL)\b", n) and "MUNICIPIUL" in n:
