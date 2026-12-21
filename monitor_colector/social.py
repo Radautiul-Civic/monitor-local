@@ -8,6 +8,10 @@ Rezultatul se scrie separat, în intern/date/publicari-stare.json, ca panoul și
 Instagram nu primește fișiere, ci adrese publice: imaginile și videoclipul se urcă pentru câteva minute într-un folder
 public cu nume aleatoriu (media-social/<token>/) și se șterg după publicare.
 
+Pe lângă analize, se publică și postări obișnuite (tip „libera”): un text, cu sau fără fotografii, cu sau fără link. Vin din
+panou („Postare nouă”, în același publicari.json) sau din discuția cu Claude (tools/posteaza.py, în publicari-chat.json, fișier
+separat ca panoul și fluxul să nu scrie în același loc). Fotografiile stau în intern/postari/<id>/ și se șterg după publicare.
+
 Datele de acces stau doar în secretele depozitului GitHub (niciodată pe hosting sau în cod):
   META_PAGE_ID      id-ul paginii de Facebook a asociației
   META_PAGE_TOKEN   tokenul paginii (de durată lungă), cu pages_manage_posts, pages_read_engagement,
@@ -33,6 +37,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 CERERI = "intern/date/publicari.json"
+CERERI_CHAT = "intern/date/publicari-chat.json"
 STARE = "intern/date/publicari-stare.json"
 MEDIA = "media-social"
 SITE = os.environ.get("MC_SITE_URL", "https://monitor.radautiulcivic.ro").rstrip("/")
@@ -41,6 +46,11 @@ RO = ZoneInfo("Europe/Bucharest")
 FUNDAL = (246, 243, 236)   # fundalul cartoanelor (tools/cartoane.py)
 NUME = {"fb_postare": "Facebook, postare", "ig_carusel": "Instagram, carusel", "ig_story": "Instagram, story",
         "fb_story": "Facebook, story", "reel": "Reel (Instagram și Facebook)"}
+
+
+def toate_cererile(I):
+    """Cererile din panou și cele venite din discuția cu Claude."""
+    return (I.json(CERERI, []) or []) + (I.json(CERERI_CHAT, []) or [])
 
 
 def acum():
@@ -111,6 +121,39 @@ def reel(cadre, dest, secunde=4):
     return dest
 
 
+# ---------- fotografiile obișnuite (orice proporție, nu doar cartoane pătrate) ----------
+def _foto(src):
+    from PIL import Image, ImageOps
+    return ImageOps.exif_transpose(Image.open(src)).convert("RGB")   # telefonul ține rotirea în EXIF
+
+
+def foto_fb(src, dest, latura=2048):
+    """Fotografia întreagă, cel mult 2048 px pe latura mare, fără metadate (locul fotografiei nu se publică)."""
+    im = _foto(src)
+    im.thumbnail((latura, latura))
+    im.save(dest, "JPEG", quality=90)
+    return dest
+
+
+def raport_ig(src):
+    """Proporția pentru Instagram: a primei fotografii, adusă între 4:5 și 1,91:1 (în afara lor, API-ul refuză imaginea)."""
+    im = _foto(src)
+    return min(1.91, max(0.8, im.width / im.height))
+
+
+def foto_cadru(src, dest, w, h):
+    """Fotografia întreagă în cadrul w × h; marginile rămase se umplu cu aceeași fotografie, estompată."""
+    from PIL import Image, ImageFilter, ImageOps
+    im = _foto(src)
+    f = ImageOps.contain(im, (w, h))
+    if abs(f.width - w) <= 2 and abs(f.height - h) <= 2:
+        f = im.resize((w, h))
+    fundal = ImageOps.fit(im, (max(1, w // 8), max(1, h // 8))).filter(ImageFilter.GaussianBlur(6)).resize((w, h), Image.BICUBIC)
+    fundal.paste(f, ((w - f.width) // 2, (h - f.height) // 2))
+    fundal.save(dest, "JPEG", quality=90)
+    return dest
+
+
 # ---------- Graph API ----------
 class Meta:
     def __init__(self, page_id, token, ig_id, s=None):
@@ -163,7 +206,10 @@ class Meta:
             link = None
         return {"id": mid, "link": link}
 
-    def fb_postare(self, urls, text):
+    def fb_postare(self, urls, text, link=""):
+        if not urls:   # doar text, eventual cu un link (Facebook îi face singur previzualizarea)
+            pid = self._r("POST", f"{self.page}/feed", message=text, **({"link": link} if link else {}))["id"]
+            return {"id": pid, "link": f"https://www.facebook.com/{pid}"}
         ids = [self._r("POST", f"{self.page}/photos", url=u, published="false")["id"] for u in urls]
         d = {"message": text}
         for i, x in enumerate(ids):
@@ -207,7 +253,20 @@ class Meta:
 # ---------- o cerere ----------
 def pregateste(I, c, tmp):
     """Descarcă cartoanele din zona internă și face variantele: jpeg pătrat, vertical pentru story, reel."""
-    f = {"patrat": {}, "vertical": {}}
+    f = {"patrat": {}, "vertical": {}, "ig": {}}
+    if c.get("tip") == "libera":
+        raport = None
+        for n in c["cartoane"]:
+            src = os.path.join(tmp, n)
+            if not I.descarca("intern/" + c["sursa"] + n, src):
+                raise RuntimeError(f"lipsește fotografia {n} din zona internă")
+            raport = raport or raport_ig(src)   # caruselul se decupează după prima fotografie: toate primesc proporția ei
+            f["patrat"][n] = foto_fb(src, os.path.join(tmp, "p-" + n))
+            f["ig"][n] = foto_cadru(src, os.path.join(tmp, "i-" + n), 1080, round(1080 / raport))
+            f["vertical"][n] = foto_cadru(src, os.path.join(tmp, "v-" + n), 1080, 1920)
+        if "reel" in c["formate"]:
+            f["reel"] = reel([f["vertical"][n] for n in c["cartoane"]], os.path.join(tmp, "reel.mp4"), c.get("secunde") or 4)
+        return f
     for n in c["cartoane"]:
         src = os.path.join(tmp, n)
         if not I.descarca("intern/" + c["sursa"] + n, src):
@@ -238,15 +297,16 @@ def publica_cerere(I, M, c, tmp, proba=False):
                 (f["patrat"].items() if k in ("fb_postare", "ig_carusel") else f["vertical"].items() if "story" in k else [("reel.mp4", f["reel"])])}}
                 for k in c["formate"]}
     try:
-        U = {"patrat": [url(f["patrat"][n]) for n in c["cartoane"]]}
+        U = {"patrat": [url(f["patrat"][n]) for n in c["cartoane"]] if not f["ig"] or "fb_postare" in c["formate"] else []}
+        U["ig"] = [url(f["ig"][n]) for n in c["cartoane"]] if f["ig"] and "ig_carusel" in c["formate"] else U["patrat"]
         if c.get("story"):
             U["story"] = [url(f["vertical"][n]) for n in c["story"]]
         if f.get("reel"):
             U["reel"] = url(f["reel"])
         texte = c.get("texte") or {}
         pasi = {
-            "fb_postare": lambda: M.fb_postare(U["patrat"], texte.get("facebook", "")),
-            "ig_carusel": lambda: M.ig_carusel(U["patrat"], texte.get("instagram", "")),
+            "fb_postare": lambda: M.fb_postare(U["patrat"], texte.get("facebook", ""), c.get("link") or ""),
+            "ig_carusel": lambda: M.ig_carusel(U["ig"], texte.get("instagram", "")),
             "ig_story": lambda: [M.ig_story(u) for u in U.get("story", [])],
             "fb_story": lambda: [M.fb_story(u) for u in U.get("story", [])],
             "reel": lambda: {"instagram": M.ig_reel(U["reel"], texte.get("reel") or texte.get("instagram", "")),
@@ -255,7 +315,7 @@ def publica_cerere(I, M, c, tmp, proba=False):
         for k in c["formate"]:
             try:
                 rez[k] = {"ok": True, "rezultat": pasi[k]()}
-                print(f"  {NUME[k]}: publicat", flush=True)
+                print(f"  {NUME[k]}: publicat " + " ".join(linkuri(rez[k])), flush=True)
             except Exception as e:   # noqa: BLE001 - un format picat nu le oprește pe celelalte
                 rez[k] = {"ok": False, "eroare": str(e)[:400]}
                 print(f"::warning::{NUME[k]}: {str(e)[:300]}", flush=True)
@@ -267,11 +327,28 @@ def publica_cerere(I, M, c, tmp, proba=False):
             I.sterge_folder(folder)
 
 
+def linkuri(r):
+    """Adresele publice ale celor publicate, din rezultatul unui format."""
+    x = r.get("rezultat")
+    L = x if isinstance(x, list) else [x.get("instagram"), x.get("facebook")] if isinstance(x, dict) and "instagram" in x else [x]
+    return [y["link"] for y in L if isinstance(y, dict) and y.get("link")]
+
+
+def curata(I, c):
+    """Fotografiile unei postări obișnuite, publicată integral, nu mai sunt necesare."""
+    if c.get("tip") != "libera" or not str(c.get("sursa", "")).startswith("postari/"):
+        return
+    for n in c["cartoane"]:
+        I.sterge("intern/" + c["sursa"] + n)
+    if c["cartoane"]:
+        I.sterge_folder("intern/" + c["sursa"].rstrip("/"))
+
+
 def ruleaza(proba=False):
     from .intern_ftp import Intern
     cfg = {k: os.environ.get(k) for k in ("META_PAGE_ID", "META_PAGE_TOKEN", "META_IG_USER_ID")}
     with Intern() as I:
-        cereri = I.json(CERERI, []) or []
+        cereri = toate_cererile(I)
         stare = I.json(STARE, {}) or {}
         lista = de_publicat(cereri, stare)
         print(f"cereri de publicat acum: {len(lista)}")
@@ -285,7 +362,7 @@ def ruleaza(proba=False):
             return 0
         M = Meta(cfg["META_PAGE_ID"], cfg["META_PAGE_TOKEN"], cfg["META_IG_USER_ID"]).ca_pagina()
         for c in lista:
-            print(f"{c['id']}: {c.get('titlu')} -> {', '.join(NUME.get(k, k) for k in c['formate'])}", flush=True)
+            print(f"{c['id']}: {'postare' if c.get('tip') == 'libera' else c.get('titlu')} -> {', '.join(NUME.get(k, k) for k in c['formate'])}", flush=True)
             if not proba:
                 stare[c["id"]] = {"stare": "in_lucru", "la": acum()}
                 I.scrie(STARE, stare)
@@ -295,6 +372,8 @@ def ruleaza(proba=False):
                     ok = [r["ok"] for r in rez.values()]
                     st = "publicat" if all(ok) else "partial" if any(ok) else "eroare"
                     stare[c["id"]] = {"stare": "proba" if proba else st, "formate": rez, "la": acum()}
+                    if not proba and st == "publicat":
+                        curata(I, c)
                 except Exception as e:   # noqa: BLE001
                     stare[c["id"]] = {"stare": "eroare", "mesaj": str(e)[:400], "la": acum()}
                     print(f"::warning::{c['id']}: {e}", flush=True)
@@ -337,7 +416,7 @@ def main(argv=None):
         from .intern_ftp import Intern
         try:
             with Intern() as I:
-                n = len(de_publicat(I.json(CERERI, []) or [], I.json(STARE, {}) or {}))
+                n = len(de_publicat(toate_cererile(I), I.json(STARE, {}) or {}))
         except Exception as e:   # noqa: BLE001 - hostingul nu răspunde: se reia la rularea următoare, fără e-mail de eroare
             print(f"::warning::zona internă nu răspunde ({e})")
             n = 0

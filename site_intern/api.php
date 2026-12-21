@@ -8,6 +8,8 @@
      intern/date/aprobari.json   deciziile: aprobat / respins / refă, cu textul aprobat (eventual corectat)
      intern/date/publicari.json  cererile de publicare pe Facebook și Instagram (le publică fluxul GitHub „Publicare pe rețele”,
                                  care scrie rezultatul separat, în intern/date/publicari-stare.json)
+     intern/date/publicari-chat.json  aceleași cereri, trimise din discuția cu Claude (le scrie fluxul „Postare din chat”; de aici doar se anulează)
+     intern/postari/<id>/        fotografiile postărilor obișnuite („Postare nouă”); fluxul le șterge după publicare
      intern/date/analize-arhiva.json   analizele și ciornele arhivate din Panou (nu mai apar în flux; se pot scoate din arhivă)
      intern/date/corecturi.json  corecturile cerute cu un prompt pentru o analiză sau o ciornă; le aplică fluxul „Cereri din panou”
                                  (tools/corecturi.py, cu AI), care scrie rezultatul în intern/date/corecturi-stare.json
@@ -42,6 +44,18 @@ function porneste_flux($INTERN, $flux = 'cereri-intern.yml') {
 }
 function iesire($cod, $d) { http_response_code($cod); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function citeste($f) { if (!is_file($f)) return []; $d = json_decode(file_get_contents($f), true); return is_array($d) ? $d : []; }
+/* Cererile din panou și cele din discuția cu Claude, împreună, în ordinea în care au fost făcute. */
+function cereri_publicare($INTERN) {
+  $L = array_merge(citeste($INTERN . 'publicari.json'), citeste($INTERN . 'publicari-chat.json'));
+  usort($L, function ($a, $b) { return strtotime($a['creat_la'] ?? '') <=> strtotime($b['creat_la'] ?? ''); });
+  return $L;
+}
+/* Fotografiile unei postări obișnuite anulate nu se mai țin. */
+function sterge_poze($id) {
+  if (!preg_match('/^(panou-[0-9a-f]{16}|chat-\d{8}-\d{6}-[0-9a-f]{6})$/', $id)) return;
+  foreach (glob(__DIR__ . "/postari/$id/*.jpg") ?: [] as $f) @unlink($f);
+  @rmdir(__DIR__ . "/postari/$id");
+}
 function scrie($f, $d) {
   if (!is_dir(dirname($f))) mkdir(dirname($f), 0755, true);
   $tmp = $f . '.' . getmypid() . '.tmp';
@@ -55,7 +69,7 @@ $PUBLIC = dirname(__DIR__) . '/date/';
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {   // starea, pentru panou
   iesire(200, ['video' => citeste($INTERN . 'video.json'), 'aprobari' => citeste($INTERN . 'aprobari.json'), 'mesaje' => citeste($INTERN . 'mesaje.json'),
     'indisponibile' => (object) citeste($INTERN . 'fara-inregistrare.json'), 'arhiva' => (object) citeste($INTERN . 'inregistrari.json'), 'cereri' => citeste($INTERN . 'cereri544.json'),
-    'publicari' => citeste($INTERN . 'publicari.json'), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'),
+    'publicari' => cereri_publicare($INTERN), 'publicari_stare' => (object) citeste($INTERN . 'publicari-stare.json'),
     'cartoane_cereri' => citeste($INTERN . 'cartoane-cereri.json'), 'cartoane_cereri_stare' => (object) citeste($INTERN . 'cartoane-cereri-stare.json'),
     'arhivate' => (object) citeste($INTERN . 'analize-arhiva.json'), 'corecturi' => citeste($INTERN . 'corecturi.json'), 'corecturi_stare' => (object) citeste($INTERN . 'corecturi-stare.json'), 'ok' => true]);
 }
@@ -64,7 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nep
 $orig = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
 if (!preg_match('#^https://(www\.)?monitor\.radautiulcivic\.ro(/|$)#', $orig)) iesire(403, ['eroare' => 'cerere refuzată']);
 $raw = file_get_contents('php://input');
-if (strlen($raw) > 400000) iesire(413, ['eroare' => 'prea mare']);
+// fotografiile unei postări vin pe rând, micșorate în browser, la api.php?poza=1
+if (strlen($raw) > (isset($_GET['poza']) ? 6000000 : 400000)) iesire(413, ['eroare' => 'prea mare']);
 $in = json_decode($raw, true);
 if (!is_array($in)) iesire(400, ['eroare' => 'date invalide']);
 $cine = $_SERVER['REMOTE_USER'] ?? ($_SERVER['PHP_AUTH_USER'] ?? '');
@@ -134,8 +149,15 @@ switch ($in['act'] ?? '') {
       $gasit = false;
       foreach ($P as &$x) if (($x['id'] ?? '') === $id && ($x['stare'] ?? '') === 'in_asteptare') { $x['stare'] = 'anulat'; $x['anulat_la'] = $acum; $x['anulat_de'] = $cine; $gasit = true; }
       unset($x);
-      if (!$gasit) iesire(404, ['eroare' => 'cererea nu mai poate fi anulată (a plecat deja sau nu există)']);
-      scrie($INTERN . 'publicari.json', $P);
+      if ($gasit) scrie($INTERN . 'publicari.json', $P);
+      else {   // o cerere trimisă din discuția cu Claude
+        $PC = citeste($INTERN . 'publicari-chat.json');
+        foreach ($PC as &$x) if (($x['id'] ?? '') === $id && ($x['stare'] ?? '') === 'in_asteptare') { $x['stare'] = 'anulat'; $x['anulat_la'] = $acum; $x['anulat_de'] = $cine; $gasit = true; }
+        unset($x);
+        if (!$gasit) iesire(404, ['eroare' => 'cererea nu mai poate fi anulată (a plecat deja sau nu există)']);
+        scrie($INTERN . 'publicari-chat.json', $PC);
+      }
+      sterge_poze($id);
       iesire(200, ['ok' => true]);
     }
     $sursa = $in['sursa'] ?? '';
@@ -161,6 +183,46 @@ switch ($in['act'] ?? '') {
     scrie($INTERN . 'publicari.json', $P);
     // „acum”: fluxul de publicare pornește imediat (cele programate le ia rularea lui obișnuită)
     iesire(200, ['ok' => true, 'id' => $nou['id'], 'pornit' => $cand === '' ? porneste_flux($INTERN, 'social.yml') : false]);
+
+  case 'postare_poza':   // o fotografie pentru o postare obișnuită; lot = id-ul viitoarei postări, făcut de pagină
+    $lot = $in['lot'] ?? ''; $n = (int) ($in['n'] ?? 0);
+    if (!is_string($lot) || !preg_match('/^panou-[0-9a-f]{16}$/', $lot) || $n < 1 || $n > 10) iesire(400, ['eroare' => 'fotografie invalidă']);
+    $b = base64_decode((string) ($in['poza'] ?? ''), true);
+    $dim = $b ? @getimagesizefromstring($b) : false;
+    if (!$dim || $dim[2] !== IMAGETYPE_JPEG || $dim[0] < 200 || $dim[1] < 200) iesire(400, ['eroare' => 'fotografia ' . $n . ' nu e o imagine validă (cel puțin 200 px)']);
+    foreach (citeste($INTERN . 'publicari.json') as $x) if (($x['id'] ?? '') === $lot) iesire(409, ['eroare' => 'postarea a fost trimisă deja']);
+    $dir = __DIR__ . '/postari/' . $lot;
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    if (file_put_contents($dir . '/' . $n . '.jpg', $b, LOCK_EX) === false) iesire(500, ['eroare' => 'nu pot salva fotografia']);
+    iesire(200, ['ok' => true]);
+
+  case 'postare':   // postare obișnuită: un text, cu sau fără fotografii (urcate înainte cu postare_poza)
+    $id = $in['id'] ?? '';
+    if (!is_string($id) || !preg_match('/^panou-[0-9a-f]{16}$/', $id)) iesire(400, ['eroare' => 'postare invalidă']);
+    $P = citeste($INTERN . 'publicari.json');
+    foreach ($P as $x) if (($x['id'] ?? '') === $id) iesire(200, ['ok' => true, 'id' => $id, 'nota' => 'era trimisă deja']);
+    $nr = (int) ($in['poze'] ?? 0);
+    if ($nr < 0 || $nr > 10) iesire(400, ['eroare' => 'cel mult 10 fotografii']);
+    $poze = [];
+    for ($i = 1; $i <= $nr; $i++) { if (!is_file(__DIR__ . "/postari/$id/$i.jpg")) iesire(400, ['eroare' => "fotografia $i nu s-a urcat"]); $poze[] = "$i.jpg"; }
+    $form = array_values(array_intersect(['fb_postare', 'ig_carusel', 'ig_story', 'fb_story', 'reel'], (array) ($in['formate'] ?? [])));
+    if (!$form) iesire(400, ['eroare' => 'alege cel puțin un format']);
+    if (!$poze && $form !== ['fb_postare']) iesire(400, ['eroare' => 'fără fotografii se poate publica doar o postare pe Facebook']);
+    $txt = function ($k, $max) use ($in) { $t = trim((string) ($in['texte'][$k] ?? '')); if (mb_strlen($t) > $max) iesire(400, ['eroare' => "textul pentru $k e prea lung (cel mult $max de caractere)"]); return $t; };
+    $texte = ['facebook' => $txt('facebook', 6000), 'instagram' => $txt('instagram', 2200), 'reel' => $txt('reel', 2200)];
+    if (in_array('fb_postare', $form) && $texte['facebook'] === '') iesire(400, ['eroare' => 'lipsește textul pentru Facebook']);
+    if (in_array('ig_carusel', $form) && $texte['instagram'] === '') iesire(400, ['eroare' => 'lipsește textul pentru Instagram']);
+    $link = trim((string) ($in['link'] ?? ''));
+    if ($link !== '' && ($poze || !preg_match('#^https?://\S{4,1000}$#', $link))) iesire(400, ['eroare' => 'linkul separat merge doar fără fotografii și începe cu https://']);
+    if (empty($in['verificat'])) iesire(400, ['eroare' => 'confirmă că ai verificat textul și acordul persoanelor din fotografii']);
+    $cand = $in['cand'] ?? '';
+    if ($cand !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $cand)) iesire(400, ['eroare' => 'ora programării e invalidă']);
+    $story = array_values(array_intersect($poze, (array) ($in['story'] ?? [])));
+    $P[] = ['id' => $id, 'tip' => 'libera', 'analiza' => '', 'titlu' => mb_substr(strtok($texte['facebook'] ?: ($texte['instagram'] ?: ($texte['reel'] ?: 'Story')), "\n"), 0, 80),
+      'sursa' => "postari/$id/", 'cartoane' => $poze, 'story' => $story ?: array_slice($poze, 0, 1), 'formate' => $form, 'texte' => $texte, 'link' => $link,
+      'secunde' => 4, 'cand' => $cand, 'stare' => 'in_asteptare', 'creat_la' => $acum, 'de' => $cine, 'verificat' => true];
+    scrie($INTERN . 'publicari.json', $P);
+    iesire(200, ['ok' => true, 'id' => $id, 'pornit' => $cand === '' ? porneste_flux($INTERN, 'social.yml') : false]);
 
   case 'arhiva':   // arhivează o analiză sau o ciornă (nu mai apare în Panou); arhivat=0 o scoate din arhivă
     $id = preg_replace('/[^a-z0-9\-]/', '', strtolower($in['id'] ?? ''));
