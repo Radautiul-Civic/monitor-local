@@ -1,0 +1,214 @@
+{
+ "judete": [
+  {
+   "slug": "alba",
+   "nume": "Alba",
+   "numar": 78
+  },
+  {
+   "slug": "arad",
+   "nume": "Arad",
+   "numar": 78
+  },
+  {
+   "slug": "arges",
+   "nume": "Argeș",
+   "numar": 102
+  },
+  {
+   "slug": "bacau",
+   "nume": "Bacău",
+   "numar": 93
+  },
+  {
+   "slug": "bihor",
+   "nume": "Bihor",
+   "numar": 101
+  },
+  {
+   "slug": "bistrita-nasaud",
+   "nume": "Bistrița-Năsăud",
+   "numar": 62
+  },
+  {
+   "slug": "botosani",
+   "nume": "Botoșani",
+   "numar": 78
+  },
+  {
+   "slug": "brasov",
+   "nume": "Brașov",
+   "numar": 58
+  },
+  {
+   "slug": "braila",
+   "nume": "Brăila",
+   "numar": 44
+  },
+  {
+   "slug": "bucuresti",
+   "nume": "București",
+   "numar": 6
+  },
+  {
+   "slug": "buzau",
+   "nume": "Buzău",
+   "numar": 87
+  },
+  {
+   "slug": "caras-severin",
+   "nume": "Caraș-Severin",
+   "numar": 77
+  },
+  {
+   "slug": "cluj",
+   "nume": "Cluj",
+   "numar": 81
+  },
+  {
+   "slug": "constanta",
+   "nume": "Constanța",
+   "numar": 70
+  },
+  {
+   "slug": "covasna",
+   "nume": "Covasna",
+   "numar": 45
+  },
+  {
+   "slug": "calarasi",
+   "nume": "Călărași",
+   "numar": 55
+  },
+  {
+   "slug": "dolj",
+   "nume": "Dolj",
+   "numar": 111
+  },
+  {
+   "slug": "dambovita",
+   "nume": "Dâmbovița",
+   "numar": 89
+  },
+  {
+   "slug": "galati",
+   "nume": "Galați",
+   "numar": 65
+  },
+  {
+   "slug": "giurgiu",
+   "nume": "Giurgiu",
+   "numar": 54
+  },
+  {
+   "slug": "gorj",
+   "nume": "Gorj",
+   "numar": 70
+  },
+  {
+   "slug": "harghita",
+   "nume": "Harghita",
+   "numar": 67
+  },
+  {
+   "slug": "hunedoara",
+   "nume": "Hunedoara",
+   "numar": 69
+  },
+  {
+   "slug": "ialomita",
+   "nume": "Ialomița",
+   "numar": 66
+  },
+  {
+   "slug": "iasi",
+   "nume": "Iași",
+   "numar": 98
+  },
+  {
+   "slug": "ilfov",
+   "nume": "Ilfov",
+   "numar": 40
+  },
+  {
+   "slug": "maramures",
+   "nume": "Maramureș",
+   "numar": 76
+  },
+  {
+   "slug": "mehedinti",
+   "nume": "Mehedinți",
+   "numar": 66
+  },
+  {
+   "slug": "mures",
+   "nume": "Mureș",
+   "numar": 102
+  },
+  {
+   "slug": "neamt",
+   "nume": "Neamț",
+   "numar": 83
+  },
+  {
+   "slug": "olt",
+   "nume": "Olt",
+   "numar": 112
+  },
+  {
+   "slug": "prahova",
+   "nume": "Prahova",
+   "numar": 104
+  },
+  {
+   "slug": "satu-mare",
+   "nume": "Satu Mare",
+   "numar": 65
+  },
+  {
+   "slug": "sibiu",
+   "nume": "Sibiu",
+   "numar": 64
+  },
+  {
+   "slug": "suceava",
+   "nume": "Suceava",
+   "numar": 114
+  },
+  {
+   "slug": "salaj",
+   "nume": "Sălaj",
+   "numar": 61
+  },
+  {
+   "slug": "teleorman",
+   "nume": "Teleorman",
+   "numar": 97
+  },
+  {
+   "slug": "timis",
+   "nume": "Timiș",
+   "numar": 99
+  },
+  {
+   "slug": "tulcea",
+   "nume": "Tulcea",
+   "numar": 51
+  },
+  {
+   "slug": "vaslui",
+   "nume": "Vaslui",
+   "numar": 86
+  },
+  {
+   "slug": "vrancea",
+   "nume": "Vrancea",
+   "numar": 73
+  },
+  {
+   "slug": "valcea",
+   "nume": "Vâlcea",
+   "numar": 89
+  }
+ ]
+}

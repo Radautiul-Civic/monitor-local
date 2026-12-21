@@ -1,0 +1,36 @@
+"""Extragerea ușoară a hotărârilor, pentru toate localitățile (fără rețea)."""
+import unittest
+from monitor_colector import national as N
+
+
+class T(unittest.TestCase):
+    def test_hotarare(self):
+        for t, asteptat in [("HCL nr. 12 din 28.02.2025", (12, 2025, "2025-02-28")), ("Hotărârea nr. 7/2024 privind bugetul", (7, 2024, None)),
+                            ("hotarare-nr-12-din-28-02-2025", (12, 2025, "2025-02-28")), ("HCL_45_2023", (45, 2023, None)), ("H.C.L. 3/2022", (3, 2022, None)),
+                            ("Hotărârea Consiliului Local nr. 5 din 3 martie 2021", (5, 2021, "2021-03-03"))]:
+            self.assertEqual(N.hotarare((t,)), asteptat, t)
+        for t in ("Proiect de hotărâre nr. 5/2024", "Lege privind modificarea HCL nr. 5/2020", "Hotărârea de Guvern", "HCL 5"):
+            self.assertIsNone(N.hotarare((t,)), t)
+        self.assertEqual(N.hotarare(("HCL 5",), 2020), (5, 2020, None))
+        self.assertIsNone(N.hotarare(("HCL nr 9 din 2032",)))
+
+    def test_pagina(self):
+        h = """<h3>Hotărâri 2025</h3><table><tr><td>HCL nr. 4 din 30.01.2025 privind aprobarea bugetului local</td><td><a href="/doc/4.pdf">Descarcă</a></td></tr></table>
+        <ul><li><a href="/u/Publicatie-casatorie.pdf">Publicație de căsătorie</a></li><li><a href="/u/pv-sedinta-30-01-2025.pdf">Proces verbal ședință 30.01.2025</a></li></ul>
+        <a href="?page=2">2</a>"""
+        c = N.Colectare({"slug": "x", "nume": "X", "tip": "comună", "judet": "Y", "site": "https://x.ro/"}, ses=object())
+        for v, t, s, r in N.citeste(h, "https://x.ro/hotarari"):
+            c.link(v, t, s, r, "Hotărâri", None, True)
+        x = c.hcl[(2025, 4)]
+        self.assertEqual((x["data"], x["url"]), ("2025-01-30", "https://x.ro/doc/4.pdf"))
+        self.assertIn("bugetului", x["titlu"])
+        self.assertEqual(len(c.pv), 1)
+        self.assertEqual([u for _, _, u in c.coada], ["https://x.ro/hotarari?page=2"])
+
+    def test_imbina(self):
+        r = N.imbina({"hcl": [[1, 2024, None, "a", "u"]], "pv": [], "proiecte": []}, {"hcl": [[2, 2025, None, "b", "v"]], "pv": [], "proiecte": []})
+        self.assertEqual(r["hcl_pe_ani"], {"2024": 1, "2025": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

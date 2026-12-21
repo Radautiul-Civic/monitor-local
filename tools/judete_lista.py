@@ -1,0 +1,195 @@
+"""Listele de localități ale tuturor județelor, cu site-ul oficial al fiecărei primării și rezultatul alegerilor din 2024.
+
+    python tools/judete_lista.py --baza <dosarul alegeri-locale-2024>            # surse/judete/<județ>.json, din datele AEP
+    python tools/judete_lista.py --site-uri ilfov [--iesire dosar]               # caută site-urile oficiale (Wikidata + verificare)
+
+Lista (nume, tip, SIRUTA, primarul ales și mandatele pe partide) vine din procesele-verbale ale Autorității Electorale
+Permanente, în forma curățată din github.com/dorinspoaller/alegeri-locale-2024 (CC BY 4.0). Site-ul: Wikidata (P856),
+apoi adresele obișnuite (primaria<nume>.ro, comuna<nume>.ro ...), acceptate doar dacă pagina de start pomenește
+primăria, numele localității și județul. Județul Suceava are lista verificată de mână (surse/uat/judet-suceava.json).
+"""
+import argparse
+import csv
+import concurrent.futures as cf
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIR = os.path.join(RAD, "surse", "judete")
+UA = "MonitorLocal-Verificator/1.0 (+https://monitor.accessinfo.ro; Asociatia Radautiul Civic)"
+
+
+def slug(s):
+    s = unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def curat(s):
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower()).split())
+
+
+def baza(dosar):
+    d = os.path.join(dosar, "date")
+    cl = {}
+    with open(os.path.join(d, "consilii_locale.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if int(r["mandate"] or 0):
+                cl.setdefault(r["siruta"], []).append([r["partid_scurt"], int(r["mandate"]), float(r["procent"] or 0)])
+    J = {}
+    with open(os.path.join(d, "uat_sumar.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            J.setdefault(r["judet"], []).append({
+                "slug": slug(r["uat"]), "nume": r["uat"], "tip": r["tip"], "judet": r["judet"], "siruta": r["siruta"], "site": None,
+                "alegatori": int(r["inscrisi"] or 0), "primar_2024": r["primar_ales"] or None, "partid_primar": r["partid_primar"] or None,
+                "consiliu_2024": sorted(cl.get(r["siruta"], []), key=lambda x: (-x[1], -x[2]))})
+    os.makedirs(DIR, exist_ok=True)
+    with open(os.path.join(RAD, "surse", "uat", "judet-suceava.json"), encoding="utf-8") as f:
+        sv = {u["siruta"]: u for u in json.load(f)["uat"]}
+    index = []
+    for j, L in sorted(J.items()):
+        cale = os.path.join(DIR, slug(j) + ".json")
+        vechi = {}
+        if os.path.exists(cale):
+            with open(cale, encoding="utf-8") as f:
+                vechi = {u["siruta"]: u for u in json.load(f)["uat"]}
+        dubluri = {}
+        for u in L:
+            dubluri.setdefault(u["slug"], []).append(u)
+        for s, us in dubluri.items():   # același nume de două ori în județ (oraș și comună): sufix cu tipul
+            if len(us) > 1:
+                for u in us:
+                    u["slug"] = f"{s}-{slug(u['tip'])}"
+        if len({u["slug"] for u in L}) != len(L):
+            raise SystemExit(f"slug-uri dublate în {j}")
+        for u in L:
+            v = sv.get(u["siruta"]) if j == "Suceava" else vechi.get(u["siruta"])
+            for k in ("slug", "site", "sursa_site", "wikidata", "inrolat"):
+                if v and v.get(k):
+                    u[k] = v[k]
+        L.sort(key=lambda u: slug(u["nume"]))
+        scrie(cale, j, L)
+        index.append({"slug": slug(j), "nume": j, "numar": len(L)})
+    with open(os.path.join(DIR, "index.json"), "w", encoding="utf-8") as f:
+        json.dump({"judete": index}, f, ensure_ascii=False, indent=1)
+    print(len(index), "județe,", sum(x["numar"] for x in index), "localități")
+
+
+def scrie(cale, judet, L):
+    with open(cale, "w", encoding="utf-8") as f:
+        f.write('{"judet": ' + json.dumps(judet, ensure_ascii=False) + ', "slug": "' + slug(judet) + '", "sursa": '
+                + json.dumps("lista, primarul și mandatele: Autoritatea Electorală Permanentă, 9 iunie 2024 (github.com/dorinspoaller/alegeri-locale-2024, CC BY 4.0); site-ul: Wikidata și verificare automată", ensure_ascii=False)
+                + ', "uat": [\n' + ",\n".join(json.dumps(u, ensure_ascii=False, separators=(",", ":")) for u in L) + "\n]}\n")
+
+
+def wikidata(sirute):
+    import requests
+    q = "SELECT ?u ?s ?site WHERE { VALUES ?s { %s } ?u wdt:P843 ?s ; wdt:P856 ?site }" % " ".join(f'"{x}"' for x in sirute)
+    for i in range(4):
+        try:
+            r = requests.post("https://query.wikidata.org/sparql", data={"query": q, "format": "json"}, headers={"User-Agent": UA}, timeout=90)
+            r.raise_for_status()
+            out = {}
+            for b in r.json()["results"]["bindings"]:
+                out.setdefault(b["s"]["value"], []).append((b["site"]["value"], b["u"]["value"].rsplit("/", 1)[-1]))
+            return out
+        except (requests.RequestException, ValueError) as e:
+            print(f"::notice::Wikidata: {e}", file=sys.stderr)
+            time.sleep(20 * (i + 1))
+    return {}
+
+
+def pagina(url):
+    import requests
+    try:
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=(8, 20))
+        if r.status_code >= 400:
+            return None, "", r.status_code
+        r.encoding = "utf-8" if not r.encoding or r.encoding.lower() == "iso-8859-1" else r.encoding
+        return r.url, r.text[:400000], r.status_code
+    except requests.RequestException as e:
+        return None, "", type(e).__name__
+
+
+PARCARE = re.compile(r"domain (is )?for sale|domeniu (de vanzare|parcat)|parkingcrew|sedoparking|this domain|buy this domain", re.I)
+
+
+def e_primaria(t, nume, judet, strict=True):
+    """Pagina pomenește primăria și numele; pentru adresele ghicite, și județul (multe comune din țară au același nume)."""
+    if PARCARE.search(t[:60000]):
+        return False
+    c = curat(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I))
+    n = curat(nume)
+    if n not in c or not re.search(r"\bprimari|\bconsiliul? local|\bcomuna\b", c):
+        return False
+    return not strict or curat(judet) in c
+
+
+def candidate(nume, tip):
+    n = curat(nume)
+    leg, lin = n.replace(" ", ""), n.replace(" ", "-")
+    P = [f"primaria{leg}.ro", f"primaria-{lin}.ro", f"primaria-{leg}.ro"]
+    P += [f"comuna{leg}.ro", f"comuna-{lin}.ro", f"comuna-{leg}.ro", f"primariacomunei{leg}.ro"] if tip == "comună" else [f"{leg}.ro", f"orasul{leg}.ro", f"primarie{leg}.ro"]
+    return list(dict.fromkeys(P))
+
+
+def unul(u, judet, W):
+    for site, q in W.get(u["siruta"], []):
+        f, t, st = pagina(site)
+        if not f and site.startswith("http:"):
+            f, t, st = pagina("https:" + site[5:])
+        if f and e_primaria(t, u["nume"], judet, strict=False):
+            return dict(u, site=f, sursa_site="wikidata", wikidata=q)
+    for h in candidate(u["nume"], u["tip"]):
+        for p in ("https://www.", "https://", "http://www."):
+            f, t, st = pagina(p + h)
+            if f and e_primaria(t, u["nume"], judet):
+                return dict(u, site=f, sursa_site="adresă obișnuită, verificată automat")
+            if st == 404 or (f and t):
+                break
+    # site-ul din Wikidata care răspunde, dar nu se confirmă din text (pagini doar JavaScript)
+    for site, q in W.get(u["siruta"], []):
+        f, t, st = pagina(site)
+        if f and not PARCARE.search(t[:60000]) and re.search(r"primari|comuna|oras|" + re.escape(curat(u["nume"]).replace(" ", "")), curat(f).replace(" ", "")):
+            return dict(u, site=f, sursa_site="wikidata, neconfirmat din text", wikidata=q)
+    return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
+
+
+def site_uri(j, iesire):
+    cale = os.path.join(DIR, j + ".json")
+    with open(cale, encoding="utf-8") as f:
+        D = json.load(f)
+    L = D["uat"]
+    de_cautat = [u for u in L if not u.get("site")]
+    W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat else {}
+    with cf.ThreadPoolExecutor(12) as ex:
+        nou = {u["siruta"]: u for u in ex.map(lambda u: unul(u, D["judet"], W), de_cautat)}
+    L = [nou.get(u["siruta"], u) for u in L]
+    # aceeași gazdă la două localități: o adresă greșită; o păstrăm doar pe cea al cărei nume apare în adresă
+    gazde = {}
+    for u in L:
+        if u.get("site"):
+            gazde.setdefault(re.sub(r"^https?://(www\.)?", "", u["site"]).split("/")[0], []).append(u)
+    for h, us in gazde.items():
+        if len(us) > 1:
+            for u in us:
+                if curat(u["nume"]).replace(" ", "") not in curat(h).replace(" ", ""):
+                    u["site"], u["sursa_site"] = None, "adresă comună cu altă localitate, neacceptată"
+    os.makedirs(iesire or DIR, exist_ok=True)
+    scrie(os.path.join(iesire or DIR, j + ".json"), D["judet"], L)
+    print(f"{D['judet']}: {sum(1 for u in L if u.get('site'))} din {len(L)} cu site")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--baza")
+    ap.add_argument("--site-uri", dest="site")
+    ap.add_argument("--iesire")
+    a = ap.parse_args()
+    if a.baza:
+        baza(a.baza)
+    if a.site:
+        site_uri(a.site, a.iesire)

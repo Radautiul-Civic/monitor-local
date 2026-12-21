@@ -1,0 +1,72 @@
+name: Județe - site-urile primăriilor
+
+# tools/judete_lista.py --site-uri: site-ul oficial al fiecărei localități fără site în surse/judete/<județ>.json
+# (Wikidata, apoi adresele obișnuite, verificate). Lista completată se pune în depozit.
+on:
+  workflow_dispatch:
+    inputs:
+      judete:
+        description: "slug-urile județelor, separate prin spațiu (gol = toate)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: judete-site
+  cancel-in-progress: false
+
+jobs:
+  lista:
+    runs-on: ubuntu-24.04
+    outputs:
+      judete: ${{ steps.l.outputs.judete }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: l
+        env:
+          CERUTE: ${{ inputs.judete }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          t = [j["slug"] for j in json.load(open("surse/judete/index.json"))["judete"]]
+          c = os.environ["CERUTE"].split()
+          print("judete=" + json.dumps([x for x in t if not c or x in c]))
+          PY
+  cauta:
+    needs: lista
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        judet: ${{ fromJSON(needs.lista.outputs.judete) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python tools/judete_lista.py --site-uri "${{ matrix.judet }}" --iesire iesire | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judet-${{ matrix.judet }}
+          path: iesire/
+  salveaza:
+    needs: cauta
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: judet-*
+          path: surse/judete
+          merge-multiple: true
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git add surse/judete
+          git diff --cached --quiet && exit 0
+          git commit -m "Site-urile oficiale ale primăriilor, căutate automat (Wikidata, adrese verificate)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

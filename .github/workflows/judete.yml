@@ -1,0 +1,148 @@
+name: Județe - colectare și clasament
+
+# Toată țara, pe rând: în fiecare noapte 6 județe (cele fără date, apoi cele mai vechi), adică fiecare județ o dată pe
+# săptămână. Pentru fiecare localitate: verificatorul de transparență, apoi lista hotărârilor de pe site (fără descărcarea
+# documentelor). Rezultatul merge la accessinfo/judete/date/<județ>/ și accessinfo/clasament/. Cât timp există județe fără
+# date, rularea o pornește singură pe următoarea („continua”).
+on:
+  schedule:
+    - cron: "33 19 * * *"
+  workflow_dispatch:
+    inputs:
+      judete:
+        description: "slug-urile județelor, separate prin spațiu (gol = următoarele la rând)"
+        default: ""
+      cate:
+        description: "câte județe, dacă nu sunt numite"
+        default: "6"
+      continua:
+        description: "pornește singur următoarele, cât mai sunt județe fără date (da/nu)"
+        default: "da"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: judete
+  cancel-in-progress: false
+
+env:
+  FTP_HOST: ${{ secrets.FTP_HOST }}
+  FTP_USER: ${{ secrets.FTP_USER }}
+
+jobs:
+  alege:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      judete: ${{ steps.a.outputs.judete }}
+      scanari: ${{ steps.a.outputs.scanari }}
+      ramase: ${{ steps.a.outputs.ramase }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - id: a
+        env:
+          CATE: ${{ inputs.cate || '6' }}
+          CERUTE: ${{ inputs.judete }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.national alege "$CERUTE"
+  scanare:
+    needs: alege
+    name: ${{ matrix.x.judet }} ${{ matrix.x.parte }}/8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        x: ${{ fromJSON(needs.alege.outputs.scanari) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Verificatorul de transparență
+        continue-on-error: true
+        timeout-minutes: 50
+        env:
+          VERIFICA_PROXY: http://127.0.0.1:8099/verifica/scanare.php
+        run: |
+          (cd site_accessinfo && VERIFICA_DATE=/tmp/verificator-date VERIFICA_LIMITA=100000 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
+          sleep 2
+          node tools/verifica_site.js --lista "surse/judete/${{ matrix.x.judet }}.json" --parte ${{ matrix.x.parte }}/8 --dosar parte > /dev/null 2>/tmp/v.log || tail -20 /tmp/v.log
+          head -40 parte/rezumat.md || true
+      - name: Hotărârile de pe site-uri
+        timeout-minutes: 45
+        run: python -m monitor_colector.national colecteaza "${{ matrix.x.judet }}" --parte ${{ matrix.x.parte }}/8 --dosar parte | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: rm -f parte/*-linkuri.json
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.x.judet }}--${{ matrix.x.parte }}
+          path: parte/
+          retention-days: 5
+  urca:
+    needs: [alege, scanare]
+    if: always() && needs.alege.result == 'success'
+    name: Pe site - ${{ matrix.judet }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        judet: ${{ fromJSON(needs.alege.outputs.judete) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.judet }}--*
+          path: rapoarte
+          merge-multiple: true
+      - name: Lista județului și localitățile
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.national urca "${{ matrix.judet }}" rapoarte | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Clasamentul
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          rm -f rapoarte/*.loc.json
+          python -m monitor_colector.clasament rapoarte "surse/judete/${{ matrix.judet }}.json" --urca >> "$GITHUB_STEP_SUMMARY"
+  gata:
+    needs: [alege, urca]
+    if: always() && needs.alege.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.national index | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Următoarele județe
+        if: needs.urca.result == 'success' && needs.alege.outputs.ramase != '0' && (inputs.continua || 'da') == 'da'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run judete.yml --repo "$GITHUB_REPOSITORY" -f continua=da

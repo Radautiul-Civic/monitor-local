@@ -1,0 +1,495 @@
+"""Colectarea ușoară, pentru toate localitățile țării: ce hotărâri publică fiecare primărie, fără descărcarea documentelor.
+
+    python -m monitor_colector.national colecteaza <județ> --parte 1/8 --dosar parte   # după tools/verifica_site.js
+    python -m monitor_colector.national urca <județ> <dosar>                            # pe hosting: accessinfo/judete/date/<județ>/
+
+Pornește de la linkurile strânse de verificatorul de transparență (<slug>-linkuri.json), citește în plus paginile de
+hotărâri (pe ani, cu paginare) și, la site-urile WordPress, lista fișierelor încărcate. Scoate de acolo hotărârile (număr, an, dată,
+titlu, adresa documentului), procesele-verbale și proiectele. Pe hosting ajunge doar lista, cu trimitere la documentul primăriei.
+Documentele cu date personale (publicații de căsătorie, declarații, oferte de teren) nu se iau. Respectă robots.txt.
+
+Monitoarele complete (surse/uat/uat.json) au colectarea lor; aici li se pune doar rândul din lista județului.
+"""
+import argparse
+import heapq
+import html as H
+import json
+import os
+import re
+import sys
+import time
+import urllib.robotparser
+from datetime import date
+from html.parser import HTMLParser
+from urllib.parse import unquote, urldefrag, urljoin, urlparse
+
+import requests
+
+from . import config
+from .alte_orase import DOC, PERSONALE, Sesiune, data_din
+from .parse import norm
+
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JUDETE = os.path.join(RAD, "surse", "judete")
+AZI = date.today().isoformat()
+AN = date.today().year
+VERSIUNE = 1   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
+MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
+ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
+# „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
+SEP = r"[\s._\-]*"
+R_NR = re.compile(r"\b(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?l\.?|a consiliului local|consiliului local))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
+R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
+R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
+R_GENERIC = re.compile(r"^(descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
+
+
+class Pagina(HTMLParser):
+    """Linkurile paginii, cu textul lor, rândul (tr / li / p / articol) în care stau și ultimul titlu dinainte."""
+    RAND = {"tr", "li", "p", "article", "dd"}
+    TITLU = {"h1", "h2", "h3", "h4", "h5", "summary", "button"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.linkuri, self.titlu, self._t, self._a = [], "", None, None
+        self._rand, self._ultimele = [], []
+        self._sari = 0
+
+    def _inchide(self):
+        txt = " ".join("".join(self._rand).split())[:400]
+        for x in self._ultimele:
+            x[3] = txt
+        self._rand, self._ultimele = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self._sari += 1
+        if tag in self.RAND:
+            self._inchide()
+        if tag in self.TITLU:
+            self._t = []
+        if tag in ("br", "td", "div", "span"):
+            self._rand.append(" ")
+        if tag == "a":
+            d = dict(attrs)
+            self._a = [d.get("href") or "", [d.get("title") or ""] if d.get("title") else [], ]
+            self._a.append(len(self._rand))
+
+    def handle_data(self, data):
+        if self._sari:
+            return
+        if self._t is not None:
+            self._t.append(data)
+        self._rand.append(data)
+        if self._a is not None:
+            self._a[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self._sari:
+            self._sari -= 1
+        if tag in self.TITLU and self._t is not None:
+            t = " ".join("".join(self._t).split())
+            if t:
+                self.titlu = t[:200]
+            self._t = None
+        if tag == "a" and self._a is not None:
+            x = [self._a[0], " ".join(" ".join(self._a[1]).split())[:300], self.titlu, ""]
+            self.linkuri.append(x)
+            self._ultimele.append(x)
+            self._a = None
+        if tag in self.RAND:
+            self._inchide()
+
+
+def citeste(h, baza):
+    p = Pagina()
+    try:
+        p.feed(h or "")
+        p._inchide()
+    except (AssertionError, ValueError):
+        pass
+    out = []
+    for href, t, s, r in p.linkuri:
+        if not href or href.startswith(("mailto:", "tel:", "javascript:", "#", "data:")):
+            continue
+        try:
+            out.append((urldefrag(urljoin(baza, href.strip()))[0], t, s, r))
+        except ValueError:
+            continue
+    return out
+
+
+def nume_fisier(u):
+    return re.sub(r"\.(pdf|docx?|odt)$", "", unquote(urlparse(u).path.rsplit("/", 1)[-1]), flags=re.I)
+
+
+def an_valid(a):
+    return 2000 <= a <= AN
+
+
+def hotarare(texte, an_pagina=None):
+    """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
+    for t in texte:
+        n = norm(t or "")
+        if not n:
+            continue
+        m = R_NR.search(n)
+        if not m or int(m.group(1)) < 1:
+            continue
+        inainte = n[max(0, m.start() - 45):m.start()]
+        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
+            continue
+        nr, dupa = int(m.group(1)), n[m.end():]
+        ma = R_NR_AN.match(dupa)
+        zi = data_din(dupa[:60]) or (data_din(n) if not ma else None)
+        an = int(ma.group(1)) if ma else int(zi[:4]) if zi else None
+        if an is None:
+            a = [int(x) for x in R_AN.findall(n) if an_valid(int(x))]
+            an = a[0] if len(set(a)) == 1 else an_pagina
+        if an and an_valid(an):
+            if zi and (int(zi[:4]) != an or zi > AZI):
+                zi = None
+            return nr, an, zi
+        if zi is None and an_pagina is None:
+            return None
+    return None
+
+
+def an_din(*texte):
+    for t in texte:
+        a = {int(x) for x in R_AN.findall(norm(t or "")) if an_valid(int(x))}
+        if len(a) == 1:
+            return a.pop()
+    return None
+
+
+def titlu_bun(t, rand, fis):
+    """Titlul cel mai lămuritor: textul linkului, altfel rândul din tabel, altfel numele fișierului."""
+    t, rand = " ".join((t or "").split()), " ".join((rand or "").split())
+    fis = " ".join(re.sub(r"[_\-+]+", " ", fis or "").split())
+    if len(t) >= 25 and not R_GENERIC.match(norm(t)):
+        return t[:260]
+    if 12 <= len(rand) <= 330 and len(rand) > len(t):
+        return re.sub(r"\s*\b(Descarc\w*|Vizualiz\w*|Download)\b\s*$", "", rand, flags=re.I)[:260]
+    return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
+
+
+class Colectare:
+    def __init__(self, u, linkuri=None, ses=None):
+        self.u, self.site = u, u["site"]
+        self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
+        self.ses = ses or Sesiune(delay=0.3)
+        self.hcl, self.pv, self.proiecte = {}, {}, {}
+        self.coada, self.vazute, self.n, self.pagini, self.bune = [], set(), 0, 0, 0
+        self.t0 = time.time()
+        self.robots = None
+        self.initiale = linkuri or []
+
+    def permis(self, url):
+        if self.robots is None:
+            self.robots = urllib.robotparser.RobotFileParser()
+            try:
+                r = self.ses.s.get(urljoin(self.site, "/robots.txt"), timeout=15)
+                self.robots.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+            except requests.RequestException:
+                self.robots.parse([])
+        return self.robots.can_fetch(config.USER_AGENT, url)
+
+    def al_nostru(self, u):
+        return re.sub(r"^www\.", "", urlparse(u).hostname or "").endswith(self.gazda)
+
+    def pune(self, u, prio):
+        k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
+        if k in self.vazute or not self.al_nostru(u) or DOC.search(u) or ALTELE.search(u) or len(u) > 400:
+            return
+        if re.search(r"replytocom|add-to-cart|/feed|share=|wp-login|/print/|logout|calendar", u):
+            return
+        self.vazute.add(k)
+        self.n += 1
+        heapq.heappush(self.coada, (-prio, self.n, u))
+
+    def link(self, u, t, s, rand, pag="", an_pag=None, din_lista=False):
+        """Un link: document (sau pagina unui document) de păstrat, ori pagină de citit."""
+        fis, doc = nume_fisier(u), bool(DOC.search(u))
+        tot = norm(" ".join((t, rand, fis)))
+        if PERSONALE.search(tot):
+            return 0
+        e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
+        rand_scurt = rand if len(rand) <= 330 else ""
+        if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
+            h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag)
+            if h and (doc or len(t) > 12):
+                nr, an, zi = h
+                v = self.hcl.get((an, nr))
+                x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis), "url": u, "doc": doc}
+                if not v or (doc and not v["doc"]) or (doc == v["doc"] and len(x["titlu"]) > len(v["titlu"]) + 10 and not norm(x["titlu"]).startswith("anex")):
+                    self.hcl[(an, nr)] = x
+                if not doc:
+                    pass   # pagina hotărârii ajunge ca trimitere; nu o mai deschidem
+                return 1
+        if doc:
+            zi = data_din(t) or data_din(fis) or data_din(rand_scurt)
+            if zi and zi > AZI:
+                zi = None
+            ctx = norm(s + " " + pag)
+            if re.search(r"proces[\s\-_]*verbal|\bpv\b", tot) and re.search(r"sedint|consili|\bcl\b", tot + " " + ctx) and not re.search(r"afisare|licitat|receptie|predare", tot):
+                self.pv.setdefault(u, {"data": zi, "titlu": titlu_bun(t, rand_scurt, fis), "url": u})
+            elif re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
+                self.proiecte.setdefault(u, {"data": zi, "titlu": titlu_bun(t, rand_scurt, fis), "url": u})
+            return 0
+        n = norm(t + " " + unquote(urlparse(u).path + " " + urlparse(u).query))
+        p = 0
+        if re.search(r"hotarar|\bhcl\b", n):
+            p = 60 - (15 if "proiect" in n else 0)
+        elif re.search(r"proces\w*[\s\-_]*verbal", n):
+            p = 40
+        elif re.search(r"monitor\w*[\s\-_]*oficial|consili\w*[\s\-_]*local|autorit\w* deliberativ", n):
+            p = 45
+        elif re.search(r"sedint", n):
+            p = 25
+        if din_lista and (re.fullmatch(r"\W*(\d{1,3}|urmato\w*|next|»|>|inainte|older.*|mai vechi)\W*", norm(t) or "x") or re.search(r"[?&/](page|pagina|paged|pag|start|offset)[=/]\d+", u)):
+            p = max(p, 55)
+        if re.fullmatch(r"\W*(anul\s*)?20\d\d\W*", norm(t)) or R_AN.search(n):
+            p = p + 5 if p else (50 if din_lista or re.search(r"hotar|hcl", norm(s + " " + pag)) else 0)
+        if p:
+            self.pune(u, p)
+        return 0
+
+    def wordpress(self):
+        """Toate documentele încărcate (wp-json/wp/v2/media), dacă site-ul are interfața deschisă."""
+        baza = urljoin(self.site, "/wp-json/wp/v2/media")
+        if not self.permis(baza):
+            return 0
+        n = 0
+        for pag in range(1, 61):
+            if time.time() - self.t0 > MAX_SECUNDE * 0.6:
+                break
+            time.sleep(0.3)
+            try:
+                r = self.ses.s.get(baza, params={"per_page": 100, "page": pag, "media_type": "application", "_fields": "date,title,source_url"}, timeout=40)
+                L = r.json() if r.status_code == 200 else []
+            except (requests.RequestException, ValueError):
+                break
+            if not isinstance(L, list) or not L:
+                break
+            for m in L:
+                u = m.get("source_url") or ""
+                t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", (m.get("title") or {}).get("rendered") or "")).split())
+                if DOC.search(u):
+                    self.link(u, t, "", "")   # fără anul încărcării: la arhive urcate târziu ar fi greșit
+                    n += 1
+        return n
+
+    def ruleaza(self):
+        for x in self.initiale:   # ce a găsit deja verificatorul
+            u = x.get("url") or ""
+            if u.startswith("http"):
+                self.link(u, x.get("text") or "", x.get("ctx") or "", "", x.get("pe") or "")
+        self.vazute.clear() if not self.initiale else None
+        self.pune(self.site, 100)
+        stare = "ok"
+        prima = True
+        wp = 0
+        while self.coada and self.pagini < MAX_PAGINI and time.time() - self.t0 < MAX_SECUNDE:
+            _, _, u = heapq.heappop(self.coada)
+            if not self.permis(u):
+                stare = "robots.txt nu permite citirea" if prima else stare
+                prima = False
+                continue
+            try:
+                r = self.ses.html(u)
+            except Exception as e:   # noqa: BLE001 - un site care nu răspunde nu oprește județul
+                if prima:
+                    stare = f"site-ul nu a răspuns ({type(e).__name__})"
+                    if not self.coada:
+                        break
+                prima = False
+                continue
+            self.pagini += 1
+            if prima and re.search(r"wp-content|wp-json|wp-includes", r):
+                wp = self.wordpress()
+            prima = False
+            if len(r) > 6_000_000:
+                continue
+            L = citeste(r, u)
+            tm = re.search(r"<title[^>]*>(.*?)</title>", r, re.S | re.I)
+            tit = " ".join(H.unescape(tm.group(1)).split())[:200] if tm else ""
+            an_pag = an_din(unquote(u)) or an_din(tit)
+            lista = bool(re.search(r"hotar|hcl|monitor.*oficial|consili", norm(tit + " " + unquote(u))))
+            inainte = len(self.hcl)
+            gasite = sum(self.link(v, t, s, rd, tit, an_pag, lista) for v, t, s, rd in L)
+            if gasite and len(self.hcl) > inainte:
+                self.bune += 1
+                for v, t, s, rd in L:   # paginarea și anii de pe o pagină cu hotărâri
+                    if not DOC.search(v):
+                        self.link(v, t, s, rd, tit, an_pag, True)
+        hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))
+        # un an cu un singur număr mare și nimic altceva vine de obicei dintr-o citare: îl lăsăm, dar numerele peste 600 nu
+        hcl = [x for x in hcl if x["nr"] <= 600]
+        pe_ani = {}
+        for x in hcl:
+            pe_ani[str(x["an"])] = pe_ani.get(str(x["an"]), 0) + 1
+        ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
+        return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
+                "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, "hcl_pe_ani": dict(sorted(pe_ani.items())),
+                "hcl": [[x["nr"], x["an"], x["data"], x["titlu"], x["url"]] for x in hcl],
+                "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
+                "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]]}
+
+
+def lista(judet):
+    with open(os.path.join(JUDETE, judet + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def colecteaza(judet, parte, dosar):
+    k, n = (int(x) for x in parte.split("/"))
+    U = [u for i, u in enumerate(lista(judet)["uat"]) if i % n == k - 1]   # aceeași împărțire ca în tools/verifica_site.js
+    os.makedirs(dosar, exist_ok=True)
+    for u in U:
+        if not u.get("site"):
+            continue
+        link = os.path.join(dosar, u["slug"] + "-linkuri.json")
+        try:
+            with open(link, encoding="utf-8") as f:
+                L = json.load(f)
+        except (OSError, ValueError):
+            L = []
+        try:
+            r = Colectare(u, L).ruleaza()
+        except Exception as e:   # noqa: BLE001
+            print(f"::warning::{judet}/{u['slug']}: {type(e).__name__}: {e}", flush=True)
+            continue
+        with open(os.path.join(dosar, u["slug"] + ".loc.json"), "w", encoding="utf-8") as f:
+            json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"{u['nume']}: {len(r['hcl'])} hotărâri {r['hcl_pe_ani']}, {len(r['pv'])} pv, {len(r['proiecte'])} proiecte, {r['pagini_citite']} pagini, WP {r['wp_documente']}; {r['stare']}", flush=True)
+
+
+def imbina(vechi, nou):
+    """Ce s-a găsit înainte nu se pierde dacă azi site-ul a răspuns doar parțial."""
+    if not isinstance(vechi, dict) or vechi.get("v") != nou.get("v"):
+        return nou
+    H_ = {(x[1], x[0]): x for x in vechi.get("hcl") or []}
+    H_.update({(x[1], x[0]): x for x in nou.get("hcl") or []})
+    nou = dict(nou, hcl=[H_[k] for k in sorted(H_, reverse=True)])
+    pe = {}
+    for x in nou["hcl"]:
+        pe[str(x[1])] = pe.get(str(x[1]), 0) + 1
+    nou["hcl_pe_ani"] = dict(sorted(pe.items()))
+    for c in ("pv", "proiecte"):
+        D = {x[2]: x for x in vechi.get(c) or []}
+        D.update({x[2]: x for x in nou.get(c) or []})
+        nou[c] = sorted(D.values(), key=lambda x: x[0] or "", reverse=True)[:300]
+    return nou
+
+
+def rand(u, r, c):
+    """Rândul localității din lista județului (pagina suceava.accessinfo.ro)."""
+    x = {k: u.get(k) for k in ("slug", "nume", "tip", "site", "inrolat", "alegatori", "primar_2024", "partid_primar") if u.get(k)}
+    if r:
+        x.update({"hcl": len(r["hcl"]), "ani": {a: n for a, n in r["hcl_pe_ani"].items()}, "pv": len(r["pv"]), "proiecte": len(r["proiecte"]), "actualizat": r["actualizat"]})
+        d = max((h[2] for h in r["hcl"] if h[2]), default=None)
+        if d:
+            x["ultima"] = d
+    if c and c.get("scor") is not None:
+        x.update({"scor": c["scor"], "nota": c["nota"], "loc": c.get("loc")})
+    return x
+
+
+def urca(judet, dosar):
+    from .clasament import construieste
+    from .intern_ftp import Intern
+    D = lista(judet)
+    C, _ = construieste(dosar, os.path.join(JUDETE, judet + ".json"))
+    clas = {x["slug"]: x for x in C["uat"]}
+    b = f"accessinfo/judete/date/{judet}"
+    with open(os.path.join(RAD, "surse", "uat", "uat.json"), encoding="utf-8") as f:
+        INR = {(u["judet"], norm(u["nume"])): u["slug"] for u in json.load(f)["uat"]}
+    randuri = []
+    with Intern() as I:
+        for u in D["uat"]:
+            u = dict(u)
+            s = INR.get((D["judet"], norm(u["nume"])))
+            if s:
+                u["inrolat"] = s
+            cale, r = os.path.join(dosar, u["slug"] + ".loc.json"), None
+            if os.path.isfile(cale):
+                with open(cale, encoding="utf-8") as f:
+                    r = json.load(f)
+            vechi = I.json(f"{b}/loc/{u['slug']}.json", None)
+            r = imbina(vechi, r) if r else vechi
+            if r:
+                r.update({k: u.get(k) for k in ("alegatori", "primar_2024", "partid_primar", "consiliu_2024", "inrolat") if u.get(k)})
+            else:
+                r = {"slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "judet": u["judet"], "site": u.get("site"), "stare": "fără site oficial găsit" if not u.get("site") else "necitit",
+                     "hcl": [], "pv": [], "proiecte": [], "hcl_pe_ani": {}, "actualizat": AZI,
+                     **{k: u.get(k) for k in ("alegatori", "primar_2024", "partid_primar", "consiliu_2024", "inrolat") if u.get(k)}}
+            x = rand(u, r, clas.get(u["slug"]))
+            if s:   # monitor complet: numărul de hotărâri din colectarea lui
+                st = I.json(f"accessinfo/uat/{s}/stare.json", None)
+                if isinstance(st, dict) and st.get("hcl"):
+                    x["hcl"], x["ani"] = st["hcl"], st.get("hcl_pe_ani") or {}
+            I.scrie(f"{b}/loc/{u['slug']}.json", r)
+            randuri.append(x)
+        J = {"judet": D["judet"], "slug": judet, "actualizat": AZI, "uat": randuri}
+        I.scrie(f"{b}/judet.json", J)
+    print(D["judet"], len(randuri), "localități;", sum(1 for x in randuri if x.get("hcl")), "cu hotărâri;", sum(x.get("hcl") or 0 for x in randuri), "hotărâri")
+
+
+def index():
+    """accessinfo/judete/date/index.json: rezumatul fiecărui județ, pentru lista județelor și pentru rândul la colectare."""
+    from .intern_ftp import Intern
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        L = json.load(f)["judete"]
+    out = {}
+    with Intern() as I:
+        for j in L:
+            J = I.json(f"accessinfo/judete/date/{j['slug']}/judet.json", None)
+            U = (J or {}).get("uat") or []
+            cu = [x["scor"] for x in U if x.get("scor") is not None]
+            out[j["slug"]] = {"nume": j["nume"], "numar": j["numar"], "cu_hotarari": sum(1 for x in U if x.get("hcl")), "hcl": sum(x.get("hcl") or 0 for x in U),
+                              "verificate": len(cu), "scor": round(sum(cu) / len(cu)) if cu else None, "actualizat": (J or {}).get("actualizat")}
+        I.scrie("accessinfo/judete/date/index.json", {"judete": out})
+    print(sum(1 for x in out.values() if x["actualizat"]), "județe cu date;", sum(x["hcl"] for x in out.values()), "hotărâri")
+
+
+def alege(n, cerute=""):
+    """Județele de colectat acum: cele cerute, altfel cele fără date, apoi cele mai vechi. Scrie matricea pentru GitHub Actions."""
+    from .intern_ftp import Intern
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        toate = [j["slug"] for j in json.load(f)["judete"]]
+    if cerute.strip():
+        A = [x for x in re.split(r"[\s,]+", cerute.strip().lower()) if x in toate]
+        ramase = 0
+    else:
+        with Intern() as I:
+            d = (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
+        prim = ["suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
+        cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
+        A = sorted(toate, key=cheie)[:n]
+        ramase = sum(1 for j in toate if not (d.get(j) or {}).get("actualizat") and j not in A)
+    parti = 8
+    with open(os.environ.get("GITHUB_OUTPUT", "/dev/stdout"), "a", encoding="utf-8") as f:
+        f.write("judete=" + json.dumps(A) + "\n")
+        f.write("scanari=" + json.dumps([{"judet": j, "parte": p} for j in A for p in range(1, parti + 1)]) + "\n")
+        f.write(f"ramase={ramase}\n")
+    print("de colectat:", ", ".join(A), "| rămase fără date:", ramase)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege"))
+    ap.add_argument("judet", nargs="?", default="")
+    ap.add_argument("dosar_", nargs="?")
+    ap.add_argument("--parte", default="1/1")
+    ap.add_argument("--dosar", default="parte")
+    a = ap.parse_args()
+    if a.ce == "colecteaza":
+        colecteaza(a.judet, a.parte, a.dosar)
+    elif a.ce == "index":
+        index()
+    elif a.ce == "alege":
+        alege(int(os.environ.get("CATE", "6")), a.judet)
+    else:
+        urca(a.judet, a.dosar_ or a.dosar)
+    sys.exit(0)

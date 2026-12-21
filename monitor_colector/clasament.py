@@ -10,10 +10,17 @@ scorurilor (un rând pe rulare). Rezumatul Markdown merge în pagina rulării.
 """
 import json
 import os
+import re
 import sys
+import unicodedata
 
 
 from .verificator_noapte import istoric_nou
+
+
+def slug_judet(nume):
+    s = unicodedata.normalize("NFD", nume).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
 def rand(u, r):
@@ -100,7 +107,7 @@ def din_anterior(dosar, lista, zile=35):
     from .intern_ftp import Intern
     with open(lista, encoding="utf-8") as f:
         L = json.load(f)
-    j, azi, puse = L["judet"].lower(), datetime.date.today(), []
+    j, azi, puse = slug_judet(L["judet"]), datetime.date.today(), []
     with Intern() as I:
         for u in L["uat"]:
             e = os.path.join(dosar, f"{u['slug']}.eroare.json")
@@ -124,7 +131,7 @@ def din_anterior(dosar, lista, zile=35):
 
 def urca(C, rapoarte):
     from .intern_ftp import Intern
-    j = C["judet"].lower()
+    j = slug_judet(C["judet"])
     baze = ["intern/clasament", "accessinfo/clasament"]   # monitor.accessinfo.ro e public din 18.12.2026
     with Intern() as I:
         for b in baze:

@@ -456,7 +456,7 @@ footer a{color:#fff}
   });
 
   // ---- clasamentul județului: lista primăriilor, căutarea după nume, rândul fiecăreia ----
-  var JUDET = "suceava", CLAS = null, FILTRU = "";
+  var JUDET = (/[?&]judet=([a-z-]+)/.exec(location.search) || [0, "suceava"])[1], CLAS = null, FILTRU = "";
   function cheieNume(s) { return Verificator.norm(String(s || "").replace(/^\s*(comuna|orasul|oraș|orașul|municipiul|primaria|primăria)\s+/i, "")); }
   function gazdaDin(u) { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).host.replace(/^www\./, ""); } catch (e) { return ""; } }
   function randDin(r) { if (!CLAS || !r) return null; if (r._slug) return CLAS.uat.filter(function (x) { return x.slug === r._slug; })[0] || null; var h = gazdaDin(r.url); return CLAS.uat.filter(function (x) { return x.site && gazdaDin(x.site) === h; })[0] || null; }
