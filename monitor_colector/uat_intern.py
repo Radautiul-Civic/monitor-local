@@ -258,7 +258,7 @@ def pagina(copiaza=False):
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
-            t = t.replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('href="verifica/"', 'href="../verifica/"')
+            t = t.replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
             t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
                           'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
             I.scrie(f"{INTERN_AI}/index.html", t)

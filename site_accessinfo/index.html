@@ -94,6 +94,66 @@ a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .trr svg{width:100%;height:30px;stroke:var(--accent);stroke-width:2;fill:none}
 .trr .d{font-size:.85rem;color:var(--muted);text-align:right}
 @media (max-width:560px){.trr{grid-template-columns:1fr 80px}.trr svg,.trr .d{display:none}}
+/* verificarea transparenței, la vedere (design 21.12.2026, planșa „AccessInfo - verificarea transparenței”) */
+nav.sus{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav.sus a{padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700}
+nav.sus a:hover{background:var(--chip)}
+nav.sus a.verb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:var(--accent);color:var(--accent-ink);font-weight:800}
+.erou2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:center;padding:44px 0 36px}
+.erou2 .erou{padding:0}
+.vf{background:var(--card);border:2px solid var(--accent);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(28,92,171,.10)}
+.vf .vh{display:flex;align-items:center;gap:12px}
+.vf .vh i{flex:none;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.vf h2{font-size:1.6rem;line-height:1.15}
+.vf p{margin:0;color:var(--ink-2)}
+.vf label{margin:2px 0 -4px}
+.vf .rand{display:flex;gap:10px;flex-wrap:wrap}
+.vf input{flex:1 1 220px;height:52px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.vf input:focus{outline:none;border-color:var(--accent)}
+.vf button{flex:none;height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
+.vf ol{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:.95rem;color:var(--ink-2);counter-reset:p}
+.vf li{display:flex;gap:10px;align-items:flex-start;counter-increment:p}
+.vf li::before{content:counter(p);flex:none;width:22px;height:22px;border-radius:99px;background:var(--soft);color:var(--accent);font-weight:800;font-size:.8rem;display:grid;place-items:center;margin-top:2px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:22px;margin-bottom:40px}
+.cl .h-row{margin:0;align-items:flex-end}
+.cl .h-row p{margin:4px 0 0}
+.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:800}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi div{background:var(--bg);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:"Nunito",sans-serif;font-size:2.1rem;line-height:1.1}
+.kpi span{color:var(--ink-2);font-size:.88rem}
+.dist{display:flex;height:40px;border-radius:12px;overflow:hidden;font-weight:800;font-size:.85rem}
+.dist span{display:grid;place-items:center;min-width:24px}
+.nA{background:#1d6b45;color:#fff}.nB{background:#63a57a;color:#10301e}.nC{background:#e8c25a;color:#3d2d00}.nD{background:#d9732e;color:#2b1300}.nE{background:#a8322a;color:#fff}
+.dist-ax{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:6px}
+.cap2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.cap2 h3{margin:0 0 10px;font-size:1.1rem}
+.cap2 ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cap2 a{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.cap2 .sus a{background:#eef6f0}.cap2 .jos a{background:#fbefec}
+@media (prefers-color-scheme:dark){.cap2 .sus a{background:#16352a}.cap2 .jos a{background:#3d1f22}}
+.cap2 .l{font-weight:800}.cap2 .sus .l{color:#1d6b45}.cap2 .jos .l{color:#a8322a}
+@media (prefers-color-scheme:dark){.cap2 .sus .l{color:#6fd3a8}.cap2 .jos .l{color:#f09b93}}
+.cap2 .t{margin-left:4px}
+.cap2 .sc{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.2rem}
+.cap2 .sc small{font-size:.8rem;margin-left:3px}
+.rz{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px;align-items:center}
+.rz .g{display:flex;gap:18px;align-items:center}
+.rz .g svg{flex:none;stroke-linecap:round}
+.rz .g b{display:block;font-family:"Nunito",sans-serif;font-size:1.5rem}
+.rz .ntb{display:inline-block;white-space:nowrap;margin-top:8px;padding:4px 12px;border-radius:99px;font-weight:800;font-size:.88rem;background:var(--chip)}
+.rz .cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rz .cnt div{border-radius:14px;padding:10px 14px;background:var(--bg)}
+.rz .cnt b{font-family:"Nunito",sans-serif;font-size:1.6rem}
+.rz .cnt span{display:block;font-size:.88rem;color:var(--ink-2)}
+.rz .act{display:flex;flex-direction:column;gap:10px}
+.rz .act a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;text-align:center;padding:0 12px}
+.rz .act a.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.tsc{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:12px;font-weight:800;font-family:"Nunito",sans-serif;font-size:.95rem;background:var(--chip);color:var(--ink-2)}
+.tsc small{font-family:"Nunito Sans",sans-serif;font-weight:600;font-size:.72rem;color:var(--ink-2)}
+.tsc.A,.tsc.B{background:#eef6f0;color:#1d6b45}.tsc.C{background:#fbf0cf;color:#6b4a00}.tsc.D,.tsc.E{background:#fbefec;color:#a8322a}
+@media (prefers-color-scheme:dark){.tsc.A,.tsc.B{background:#16352a;color:#6fd3a8}.tsc.C{background:#3a2f12;color:#f2c45c}.tsc.D,.tsc.E{background:#3d1f22;color:#f09b93}}
+@media (max-width:560px){.vf{padding:20px}.vf h2{font-size:1.3rem}.cl,.rz{padding:18px}}
 footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem}
 footer .wrap{padding-top:28px;padding-bottom:28px}
 footer a{color:#fff}
@@ -102,15 +162,36 @@ footer a{color:#fff}
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="./"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></i>Monitor local&nbsp;<span>AccessInfo</span></a>
-  <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Date strânse automat, în curs de verificare</span></div></header>
+  <nav class="sus" aria-label="Principal"><a href="#uat-h">Orașe și comune</a><a href="verifica/#clasament">Clasamentul</a>
+    <a class="verb" href="verifica/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg>Verifică o primărie</a></nav></div></header>
 <main><div class="wrap">
+  <div class="erou2">
   <section class="erou">
-    <p class="salut">Începem cu municipiile din județul Suceava</p>
-    <h1>Ce hotărăsc primăriile din jurul tău</h1>
-    <p class="lead">Hotărârile consiliilor locale, bugetele și achizițiile publice, strânse automat de pe site-urile primăriilor. Alege un oraș: se deschide monitorul lui, cu aceleași secțiuni ca la Rădăuți, pe măsură ce avem datele.</p>
-    <label for="oras">Alege orașul</label>
+    <p class="salut">Primăriile din județul Suceava</p>
+    <h1>Ce hotărăsc primăriile din jurul tău și cât de deschis o fac</h1>
+    <p class="lead">Hotărârile, bugetele și achizițiile, strânse automat de pe site-urile primăriilor. Iar pentru fiecare primărie, o verificare: ce publică din ce cere legea și ce lipsește.</p>
+    <label for="oras">Deschide monitorul unui oraș sau al unei comune</label>
     <select id="oras"><option value="">Se încarcă lista...</option></select>
-    <p class="verif"><a href="verifica/"><b>Verifică site-ul oricărei primării</b></a>: ce publică și ce lipsește din ce cere legea, cu un scor și o petiție gata de trimis.</p>
+  </section>
+  <form class="vf" action="verifica/" method="get" aria-labelledby="vf-h">
+    <div class="vh"><i><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></i><h2 id="vf-h">Verifică site-ul primăriei tale</h2></div>
+    <p id="vf-p">Obligațiile din Legea 544/2001, Legea 52/2003 și Codul administrativ, căutate pe site în aproximativ un minut.</p>
+    <label for="vf-in">Numele comunei, al orașului sau adresa site-ului</label>
+    <div class="rand"><input id="vf-in" name="q" type="search" list="vf-lista" placeholder="ex. Frătăuții Noi sau www.primariaradauti.ro" required><datalist id="vf-lista"></datalist><button type="submit">Verifică</button></div>
+    <ol><li>Un scor de la 0 la 100 și locul în clasamentul județului</li><li>Lista a ce lipsește, cu articolul de lege pentru fiecare</li><li>O cerere către primărie, gata de trimis, în Word sau pe e-mail</li></ol>
+  </form>
+  </div>
+  <section class="cl" id="cl" aria-labelledby="cl-h" style="display:none">
+    <div class="h-row"><div><h2 id="cl-h">Cât de transparente sunt primăriile din județul Suceava</h2><p class="note" id="cl-p"></p></div><a class="btn2" href="verifica/#clasament">Tot clasamentul →</a></div>
+    <div class="kpi" id="cl-kpi"></div>
+    <div><p style="margin:0 0 8px;font-weight:700;font-size:.95rem" id="cl-dt"></p><div class="dist" id="cl-dist" role="img"></div><div class="dist-ax" id="cl-ax"></div></div>
+    <div class="cap2"><div class="sus"><h3>Cele mai deschise</h3><ol id="cl-sus"></ol></div><div class="jos"><h3>Cele mai închise</h3><ol id="cl-jos"></ol></div></div>
+    <p class="note" style="margin:0">Verificarea e automată și orientativă: „nu am găsit” nu înseamnă sigur că documentul lipsește. Fiecare primărie poate trimite corecții din pagina ei.</p>
+  </section>
+  <section id="rzs" aria-labelledby="rz-h" style="display:none;margin-bottom:40px">
+    <h2 id="rz-h">Ce primești după verificare</h2>
+    <p class="note" style="margin:4px 0 14px" id="rz-p"></p>
+    <div class="rz" id="rz"></div>
   </section>
   <section aria-labelledby="uat-h">
     <div class="h-row"><h2 id="uat-h">Orașele înrolate</h2><span class="note" id="scala"></span></div>
@@ -119,11 +200,6 @@ footer a{color:#fff}
   <section aria-labelledby="com-h" id="com" style="display:none">
     <div class="h-row"><h2 id="com-h">Comune din județul Suceava</h2><span class="note">Primăriile comunelor publică mai puține documente; monitorul strânge tot ce găsește pe site-urile lor.</span></div>
     <div class="grid" id="gc"></div>
-  </section>
-  <section aria-labelledby="tr-h" id="tr" style="display:none">
-    <div class="h-row"><h2 id="tr-h">Cât de transparente sunt site-urile primăriilor</h2><span class="note">verificate automat în fiecare noapte</span></div>
-    <div class="trt" id="trt"></div>
-    <p class="note" style="margin-top:10px">Scorul arată cât din ce cere legea am găsit pe site-ul primăriei (0-100). E o verificare automată și orientativă: „nu am găsit” nu înseamnă sigur că lipsește. <a href="verifica/">Verifică orice altă primărie</a>.</p>
   </section>
   <section class="cum" aria-labelledby="cum-h">
     <h2 id="cum-h">Cum lucrează monitorul</h2>
@@ -204,7 +280,7 @@ footer a{color:#fff}
         var i = U.indexOf(u), s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
         var ill = '<img class="ill" src="' + RAD + 'assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
         var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
-          (u.principal ? '<span class="pill">monitor complet</span>' : "") + "</div>";
+          '<span class="tsc" data-n="' + esc(u.nume) + '" hidden></span>' + "</div>";
         if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
           "<p>Monitorul se deschide după prima colectare completă.</p></div></div>";
         var x0 = ani[0], x1 = ani[ani.length - 1];
@@ -223,24 +299,66 @@ footer a{color:#fff}
   }).then(function (U) { if (U) transparenta(U); })
     .catch(function () { g.innerHTML = '<p class="empty">Lista orașelor nu e încă pe server. Apare după prima colectare.</p>'; });
 
-  // scorul de transparență de noapte (verificator-noapte): ultimul scor, evoluția, linkul spre raportul complet
+  // transparența: clasamentul de noapte al județului (verificator-clasament), cu scorul pe cardul fiecărui monitor
+  function cheie(n) { return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^\s*(comuna|orasul|municipiul|primaria)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  var NOTE = ["A", "B", "C", "D", "E"], CULN = { A: "#1d6b45", B: "#4f9a6b", C: "#e0a91f", D: "#d9732e", E: "#a8322a" };
+  function fd(d) { return String(d || "").split("-").reverse().join("."); }
   function transparenta(U) {
-    Promise.all(U.map(function (u) { return get("uat/" + encodeURIComponent(u.slug) + "/date/transparenta-istoric.json").catch(function () { return null; }); }))
-      .then(function (I) {
-        var rand = U.map(function (u, i) { return { u: u, ist: Array.isArray(I[i]) ? I[i] : [] }; }).filter(function (x) { return x.ist.length; });
-        if (!rand.length) return;
-        rand.sort(function (a, b) { return b.ist[b.ist.length - 1].scor - a.ist[a.ist.length - 1].scor; });
-        document.getElementById("trt").innerHTML = rand.map(function (x) {
-          var ult = x.ist[x.ist.length - 1], ser = x.ist.slice(-60), n = ser.length, v = ser.map(function (h) { return +h.scor || 0; });
-          var lo = Math.min.apply(null, v) - 3, hi = Math.max.apply(null, v) + 3;   // scara evoluției, nu 0-100: altfel orice schimbare pare plată
-          var pts = n > 1 ? v.map(function (y, k) { return (k * 200 / (n - 1)).toFixed(1) + "," + (28 - 26 * (y - lo) / (hi - lo)).toFixed(1); }).join(" ") : "";
-          return '<a class="trr" href="' + RAD + 'verifica/?uat=' + encodeURIComponent(x.u.slug) + '"><b>' + esc(x.u.nume) + "</b>" +
-            '<span class="trs">' + esc(ult.scor) + "<small>" + esc(ult.nota) + "</small></span>" +
-            '<svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
-            '<span class="d">' + esc((ult.data || "").split("-").reverse().join(".")) + "<br>" + esc(ult.negasit) + " lipsă</span></a>";
-        }).join("");
-        document.getElementById("tr").style.display = "";
+    var istoric = Promise.all(U.map(function (u) { return get("uat/" + encodeURIComponent(u.slug) + "/date/transparenta-istoric.json").catch(function () { return null; }); }));
+    Promise.all([get("clasament/suceava.json").catch(function () { return null; }), istoric]).then(function (d) {
+      var C = d[0], I = d[1], dupa = {};
+      if (C && C.uat) C.uat.forEach(function (x) { dupa[cheie(x.nume)] = x; });
+      // scorul pe carduri: raportul de noapte al monitorului, altfel rândul din clasament
+      U.forEach(function (u, i) {
+        var ist = Array.isArray(I[i]) && I[i].length ? I[i][I[i].length - 1] : null, x = dupa[cheie(u.nume)];
+        var sc = ist ? ist.scor : x && x.scor, nt = ist ? ist.nota : x && x.nota;
+        Array.prototype.forEach.call(document.querySelectorAll('.tsc[data-n="' + u.nume.replace(/"/g, "") + '"]'), function (el) {
+          if (sc == null && !x) return;   // primăria nu e (încă) în clasament: fără etichetă
+          el.hidden = false;
+          if (sc == null) { el.textContent = "fără scor"; el.title = "Verificatorul de transparență nu a putut citi site-ul primăriei"; return; }
+          el.className = "tsc " + esc(nt); el.innerHTML = esc(sc) + " · " + esc(nt) + " <small>transparență</small>";
+          el.title = "Scorul de transparență al site-ului primăriei, din 100";
+        });
       });
+      if (!C || !C.uat) return;
+      var cu = C.uat.filter(function (x) { return x.scor != null; }), n = cu.length;
+      if (!n) return;
+      var med = Math.round(cu.reduce(function (s, x) { return s + x.scor; }, 0) / n), cnt = {};
+      NOTE.forEach(function (k) { cnt[k] = cu.filter(function (x) { return x.nota === k; }).length; });
+      var sub50 = cu.filter(function (x) { return x.scor < 50; }).length, nec = C.uat.length - n;
+      document.getElementById("cl-p").textContent = n + " site-uri verificate automat, în fiecare noapte. Ultima verificare: " + fd(C.data) + ".";
+      document.getElementById("cl-kpi").innerHTML = [[med, "scorul mediu, din 100"], [cnt.A, "primării cu nota A (peste 85)"], [sub50, "primării sub 50, cu note D și E"], [nec, "site-uri care n-au putut fi citite"]]
+        .map(function (k) { return "<div><b>" + esc(k[0]) + "</b><span>" + esc(k[1]) + "</span></div>"; }).join("");
+      document.getElementById("cl-dt").textContent = "Cum se împart cele " + n + " primării";
+      var D = document.getElementById("cl-dist");
+      D.setAttribute("aria-label", "Note: " + NOTE.map(function (k) { return k + " " + cnt[k]; }).join(", "));
+      D.innerHTML = NOTE.filter(function (k) { return cnt[k]; }).map(function (k) { return '<span class="n' + k + '" style="flex:' + cnt[k] + '">' + k + (cnt[k] / n > .12 ? " · " + cnt[k] : "") + "</span>"; }).join("");
+      document.getElementById("cl-ax").innerHTML = "<span>A: " + cnt.A + " primării, peste 85</span><span>E: " + cnt.E + " primării, sub 30</span>";
+      var dupaScor = cu.slice().sort(function (a, b) { return b.scor - a.scor || (a.loc || 0) - (b.loc || 0); });
+      var rand = function (x, loc) { return '<li><a href="verifica/#' + encodeURIComponent(x.slug) + '"><span class="l">' + esc(loc) + "</span><span><b>" + esc(x.nume) + '</b><span class="t note">' + esc(x.tip) + '</span></span><span class="sc">' + esc(x.scor) + "<small>" + esc(x.nota) + "</small></span></a></li>"; };
+      document.getElementById("cl-sus").innerHTML = dupaScor.slice(0, 3).map(function (x, i) { return rand(x, x.loc || i + 1); }).join("");
+      document.getElementById("cl-jos").innerHTML = dupaScor.slice(-3).reverse().map(function (x, i) { return rand(x, x.loc || n - i); }).join("");
+      document.getElementById("cl").style.display = "";
+      document.getElementById("vf-lista").innerHTML = C.uat.map(function (x) { return '<option value="' + esc(x.nume) + '">' + esc(x.tip) + "</option>"; }).join("");
+      // exemplul: monitorul înrolat cu scorul cel mai apropiat de mediana județului
+      var mediana = dupaScor[Math.floor(n / 2)].scor, ex = U.map(function (u) { return dupa[cheie(u.nume)]; }).filter(function (x) { return x && x.scor != null; })
+        .sort(function (a, b) { return Math.abs(a.scor - mediana) - Math.abs(b.scor - mediana); })[0];
+      if (!ex) return;
+      var loc = dupaScor.indexOf(ex) + 1, dash = (339.3 * ex.scor / 100).toFixed(1);
+      document.getElementById("rz-p").textContent = "Exemplu, cu datele din " + fd(ex.data || C.data) + ": " + ex.tip + " " + ex.nume + ".";
+      document.getElementById("rz").innerHTML =
+        '<div class="g"><svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Scor ' + esc(ex.scor) + ' din 100, nota ' + esc(ex.nota) + '">' +
+          '<circle cx="66" cy="66" r="54" stroke="var(--track)" stroke-width="14"/><circle cx="66" cy="66" r="54" stroke="' + (CULN[ex.nota] || "#888") + '" stroke-width="14" stroke-dasharray="' + dash + ' 339.3" transform="rotate(-90 66 66)"/>' +
+          '<text x="66" y="68" text-anchor="middle" font-family="Nunito, sans-serif" font-size="38" font-weight="800" fill="currentColor" stroke="none">' + esc(ex.scor) + '</text>' +
+          '<text x="66" y="92" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" opacity=".7">din 100</text></svg>' +
+          "<div><b>" + esc(ex.nume) + '</b><span class="note">' + esc(ex.tip) + ', jud. Suceava</span><br><span class="ntb tsc ' + esc(ex.nota) + '">Nota ' + esc(ex.nota) + " · locul " + loc + " din " + n + "</span></div></div>" +
+        '<div class="cnt"><div><b style="color:#1d6b45">' + esc(ex.gasit) + "</b><span>găsite pe site</span></div><div><b style=\"color:#a8322a\">" + esc(ex.negasit) + "</b><span>negăsite</span></div>" +
+          "<div><b>" + esc(ex.vechi) + "</b><span>neactualizate</span></div><div><b>" + esc(ex.partial) + "</b><span>găsite parțial</span></div></div>" +
+        '<div class="act"><a class="p" href="verifica/#' + encodeURIComponent(ex.slug) + '">Cere primăriei ce lipsește</a><a href="verifica/#' + encodeURIComponent(ex.slug) + '">Vezi lista completă</a><a href="verifica/#' + encodeURIComponent(ex.slug) + '">Descarcă cardul pentru Facebook</a></div>';
+      document.getElementById("rzs").style.display = "";
+      var tot = (ex.gasit || 0) + (ex.negasit || 0) + (ex.vechi || 0) + (ex.partial || 0);
+      if (tot) document.getElementById("vf-p").textContent = tot + " de obligații din Legea 544/2001, Legea 52/2003 și Codul administrativ, căutate pe site în aproximativ un minut.";
+    });
   }
 })();
 </script>

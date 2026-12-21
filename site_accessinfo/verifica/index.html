@@ -479,7 +479,15 @@ footer a{color:#fff}
     tabel();
     var m = /[?&]uat=([a-z0-9-]+)/.exec(location.search), h = /^#([a-z0-9-]+)$/.exec(location.hash);
     if (!m && h && h[1] !== "clasament") deschide(h[1]);
-  }).catch(function () { });
+    dinQ();
+  }).catch(function () { dinQ(); });
+  // venit din formularul de pe prima pagină (verifica/?q=Bilca): pornim verificarea direct
+  function dinQ() {
+    var q = /[?&]q=([^&]*)/.exec(location.search);
+    if (!q) return;
+    $("adresa").value = decodeURIComponent(q[1].replace(/\+/g, " ")).trim();
+    if ($("adresa").value) { if ($("f").requestSubmit) $("f").requestSubmit(); else $("porneste").click(); }
+  }
   function tabel() {
     var q = cheieNume($("cauta").value);
     var L = CLAS.uat.filter(function (x) { return (!FILTRU || x.tip === FILTRU) && (!q || cheieNume(x.nume).indexOf(q) >= 0); });
