@@ -311,6 +311,7 @@ footer a{color:#fff}
       // scorul pe carduri: raportul de noapte al monitorului, altfel rândul din clasament
       U.forEach(function (u, i) {
         var ist = Array.isArray(I[i]) && I[i].length ? I[i][I[i].length - 1] : null, x = dupa[cheie(u.nume)];
+        if (ist && !ist.gasit && !ist.scor) ist = null;   // nimic găsit: site-ul nu s-a putut citi (de ex. pagini făcute doar din JavaScript), nu nota E
         var sc = ist ? ist.scor : x && x.scor, nt = ist ? ist.nota : x && x.nota;
         Array.prototype.forEach.call(document.querySelectorAll('.tsc[data-n="' + u.nume.replace(/"/g, "") + '"]'), function (el) {
           if (sc == null && !x) return;   // primăria nu e (încă) în clasament: fără etichetă
