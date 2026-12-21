@@ -1,0 +1,4631 @@
+{
+"_despre": "Rezultatele alegerilor pentru consiliile locale din 9 iunie 2024, județul Suceava: voturi și mandate pe partide, pentru fiecare UAT. Sursa: procesele-verbale finale publicate de Autoritatea Electorală Permanentă (pv_final_cntry_cl.csv), în forma curățată din github.com/dorinspoaller/alegeri-locale-2024 (date/consilii_locale.csv), copiată la 21.12.2026. Numărul de mandate pe partid e cel de la alegeri; demisiile, înlocuirile și schimbările de partid de după nu sunt aici.",
+"alegeri": "2024-06-09",
+"uat": {
+"Adâncata": {
+"siruta": "146799",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1137,
+"procent": 66.34,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 308,
+"procent": 17.97,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 201,
+"procent": 11.73,
+"mandate": 2
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 68,
+"procent": 3.97,
+"mandate": 0
+}
+]
+},
+"Arbore": {
+"siruta": "146860",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1926,
+"procent": 72.87,
+"mandate": 11
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 544,
+"procent": 20.58,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 173,
+"procent": 6.55,
+"mandate": 1
+}
+]
+},
+"Baia": {
+"siruta": "146904",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1930,
+"procent": 80.99,
+"mandate": 13
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 210,
+"procent": 8.81,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 171,
+"procent": 7.18,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 72,
+"procent": 3.02,
+"mandate": 0
+}
+]
+},
+"Bălăceana": {
+"siruta": "151530",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 491,
+"procent": 84.8,
+"mandate": 8
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 53,
+"procent": 9.15,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 35,
+"procent": 6.04,
+"mandate": 0
+}
+]
+},
+"Bălcăuți": {
+"siruta": "146995",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 555,
+"procent": 42.01,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 436,
+"procent": 33.01,
+"mandate": 5
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 138,
+"procent": 10.45,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 132,
+"procent": 9.99,
+"mandate": 1
+},
+{
+"partid": "Partidul Verde",
+"nume": "PARTIDUL VERDE",
+"voturi": 60,
+"procent": 4.54,
+"mandate": 0
+}
+]
+},
+"Berchișești": {
+"siruta": "151576",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 941,
+"procent": 60.28,
+"mandate": 8
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 570,
+"procent": 36.52,
+"mandate": 5
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 50,
+"procent": 3.2,
+"mandate": 0
+}
+]
+},
+"Bilca": {
+"siruta": "147036",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 784,
+"procent": 53.08,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 340,
+"procent": 23.02,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 153,
+"procent": 10.36,
+"mandate": 1
+},
+{
+"partid": "Pro România",
+"nume": "PARTIDUL PRO ROMÂNIA",
+"voturi": 86,
+"procent": 5.82,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 66,
+"procent": 4.47,
+"mandate": 0
+},
+{
+"partid": "Partidul LEGE Educație Unitate",
+"nume": "PARTIDUL LEGE EDUCAȚIE UNITATE",
+"voturi": 48,
+"procent": 3.25,
+"mandate": 0
+}
+]
+},
+"Bogdănești": {
+"siruta": "147054",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 912,
+"procent": 52.78,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 431,
+"procent": 24.94,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 385,
+"procent": 22.28,
+"mandate": 3
+}
+]
+},
+"Boroaia": {
+"siruta": "147072",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1253,
+"procent": 74.67,
+"mandate": 10
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 220,
+"procent": 13.11,
+"mandate": 2
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 150,
+"procent": 8.94,
+"mandate": 1
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 55,
+"procent": 3.28,
+"mandate": 0
+}
+]
+},
+"Bosanci": {
+"siruta": "147134",
+"tip": "comună",
+"partide": [
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 1237,
+"procent": 50.37,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 680,
+"procent": 27.69,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 393,
+"procent": 16.0,
+"mandate": 2
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 146,
+"procent": 5.94,
+"mandate": 1
+}
+]
+},
+"Botoșana": {
+"siruta": "147161",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 550,
+"procent": 44.07,
+"mandate": 5
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 485,
+"procent": 38.86,
+"mandate": 4
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 123,
+"procent": 9.86,
+"mandate": 1
+},
+{
+"partid": "Partidul Național Țărănesc Maniu-Mihalache",
+"nume": "PARTIDUL NAȚIONAL ȚĂRĂNESC MANIU-MIHALACHE",
+"voturi": 90,
+"procent": 7.21,
+"mandate": 1
+}
+]
+},
+"Breaza": {
+"siruta": "147205",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 405,
+"procent": 67.61,
+"mandate": 6
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 121,
+"procent": 20.2,
+"mandate": 2
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 52,
+"procent": 8.68,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 21,
+"procent": 3.51,
+"mandate": 0
+}
+]
+},
+"Brodina": {
+"siruta": "147241",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 476,
+"procent": 28.95,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 397,
+"procent": 24.15,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 168,
+"procent": 10.22,
+"mandate": 2
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 150,
+"procent": 9.12,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 143,
+"procent": 8.7,
+"mandate": 1
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 139,
+"procent": 8.45,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 61,
+"procent": 3.71,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 56,
+"procent": 3.41,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–Forța Dreptei",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - FORȚA DREPTEI",
+"voturi": 48,
+"procent": 2.92,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 6,
+"procent": 0.36,
+"mandate": 0
+}
+]
+},
+"Bunești": {
+"siruta": "147465",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 598,
+"procent": 51.29,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 472,
+"procent": 40.48,
+"mandate": 5
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 54,
+"procent": 4.63,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 42,
+"procent": 3.6,
+"mandate": 0
+}
+]
+},
+"Burla": {
+"siruta": "151521",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 590,
+"procent": 66.44,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 128,
+"procent": 14.41,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 113,
+"procent": 12.73,
+"mandate": 1
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 57,
+"procent": 6.42,
+"mandate": 1
+}
+]
+},
+"Cacica": {
+"siruta": "147526",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 875,
+"procent": 48.75,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 509,
+"procent": 28.36,
+"mandate": 4
+},
+{
+"partid": "Uniunea Polonezilor din România",
+"nume": "UNIUNEA POLONEZILOR DIN ROMÂNIA",
+"voturi": 262,
+"procent": 14.6,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 84,
+"procent": 4.68,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 65,
+"procent": 3.62,
+"mandate": 0
+}
+]
+},
+"Calafindești": {
+"siruta": "147580",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 657,
+"procent": 50.04,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 359,
+"procent": 27.34,
+"mandate": 3
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 104,
+"procent": 7.92,
+"mandate": 1
+},
+{
+"partid": "Partidul Alianța Renașterea Națională",
+"nume": "PARTIDUL ALIANȚA RENAȘTEREA NAȚIONALĂ",
+"voturi": 93,
+"procent": 7.08,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 51,
+"procent": 3.88,
+"mandate": 0
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 49,
+"procent": 3.73,
+"mandate": 0
+}
+]
+},
+"Capu Câmpului": {
+"siruta": "151503",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1209,
+"procent": 89.36,
+"mandate": 10
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 144,
+"procent": 10.64,
+"mandate": 1
+}
+]
+},
+"Cârlibaba": {
+"siruta": "147713",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 551,
+"procent": 63.26,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 260,
+"procent": 29.85,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 60,
+"procent": 6.89,
+"mandate": 1
+}
+]
+},
+"Ciocănești": {
+"siruta": "151451",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 490,
+"procent": 61.33,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 211,
+"procent": 26.41,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 39,
+"procent": 4.88,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 31,
+"procent": 3.88,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 28,
+"procent": 3.5,
+"mandate": 0
+}
+]
+},
+"Ciprian Porumbescu": {
+"siruta": "151567",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 677,
+"procent": 94.03,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 43,
+"procent": 5.97,
+"mandate": 1
+}
+]
+},
+"Comănești": {
+"siruta": "151433",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 666,
+"procent": 70.7,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 109,
+"procent": 11.57,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 90,
+"procent": 9.55,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 46,
+"procent": 4.88,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 31,
+"procent": 3.29,
+"mandate": 0
+}
+]
+},
+"Cornu Luncii": {
+"siruta": "147786",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1824,
+"procent": 62.36,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 661,
+"procent": 22.6,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 243,
+"procent": 8.31,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 155,
+"procent": 5.3,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 42,
+"procent": 1.44,
+"mandate": 0
+}
+]
+},
+"Coșna": {
+"siruta": "151497",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 575,
+"procent": 64.83,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 166,
+"procent": 18.71,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 67,
+"procent": 7.55,
+"mandate": 1
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 64,
+"procent": 7.22,
+"mandate": 0
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 15,
+"procent": 1.69,
+"mandate": 0
+}
+]
+},
+"Crucea": {
+"siruta": "147884",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 558,
+"procent": 61.93,
+"mandate": 7
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 210,
+"procent": 23.31,
+"mandate": 2
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 133,
+"procent": 14.76,
+"mandate": 2
+}
+]
+},
+"Dărmănești": {
+"siruta": "147937",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1590,
+"procent": 59.33,
+"mandate": 11
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 511,
+"procent": 19.07,
+"mandate": 3
+},
+{
+"partid": "Uniunea Culturală a Rutenilor din România",
+"nume": "UNIUNEA CULTURALĂ A RUTENILOR DIN ROMÂNIA",
+"voturi": 183,
+"procent": 6.83,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 123,
+"procent": 4.59,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 120,
+"procent": 4.48,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 102,
+"procent": 3.81,
+"mandate": 0
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 51,
+"procent": 1.9,
+"mandate": 0
+}
+]
+},
+"Dolhești": {
+"siruta": "148097",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1311,
+"procent": 81.33,
+"mandate": 11
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 178,
+"procent": 11.04,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 123,
+"procent": 7.63,
+"mandate": 1
+}
+]
+},
+"Dorna-Arini": {
+"siruta": "148131",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1139,
+"procent": 75.33,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 318,
+"procent": 21.03,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 55,
+"procent": 3.64,
+"mandate": 0
+}
+]
+},
+"Dorna Candrenilor": {
+"siruta": "148202",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1097,
+"procent": 68.52,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 324,
+"procent": 20.24,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 111,
+"procent": 6.93,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 69,
+"procent": 4.31,
+"mandate": 0
+}
+]
+},
+"Dornești": {
+"siruta": "148293",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 593,
+"procent": 33.24,
+"mandate": 5
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 457,
+"procent": 25.62,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 257,
+"procent": 14.41,
+"mandate": 2
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 221,
+"procent": 12.39,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 85,
+"procent": 4.76,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 69,
+"procent": 3.87,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 58,
+"procent": 3.25,
+"mandate": 0
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 44,
+"procent": 2.47,
+"mandate": 0
+}
+]
+},
+"Drăgoiești": {
+"siruta": "148328",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 564,
+"procent": 46.53,
+"mandate": 5
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 302,
+"procent": 24.92,
+"mandate": 3
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 186,
+"procent": 15.35,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 127,
+"procent": 10.48,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 33,
+"procent": 2.72,
+"mandate": 0
+}
+]
+},
+"Drăgușeni": {
+"siruta": "148382",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 820,
+"procent": 80.87,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 194,
+"procent": 19.13,
+"mandate": 2
+}
+]
+},
+"Dumbrăveni": {
+"siruta": "148426",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 2452,
+"procent": 67.9,
+"mandate": 12
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 526,
+"procent": 14.57,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 487,
+"procent": 13.49,
+"mandate": 2
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 146,
+"procent": 4.04,
+"mandate": 0
+}
+]
+},
+"Fântâna Mare": {
+"siruta": "151488",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 575,
+"procent": 53.04,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 256,
+"procent": 23.62,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 116,
+"procent": 10.7,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 81,
+"procent": 7.47,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 56,
+"procent": 5.17,
+"mandate": 0
+}
+]
+},
+"Fântânele": {
+"siruta": "148453",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 802,
+"procent": 40.0,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 280,
+"procent": 13.97,
+"mandate": 2
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 233,
+"procent": 11.62,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 231,
+"procent": 11.52,
+"mandate": 1
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 137,
+"procent": 6.83,
+"mandate": 1
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 101,
+"procent": 5.04,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 112,
+"procent": 5.59,
+"mandate": 0
+},
+{
+"partid": "PNCR",
+"nume": "PARTIDUL NAȚIONAL CONSERVATOR ROMÂN",
+"voturi": 83,
+"procent": 4.14,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 26,
+"procent": 1.3,
+"mandate": 0
+}
+]
+},
+"Forăști": {
+"siruta": "148514",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 925,
+"procent": 47.29,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 625,
+"procent": 31.95,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 176,
+"procent": 9.0,
+"mandate": 1
+},
+{
+"partid": "Comunitatea Rușilor Lipoveni din România",
+"nume": "COMUNITATEA RUȘILOR LIPOVENI DIN ROMÂNIA",
+"voturi": 105,
+"procent": 5.37,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 100,
+"procent": 5.11,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 25,
+"procent": 1.28,
+"mandate": 0
+}
+]
+},
+"Frătăuții Noi": {
+"siruta": "148667",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 731,
+"procent": 39.69,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 345,
+"procent": 18.73,
+"mandate": 3
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 289,
+"procent": 15.69,
+"mandate": 3
+},
+{
+"partid": "Partidul Național Țărănesc Maniu-Mihalache",
+"nume": "PARTIDUL NAȚIONAL ȚĂRĂNESC MANIU-MIHALACHE",
+"voturi": 148,
+"procent": 8.03,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 148,
+"procent": 8.03,
+"mandate": 1
+},
+{
+"partid": "Pro România",
+"nume": "PARTIDUL PRO ROMÂNIA",
+"voturi": 116,
+"procent": 6.3,
+"mandate": 1
+},
+{
+"partid": "REPER",
+"nume": "PARTIDUL REÎNNOIM PROIECTUL EUROPEAN AL ROMÂNIEI",
+"voturi": 65,
+"procent": 3.53,
+"mandate": 0
+}
+]
+},
+"Frătăuții Vechi": {
+"siruta": "148694",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 847,
+"procent": 47.0,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 413,
+"procent": 22.92,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 163,
+"procent": 9.05,
+"mandate": 2
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 115,
+"procent": 6.38,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 121,
+"procent": 6.71,
+"mandate": 0
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 83,
+"procent": 4.61,
+"mandate": 0
+},
+{
+"partid": "REPER",
+"nume": "PARTIDUL REÎNNOIM PROIECTUL EUROPEAN AL ROMÂNIEI",
+"voturi": 60,
+"procent": 3.33,
+"mandate": 0
+}
+]
+},
+"Frumosu": {
+"siruta": "148729",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1470,
+"procent": 81.49,
+"mandate": 11
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 334,
+"procent": 18.51,
+"mandate": 2
+}
+]
+},
+"Fundu Moldovei": {
+"siruta": "148765",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1073,
+"procent": 55.83,
+"mandate": 8
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 293,
+"procent": 15.24,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 207,
+"procent": 10.77,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 185,
+"procent": 9.63,
+"mandate": 1
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 164,
+"procent": 8.53,
+"mandate": 1
+}
+]
+},
+"Gălănești": {
+"siruta": "148872",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 419,
+"procent": 41.24,
+"mandate": 5
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 202,
+"procent": 19.88,
+"mandate": 3
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 147,
+"procent": 14.47,
+"mandate": 2
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 107,
+"procent": 10.53,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 73,
+"procent": 7.19,
+"mandate": 1
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 68,
+"procent": 6.69,
+"mandate": 1
+}
+]
+},
+"Grămești": {
+"siruta": "148916",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 632,
+"procent": 49.72,
+"mandate": 5
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 465,
+"procent": 36.59,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 174,
+"procent": 13.69,
+"mandate": 2
+}
+]
+},
+"Grănicești": {
+"siruta": "148970",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 667,
+"procent": 38.76,
+"mandate": 6
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 438,
+"procent": 25.45,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 276,
+"procent": 16.04,
+"mandate": 3
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 272,
+"procent": 15.8,
+"mandate": 2
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 68,
+"procent": 3.95,
+"mandate": 0
+}
+]
+},
+"Hănțești": {
+"siruta": "151512",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1366,
+"procent": 81.02,
+"mandate": 11
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 294,
+"procent": 17.44,
+"mandate": 2
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 26,
+"procent": 1.54,
+"mandate": 0
+}
+]
+},
+"Hârtop": {
+"siruta": "151549",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 440,
+"procent": 38.06,
+"mandate": 4
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 382,
+"procent": 33.04,
+"mandate": 4
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 334,
+"procent": 28.89,
+"mandate": 3
+}
+]
+},
+"Horodnic de Jos": {
+"siruta": "149101",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 811,
+"procent": 77.68,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 163,
+"procent": 15.61,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 70,
+"procent": 6.7,
+"mandate": 0
+}
+]
+},
+"Horodnic de Sus": {
+"siruta": "151479",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1166,
+"procent": 61.05,
+"mandate": 10
+},
+{
+"partid": "Partidul Verde",
+"nume": "PARTIDUL VERDE",
+"voturi": 259,
+"procent": 13.56,
+"mandate": 2
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 199,
+"procent": 10.42,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 150,
+"procent": 7.85,
+"mandate": 1
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 82,
+"procent": 4.29,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 54,
+"procent": 2.83,
+"mandate": 0
+}
+]
+},
+"Horodniceni": {
+"siruta": "149049",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 997,
+"procent": 61.17,
+"mandate": 8
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 202,
+"procent": 12.39,
+"mandate": 2
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 200,
+"procent": 12.27,
+"mandate": 1
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 87,
+"procent": 5.34,
+"mandate": 1
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 82,
+"procent": 5.03,
+"mandate": 1
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 62,
+"procent": 3.8,
+"mandate": 0
+}
+]
+},
+"Iacobeni": {
+"siruta": "149138",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 615,
+"procent": 61.62,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 345,
+"procent": 34.57,
+"mandate": 4
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 38,
+"procent": 3.81,
+"mandate": 0
+}
+]
+},
+"Iaslovăț": {
+"siruta": "151442",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 701,
+"procent": 54.34,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 518,
+"procent": 40.16,
+"mandate": 6
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 71,
+"procent": 5.5,
+"mandate": 0
+}
+]
+},
+"Ilișești": {
+"siruta": "147660",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 520,
+"procent": 41.97,
+"mandate": 5
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 475,
+"procent": 38.34,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 209,
+"procent": 16.87,
+"mandate": 2
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 24,
+"procent": 1.94,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 11,
+"procent": 0.89,
+"mandate": 0
+}
+]
+},
+"Ipotești": {
+"siruta": "146281",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1600,
+"procent": 36.99,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1388,
+"procent": 32.09,
+"mandate": 6
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 704,
+"procent": 16.27,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 349,
+"procent": 8.07,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 150,
+"procent": 3.47,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 135,
+"procent": 3.12,
+"mandate": 0
+}
+]
+},
+"Izvoarele Sucevei": {
+"siruta": "149183",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 340,
+"procent": 36.56,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 301,
+"procent": 32.37,
+"mandate": 4
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 104,
+"procent": 11.18,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 70,
+"procent": 7.53,
+"mandate": 1
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 76,
+"procent": 8.17,
+"mandate": 0
+},
+{
+"partid": "PRM",
+"nume": "PARTIDUL ROMÂNIA MARE",
+"voturi": 24,
+"procent": 2.58,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 15,
+"procent": 1.61,
+"mandate": 0
+}
+]
+},
+"Mălini": {
+"siruta": "149316",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 2626,
+"procent": 70.67,
+"mandate": 11
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 764,
+"procent": 20.56,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 326,
+"procent": 8.77,
+"mandate": 1
+}
+]
+},
+"Mănăstirea Humorului": {
+"siruta": "149370",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 972,
+"procent": 55.83,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 377,
+"procent": 21.65,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 102,
+"procent": 5.86,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 118,
+"procent": 6.78,
+"mandate": 0
+},
+{
+"partid": "Uniunea Polonezilor din România",
+"nume": "UNIUNEA POLONEZILOR DIN ROMÂNIA",
+"voturi": 90,
+"procent": 5.17,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 82,
+"procent": 4.71,
+"mandate": 0
+}
+]
+},
+"Marginea": {
+"siruta": "149290",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1758,
+"procent": 45.29,
+"mandate": 9
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 1032,
+"procent": 26.58,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 364,
+"procent": 9.38,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 159,
+"procent": 4.1,
+"mandate": 0
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 154,
+"procent": 3.97,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 132,
+"procent": 3.4,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 132,
+"procent": 3.4,
+"mandate": 0
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 128,
+"procent": 3.3,
+"mandate": 0
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 23,
+"procent": 0.59,
+"mandate": 0
+}
+]
+},
+"Mitocu Dragomirnei": {
+"siruta": "146325",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1080,
+"procent": 43.94,
+"mandate": 7
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 472,
+"procent": 19.2,
+"mandate": 3
+},
+{
+"partid": "Comunitatea Rușilor Lipoveni din România",
+"nume": "COMUNITATEA RUȘILOR LIPOVENI DIN ROMÂNIA",
+"voturi": 271,
+"procent": 11.03,
+"mandate": 2
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 255,
+"procent": 10.37,
+"mandate": 2
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 133,
+"procent": 5.41,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 164,
+"procent": 6.67,
+"mandate": 0
+},
+{
+"partid": "Partida Romilor",
+"nume": "ASOCIAȚIA PARTIDA ROMILOR \"PRO-EUROPA\"",
+"voturi": 83,
+"procent": 3.38,
+"mandate": 0
+}
+]
+},
+"Moara": {
+"siruta": "149414",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2089,
+"procent": 74.1,
+"mandate": 11
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 405,
+"procent": 14.37,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 325,
+"procent": 11.53,
+"mandate": 2
+}
+]
+},
+"Moldova-Sulița": {
+"siruta": "149502",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 499,
+"procent": 58.98,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 197,
+"procent": 23.29,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 58,
+"procent": 6.86,
+"mandate": 1
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 57,
+"procent": 6.74,
+"mandate": 0
+},
+{
+"partid": "Partidul Național Țărănesc Maniu-Mihalache",
+"nume": "PARTIDUL NAȚIONAL ȚĂRĂNESC MANIU-MIHALACHE",
+"voturi": 20,
+"procent": 2.36,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 15,
+"procent": 1.77,
+"mandate": 0
+}
+]
+},
+"Moldovița": {
+"siruta": "149539",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1170,
+"procent": 48.71,
+"mandate": 8
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 750,
+"procent": 31.22,
+"mandate": 5
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 316,
+"procent": 13.16,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 166,
+"procent": 6.91,
+"mandate": 0
+}
+]
+},
+"Câmpulung Moldovenesc": {
+"siruta": "146502",
+"tip": "municipiu",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 3552,
+"procent": 49.26,
+"mandate": 10
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 1226,
+"procent": 17.0,
+"mandate": 3
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1182,
+"procent": 16.39,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 757,
+"procent": 10.5,
+"mandate": 2
+},
+{
+"partid": "PRM",
+"nume": "PARTIDUL ROMÂNIA MARE",
+"voturi": 494,
+"procent": 6.85,
+"mandate": 1
+}
+]
+},
+"Fălticeni": {
+"siruta": "146539",
+"tip": "municipiu",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 6926,
+"procent": 63.8,
+"mandate": 13
+},
+{
+"partid": "Alianța USR–PMP–Forța Dreptei",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP - FORȚA DREPTEI",
+"voturi": 1315,
+"procent": 12.11,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 947,
+"procent": 8.72,
+"mandate": 2
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 893,
+"procent": 8.23,
+"mandate": 2
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 379,
+"procent": 3.49,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 329,
+"procent": 3.03,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 66,
+"procent": 0.61,
+"mandate": 0
+}
+]
+},
+"Rădăuți": {
+"siruta": "146628",
+"tip": "municipiu",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 4486,
+"procent": 40.12,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 3945,
+"procent": 35.28,
+"mandate": 8
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 1004,
+"procent": 8.98,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 609,
+"procent": 5.45,
+"mandate": 0
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 506,
+"procent": 4.53,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 365,
+"procent": 3.26,
+"mandate": 0
+},
+{
+"partid": "Partidul România Puternică",
+"nume": "PARTIDUL ROMÂNIA PUTERNICĂ",
+"voturi": 267,
+"procent": 2.39,
+"mandate": 0
+}
+]
+},
+"Suceava": {
+"siruta": "146263",
+"tip": "municipiu",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 15139,
+"procent": 37.68,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 10238,
+"procent": 25.48,
+"mandate": 6
+},
+{
+"partid": "Alianța USR–PMP–Forța Dreptei",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP - FORȚA DREPTEI",
+"voturi": 5711,
+"procent": 14.21,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 4828,
+"procent": 12.02,
+"mandate": 3
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 1377,
+"procent": 3.43,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 871,
+"procent": 2.17,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 824,
+"procent": 2.05,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 669,
+"procent": 1.66,
+"mandate": 0
+},
+{
+"partid": "REPER",
+"nume": "PARTIDUL REÎNNOIM PROIECTUL EUROPEAN AL ROMÂNIEI",
+"voturi": 524,
+"procent": 1.3,
+"mandate": 0
+}
+]
+},
+"Vatra Dornei": {
+"siruta": "146744",
+"tip": "municipiu",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2975,
+"procent": 42.81,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 2386,
+"procent": 34.33,
+"mandate": 7
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 427,
+"procent": 6.14,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 373,
+"procent": 5.37,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 325,
+"procent": 4.68,
+"mandate": 0
+},
+{
+"partid": "Partidul Național Țărănesc Maniu-Mihalache",
+"nume": "PARTIDUL NAȚIONAL ȚĂRĂNESC MANIU-MIHALACHE",
+"voturi": 246,
+"procent": 3.54,
+"mandate": 0
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 218,
+"procent": 3.14,
+"mandate": 0
+}
+]
+},
+"Mușenița": {
+"siruta": "149584",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 410,
+"procent": 52.5,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 91,
+"procent": 11.65,
+"mandate": 1
+},
+{
+"partid": "Comunitatea Rușilor Lipoveni din România",
+"nume": "COMUNITATEA RUȘILOR LIPOVENI DIN ROMÂNIA",
+"voturi": 84,
+"procent": 10.76,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 69,
+"procent": 8.83,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 66,
+"procent": 8.45,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 61,
+"procent": 7.81,
+"mandate": 1
+}
+]
+},
+"Broșteni": {
+"siruta": "147358",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1037,
+"procent": 36.97,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1028,
+"procent": 36.65,
+"mandate": 6
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 263,
+"procent": 9.38,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 205,
+"procent": 7.31,
+"mandate": 1
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 140,
+"procent": 4.99,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 132,
+"procent": 4.71,
+"mandate": 0
+}
+]
+},
+"Cajvana": {
+"siruta": "147633",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1213,
+"procent": 41.97,
+"mandate": 7
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 592,
+"procent": 20.48,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 458,
+"procent": 15.85,
+"mandate": 3
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 454,
+"procent": 15.71,
+"mandate": 3
+},
+{
+"partid": "Partidul LEGE Educație Unitate",
+"nume": "PARTIDUL LEGE EDUCAȚIE UNITATE",
+"voturi": 173,
+"procent": 5.99,
+"mandate": 1
+}
+]
+},
+"Dolhasca": {
+"siruta": "148006",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2087,
+"procent": 50.33,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1572,
+"procent": 37.91,
+"mandate": 7
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 331,
+"procent": 7.98,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 157,
+"procent": 3.79,
+"mandate": 0
+}
+]
+},
+"Frasin": {
+"siruta": "148612",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1017,
+"procent": 38.39,
+"mandate": 7
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 858,
+"procent": 32.39,
+"mandate": 5
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 462,
+"procent": 17.44,
+"mandate": 3
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 76,
+"procent": 2.87,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 76,
+"procent": 2.87,
+"mandate": 0
+},
+{
+"partid": "Partidul Verde",
+"nume": "PARTIDUL VERDE",
+"voturi": 72,
+"procent": 2.72,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 55,
+"procent": 2.08,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 33,
+"procent": 1.25,
+"mandate": 0
+}
+]
+},
+"Gura Humorului": {
+"siruta": "146584",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2519,
+"procent": 41.21,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1728,
+"procent": 28.27,
+"mandate": 6
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 650,
+"procent": 10.63,
+"mandate": 2
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 455,
+"procent": 7.44,
+"mandate": 1
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 291,
+"procent": 4.76,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 250,
+"procent": 4.09,
+"mandate": 0
+},
+{
+"partid": "Pro România",
+"nume": "PARTIDUL PRO ROMÂNIA",
+"voturi": 146,
+"procent": 2.39,
+"mandate": 0
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 74,
+"procent": 1.21,
+"mandate": 0
+}
+]
+},
+"Liteni": {
+"siruta": "149227",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2389,
+"procent": 66.98,
+"mandate": 12
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 550,
+"procent": 15.42,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 431,
+"procent": 12.08,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 197,
+"procent": 5.52,
+"mandate": 0
+}
+]
+},
+"Milișăuți": {
+"siruta": "146931",
+"tip": "oraș",
+"partide": [
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 1110,
+"procent": 51.37,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 840,
+"procent": 38.87,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 211,
+"procent": 9.76,
+"mandate": 1
+}
+]
+},
+"Salcea": {
+"siruta": "146370",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 3255,
+"procent": 73.96,
+"mandate": 13
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 338,
+"procent": 7.68,
+"mandate": 2
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 332,
+"procent": 7.54,
+"mandate": 1
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 244,
+"procent": 5.54,
+"mandate": 1
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 146,
+"procent": 3.32,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 86,
+"procent": 1.95,
+"mandate": 0
+}
+]
+},
+"Siret": {
+"siruta": "146655",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1962,
+"procent": 55.27,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1004,
+"procent": 28.28,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 328,
+"procent": 9.24,
+"mandate": 2
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 256,
+"procent": 7.21,
+"mandate": 1
+}
+]
+},
+"Solca": {
+"siruta": "146708",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 581,
+"procent": 60.46,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 157,
+"procent": 16.34,
+"mandate": 2
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 136,
+"procent": 14.15,
+"mandate": 1
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 87,
+"procent": 9.05,
+"mandate": 1
+}
+]
+},
+"Vicovu de Sus": {
+"siruta": "151095",
+"tip": "oraș",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2638,
+"procent": 52.29,
+"mandate": 9
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1264,
+"procent": 25.05,
+"mandate": 5
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 443,
+"procent": 8.78,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 539,
+"procent": 10.68,
+"mandate": 1
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 96,
+"procent": 1.9,
+"mandate": 0
+},
+{
+"partid": "Partidul România Puternică",
+"nume": "PARTIDUL ROMÂNIA PUTERNICĂ",
+"voturi": 65,
+"procent": 1.29,
+"mandate": 0
+}
+]
+},
+"Ostra": {
+"siruta": "149655",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 760,
+"procent": 58.96,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 195,
+"procent": 15.13,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 161,
+"procent": 12.49,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 127,
+"procent": 9.85,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 46,
+"procent": 3.57,
+"mandate": 0
+}
+]
+},
+"Păltinoasa": {
+"siruta": "149753",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1654,
+"procent": 61.79,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 773,
+"procent": 28.88,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 141,
+"procent": 5.27,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 109,
+"procent": 4.07,
+"mandate": 0
+}
+]
+},
+"Panaci": {
+"siruta": "149682",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 498,
+"procent": 50.15,
+"mandate": 5
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 360,
+"procent": 36.25,
+"mandate": 4
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 74,
+"procent": 7.45,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 61,
+"procent": 6.14,
+"mandate": 1
+}
+]
+},
+"Pârteștii de Jos": {
+"siruta": "149780",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 375,
+"procent": 29.79,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 293,
+"procent": 23.27,
+"mandate": 3
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 178,
+"procent": 14.14,
+"mandate": 2
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 151,
+"procent": 11.99,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 148,
+"procent": 11.76,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 64,
+"procent": 5.08,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 50,
+"procent": 3.97,
+"mandate": 0
+}
+]
+},
+"Pătrăuți": {
+"siruta": "149833",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1164,
+"procent": 62.58,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 385,
+"procent": 20.7,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 170,
+"procent": 9.14,
+"mandate": 1
+},
+{
+"partid": "Partida Romilor",
+"nume": "ASOCIAȚIA PARTIDA ROMILOR \"PRO-EUROPA\"",
+"voturi": 108,
+"procent": 5.81,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 33,
+"procent": 1.77,
+"mandate": 0
+}
+]
+},
+"Poiana Stampei": {
+"siruta": "149851",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1084,
+"procent": 91.55,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 100,
+"procent": 8.45,
+"mandate": 1
+}
+]
+},
+"Poieni-Solca": {
+"siruta": "151585",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 472,
+"procent": 60.9,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 221,
+"procent": 28.52,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 66,
+"procent": 8.52,
+"mandate": 1
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 16,
+"procent": 2.06,
+"mandate": 0
+}
+]
+},
+"Pojorâta": {
+"siruta": "149931",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 874,
+"procent": 57.09,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 657,
+"procent": 42.91,
+"mandate": 5
+}
+]
+},
+"Preutești": {
+"siruta": "149968",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1466,
+"procent": 45.77,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1273,
+"procent": 39.74,
+"mandate": 6
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 360,
+"procent": 11.24,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 104,
+"procent": 3.25,
+"mandate": 0
+}
+]
+},
+"Putna": {
+"siruta": "150043",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 765,
+"procent": 50.86,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 312,
+"procent": 20.74,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 133,
+"procent": 8.84,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 242,
+"procent": 16.09,
+"mandate": 1
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 52,
+"procent": 3.46,
+"mandate": 0
+}
+]
+},
+"Rădășeni": {
+"siruta": "150070",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 881,
+"procent": 50.17,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 562,
+"procent": 32.0,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 291,
+"procent": 16.57,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 22,
+"procent": 1.25,
+"mandate": 0
+}
+]
+},
+"Râșca": {
+"siruta": "150114",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 692,
+"procent": 31.77,
+"mandate": 5
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 391,
+"procent": 17.95,
+"mandate": 3
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 370,
+"procent": 16.99,
+"mandate": 3
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 336,
+"procent": 15.43,
+"mandate": 3
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 131,
+"procent": 6.01,
+"mandate": 1
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 81,
+"procent": 3.72,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 58,
+"procent": 2.66,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 50,
+"procent": 2.3,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 28,
+"procent": 1.29,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 22,
+"procent": 1.01,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 19,
+"procent": 0.87,
+"mandate": 0
+}
+]
+},
+"Sadova": {
+"siruta": "150178",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 812,
+"procent": 58.93,
+"mandate": 7
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 234,
+"procent": 16.98,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 170,
+"procent": 12.34,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 162,
+"procent": 11.76,
+"mandate": 1
+}
+]
+},
+"Șaru Dornei": {
+"siruta": "150445",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1032,
+"procent": 47.38,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 932,
+"procent": 42.79,
+"mandate": 6
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 109,
+"procent": 5.0,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 81,
+"procent": 3.72,
+"mandate": 0
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 24,
+"procent": 1.1,
+"mandate": 0
+}
+]
+},
+"Satu Mare": {
+"siruta": "150196",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 593,
+"procent": 32.98,
+"mandate": 5
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 527,
+"procent": 29.31,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 286,
+"procent": 15.91,
+"mandate": 2
+},
+{
+"partid": "Partidul Național Țărănesc Maniu-Mihalache",
+"nume": "PARTIDUL NAȚIONAL ȚĂRĂNESC MANIU-MIHALACHE",
+"voturi": 167,
+"procent": 9.29,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 80,
+"procent": 4.45,
+"mandate": 0
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 78,
+"procent": 4.34,
+"mandate": 0
+},
+{
+"partid": "PER",
+"nume": "PARTIDUL ECOLOGIST ROMÂN",
+"voturi": 41,
+"procent": 2.28,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 26,
+"procent": 1.45,
+"mandate": 0
+}
+]
+},
+"Șcheia": {
+"siruta": "146432",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 2561,
+"procent": 44.28,
+"mandate": 9
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 1135,
+"procent": 19.63,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 872,
+"procent": 15.08,
+"mandate": 3
+},
+{
+"partid": "USR",
+"nume": "UNIUNEA SALVAȚI ROMÂNIA",
+"voturi": 426,
+"procent": 7.37,
+"mandate": 1
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 236,
+"procent": 4.08,
+"mandate": 0
+},
+{
+"partid": "Partidul Alianța Renașterea Națională",
+"nume": "PARTIDUL ALIANȚA RENAȘTEREA NAȚIONALĂ",
+"voturi": 229,
+"procent": 3.96,
+"mandate": 0
+},
+{
+"partid": "PMP",
+"nume": "PARTIDUL MIȘCAREA POPULARĂ",
+"voturi": 197,
+"procent": 3.41,
+"mandate": 0
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 127,
+"procent": 2.2,
+"mandate": 0
+}
+]
+},
+"Șerbăuți": {
+"siruta": "151460",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 415,
+"procent": 32.4,
+"mandate": 5
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 401,
+"procent": 31.3,
+"mandate": 5
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 220,
+"procent": 17.17,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 130,
+"procent": 10.15,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 61,
+"procent": 4.76,
+"mandate": 0
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 54,
+"procent": 4.22,
+"mandate": 0
+}
+]
+},
+"Siminicea": {
+"siruta": "150221",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 597,
+"procent": 56.27,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 376,
+"procent": 35.44,
+"mandate": 4
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 44,
+"procent": 4.15,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 44,
+"procent": 4.15,
+"mandate": 0
+}
+]
+},
+"Slatina": {
+"siruta": "150258",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 2427,
+"procent": 95.21,
+"mandate": 15
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 122,
+"procent": 4.79,
+"mandate": 0
+}
+]
+},
+"Straja": {
+"siruta": "150294",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1505,
+"procent": 58.45,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 600,
+"procent": 23.3,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 332,
+"procent": 12.89,
+"mandate": 2
+},
+{
+"partid": "Partidul România Puternică",
+"nume": "PARTIDUL ROMÂNIA PUTERNICĂ",
+"voturi": 89,
+"procent": 3.46,
+"mandate": 0
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 49,
+"procent": 1.9,
+"mandate": 0
+}
+]
+},
+"Stroiești": {
+"siruta": "150310",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 938,
+"procent": 62.24,
+"mandate": 8
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 206,
+"procent": 13.67,
+"mandate": 2
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 181,
+"procent": 12.01,
+"mandate": 2
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 93,
+"procent": 6.17,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 49,
+"procent": 3.25,
+"mandate": 0
+},
+{
+"partid": "PUSL",
+"nume": "PARTIDUL UMANIST SOCIAL LIBERAL",
+"voturi": 40,
+"procent": 2.65,
+"mandate": 0
+}
+]
+},
+"Stulpicani": {
+"siruta": "150356",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 2045,
+"procent": 80.13,
+"mandate": 12
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 371,
+"procent": 14.54,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 136,
+"procent": 5.33,
+"mandate": 1
+}
+]
+},
+"Sucevița": {
+"siruta": "150418",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 836,
+"procent": 59.0,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 388,
+"procent": 27.38,
+"mandate": 4
+},
+{
+"partid": "Partidul Patrioților",
+"nume": "PARTIDUL PATRIOȚILOR",
+"voturi": 94,
+"procent": 6.63,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 53,
+"procent": 3.74,
+"mandate": 0
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 46,
+"procent": 3.25,
+"mandate": 0
+}
+]
+},
+"Todirești": {
+"siruta": "150524",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1086,
+"procent": 42.99,
+"mandate": 6
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 857,
+"procent": 33.93,
+"mandate": 5
+},
+{
+"partid": "Partidul Verde",
+"nume": "PARTIDUL VERDE",
+"voturi": 436,
+"procent": 17.26,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 147,
+"procent": 5.82,
+"mandate": 1
+}
+]
+},
+"Udești": {
+"siruta": "150588",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1100,
+"procent": 35.88,
+"mandate": 6
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 680,
+"procent": 22.18,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 472,
+"procent": 15.39,
+"mandate": 3
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 195,
+"procent": 6.36,
+"mandate": 1
+},
+{
+"partid": "PNCR",
+"nume": "PARTIDUL NAȚIONAL CONSERVATOR ROMÂN",
+"voturi": 166,
+"procent": 5.41,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 183,
+"procent": 5.97,
+"mandate": 0
+},
+{
+"partid": "Partidul Alianța Renașterea Națională",
+"nume": "PARTIDUL ALIANȚA RENAȘTEREA NAȚIONALĂ",
+"voturi": 148,
+"procent": 4.83,
+"mandate": 0
+},
+{
+"partid": "Forța Dreptei",
+"nume": "FORȚA DREPTEI",
+"voturi": 122,
+"procent": 3.98,
+"mandate": 0
+}
+]
+},
+"Ulma": {
+"siruta": "150702",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 314,
+"procent": 34.24,
+"mandate": 4
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 252,
+"procent": 27.48,
+"mandate": 3
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 215,
+"procent": 23.45,
+"mandate": 3
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 113,
+"procent": 12.32,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 23,
+"procent": 2.51,
+"mandate": 0
+}
+]
+},
+"Vadu Moldovei": {
+"siruta": "150766",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1459,
+"procent": 70.38,
+"mandate": 9
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 272,
+"procent": 13.12,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 184,
+"procent": 8.88,
+"mandate": 1
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 158,
+"procent": 7.62,
+"mandate": 1
+}
+]
+},
+"Valea Moldovei": {
+"siruta": "150891",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1183,
+"procent": 62.39,
+"mandate": 9
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 473,
+"procent": 24.95,
+"mandate": 3
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 161,
+"procent": 8.49,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 42,
+"procent": 2.22,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 37,
+"procent": 1.95,
+"mandate": 0
+}
+]
+},
+"Vama": {
+"siruta": "150935",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1431,
+"procent": 53.5,
+"mandate": 8
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 588,
+"procent": 21.98,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 282,
+"procent": 10.54,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 197,
+"procent": 7.36,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 177,
+"procent": 6.62,
+"mandate": 0
+}
+]
+},
+"Vatra Moldoviței": {
+"siruta": "150980",
+"tip": "comună",
+"partide": [
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 1279,
+"procent": 63.89,
+"mandate": 8
+},
+{
+"partid": "Uniunea Ucrainenilor",
+"nume": "UNIUNEA UCRAINENILOR DIN ROMÂNIA",
+"voturi": 256,
+"procent": 12.79,
+"mandate": 2
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 249,
+"procent": 12.44,
+"mandate": 2
+},
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 212,
+"procent": 10.59,
+"mandate": 1
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 6,
+"procent": 0.3,
+"mandate": 0
+}
+]
+},
+"Verești": {
+"siruta": "151022",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1245,
+"procent": 52.22,
+"mandate": 8
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 587,
+"procent": 24.62,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 445,
+"procent": 18.67,
+"mandate": 3
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 92,
+"procent": 3.86,
+"mandate": 0
+},
+{
+"partid": "Partidul Alianța Renașterea Națională",
+"nume": "PARTIDUL ALIANȚA RENAȘTEREA NAȚIONALĂ",
+"voturi": 15,
+"procent": 0.63,
+"mandate": 0
+}
+]
+},
+"Vicovu de Jos": {
+"siruta": "151077",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1552,
+"procent": 63.35,
+"mandate": 11
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 368,
+"procent": 15.02,
+"mandate": 2
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 147,
+"procent": 6.0,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 137,
+"procent": 5.59,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 91,
+"procent": 3.71,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 52,
+"procent": 2.12,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 50,
+"procent": 2.04,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 32,
+"procent": 1.31,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 21,
+"procent": 0.86,
+"mandate": 0
+}
+]
+},
+"Voitinel": {
+"siruta": "151558",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1230,
+"procent": 74.41,
+"mandate": 11
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 242,
+"procent": 14.64,
+"mandate": 2
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 181,
+"procent": 10.95,
+"mandate": 2
+}
+]
+},
+"Volovăț": {
+"siruta": "151120",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1258,
+"procent": 64.48,
+"mandate": 10
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 481,
+"procent": 24.65,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 139,
+"procent": 7.12,
+"mandate": 1
+},
+{
+"partid": "S.O.S. România",
+"nume": "PARTIDUL S.O.S. ROMÂNIA",
+"voturi": 73,
+"procent": 3.74,
+"mandate": 0
+}
+]
+},
+"Vulturești": {
+"siruta": "151157",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 874,
+"procent": 54.35,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 482,
+"procent": 29.98,
+"mandate": 4
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 213,
+"procent": 13.25,
+"mandate": 2
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 39,
+"procent": 2.43,
+"mandate": 0
+}
+]
+},
+"Zamostea": {
+"siruta": "151246",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 796,
+"procent": 58.92,
+"mandate": 7
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 320,
+"procent": 23.69,
+"mandate": 3
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 108,
+"procent": 7.99,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 66,
+"procent": 4.89,
+"mandate": 0
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 61,
+"procent": 4.52,
+"mandate": 0
+}
+]
+},
+"Zvoriștea": {
+"siruta": "151344",
+"tip": "comună",
+"partide": [
+{
+"partid": "PSD",
+"nume": "PARTIDUL SOCIAL DEMOCRAT",
+"voturi": 1117,
+"procent": 54.12,
+"mandate": 9
+},
+{
+"partid": "PNL",
+"nume": "PARTIDUL NAȚIONAL LIBERAL",
+"voturi": 575,
+"procent": 27.86,
+"mandate": 4
+},
+{
+"partid": "Independent",
+"nume": "Candidat independent",
+"voturi": 136,
+"procent": 6.59,
+"mandate": 1
+},
+{
+"partid": "AUR",
+"nume": "ALIANȚA PENTRU UNIREA ROMÂNILOR",
+"voturi": 113,
+"procent": 5.47,
+"mandate": 1
+},
+{
+"partid": "Alianța USR–PMP",
+"nume": "ALIANȚA DREAPTA UNITĂ USR - PMP",
+"voturi": 123,
+"procent": 5.96,
+"mandate": 0
+}
+]
+}
+}
+}

@@ -1267,3 +1267,9 @@ b.rau,.rau{color:var(--bad)}
 .pb-prev .ko h2{font-size:1.15rem}
 .pb-ko{margin:12px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--t5) 55%,var(--surface))}
 .ko-n{font-size:.9rem;color:var(--ink-2);margin:4px 0 12px}
+
+/* mandatele pe partide la alte UAT-uri (alegerile din 2024) */
+.cla-loc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.cla-loc i{width:28px;height:28px;border-radius:50% 50% 8px 8px;display:block}
+.cla-leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.cla-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}

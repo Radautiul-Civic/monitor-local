@@ -3079,7 +3079,8 @@
         '<div class="card section sx-bar"><div class="filters"><label class="lbl-s">Mandatul <select id="c-m">' + M.slice().reverse().map(function (x) { return "<option" + (x[0] === ales ? " selected" : "") + ">" + esc(x[0]) + "</option>"; }).join("") + "</select></label></div></div>" +
         '<div class="grid">' + tile("Consilieri în funcție", nr(activi.length), "", "în mandatul " + esc(ales) + (incetati.length ? "; " + incetati.length + " cu mandat încetat" : "")) + tile("Absențe", nr(tAbs), "", "în total, numite în procesele-verbale") +
         tile("Voturi împotrivă", nr(tImp), "", "date de consilieri numiți") + tile("Abțineri", nr(tAbt), "", "ale consilierilor numiți") + "</div>" +
-        (curent ? '<section class="card section cl-comp"><h2>Componența pe partide</h2><figure><img src="' + BASE + 'assets/img/componenta-cl.webp" width="1600" height="1100" loading="lazy" ' +
+        (curent && ALT ? mandateAlegeri() : "") +
+        (curent && !ALT ? '<section class="card section cl-comp"><h2>Componența pe partide</h2><figure><img src="' + BASE + 'assets/img/componenta-cl.webp" width="1600" height="1100" loading="lazy" ' +
           'alt="Componența Consiliului Local Rădăuți: 19 consilieri, 8 PSD, 9 PNL și 2 AUR, așezați în jurul mesei de ședință"><figcaption class="note">19 consilieri: 9 PNL, 8 PSD, 2 AUR (situația din noiembrie 2026). Fiecare siluetă e un consilier.</figcaption></figure></section>' : "") +
         (curent ? (function () {   // fețele consilierilor, pe partide
           var pe = {}; activi.forEach(function (o) { var k = o.k || compDe(o.c.id), p_ = (k && k.partid) || "Partid necompletat"; (pe[p_] = pe[p_] || []).push({ o: o, k: k }); });
@@ -3286,6 +3287,21 @@
   function asemanare(a, b) { var A = cuvinte(a), B = cuvinte(b), c = 0, n = 0, k; for (k in A) { n++; if (B[k]) c++; } for (k in B) if (!A[k]) n++; return n ? c / n : 0; }
   var VOT = undefined;
   var COMP = null;
+  // alte UAT-uri: mandatele pe partide de la alegerile locale din 9 iunie 2024 (procesele-verbale AEP), un loc pe mandat
+  var CUL_P = { PSD: "#d32f2f", PNL: "#e0b000", AUR: "#1d4f91", USR: "#2b7fd6", PMP: "#5aa9e6", PRM: "#6d4c41", PUSL: "#8e44ad", "Pro România": "#6a3d9a", UDMR: "#2e7d32", Independent: "#8a8f94" };
+  function culP(p) { if (CUL_P[p]) return CUL_P[p]; if (/USR/.test(p)) return CUL_P.USR; if (/Țărănesc|PNȚ/i.test(p)) return "#2e7d32"; if (/independent/i.test(p)) return CUL_P.Independent; return "#9a8f7a"; }
+  function mandateAlegeri() {
+    var M = COMP && COMP.mandate_2024;
+    if (!M || !(M.partide || []).length) return "";
+    var loc = "";
+    M.partide.forEach(function (p) { for (var i = 0; i < p.mandate; i++) loc += '<i style="background:' + culP(p.partid) + '" title="' + esc(p.partid) + '"></i>'; });
+    return '<section class="card section cl-alegeri"><h2>Componența pe partide</h2>' +
+      '<p class="note">' + nr(M.mandate) + " de mandate, împărțite la alegerile locale din 9 iunie 2024. Între timp pot fi schimbări (demisii, înlocuiri, consilieri trecuți la alt partid).</p>" +
+      '<div class="cla-loc" role="img" aria-label="' + esc(M.partide.map(function (p) { return p.partid + " " + p.mandate; }).join(", ")) + '">' + loc + "</div>" +
+      '<ul class="cla-leg">' + M.partide.map(function (p) { return '<li><i style="background:' + culP(p.partid) + '"></i><b>' + esc(p.partid) + "</b> " + p.mandate + (p.mandate === 1 ? " mandat" : " mandate") +
+        ' <span class="muted">(' + dec(String(p.procent).replace(".", ",")) + "% din voturi)</span></li>"; }).join("") + "</ul>" +
+      '<p class="note">Sursa: ' + esc(M.sursa || "Autoritatea Electorală Permanentă") + ".</p></section>";
+  }
   function incarcaComp() { return COMP ? Promise.resolve(COMP) : get(DATA + "componenta.json").then(function (d) { COMP = d; return d; }).catch(function () { COMP = { consilieri: [] }; return COMP; }); }
   function compDe(id) { return id ? ((COMP || {}).consilieri || []).filter(function (x) { return x.id === id; })[0] : null; }
   function initiale(n) { return (n || "").split(/[\s-]+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }

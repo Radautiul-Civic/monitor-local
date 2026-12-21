@@ -172,19 +172,55 @@ def parse_falticeni(pagina, baza="https://www.falticeni.ro"):
 
 
 # orașele noi care nu au pagina „Componența” din șablonul WordPress al Rădăuțiului: adresa paginii și cititorul ei
+def parse_fratautiinoi(pagina, baza="https://www.primaria-fratautii-noi.ro"):
+    """Lista numerotată a consilierilor (<ol class="consilieri-grila">): doar numele; partidul nu e pe pagină."""
+    return [{"nume": _text(n), "partid": None, "avere": [], "interese": []}
+            for n in re.findall(r'<span class="consilier-nume">(.*?)</span>', pagina or "", re.S) if _text(n)]
+
+
 PAGINI_ALT = {"campulung": ("https://campulungmoldovenesc.ro/consiliul-local/", parse_campulung),
-              "falticeni": ("https://www.falticeni.ro/componenta/", parse_falticeni)}
+              "falticeni": ("https://www.falticeni.ro/componenta/", parse_falticeni),
+              "fratautiinoi": ("https://www.primaria-fratautii-noi.ro/consilieri", parse_fratautiinoi)}
+ALEGERI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "alegeri", "consilii-locale-2024-suceava.json")
+
+
+def mandate_2024(nume):
+    """Mandatele pe partide de la alegerile din 9 iunie 2024 (procesele-verbale AEP), pentru UAT-ul cu numele dat."""
+    try:
+        with open(ALEGERI, encoding="utf-8") as f:
+            A = json.load(f)
+    except (OSError, ValueError):
+        return None
+    u = A.get("uat", {}).get(nume)
+    if not u:
+        return None
+    return {"alegeri": A.get("alegeri"), "mandate": sum(p["mandate"] for p in u["partide"]),
+            "partide": [p for p in u["partide"] if p["mandate"]], "sursa": "Autoritatea Electorală Permanentă, procesele-verbale finale"}
+
+
+def _nume_uat(oras):
+    try:
+        with open(os.path.join(os.path.dirname(ALEGERI), "..", "uat", "uat.json"), encoding="utf-8") as f:
+            return next((u["nume"] for u in json.load(f)["uat"] if u["slug"] == oras), None)
+    except (OSError, ValueError):
+        return None
 
 
 def _scrie_alt(data_dir, oras):
     """La celelalte orașe: doar numele, partidul și linkurile declarațiilor (fără fotografii copiate la noi)."""
     import requests
     from . import config
-    url, citeste = PAGINI_ALT[oras]
-    r = requests.get(url, timeout=60, headers={"User-Agent": config.USER_AGENT})
-    r.raise_for_status()
-    rows = citeste(r.text)
-    if not rows:
+    M = mandate_2024(_nume_uat(oras))
+    url, rows = None, []
+    if oras in PAGINI_ALT:
+        url, citeste = PAGINI_ALT[oras]
+        try:
+            r = requests.get(url, timeout=60, headers={"User-Agent": config.USER_AGENT})
+            r.raise_for_status()
+            rows = citeste(r.text)
+        except requests.RequestException as e:
+            print(f"componența de pe site nu s-a putut citi ({e}); rămân mandatele de la alegeri")
+    if not rows and not M:
         return {"eroare": "nu am găsit consilierii pe pagină"}
     try:
         with open(os.path.join(data_dir, "intern-date", "voturi.json"), encoding="utf-8") as f:
@@ -195,13 +231,14 @@ def _scrie_alt(data_dir, oras):
         x["id"] = leaga(x["nume"], cons)
     from datetime import date
     with open(os.path.join(data_dir, "componenta.json"), "w", encoding="utf-8") as f:
-        json.dump({"sursa": url, "actualizat": date.today().isoformat(), "consilieri": rows}, f, ensure_ascii=False, separators=(",", ":"))
-    return {"consilieri": len(rows), "legati": sum(1 for x in rows if x["id"]), "partide": sorted({x["partid"] or "?" for x in rows})}
+        json.dump({"sursa": url, "actualizat": date.today().isoformat(), "consilieri": rows, "mandate_2024": M}, f, ensure_ascii=False, separators=(",", ":"))
+    return {"consilieri": len(rows), "legati": sum(1 for x in rows if x["id"]), "partide": sorted({x["partid"] or "?" for x in rows}),
+            "mandate_2024": M and M["mandate"]}
 
 
 def scrie(data_dir, client=None, slug="componenta"):
     from . import config
-    if config.ALT_UAT and os.environ.get("ORAS") in PAGINI_ALT:
+    if config.ALT_UAT and os.environ.get("ORAS", "radauti") != "radauti":
         return _scrie_alt(data_dir, os.environ["ORAS"])
     from .wp import WPClient
     c = client or WPClient()
