@@ -18,6 +18,7 @@ import ftplib
 import json
 import os
 import sys
+import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
