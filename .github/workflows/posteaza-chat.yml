@@ -20,6 +20,9 @@ on:
         description: "Anulează o postare programată din chat"
         type: boolean
         default: false
+      incercare:
+        description: "A câta încercare (o pune fluxul)"
+        default: "1"
 
 permissions:
   contents: write   # ștergerea ramurii temporare
@@ -53,9 +56,23 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          MC_FTP_INCERCARI: "2"
         run: python tools/posteaza.py preia
+      # Hostingul nu răspunde unor servere GitHub, dar răspunde altora în același timp (21.12.2026): reluăm pe alt server.
+      - name: Hostingul nu răspunde - reluare pe alt server
+        id: reluare
+        if: steps.p.outputs.rezultat == 'retea'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          i() { jq -r ".inputs.$1 // \"\"" "$GITHUB_EVENT_PATH"; }
+          N=$(i incercare); [[ "$N" =~ ^[0-9]+$ ]] || N=1
+          if [ "$N" -ge 8 ]; then echo "::error::hostingul n-a răspuns de $N ori; postarea NU a intrat în coadă"; exit 1; fi
+          gh workflow run posteaza-chat.yml --ref main -R "$GITHUB_REPOSITORY" -f id="$ID" -f cheie="$(i cheie)" \
+            -f proba="$(i proba)" -f anuleaza="$(i anuleaza)" -f incercare="$((N + 1))"
+          echo "reluat=1" >> "$GITHUB_OUTPUT"
       - name: Ștergerea ramurii temporare
-        if: always() && env.ID != '' && !inputs.anuleaza
+        if: always() && env.ID != '' && !inputs.anuleaza && steps.reluare.outputs.reluat != '1'
         run: git push -q origin --delete "refs/heads/postare/$ID" || true
       - name: Pornirea publicării
         if: steps.p.outputs.rezultat == 'acum'

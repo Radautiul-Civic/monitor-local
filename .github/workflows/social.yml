@@ -32,6 +32,7 @@ jobs:
       FTP_HOST: ${{ secrets.FTP_HOST }}
       FTP_USER: ${{ secrets.FTP_USER }}
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      MC_FTP_INCERCARI: "2"   # hostingul nu răspunde unor servere GitHub: mai bine o rulare nouă, pe alt server, decât 27 de minute aici
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

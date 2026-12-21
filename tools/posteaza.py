@@ -19,6 +19,7 @@ Ora e ora României. Formate: fb_postare, ig_carusel (și o singură fotografie)
 Fără fotografii se poate publica doar pe Facebook, ca postare. Story: prima fotografie sau cele din --story 1,3.
 """
 import argparse
+import ftplib
 import io
 import json
 import os
@@ -212,6 +213,9 @@ def main(argv=None):
             _porneste(id=a.id, anuleaza="true")
             return 0
         rez = preia()
+    except ftplib.all_errors as e:   # fluxul reia pe alt server (vezi posteaza-chat.yml)
+        print(f"::warning::zona internă nu răspunde ({e})")
+        rez = "retea"
     except ValueError as e:
         print(f"::error::{e}" if a.ce == "preia" else f"Eroare: {e}", file=sys.stdout if a.ce == "preia" else sys.stderr)
         return 1
