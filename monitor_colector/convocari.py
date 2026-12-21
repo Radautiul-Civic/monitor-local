@@ -152,7 +152,12 @@ def main(argv=None):
         except Exception as e:   # noqa: BLE001 - hostingul nu răspunde: încercăm la rularea următoare, fără e-mail de eroare
             print(f"::warning::zona internă nu răspunde ({e}); verificarea se reia peste o jumătate de oră")
             return 0
-        lista = de_facut(postari(s), stare, azi)
+        try:
+            P = postari(s)
+        except (ValueError, requests.RequestException) as e:   # site-ul primăriei a dat o pagină anti-bot sau nu răspunde
+            print(f"::warning::site-ul primăriei n-a dat lista postărilor ({e}); verificarea se reia peste o jumătate de oră")
+            return 0
+        lista = de_facut(P, stare, azi)
         with open(NOI, "w", encoding="utf-8") as f:
             json.dump(lista, f, ensure_ascii=False)
         print(f"convocări de procesat: {len(lista)}")

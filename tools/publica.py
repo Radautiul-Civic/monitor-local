@@ -339,13 +339,21 @@ def golire_cloudflare():
     return False
 
 
-def _conectare(host, user, pwd):
-    ftp = ftplib.FTP_TLS()
-    ftp.connect(host, int(os.environ.get("FTP_PORT", "21")), timeout=60)
-    ftp.login(user, pwd)
-    ftp.prot_p()
-    _cwd[0] = None
-    return ftp
+def _conectare(host, user, pwd, incercari=6):
+    """Hostingul are uneori pauze de câteva minute (decembrie 2026): prima conexiune se reîncearcă, cu așteptări tot mai lungi."""
+    for i in range(incercari):
+        try:
+            ftp = ftplib.FTP_TLS()
+            ftp.connect(host, int(os.environ.get("FTP_PORT", "21")), timeout=60)
+            ftp.login(user, pwd)
+            ftp.prot_p()
+            _cwd[0] = None
+            return ftp
+        except (ftplib.all_errors + (OSError,)) as e:
+            if i == incercari - 1:
+                raise
+            print(f"::warning::FTP: {e}; reîncerc în {60 * (i + 1)} s", file=sys.stderr, flush=True)
+            time.sleep(60 * (i + 1))
 
 
 def _scrie_manifest(path, d):

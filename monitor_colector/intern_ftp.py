@@ -23,7 +23,8 @@ class Intern:
         if not (self.host and self.user and self.pwd):
             raise RuntimeError("lipsesc FTP_HOST / FTP_USER / FTP_PASSWORD")
         # hostingul mai refuză conexiuni câteva minute (10.12.2026: mai multe expirate într-o oră): reîncercăm
-        incercari = int(os.environ.get("MC_FTP_INCERCARI", "4"))
+        # (19-20.12.2026: pauze de peste 3 minute, deci până la ~15 minute de așteptare în total)
+        incercari = int(os.environ.get("MC_FTP_INCERCARI", "6"))
         for i in range(incercari):
             try:
                 self.ftp = ftplib.FTP_TLS()
@@ -34,8 +35,8 @@ class Intern:
             except (OSError, ftplib.Error) as e:
                 if i == incercari - 1:
                     raise
-                print(f"::warning::FTP: {e}; reîncerc în {30 * (i + 1)} s", flush=True)
-                time.sleep(30 * (i + 1))
+                print(f"::warning::FTP: {e}; reîncerc în {60 * (i + 1)} s", flush=True)
+                time.sleep(60 * (i + 1))
 
     def __exit__(self, *a):
         try:
