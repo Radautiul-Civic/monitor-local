@@ -100,6 +100,10 @@ def markdown(C):
     return "\n".join(L) + "\n"
 
 
+def gazda(u):
+    return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0].lower()
+
+
 def din_anterior(dosar, lista, zile=35):
     """Site-urile care n-au răspuns acum (403, întrerupere) păstrează raportul din rularea anterioară, dacă are cel mult
     `zile` zile; rândul arată data acelui raport. Unele găzduiri refuză din când în când adresele GitHub."""
@@ -126,6 +130,8 @@ def din_anterior(dosar, lista, zile=35):
             except Exception:
                 continue
             if vechime > zile or not n_gasit(r):
+                continue
+            if r.get("site") and gazda(r["site"]) != gazda(u["site"]):   # între timp am aflat că site-ul oficial e altul
                 continue
             r["din_rularea_anterioara"] = True
             r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare") if os.path.isfile(e) else "pagina de start nu a putut fi citită"

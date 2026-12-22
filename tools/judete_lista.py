@@ -137,12 +137,25 @@ def candidate(nume, tip, judet=""):
     leg, lin = n.replace(" ", ""), n.replace(" ", "-")
     P = [f"primaria{leg}.ro", f"primaria-{lin}.ro", f"primaria-{leg}.ro"]
     P += [f"comuna{leg}.ro", f"comuna-{lin}.ro", f"comuna-{leg}.ro", f"primariacomunei{leg}.ro"] if tip == "comună" else [f"{leg}.ro", f"orasul{leg}.ro", f"primarie{leg}.ro"]
+    if tip in ("municipiu", "sector"):   # „orasulX.ro” la un municipiu e de obicei un portal
+        P = [x for x in P if not x.startswith("oras")] + [f"municipiul{leg}.ro"]
     P += [f"{leg}.ro", f"{lin}.ro", f"primarie-{lin}.ro"]
     a = AUTO.get(slug(judet))
     if a:   # numele care se repetă în țară poartă des indicativul sau numele județului
         j = slug(judet).replace("-", "")
         P += [f"primaria{leg}{a}.ro", f"primaria{leg}-{a}.ro", f"primaria-{lin}-{a}.ro", f"comuna{leg}{a}.ro", f"comuna{leg}-{a}.ro", f"comuna-{lin}-{a}.ro", f"{leg}{a}.ro", f"{lin}-{a}.ro", f"primaria{leg}{j}.ro", f"comuna{leg}{j}.ro", f"primaria{leg}-{j}.ro", f"comuna{leg}-{j}.ro"]
     return list(dict.fromkeys(P))
+
+
+def adrese():
+    try:
+        with open(os.path.join(DIR, "adrese-de-verificat.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except OSError:
+        return {}
+
+
+ADRESE = adrese()
 
 
 def unul(u, judet, W):
@@ -152,6 +165,14 @@ def unul(u, judet, W):
             f, t, st = pagina("https:" + site[5:])
         if f and e_primaria(t, u["nume"], judet, strict=False):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
+    # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum)
+    for h in ADRESE.get(u["siruta"], {}).get("adrese", []):
+        for p in ("https://", "http://"):
+            f, t, st = pagina(p + h)
+            if f and not PARCARE.search(t[:60000]) and (e_primaria(t, u["nume"], judet, strict=False) or re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I)):
+                return dict(u, site=f, sursa_site="adresă știută, verificată")
+            if st == 403:
+                return dict(u, site=p + h + "/", sursa_site="adresă știută; pagina refuză citirea automată")
     for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)

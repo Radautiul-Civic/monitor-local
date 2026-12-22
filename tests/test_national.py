@@ -13,6 +13,12 @@ class T(unittest.TestCase):
         self.assertEqual(N.hotarare(("HCL 24 – Validarea dispoziției nr.104 din 27 mai 2026 și rectificarea bugetului",)), (24, 2026, None))
         r = N.reciteste({"hcl": [[12, 2026, "2026-11-12", "hcl-12-noiembrie-2026", "https://x.ro/hcl-12-noiembrie-2026.pdf"]]})
         self.assertEqual(r["hcl"][0][2:4], [None, "hcl 12 noiembrie 2026"])
+        for t in ("H.G. nr. 123/2002 pentru aprobarea Normelor", "Hotărârea nr. 18 din 23.05.2024 a BECC 47", "Hotărârea nr. 12 din 19.08.2020 a Biroului Electoral de Circumscripție",
+                  "HCL.19.03.2018", "60 13.06.2025 privind actualizarea valorilor din art. 2 ale H.C.L. nr. 6/2024", "Buget aprobat prin HCL nr. 15 din 12.02.2024",
+                  "Hotărârea nr. 77 31.12.2022 a asociatului unic", "Proces verbal de afișare a hotărârilor 7 și 8 2020"):
+            self.assertIsNone(N.hotarare((t,)), t)
+        self.assertEqual(N.fara_rest("hcl 16 Extensie fișier: pdf Mărime fișier: 1 MB"), "hcl 16")
+        self.assertEqual(N.fara_rest("Descarcă Descarcă HCL 123 din 2009 [790.86 KB]"), "HCL 123 din 2009")
         for t in ("Proiect de hotărâre nr. 5/2024", "Lege privind modificarea HCL nr. 5/2020", "Hotărârea de Guvern", "HCL 5"):
             self.assertIsNone(N.hotarare((t,)), t)
         self.assertEqual(N.hotarare(("HCL 5",), 2020), (5, 2020, None))

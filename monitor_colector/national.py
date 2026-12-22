@@ -33,7 +33,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
 AN = date.today().year
-VERSIUNE = 2   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
+VERSIUNE = 3   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
@@ -41,7 +41,7 @@ SEP = r"[\s._\-]*"
 R_NR = re.compile(r"\b(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?l\.?|a consiliului local|consiliului local))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
 R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
 R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
-R_GENERIC = re.compile(r"^(descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
+R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
 
 
 class Pagina(HTMLParser):
@@ -127,17 +127,24 @@ def an_valid(a):
     return 2000 <= a <= AN
 
 
+NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
+
+
 def hotarare(texte, an_pagina=None):
     """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
     for t in texte:
         n = norm(t or "")
         if not n:
             continue
+        if NU_CL.search(re.sub(r"[_\-]+", " ", n)):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
+            return None
         m = R_NR.search(n)
         if not m or int(m.group(1)) < 1:
             continue
+        if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
+            continue
         inainte = n[max(0, m.start() - 45):m.start()]
-        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
+        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
         ma = R_NR_AN.match(dupa)
@@ -165,7 +172,17 @@ def an_din(*texte):
     return None
 
 
+R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
+
+
+def fara_rest(t):
+    """Titlul fără resturile de interfață: butoane, mărimea fișierului."""
+    t = " ".join(R_REST.sub(" ", t or "").split())
+    return t.strip(" -|:•·,")
+
+
 def titlu_bun(t, rand, fis):
+    t, rand = fara_rest(t), fara_rest(rand)
     """Titlul cel mai lămuritor: textul linkului, altfel rândul din tabel, altfel numele fișierului."""
     t, rand = " ".join((t or "").split()), " ".join((rand or "").split())
     fis = " ".join(re.sub(r"[_\-+]+", " ", fis or "").split())
@@ -233,7 +250,7 @@ class Colectare:
                         self.ani_url[k] = 0
                         return 0
                 v = self.hcl.get((an, nr))
-                x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis), "url": u, "doc": doc, "k": k, "sigur": sigur}
+                x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis) or f"Hotărârea nr. {nr}/{an}", "url": u, "doc": doc, "k": k, "sigur": sigur}
                 if not v or (sigur and not v["sigur"]) or (doc and not v["doc"]) or (doc == v["doc"] and len(x["titlu"]) > len(v["titlu"]) + 10 and not norm(x["titlu"]).startswith("anex")):
                     self.hcl[(an, nr)] = x
                 if not doc:
@@ -400,14 +417,20 @@ def imbina(vechi, nou):
 
 
 def reciteste(r):
-    """O listă strânsă cu reguli mai vechi: data se scoate din nou, din titlu și din numele fișierului."""
-    r = dict(r, v=VERSIUNE, hcl=[list(x) for x in r.get("hcl") or []])
-    for x in r["hcl"]:
-        h = hotarare((x[3], nume_fisier(x[4])), x[1])
-        x[2] = h[2] if h and h[0] == x[0] and h[1] == x[1] else None
-        if " " not in x[3]:
-            x[3] = " ".join(re.sub(r"[_\-+]+", " ", x[3]).split())
-    return r
+    """O listă strânsă cu reguli mai vechi: numărul și data se verifică din nou, din titlu și din numele fișierului."""
+    H_ = []
+    for nr, an, zi, t, u in r.get("hcl") or []:
+        fis = nume_fisier(u)
+        if NU_CL.search(re.sub(r"[_\-]+", " ", norm(t + " " + fis))):
+            continue
+        h = hotarare((t, fis), an)
+        if h and h[:2] != (nr, an) or not h and R_NR.search(norm(t)):
+            continue   # cu regulile noi e alt număr sau o citare; revine la următoarea citire a site-ului
+        H_.append([nr, an, h[2] if h else None, titlu_bun(t, "", fis) or f"Hotărârea nr. {nr}/{an}", u])
+    pe = {}
+    for x in H_:
+        pe[str(x[1])] = pe.get(str(x[1]), 0) + 1
+    return dict(r, v=VERSIUNE, hcl=H_, hcl_pe_ani=dict(sorted(pe.items())))
 
 
 def rand(u, r, c):
@@ -486,6 +509,8 @@ def index():
                     if r and r.get("v", 1) < VERSIUNE:
                         r = reciteste(r)
                         I.scrie(cale, r)
+                        if not x.get("inrolat"):
+                            x["hcl"], x["ani"] = len(r["hcl"]), r["hcl_pe_ani"]
                         x.pop("ultima", None)
                         d = max((h[2] for h in r["hcl"] if h[2]), default=None)
                         if d:

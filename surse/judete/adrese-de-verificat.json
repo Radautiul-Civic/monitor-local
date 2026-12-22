@@ -1,0 +1,305 @@
+{
+ "9654": {
+  "nume": "Pâncota",
+  "judet": "Arad",
+  "adrese": [
+   "www.primariapancota.ro",
+   "pancota.ro"
+  ]
+ },
+ "167981": {
+  "nume": "Drăgășani",
+  "judet": "Vâlcea",
+  "adrese": [
+   "www.primariadragasani.ro"
+  ]
+ },
+ "167473": {
+  "nume": "Râmnicu Vâlcea",
+  "judet": "Vâlcea",
+  "adrese": [
+   "www.primariavl.ro"
+  ]
+ },
+ "106318": {
+  "nume": "Baia Mare",
+  "judet": "Maramureș",
+  "adrese": [
+   "www.baiamare.ro"
+  ]
+ },
+ "109176": {
+  "nume": "Șomcuta Mare",
+  "judet": "Maramureș",
+  "adrese": [
+   "www.somcutamare.ro",
+   "primariasomcutamare.ro"
+  ]
+ },
+ "92701": {
+  "nume": "Fetești",
+  "judet": "Ialomița",
+  "adrese": [
+   "www.primariafetesti.ro",
+   "www.primaria-fetesti.ro"
+  ]
+ },
+ "63447": {
+  "nume": "Baraolt",
+  "judet": "Covasna",
+  "adrese": [
+   "www.primariabaraolt.ro",
+   "baraolt.ro"
+  ]
+ },
+ "63740": {
+  "nume": "Târgu Secuiesc",
+  "judet": "Covasna",
+  "adrese": [
+   "www.kezdi.ro"
+  ]
+ },
+ "83525": {
+  "nume": "Cristuru Secuiesc",
+  "judet": "Harghita",
+  "adrese": [
+   "www.cristuru-secuiesc.ro",
+   "szekelykeresztur.ro",
+   "cristurusecuiesc.ro"
+  ]
+ },
+ "83133": {
+  "nume": "Odorheiu Secuiesc",
+  "judet": "Harghita",
+  "adrese": [
+   "www.odorheiusecuiesc.ro",
+   "odorheiu.ro"
+  ]
+ },
+ "65921": {
+  "nume": "Pucioasa",
+  "judet": "Dâmbovița",
+  "adrese": [
+   "www.primpuc.ro",
+   "primariapucioasa.ro"
+  ]
+ },
+ "66081": {
+  "nume": "Titu",
+  "judet": "Dâmbovița",
+  "adrese": [
+   "www.primariatitu.ro"
+  ]
+ },
+ "35731": {
+  "nume": "Botoșani",
+  "judet": "Botoșani",
+  "adrese": [
+   "www.primariabt.ro"
+  ]
+ },
+ "159614": {
+  "nume": "Tulcea",
+  "judet": "Tulcea",
+  "adrese": [
+   "www.primariatulcea.ro"
+  ]
+ },
+ "119894": {
+  "nume": "Ungheni",
+  "judet": "Mureș",
+  "adrese": [
+   "www.primariaungheni.ro",
+   "ungheni.ro"
+  ]
+ },
+ "121055": {
+  "nume": "Târgu Neamț",
+  "judet": "Neamț",
+  "adrese": [
+   "www.primariatarguneamt.ro",
+   "primariatgneamt.ro"
+  ]
+ },
+ "151790": {
+  "nume": "Alexandria",
+  "judet": "Teleorman",
+  "adrese": [
+   "www.alexandria.ro",
+   "primaria.alexandria.ro"
+  ]
+ },
+ "151870": {
+  "nume": "Roșiori de Vede",
+  "judet": "Teleorman",
+  "adrese": [
+   "www.primariarosioriidevede.ro",
+   "primariarosioridevede.ro"
+  ]
+ },
+ "155458": {
+  "nume": "Deta",
+  "judet": "Timiș",
+  "adrese": [
+   "www.detatm.ro",
+   "primariadeta.ro"
+  ]
+ },
+ "155528": {
+  "nume": "Sânnicolau Mare",
+  "judet": "Timiș",
+  "adrese": [
+   "www.sannicolau-mare.ro",
+   "primariasannicolaumare.ro"
+  ]
+ },
+ "87638": {
+  "nume": "Orăștie",
+  "judet": "Hunedoara",
+  "adrese": [
+   "www.orastie.info.ro",
+   "primariaorastie.ro"
+  ]
+ },
+ "87077": {
+  "nume": "Petrila",
+  "judet": "Hunedoara",
+  "adrese": [
+   "www.orasulpetrila.ro",
+   "primariapetrila.ro"
+  ]
+ },
+ "87175": {
+  "nume": "Vulcan",
+  "judet": "Hunedoara",
+  "adrese": [
+   "www.e-vulcan.ro",
+   "primariavulcan.ro"
+  ]
+ },
+ "20297": {
+  "nume": "Bacău",
+  "judet": "Bacău",
+  "adrese": [
+   "municipiulbacau.ro",
+   "primariabacau.ro"
+  ]
+ },
+ "161794": {
+  "nume": "Bârlad",
+  "judet": "Vaslui",
+  "adrese": [
+   "www.primariabarlad.ro"
+  ]
+ },
+ "136642": {
+  "nume": "Tășnad",
+  "judet": "Satu Mare",
+  "adrese": [
+   "www.primariatasnad.ro",
+   "tasnad.ro"
+  ]
+ },
+ "130981": {
+  "nume": "Băicoi",
+  "judet": "Prahova",
+  "adrese": [
+   "www.primariabaicoi.ro"
+  ]
+ },
+ "131069": {
+  "nume": "Boldești-Scăeni",
+  "judet": "Prahova",
+  "adrese": [
+   "www.primariaboldestiscaeni.ro",
+   "primaria-boldestiscaeni.ro"
+  ]
+ },
+ "131407": {
+  "nume": "Mizil",
+  "judet": "Prahova",
+  "adrese": [
+   "www.primaria-mizil.ro",
+   "primariamizil.ro"
+  ]
+ },
+ "40241": {
+  "nume": "Codlea",
+  "judet": "Brașov",
+  "adrese": [
+   "www.municipiulcodlea.ro",
+   "primaria-codlea.ro"
+  ]
+ },
+ "50969": {
+  "nume": "Bocșa",
+  "judet": "Caraș-Severin",
+  "adrese": [
+   "www.primaria-bocsa.ro",
+   "primariabocsa.ro"
+  ]
+ },
+ "51010": {
+  "nume": "Caransebeș",
+  "judet": "Caraș-Severin",
+  "adrese": [
+   "www.primaria-caransebes.ro",
+   "caransebes.ro"
+  ]
+ },
+ "50790": {
+  "nume": "Reșița",
+  "judet": "Caraș-Severin",
+  "adrese": [
+   "www.primariaresita.ro",
+   "primaria-resita.ro"
+  ]
+ },
+ "179141": {
+  "nume": "Sectorul 1",
+  "judet": "București",
+  "adrese": [
+   "www.primariasector1.ro",
+   "primarias1.ro"
+  ]
+ },
+ "110063": {
+  "nume": "Orșova",
+  "judet": "Mehedinți",
+  "adrese": [
+   "www.primariaorsova.ro",
+   "orsova.ro"
+  ]
+ },
+ "110232": {
+  "nume": "Vânju Mare",
+  "judet": "Mehedinți",
+  "adrese": [
+   "www.primariavanjumare.ro",
+   "vanjumare.ro"
+  ]
+ },
+ "26564": {
+  "nume": "Oradea",
+  "judet": "Bihor",
+  "adrese": [
+   "www.oradea.ro"
+  ]
+ },
+ "32027": {
+  "nume": "Valea lui Mihai",
+  "judet": "Bihor",
+  "adrese": [
+   "www.valealuimihai.ro",
+   "primariavaleamihai.ro"
+  ]
+ },
+ "13301": {
+  "nume": "Mioveni",
+  "judet": "Argeș",
+  "adrese": [
+   "www.primariamioveni.ro",
+   "www.emioveni.ro"
+  ]
+ }
+}
