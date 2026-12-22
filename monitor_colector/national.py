@@ -33,7 +33,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
 AN = date.today().year
-VERSIUNE = 1   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
+VERSIUNE = 2   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
@@ -141,7 +141,9 @@ def hotarare(texte, an_pagina=None):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
         ma = R_NR_AN.match(dupa)
-        zi = data_din(dupa[:60]) or (data_din(n) if not ma else None)
+        # data doar lipită de număr („nr. 12 din 28.02.2025”, „28.02.2025 - HCL 12”); restul titlului citează alte acte,
+        # iar în „hcl-12-noiembrie-2026” 12 e numărul, nu ziua
+        zi = data_din(dupa[:28]) or data_din(n[max(0, m.start() - 24):m.start()])
         an = int(ma.group(1)) if ma else int(zi[:4]) if zi else None
         if an is None:
             a = [int(x) for x in R_AN.findall(n) if an_valid(int(x))]
@@ -167,6 +169,8 @@ def titlu_bun(t, rand, fis):
     """Titlul cel mai lămuritor: textul linkului, altfel rândul din tabel, altfel numele fișierului."""
     t, rand = " ".join((t or "").split()), " ".join((rand or "").split())
     fis = " ".join(re.sub(r"[_\-+]+", " ", fis or "").split())
+    if t and " " not in t:   # titluri rămase ca nume de fișier: „hcl-12-noiembrie-2026”
+        t = " ".join(re.sub(r"[_\-+]+", " ", t).split())
     if len(t) >= 25 and not R_GENERIC.match(norm(t)):
         return t[:260]
     if 12 <= len(rand) <= 330 and len(rand) > len(t):
@@ -375,8 +379,12 @@ def colecteaza(judet, parte, dosar):
 
 def imbina(vechi, nou):
     """Ce s-a găsit înainte nu se pierde dacă azi site-ul a răspuns doar parțial."""
-    if not isinstance(vechi, dict) or vechi.get("v") != nou.get("v"):
+    if not isinstance(vechi, dict):
         return nou
+    if vechi.get("v") != nou.get("v"):
+        if nou.get("hcl"):
+            return nou
+        vechi = reciteste(vechi)
     H_ = {(x[1], x[0]): x for x in vechi.get("hcl") or []}
     H_.update({(x[1], x[0]): x for x in nou.get("hcl") or []})
     nou = dict(nou, hcl=[H_[k] for k in sorted(H_, reverse=True)])
@@ -389,6 +397,17 @@ def imbina(vechi, nou):
         D.update({x[2]: x for x in nou.get(c) or []})
         nou[c] = sorted(D.values(), key=lambda x: x[0] or "", reverse=True)[:300]
     return nou
+
+
+def reciteste(r):
+    """O listă strânsă cu reguli mai vechi: data se scoate din nou, din titlu și din numele fișierului."""
+    r = dict(r, v=VERSIUNE, hcl=[list(x) for x in r.get("hcl") or []])
+    for x in r["hcl"]:
+        h = hotarare((x[3], nume_fisier(x[4])), x[1])
+        x[2] = h[2] if h and h[0] == x[0] and h[1] == x[1] else None
+        if " " not in x[3]:
+            x[3] = " ".join(re.sub(r"[_\-+]+", " ", x[3]).split())
+    return r
 
 
 def rand(u, r, c):
@@ -443,7 +462,7 @@ def urca(judet, dosar):
                     x["hcl"], x["ani"] = st["hcl"], st.get("hcl_pe_ani") or {}
             I.scrie(f"{b}/loc/{u['slug']}.json", r)
             randuri.append(x)
-        J = {"judet": D["judet"], "slug": judet, "actualizat": AZI, "uat": randuri}
+        J = {"v": VERSIUNE, "judet": D["judet"], "slug": judet, "actualizat": AZI, "uat": randuri}
         I.scrie(f"{b}/judet.json", J)
     print(D["judet"], len(randuri), "localități;", sum(1 for x in randuri if x.get("hcl")), "cu hotărâri;", sum(x.get("hcl") or 0 for x in randuri), "hotărâri")
 
@@ -458,6 +477,20 @@ def index():
         for j in L:
             J = I.json(f"accessinfo/judete/date/{j['slug']}/judet.json", None)
             U = (J or {}).get("uat") or []
+            if J and J.get("v", 1) < VERSIUNE:
+                for x in U:
+                    cale = f"accessinfo/judete/date/{j['slug']}/loc/{x['slug']}.json"
+                    r = I.json(cale, None) if x.get("hcl") else None
+                    if r and r.get("v", 1) < VERSIUNE:
+                        r = reciteste(r)
+                        I.scrie(cale, r)
+                        x.pop("ultima", None)
+                        d = max((h[2] for h in r["hcl"] if h[2]), default=None)
+                        if d:
+                            x["ultima"] = d
+                J["v"] = VERSIUNE
+                I.scrie(f"accessinfo/judete/date/{j['slug']}/judet.json", J)
+                print("recitit cu regulile noi:", j["nume"])
             cu = [x["scor"] for x in U if x.get("scor") is not None]
             out[j["slug"]] = {"nume": j["nume"], "numar": j["numar"], "cu_hotarari": sum(1 for x in U if x.get("hcl")), "hcl": sum(x.get("hcl") or 0 for x in U),
                               "verificate": len(cu), "scor": round(sum(cu) / len(cu)) if cu else None, "actualizat": (J or {}).get("actualizat")}

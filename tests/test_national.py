@@ -9,6 +9,10 @@ class T(unittest.TestCase):
                             ("hotarare-nr-12-din-28-02-2025", (12, 2025, "2025-02-28")), ("HCL_45_2023", (45, 2023, None)), ("H.C.L. 3/2022", (3, 2022, None)),
                             ("Hotărârea Consiliului Local nr. 5 din 3 martie 2021", (5, 2021, "2021-03-03"))]:
             self.assertEqual(N.hotarare((t,)), asteptat, t)
+        self.assertEqual(N.hotarare(("hcl-12-noiembrie-2026",)), (12, 2026, None))
+        self.assertEqual(N.hotarare(("HCL 24 – Validarea dispoziției nr.104 din 27 mai 2026 și rectificarea bugetului",)), (24, 2026, None))
+        r = N.reciteste({"hcl": [[12, 2026, "2026-11-12", "hcl-12-noiembrie-2026", "https://x.ro/hcl-12-noiembrie-2026.pdf"]]})
+        self.assertEqual(r["hcl"][0][2:4], [None, "hcl 12 noiembrie 2026"])
         for t in ("Proiect de hotărâre nr. 5/2024", "Lege privind modificarea HCL nr. 5/2020", "Hotărârea de Guvern", "HCL 5"):
             self.assertIsNone(N.hotarare((t,)), t)
         self.assertEqual(N.hotarare(("HCL 5",), 2020), (5, 2020, None))
