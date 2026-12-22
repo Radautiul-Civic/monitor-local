@@ -10,9 +10,11 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from monitor_colector import config   # noqa: E402
 
-for u in sys.argv[1:]:
+VERIF = "MonitorLocal-Verificator/1.0 (+https://monitor.accessinfo.ro; Asociatia Radautiul Civic)"
+for u, ua in [(u, ua) for ua in (config.USER_AGENT, VERIF) for u in sys.argv[1:]]:
     try:
-        r = requests.get(u, headers={"User-Agent": config.USER_AGENT}, timeout=30)
+        print("[verificator]" if ua == VERIF else "[colector]", end=" ")
+        r = requests.get(u, headers={"User-Agent": ua}, timeout=30)
         t = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S | re.I)
         print(u, "->", r.url, r.status_code, "|", r.headers.get("server"), "|", {k: v[:80] for k, v in r.headers.items() if re.match(r"x-|cf-|retry|set-cookie", k, re.I)})
         print("   titlu:", t and " ".join(t.group(1).split())[:120], "| octeți:", len(r.content), "| linkuri:", len(re.findall(r"<a\s", r.text)))
