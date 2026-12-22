@@ -301,5 +301,43 @@
    "www.primariamioveni.ro",
    "www.emioveni.ro"
   ]
+ },
+ "77812": {
+  "nume": "Târgu Jiu",
+  "judet": "Gorj",
+  "adrese": [
+   "www.targujiu.ro"
+  ]
+ },
+ "120726": {
+  "nume": "Piatra-Neamț",
+  "judet": "Neamt",
+  "adrese": [
+   "www.primariapn.ro"
+  ]
+ },
+ "87424": {
+  "nume": "Călan",
+  "judet": "Hunedoara",
+  "adrese": [
+   "www.primariacalan.ro",
+   "www.orasul-calan.ro"
+  ]
+ },
+ "65413": {
+  "nume": "Doicești",
+  "judet": "Dambovita",
+  "adrese": [
+   "primariadoicesti.ro",
+   "www.comunadoicesti.ro"
+  ]
+ },
+ "150445": {
+  "nume": "Șaru Dornei",
+  "judet": "Suceava",
+  "adrese": [
+   "www.sarudornei.ro",
+   "comunasarudornei.ro"
+  ]
  }
 }
