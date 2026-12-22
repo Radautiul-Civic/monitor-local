@@ -128,11 +128,20 @@ def e_primaria(t, nume, judet, strict=True):
     return not strict or curat(judet) in c
 
 
-def candidate(nume, tip):
+AUTO = dict(zip("alba arad arges bacau bihor bistrita-nasaud botosani brasov braila buzau caras-severin calarasi cluj constanta covasna dambovita dolj galati giurgiu gorj harghita hunedoara ialomita iasi ilfov maramures mehedinti mures neamt olt prahova satu-mare salaj sibiu suceava teleorman timis tulcea vaslui valcea vrancea".split(),
+                "ab ar ag bc bh bn bt bv br bz cs cl cj ct cv db dj gl gr gj hr hd il is if mm mh ms nt ot ph sm sj sb sv tr tm tl vs vl vn".split()))
+
+
+def candidate(nume, tip, judet=""):
     n = curat(nume)
     leg, lin = n.replace(" ", ""), n.replace(" ", "-")
     P = [f"primaria{leg}.ro", f"primaria-{lin}.ro", f"primaria-{leg}.ro"]
     P += [f"comuna{leg}.ro", f"comuna-{lin}.ro", f"comuna-{leg}.ro", f"primariacomunei{leg}.ro"] if tip == "comună" else [f"{leg}.ro", f"orasul{leg}.ro", f"primarie{leg}.ro"]
+    P += [f"{leg}.ro", f"{lin}.ro", f"primarie-{lin}.ro"]
+    a = AUTO.get(slug(judet))
+    if a:   # numele care se repetă în țară poartă des indicativul sau numele județului
+        j = slug(judet).replace("-", "")
+        P += [f"primaria{leg}{a}.ro", f"primaria{leg}-{a}.ro", f"primaria-{lin}-{a}.ro", f"comuna{leg}{a}.ro", f"comuna{leg}-{a}.ro", f"comuna-{lin}-{a}.ro", f"{leg}{a}.ro", f"{lin}-{a}.ro", f"primaria{leg}{j}.ro", f"comuna{leg}{j}.ro", f"primaria{leg}-{j}.ro", f"comuna{leg}-{j}.ro"]
     return list(dict.fromkeys(P))
 
 
@@ -143,7 +152,7 @@ def unul(u, judet, W):
             f, t, st = pagina("https:" + site[5:])
         if f and e_primaria(t, u["nume"], judet, strict=False):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
-    for h in candidate(u["nume"], u["tip"]):
+    for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)
             if f and e_primaria(t, u["nume"], judet):
