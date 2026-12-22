@@ -133,7 +133,7 @@ jobs:
     needs: [alege, urca]
     if: always() && needs.alege.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -145,7 +145,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python -m monitor_colector.national index | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Următoarele județe
-        if: needs.alege.outputs.ramase != '0' && (inputs.continua || 'da') == 'da' && fromJSON(inputs.tura || '1') < 14
+        if: always() && needs.alege.outputs.ramase != '0' && (inputs.continua || 'da') == 'da' && fromJSON(inputs.tura || '1') < 14
         env:
           GH_TOKEN: ${{ github.token }}
           TURA: ${{ inputs.tura || '1' }}

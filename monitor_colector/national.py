@@ -510,12 +510,12 @@ def index():
     from .intern_ftp import Intern
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         L = json.load(f)["judete"]
-    out = {}
+    out, t0 = {}, time.time()
     with Intern() as I:
         for j in L:
             J = I.json(f"accessinfo/judete/date/{j['slug']}/judet.json", None)
             U = (J or {}).get("uat") or []
-            if J and J.get("v", 1) < VERSIUNE:
+            if J and J.get("v", 1) < VERSIUNE and time.time() - t0 < 1500:   # restul județelor, la rularea următoare
                 for x in U:
                     cale = f"accessinfo/judete/date/{j['slug']}/loc/{x['slug']}.json"
                     r = I.json(cale, None) if x.get("hcl") else None
@@ -548,7 +548,7 @@ def alege(n, cerute=""):
         ramase = 0
     else:
         with Intern() as I:
-            d = (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
+            d = {j: {"actualizat": (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("actualizat")} for j in toate}
         prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
