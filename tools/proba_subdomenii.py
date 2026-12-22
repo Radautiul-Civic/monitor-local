@@ -1,0 +1,22 @@
+"""Toate subdomeniile de județ și de sector răspund cu https valid și cu pagina lor?"""
+import json
+import os
+import re
+import sys
+
+import requests
+
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "judete", "index.json"), encoding="utf-8") as f:
+    S = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")] + [f"sector{i}" for i in range(1, 7)]
+rele = []
+for s in S:
+    try:
+        r = requests.get(f"https://{s}.accessinfo.ro/", timeout=30, headers={"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"})
+        t = re.search(r"<title>(.*?)</title>", r.content.decode("utf-8", "replace"), re.S)
+        if r.status_code != 200 or not t or "AccessInfo" not in t[1]:
+            rele.append(f"{s}: {r.status_code} {t and t[1][:60]}")
+    except requests.RequestException as e:
+        rele.append(f"{s}: {type(e).__name__} {str(e)[-90:]}")
+print(len(S) - len(rele), "din", len(S), "bune")
+print("\n".join(rele))
+sys.exit(0)
