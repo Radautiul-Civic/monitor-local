@@ -26,7 +26,7 @@ from urllib.parse import unquote, urldefrag, urljoin, urlparse
 import requests
 
 from . import config
-from .alte_orase import DOC, PERSONALE, Sesiune, data_din
+from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din
 from .parse import norm
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +44,7 @@ R_NR = re.compile(r"\b(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?
 R_NR_CJ = re.compile(r"\b(?:h\.?\s?c\.?\s?(?:j|l|g\.?\s?m\.?\s?b)\w{0,2}\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:cj\w{0,2}|cgmb|(?:a |ale )?consiliului (?:judetean(?: [a-z\-]+){0,2}?|general(?: al municipiului bucuresti)?)))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
 R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
 R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
-R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
+R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza( salveaza)?|salveaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
 
 
 class Pagina(HTMLParser):
@@ -122,8 +122,27 @@ def citeste(h, baza):
     return out
 
 
+# Liferay (cjarges.ro): „.../H.C.J_nr_167_din_28.05.2026.pdf/7eb346f3-3d9c-4e2f-93a5-9d0e02f06703”
+R_LIFERAY = re.compile(r"/([^/?]+\.(?:pdf|docx?|odt|rtf))/[0-9a-f]{8}-[0-9a-f-]{20,}", re.I)
+# cjbotosani.ro: „H285_20261222.pdf” = hotărârea 285 din 22.12.2026
+R_SCURT = re.compile(r"^H(?:C[JL])?_?0*(\d{1,3})_(20[0-2]\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$", re.I)
+
+
+class _Doc:
+    """Adresa unui document: terminație de fișier ori adresă Liferay."""
+    @staticmethod
+    def search(u):
+        return DOC_.search(u) or R_LIFERAY.search(u)
+
+
+DOC = _Doc
+
+
 def nume_fisier(u):
-    return re.sub(r"\.(pdf|docx?|odt)$", "", unquote(urlparse(u).path.rsplit("/", 1)[-1]), flags=re.I)
+    m = R_LIFERAY.search(urlparse(u).path)
+    f = re.sub(r"\.(pdf|docx?|odt|rtf)$", "", unquote(m.group(1) if m else urlparse(u).path.rsplit("/", 1)[-1]), flags=re.I)
+    m = R_SCURT.match(f)
+    return f"Hotărârea nr. {m.group(1)} din {m.group(4)}.{m.group(3)}.{m.group(2)}" if m else f
 
 
 def an_valid(a):

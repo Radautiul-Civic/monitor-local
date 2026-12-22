@@ -41,3 +41,13 @@ def test_nu_sunt_hotarari_ale_consiliului():
         assert hotarare((t,), None, False) is None, t
     assert hotarare(("H.C.L. NR. 103 DIN 21.DECEMBRIE.2017 PRIVIND BUGETUL",), None) == (103, 2017, "2017-12-21")
     assert hotarare(("hcl-12-noiembrie-2026",), None)[0] == 12
+
+
+def test_adrese_liferay_si_scurte():
+    from monitor_colector.national import Colectare, DOC, nume_fisier
+    u = "https://www.cjarges.ro/documents/10865/3310309/H.C.J_nr_167_din_28.05.2026.pdf/7eb346f3-3d9c-4e2f-93a5-9d0e02f06703"
+    assert DOC.search(u) and hotarare((nume_fisier(u),), None, True) == (167, 2026, "2026-05-28")
+    c = Colectare({"slug": "x", "nume": "x", "tip": "consiliu județean", "judet": "x", "site": "https://www.cjbotosani.ro/", "siruta": "cj-botosani"}, ses=object())
+    c.link("https://www.cjbotosani.ro/files/H285_20261222.pdf", "Hotărâre privind desemnarea reprezentantului Consiliului Judeţean Botoşani în Consiliul de administrație", "Hotărâri", "")
+    x = c.hcl[(2026, 285)]
+    assert x["data"] == "2026-12-22" and x["titlu"].startswith("Hotărâre privind desemnarea")
