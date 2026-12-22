@@ -28,3 +28,16 @@ for u in n.lista(sys.argv[1])["uat"]:
         print("--", url[:130], k, "car.,", len(L), "legături,", len(d), "documente", dict(Counter(n.R_AN.findall(" ".join(x[1] for x in L))).most_common(4)))
         for x in (d[:3] or [y for y in L if n.re.search("hotar|hcj|consil|sedin|monitor|deliber", n.norm(y[1] + " " + y[0]))][:7]):
             print("      ", x[1][:80], ">", x[0][-110:])
+
+for url in (x for x in sys.argv[2:] if x.startswith("http")):   # o pagină anume: legături din mijlocul și din capul listei
+    s = n.Sesiune(delay=0.5)
+    try:
+        h = s.html(url)
+    except Exception as e:   # noqa: BLE001
+        print("=====", url, type(e).__name__, str(e)[:150])
+        continue
+    L = [x for x in n.citeste(h, url) if x[1] or x[3]]
+    print("=====", url, len(h), "car.,", len(L), "legături;", "iframe:", n.re.findall(r"<iframe[^>]+src=[\"']([^\"']+)", h)[:4], "json:", sorted(set(n.re.findall(r"[\"'](/?[\w/.-]*(?:api|ajax|json)[\w/.?=&-]*)[\"']", h)))[:8])
+    k = len(L)
+    for x in L[k // 2:k // 2 + 6] + L[int(k * .8):int(k * .8) + 4]:
+        print("   ", repr(x[1][:110]), "| titlu:", x[2][:50], "| rând:", x[3][:140], ">", x[0][-120:])
