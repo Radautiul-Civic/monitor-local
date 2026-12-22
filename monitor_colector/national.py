@@ -583,20 +583,39 @@ def index():
     print(sum(1 for x in out.values() if x["actualizat"]), "județe cu date;", sum(x["hcl"] for x in out.values()), "hotărâri")
 
 
+def stadiu(toate, ses=None):
+    """{județ: {"actualizat": zi}} din datele publice, prin https: hostingul nu răspunde la FTP unor servere GitHub
+    (22.12.2026: două rulări pierdute la acest pas). Fără răspuns, întoarce {} și ordinea e cea de la prima trecere."""
+    ses, b, d = ses or requests.Session(), "https://monitor.accessinfo.ro/judete/date/", {}
+    ses.headers["User-Agent"] = config.USER_AGENT
+
+    def ia(cale):
+        try:
+            r = ses.get(b + cale, timeout=20)
+            return r.json() if r.status_code == 200 else {}
+        except (requests.RequestException, ValueError):
+            return None
+    d = ia("index.json")
+    if d is None:
+        print("::warning::monitor.accessinfo.ro nu răspunde acestui server; iau județele în ordinea de la prima trecere")
+        return {}
+    d = d.get("judete") or {}
+    for j in toate:   # rezumatul poate rămâne în urmă: la județele care lipsesc din el se uită direct
+        if j not in d:
+            x = ia(j + "/judet.json")
+            d[j] = {"actualizat": (x or {}).get("actualizat")}
+    return d
+
+
 def alege(n, cerute=""):
     """Județele de colectat acum: cele cerute, altfel cele fără date, apoi cele mai vechi. Scrie matricea pentru GitHub Actions."""
-    from .intern_ftp import Intern
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         toate = [j["slug"] for j in json.load(f)["judete"]]
     if cerute.strip():
         A = [x for x in re.split(r"[\s,]+", cerute.strip().lower()) if x in toate]
         ramase = 0
     else:
-        with Intern() as I:
-            d = (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
-            for j in toate:   # rezumatul poate rămâne în urmă: la județele care lipsesc din el se uită direct
-                if j not in d:
-                    d[j] = {"actualizat": (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("actualizat")}
+        d = stadiu(toate)
         prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
