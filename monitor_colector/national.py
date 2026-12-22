@@ -585,8 +585,8 @@ def index():
 
 def stadiu(toate, ses=None):
     """{județ: {"actualizat": zi}} din datele publice, prin https: hostingul nu răspunde la FTP unor servere GitHub
-    (22.12.2026: două rulări pierdute la acest pas). Fără răspuns, întoarce {} și ordinea e cea de la prima trecere."""
-    ses, b, d = ses or requests.Session(), "https://monitor.accessinfo.ro/judete/date/", {}
+    (22.12.2026: două rulări pierdute la acest pas). Fără răspuns, întoarce {}, iar alege() ia grupul următor după numărul rulării."""
+    ses, b, d = ses or requests.Session(), "https://monitor.accessinfo.ro/judete/", {}
     ses.headers["User-Agent"] = config.USER_AGENT
 
     def ia(cale):
@@ -597,12 +597,12 @@ def stadiu(toate, ses=None):
             return None
     d = ia("index.json")
     if d is None:
-        print("::warning::monitor.accessinfo.ro nu răspunde acestui server; iau județele în ordinea de la prima trecere")
+        print("::warning::monitor.accessinfo.ro nu răspunde acestui server; iau grupul următor după numărul rulării")
         return {}
     d = d.get("judete") or {}
     for j in toate:   # rezumatul poate rămâne în urmă: la județele care lipsesc din el se uită direct
         if j not in d:
-            x = ia(j + "/judet.json")
+            x = ia(j + "/date/judet.json")
             d[j] = {"actualizat": (x or {}).get("actualizat")}
     return d
 
@@ -619,6 +619,9 @@ def alege(n, cerute=""):
         prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
+        if not d:   # nu știm ce s-a strâns: pe rând, ca să nu se reia mereu aceleași
+            k = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) * n % len(toate)
+            A = (toate[k:] + toate[:k])[:n]
         ramase = sum(1 for j in toate if not (d.get(j) or {}).get("actualizat") and j not in A)
     parti = 8
     with open(os.environ.get("GITHUB_OUTPUT", "/dev/stdout"), "a", encoding="utf-8") as f:
