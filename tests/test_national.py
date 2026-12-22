@@ -27,6 +27,14 @@ class T(unittest.TestCase):
         self.assertEqual(len(c.pv), 1)
         self.assertEqual([u for _, _, u in c.coada], ["https://x.ro/hotarari?page=2"])
 
+    def test_acelasi_document_sub_mai_multi_ani(self):
+        c = N.Colectare({"slug": "x", "nume": "X", "tip": "comună", "judet": "Y", "site": "https://x.ro/"}, ses=object())
+        for an in (2019, 2020, 2021):
+            c.link("https://x.ro/hcl_7.doc", "Hotărârea nr. 7", "", "", "", an)
+        self.assertEqual(c.hcl, {})
+        c.link("https://x.ro/hcl_8.doc", "Hotărârea nr. 8", "", "", "", 2020)
+        self.assertEqual(list(c.hcl), [(2020, 8)])
+
     def test_imbina(self):
         r = N.imbina({"hcl": [[1, 2024, None, "a", "u"]], "pv": [], "proiecte": []}, {"hcl": [[2, 2025, None, "b", "v"]], "pv": [], "proiecte": []})
         self.assertEqual(r["hcl_pe_ani"], {"2024": 1, "2025": 1})

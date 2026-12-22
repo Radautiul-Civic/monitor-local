@@ -179,7 +179,7 @@ class Colectare:
         self.u, self.site = u, u["site"]
         self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
         self.ses = ses or Sesiune(delay=0.3)
-        self.hcl, self.pv, self.proiecte = {}, {}, {}
+        self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
         self.coada, self.vazute, self.n, self.pagini, self.bune = [], set(), 0, 0, 0
         self.t0 = time.time()
         self.robots = None
@@ -220,9 +220,17 @@ class Colectare:
             h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag)
             if h and (doc or len(t) > 12):
                 nr, an, zi = h
+                k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
+                sigur = hotarare((t, fis, rand_scurt)) is not None   # anul scris lângă număr, nu luat de la pagină
+                if not sigur:
+                    # același document sub mai mulți ani (o listă care stă pe toate paginile): anul paginii nu e al lui
+                    if self.ani_url.setdefault(k, an) != an:
+                        self.hcl = {c: x for c, x in self.hcl.items() if x["k"] != k or x["sigur"]}
+                        self.ani_url[k] = 0
+                        return 0
                 v = self.hcl.get((an, nr))
-                x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis), "url": u, "doc": doc}
-                if not v or (doc and not v["doc"]) or (doc == v["doc"] and len(x["titlu"]) > len(v["titlu"]) + 10 and not norm(x["titlu"]).startswith("anex")):
+                x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis), "url": u, "doc": doc, "k": k, "sigur": sigur}
+                if not v or (sigur and not v["sigur"]) or (doc and not v["doc"]) or (doc == v["doc"] and len(x["titlu"]) > len(v["titlu"]) + 10 and not norm(x["titlu"]).startswith("anex")):
                     self.hcl[(an, nr)] = x
                 if not doc:
                     pass   # pagina hotărârii ajunge ca trimitere; nu o mai deschidem
