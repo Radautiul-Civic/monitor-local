@@ -261,6 +261,7 @@ footer a{color:#fff}
       return x.actualizat ? '<a class="cu" href="' + RAD + "judete/" + encodeURIComponent(j) + '/">' + t + nr(x.numar) + " localități · " + nr(x.hcl) + " hotărâri" + (x.scor == null ? "" : "<br>transparență medie " + x.scor + " din 100") + "</small></span></a>"
         : '<div class="cu">' + t + nr(x.numar) + " localități · urmează</small></span></div>";
     }).join("");
+    if (location.hash === "#judete") setTimeout(function () { document.getElementById("judete").scrollIntoView(); }, 300);   // cardurile de deasupra se încarcă mai târziu
     });
   }).catch(function () { document.getElementById("jd").style.display = "none"; });
   function nr(n) { return Number(n || 0).toLocaleString("ro-RO"); }
