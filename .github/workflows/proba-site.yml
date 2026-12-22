@@ -1,0 +1,25 @@
+name: Probă - cum răspunde un site
+
+on:
+  workflow_dispatch:
+    inputs:
+      adrese:
+        description: "adrese, separate prin spațiu"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - env:
+          ADRESE: ${{ inputs.adrese }}
+        run: python tools/proba_site.py $ADRESE
