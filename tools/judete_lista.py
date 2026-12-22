@@ -28,6 +28,46 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+CONSILII = "consilii-judetene"
+# consiliile județene și primăria Capitalei: adresele știute, verificate de site_uri()
+SITE_CJ = dict(x.split("=") for x in """alba=cjalba.ro arad=cjarad.ro arges=cjarges.ro bacau=csjbacau.ro,cjbacau.ro bihor=cjbihor.ro bistrita-nasaud=portalbn.ro
+botosani=cjbotosani.ro brasov=judbrasov.ro,cjbrasov.ro braila=cjbraila.ro,portal-braila.ro bucuresti=pmb.ro buzau=cjbuzau.ro caras-severin=cjcs.ro cluj=cjcluj.ro constanta=cjc.ro
+covasna=kvmt.ro,cjcovasna.ro calarasi=calarasi.ro,cjcalarasi.ro dolj=cjdolj.ro dambovita=cjd.ro galati=cjgalati.ro giurgiu=cjgiurgiu.ro gorj=cjgorj.ro harghita=judetulharghita.ro,cjharghita.ro
+hunedoara=cjhunedoara.ro ialomita=cjialomita.ro,cicnet.ro iasi=icc.ro,cjiasi.ro ilfov=cjilfov.ro maramures=cjmaramures.ro mehedinti=cjmehedinti.ro mures=cjmures.ro neamt=cjneamt.ro olt=cjolt.ro
+prahova=cjph.ro satu-mare=cjsm.ro sibiu=cjsibiu.ro suceava=cjsuceava.ro salaj=cjsj.ro teleorman=cjteleorman.ro timis=cjtimis.ro tulcea=cjtulcea.ro vaslui=cjvs.ro vrancea=cjvrancea.ro valcea=cjvalcea.ro""".split())
+# alegeri parțiale după 9 iunie 2024 (7 decembrie 2025)
+ALESI_NOI = {"bucuresti": ("Ciucu Ciprian", "PNL", "7 decembrie 2025"), "buzau": ("Ciolacu Marcel", "PSD", "7 decembrie 2025")}
+
+
+def consilii(d, nume_judete):
+    """surse/judete/consilii-judetene.json: cele 41 de consilii județene și Primăria Capitalei, ca un județ aparte (clasament propriu)."""
+    voturi, alesi = {}, {}
+    with open(os.path.join(d, "consilii_judetene_pe_uat.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            v = voturi.setdefault(r["judet"], {})
+            v[r["partid_scurt"]] = v.get(r["partid_scurt"], 0) + int(r["voturi"] or 0)
+    with open(os.path.join(d, "presedinti_cj_alesi.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            alesi[r["judet"]] = (r["ales"], r["partid_scurt"], "9 iunie 2024")
+    cale, vechi = os.path.join(DIR, CONSILII + ".json"), {}
+    if os.path.exists(cale):
+        with open(cale, encoding="utf-8") as f:
+            vechi = {u["siruta"]: u for u in json.load(f)["uat"]}
+    L = []
+    for j in nume_judete:
+        s, tot = slug(j), sum(voturi[j].values())
+        a = ALESI_NOI.get(s) or alesi[j]
+        u = {"slug": s, "nume": "Primăria Municipiului București" if s == "bucuresti" else "Consiliul Județean " + j, "tip": "primăria capitalei" if s == "bucuresti" else "consiliu județean",
+             "judet": j, "siruta": "cj-" + s, "site": None, "primar_2024": a[0], "partid_primar": a[1], "ales_la": a[2],
+             "voturi_2024": [[p, round(100 * n / tot, 1)] for p, n in sorted(voturi[j].items(), key=lambda x: -x[1]) if n / tot >= 0.03]}
+        for k in ("site", "sursa_site"):
+            if vechi.get(u["siruta"], {}).get(k):
+                u[k] = vechi[u["siruta"]][k]
+        L.append(u)
+    scrie(cale, "Consilii județene", L)
+    return len(L)
+
+
 def curat(s):
     return " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower()).split())
 
@@ -66,13 +106,14 @@ def baza(dosar):
         if len({u["slug"] for u in L}) != len(L):
             raise SystemExit(f"slug-uri dublate în {j}")
         for u in L:
-            v = sv.get(u["siruta"]) if j == "Suceava" else vechi.get(u["siruta"])
+            v = dict(vechi.get(u["siruta"]) or {}, **{k: x for k, x in (sv.get(u["siruta"]) or {}).items() if x})
             for k in ("slug", "site", "sursa_site", "wikidata", "inrolat"):
                 if v and v.get(k):
                     u[k] = v[k]
         L.sort(key=lambda u: slug(u["nume"]))
         scrie(cale, j, L)
         index.append({"slug": slug(j), "nume": j, "numar": len(L)})
+    index.append({"slug": CONSILII, "nume": "Consiliile județene", "numar": consilii(d, sorted(J)), "consilii": True})
     with open(os.path.join(DIR, "index.json"), "w", encoding="utf-8") as f:
         json.dump({"judete": index}, f, ensure_ascii=False, indent=1)
     print(len(index), "județe,", sum(x["numar"] for x in index), "localități")
@@ -158,7 +199,23 @@ def adrese():
 ADRESE = adrese()
 
 
+def consiliu(u):
+    """Site-ul consiliului județean: adresele știute, acceptate dacă pagina numește consiliul (sau dacă refuză citirea automată)."""
+    ce = r"consiliul(ui)? general|primaria (municipiului|capitalei)|pmb" if u["slug"] == "bucuresti" else r"consiliul(ui)? judetean|judetul(ui)? " + re.escape(curat(u["judet"]))
+    for h in SITE_CJ[u["slug"]].split(","):
+        for p in ("https://www.", "https://", "http://www."):
+            f, t, st = pagina(p + h)
+            c = curat(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I))
+            if f and not PARCARE.search(t[:60000]) and (re.search(ce, c) or re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I)):
+                return dict(u, site=f, sursa_site="adresă știută, verificată")
+            if st == 403:
+                return dict(u, site=p + h + "/", sursa_site="adresă știută; pagina refuză citirea automată")
+    return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
+
+
 def unul(u, judet, W):
+    if u["siruta"].startswith("cj-"):
+        return consiliu(u)
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
         if not f and site.startswith("http:"):
@@ -194,7 +251,7 @@ def site_uri(j, iesire):
         D = json.load(f)
     L = D["uat"]
     de_cautat = [u for u in L if not u.get("site")]
-    W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat else {}
+    W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat and j != CONSILII else {}
     with cf.ThreadPoolExecutor(12) as ex:
         nou = {u["siruta"]: u for u in ex.map(lambda u: unul(u, D["judet"], W), de_cautat)}
     L = [nou.get(u["siruta"], u) for u in L]

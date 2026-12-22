@@ -38,7 +38,10 @@ MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.e
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
 SEP = r"[\s._\-]*"
+CONSILII = "consilii-judetene"   # „județul” cu cele 41 de consilii județene și Primăria Capitalei
 R_NR = re.compile(r"\b(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?l\.?|a consiliului local|consiliului local))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
+# consiliile județene și Consiliul General: „HCJ nr. 12/2025”, „Hotărârea Consiliului Județean nr. 5”, „HCGMB 100/2024”
+R_NR_CJ = re.compile(r"\b(?:h\.?\s?c\.?\s?(?:j|l|g\.?\s?m\.?\s?b)\w{0,2}\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:cj\w{0,2}|cgmb|(?:a |ale )?consiliului (?:judetean(?: [a-z\-]+){0,2}?|general(?: al municipiului bucuresti)?)))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
 R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
 R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
 R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
@@ -130,15 +133,18 @@ def an_valid(a):
 NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
 
 
-def hotarare(texte, an_pagina=None):
+NU_CJ = re.compile(NU_CL.pattern.replace("|consiliului judetean", "|consiliului local"))
+
+
+def hotarare(texte, an_pagina=None, cj=False):
     """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
     for t in texte:
         n = norm(t or "")
         if not n:
             continue
-        if NU_CL.search(re.sub(r"[_\-]+", " ", n)):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
+        if (NU_CJ if cj else NU_CL).search(re.sub(r"[_\-]+", " ", n)):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
             return None
-        m = R_NR.search(n)
+        m = (R_NR_CJ if cj else R_NR).search(n)
         if not m or int(m.group(1)) < 1:
             continue
         if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
@@ -205,6 +211,7 @@ class Colectare:
         self.t0 = time.time()
         self.robots = None
         self.initiale = linkuri or []
+        self.cj = str(u.get("siruta") or "").startswith("cj-")
 
     def permis(self, url):
         if self.robots is None:
@@ -238,11 +245,11 @@ class Colectare:
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
         rand_scurt = rand if len(rand) <= 330 else ""
         if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
-            h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag)
+            h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag, self.cj)
             if h and (doc or len(t) > 12):
                 nr, an, zi = h
                 k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
-                sigur = hotarare((t, fis, rand_scurt)) is not None   # anul scris lângă număr, nu luat de la pagină
+                sigur = hotarare((t, fis, rand_scurt), None, self.cj) is not None   # anul scris lângă număr, nu luat de la pagină
                 if not sigur:
                     # același document sub mai mulți ani (o listă care stă pe toate paginile): anul paginii nu e al lui
                     if self.ani_url.setdefault(k, an) != an:
@@ -268,11 +275,11 @@ class Colectare:
             return 0
         n = norm(t + " " + unquote(urlparse(u).path + " " + urlparse(u).query))
         p = 0
-        if re.search(r"hotarar|\bhcl\b", n):
+        if re.search(r"hotarar|\bhc[lj]\b|\bhcgmb\b", n):
             p = 60 - (15 if "proiect" in n else 0)
         elif re.search(r"proces\w*[\s\-_]*verbal", n):
             p = 40
-        elif re.search(r"monitor\w*[\s\-_]*oficial|consili\w*[\s\-_]*local|autorit\w* deliberativ", n):
+        elif re.search(r"monitor\w*[\s\-_]*oficial|consili\w*[\s\-_]*(local|judetean|general)|autorit\w* deliberativ", n):
             p = 45
         elif re.search(r"sedint", n):
             p = 25
@@ -354,7 +361,7 @@ class Colectare:
                         self.link(v, t, s, rd, tit, an_pag, True)
         hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))
         # un an cu un singur număr mare și nimic altceva vine de obicei dintr-o citare: îl lăsăm, dar numerele peste 600 nu
-        hcl = [x for x in hcl if x["nr"] <= 600]
+        hcl = [x for x in hcl if x["nr"] <= 600 or self.cj]
         pe_ani = {}
         for x in hcl:
             pe_ani[str(x["an"])] = pe_ani.get(str(x["an"]), 0) + 1
@@ -421,10 +428,11 @@ def reciteste(r):
     H_ = []
     for nr, an, zi, t, u in r.get("hcl") or []:
         fis = nume_fisier(u)
-        if NU_CL.search(re.sub(r"[_\-]+", " ", norm(t + " " + fis))):
+        cj = "judetean" in norm(r.get("tip") or "") or "capitalei" in (r.get("tip") or "")
+        if (NU_CJ if cj else NU_CL).search(re.sub(r"[_\-]+", " ", norm(t + " " + fis))):
             continue
-        h = hotarare((t, fis), an)
-        if h and h[:2] != (nr, an) or not h and R_NR.search(norm(t)):
+        h = hotarare((t, fis), an, cj)
+        if h and h[:2] != (nr, an) or not h and (R_NR_CJ if cj else R_NR).search(norm(t)):
             continue   # cu regulile noi e alt număr sau o citare; revine la următoarea citire a site-ului
         H_.append([nr, an, h[2] if h else None, titlu_bun(t, "", fis) or f"Hotărârea nr. {nr}/{an}", u])
     pe = {}
@@ -435,7 +443,9 @@ def reciteste(r):
 
 def rand(u, r, c):
     """Rândul localității din lista județului (pagina suceava.accessinfo.ro)."""
-    x = {k: u.get(k) for k in ("slug", "nume", "tip", "site", "inrolat", "alegatori", "primar_2024", "partid_primar") if u.get(k)}
+    x = {k: u.get(k) for k in ("slug", "nume", "tip", "site", "inrolat", "alegatori", "primar_2024", "partid_primar", "ales_la", "judet") if u.get(k)}
+    if not str(u.get("siruta") or "").startswith("cj-"):
+        x.pop("judet", None)
     if r:
         x.update({"hcl": len(r["hcl"]), "ani": {a: n for a, n in r["hcl_pe_ani"].items()}, "pv": len(r["pv"]), "proiecte": len(r["proiecte"]), "actualizat": r["actualizat"]})
         d = max((h[2] for h in r["hcl"] if h[2]), default=None)
@@ -446,6 +456,9 @@ def rand(u, r, c):
     if c and c.get("scor") is not None:
         x.update({"scor": c["scor"], "nota": c["nota"], "loc": c.get("loc")})
     return x
+
+
+CAMPURI = ("alegatori", "primar_2024", "partid_primar", "ales_la", "consiliu_2024", "voturi_2024", "inrolat")
 
 
 def urca(judet, dosar):
@@ -475,11 +488,11 @@ def urca(judet, dosar):
             vechi = I.json(f"{b}/loc/{u['slug']}.json", None)
             r = imbina(vechi, r) if r else vechi
             if r:
-                r.update({k: u.get(k) for k in ("alegatori", "primar_2024", "partid_primar", "consiliu_2024", "inrolat") if u.get(k)})
+                r.update({k: u.get(k) for k in CAMPURI if u.get(k)})
             else:
                 r = {"slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "judet": u["judet"], "site": u.get("site"), "stare": "fără site oficial găsit" if not u.get("site") else "necitit",
                      "hcl": [], "pv": [], "proiecte": [], "hcl_pe_ani": {}, "actualizat": AZI,
-                     **{k: u.get(k) for k in ("alegatori", "primar_2024", "partid_primar", "consiliu_2024", "inrolat") if u.get(k)}}
+                     **{k: u.get(k) for k in CAMPURI if u.get(k)}}
             x = rand(u, r, clas.get(u["slug"]))
             if s:   # monitor complet: numărul de hotărâri din colectarea lui
                 st = I.json(f"accessinfo/uat/{s}/stare.json", None)
@@ -519,7 +532,7 @@ def index():
                 I.scrie(f"accessinfo/judete/date/{j['slug']}/judet.json", J)
                 print("recitit cu regulile noi:", j["nume"])
             cu = [x["scor"] for x in U if x.get("scor") is not None]
-            out[j["slug"]] = {"nume": j["nume"], "numar": j["numar"], "cu_hotarari": sum(1 for x in U if x.get("hcl")), "hcl": sum(x.get("hcl") or 0 for x in U),
+            out[j["slug"]] = {"nume": j["nume"], "numar": j["numar"], **({"consilii": True} if j.get("consilii") else {}), "cu_hotarari": sum(1 for x in U if x.get("hcl")), "hcl": sum(x.get("hcl") or 0 for x in U),
                               "verificate": len(cu), "scor": round(sum(cu) / len(cu)) if cu else None, "actualizat": (J or {}).get("actualizat")}
         I.scrie("accessinfo/judete/date/index.json", {"judete": out})
     print(sum(1 for x in out.values() if x["actualizat"]), "județe cu date;", sum(x["hcl"] for x in out.values()), "hotărâri")
@@ -536,7 +549,7 @@ def alege(n, cerute=""):
     else:
         with Intern() as I:
             d = (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
-        prim = ["suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
+        prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
         ramase = sum(1 for j in toate if not (d.get(j) or {}).get("actualizat") and j not in A)

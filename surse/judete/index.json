@@ -209,6 +209,12 @@
    "slug": "valcea",
    "nume": "Vâlcea",
    "numar": 89
+  },
+  {
+   "slug": "consilii-judetene",
+   "nume": "Consiliile județene",
+   "numar": 42,
+   "consilii": true
   }
  ]
 }

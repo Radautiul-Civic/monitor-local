@@ -2,8 +2,10 @@
 /* Paginile județelor. Aceeași aplicație răspunde la două feluri de adrese:
      https://ilfov.accessinfo.ro/            (subdomeniul județului; folderul lui e chiar acesta)
      https://monitor.accessinfo.ro/judete/ilfov/
+     https://sector3.accessinfo.ro/          fișa unui sector al Capitalei
    După rădăcina județului:  /                pagina județului (judet.html)
                              /<localitate>/   monitorul complet, dacă localitatea e înrolată; altfel fișa ei (tot judet.html)
+                             /consiliul-judetean/   fișa consiliului județean (la București, a primăriei generale, e chiar pagina de start)
                              /date/...        datele județului (date/<județ>/...), doar JSON
                              /assets /uat /clasament /verifica, /date.php   fișierele comune de pe monitor.accessinfo.ro
    Nimic în afara acestor foldere publice nu se servește (niciodată intern/). */
@@ -34,9 +36,11 @@ function trimite($baza, $rel, $max = 600) {
 $index = json_decode((string)@file_get_contents($AICI . '/judete.json'), true);
 $JUDETE = array(); foreach (isset($index['judete']) ? $index['judete'] : array() as $j) $JUDETE[$j['slug']] = $j['nume'];
 
-$radacina = '/';
-if (preg_match('/^(?:www\.)?([a-z-]+)\.accessinfo\.ro$/', $gazda, $m) && $m[1] !== 'monitor' && $m[1] !== 'www') {
-    $judet = $m[1]; $rel = ltrim($cale, '/');
+$radacina = '/'; $sector = ''; $CONS = 'consilii-judetene'; $sub = false;
+if (preg_match('/^(?:www\.)?sector(?:ul)?-?([1-6])\.accessinfo\.ro$/', $gazda, $m)) {
+    $judet = 'bucuresti'; $sector = 'sectorul-' . $m[1]; $rel = ltrim($cale, '/'); $sub = true;
+} elseif (preg_match('/^(?:www\.)?([a-z-]+)\.accessinfo\.ro$/', $gazda, $m) && $m[1] !== 'monitor' && $m[1] !== 'www') {
+    $judet = $m[1]; $rel = ltrim($cale, '/'); $sub = true;
 } else {
     $pre = rtrim(str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/judete/index.php')), '/');
     $rest = ltrim($pre !== '' && strpos($cale, $pre . '/') === 0 ? substr($cale, strlen($pre)) : ($cale === $pre ? '' : $cale), '/');
@@ -54,6 +58,8 @@ if ($sec === 'date.php') { chdir($SUS); require $SUS . '/date.php'; exit; }
 if ($sec === 'assets') trimite($SUS . '/assets', $rest, 86400);
 if ($sec === 'uat') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($SUS . '/uat', $rest); }
 if ($sec === 'clasament') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($SUS . '/clasament', $rest); }
+if ($sec === 'date' && $rest === 'consiliu.json') trimite($AICI . '/date/' . $CONS . '/loc', $judet . '.json');   // consiliul județului ăstuia
+if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');
 if ($sec === 'date') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($AICI . '/date/' . $judet, $rest); }
 if ($sec === 'verifica') {
     $q = isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '&' . $_SERVER['QUERY_STRING'] : '';
@@ -61,8 +67,15 @@ if ($sec === 'verifica') {
 }
 if ($sec === 'favicon.ico' || $sec === 'robots.txt') { if ($sec === 'robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow:\n"; exit; } trimite($SUS . '/assets', 'img/favicon.png', 86400); }
 
-$loc = '';
-if ($rel !== '') {
+$loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
+if ($sector !== '') {
+    if ($rel !== '') lipsa();
+    $loc = $sector;
+} elseif ($rel === 'consiliul-judetean') { header('Location: ' . $radacina . $rel . '/', true, 301); exit;
+} elseif ($rel === 'consiliul-judetean/' && $judet !== $CONS) {
+    if ($judet === 'bucuresti') { header('Location: ' . $radacina, true, 302); exit; }
+    $cons = '1';
+} elseif ($rel !== '') {
     if (!preg_match('~^[a-z0-9-]+/?$~', $rel)) lipsa();
     if (substr($rel, -1) !== '/') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
     $loc = $sec;
@@ -80,5 +93,7 @@ if ($rel !== '') {
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
 $t = (string)file_get_contents($AICI . '/judet.html');
 $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
-$jn = $judet === 'bucuresti' ? 'București' : 'județul ' . $JUDETE[$judet];
-echo strtr($t, array('{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc)));
+$jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
+$sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : $radacina;
+$titlu = $judet === $CONS ? 'Consiliile județene' : ($sector !== '' ? 'Sectorul ' . substr($sector, -1) . ', București' : ($cons && $judet !== 'bucuresti' ? 'Consiliul Județean ' . $JUDETE[$judet] : ($judet === 'bucuresti' ? 'Primăria Capitalei și sectoarele' : 'Primăriile din ' . $jn)));
+echo strtr($t, array('{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu)));

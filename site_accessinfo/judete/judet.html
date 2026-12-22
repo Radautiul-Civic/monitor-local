@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Primăriile din {{NUME_LUNG}} - AccessInfo</title>
+<title>{{TITLU}} - AccessInfo</title>
 <link rel="icon" type="image/png" href="{{BAZA}}assets/img/favicon.png">
 <style>
 /* design din 16.12.2026 (Claude Design), la fel ca monitorul Rădăuți */
@@ -191,10 +191,17 @@ footer a{color:#fff}
 .lst b{font-family:"Nunito",sans-serif}.lst small{color:var(--muted);display:block}
 .gol2{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px}
 @media (max-width:560px){.cls a{grid-template-columns:36px 1fr 70px;padding:6px 12px}.cls .bara{display:none}.lst a{grid-template-columns:76px 1fr;padding:10px 12px}.kpi{grid-template-columns:1fr 1fr}}
+.cj{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--accent);color:var(--accent-ink);border-radius:22px;padding:20px 24px;margin:0 0 26px;text-decoration:none}
+.cj:hover{filter:brightness(1.07)}.cj svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cj .et{display:block;font-size:.85rem;font-weight:700;opacity:.85}.cj b{display:block;font-family:"Nunito",sans-serif;font-size:1.45rem;line-height:1.2}.cj .d{display:block;margin-top:4px;font-size:.95rem;opacity:.92}
+.cj .sc{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.7rem;text-align:right;line-height:1.1}.cj .sc small{display:block;font-family:inherit;font-weight:600;font-size:.8rem;line-height:1.3;opacity:.85}
+.etcj{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:99px;margin-bottom:10px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;font-size:.92rem;margin:8px 0 0}.pr .b{grid-column:1/-1;height:8px;border-radius:99px;background:var(--track);overflow:hidden}.pr .b i{display:block;height:100%;border-radius:99px}.pr span:nth-child(3n+2){text-align:right;font-weight:700}
+@media (max-width:560px){.cj{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:14px}.cj svg{width:40px;height:40px}.cj .sc{grid-column:1/-1;text-align:left;font-size:1.2rem}.cj .sc small{display:inline;margin-left:6px}}
 </style>
 </head>
-<body data-baza="{{BAZA}}" data-judet="{{JUDET}}" data-nume="{{NUME}}" data-loc="{{LOC}}">
-<header><div class="wrap"><a class="brand" href="{{BAZA}}"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></i>AccessInfo&nbsp;<span>{{NUME}}</span></a>
+<body data-baza="{{BAZA}}" data-judet="{{JUDET}}" data-nume="{{NUME}}" data-loc="{{LOC}}" data-cons="{{CONS}}" data-sus="{{SUS}}" data-sub="{{SUB}}">
+<header><div class="wrap"><a class="brand" href="{{SUS}}"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></i>AccessInfo&nbsp;<span>{{NUME}}</span></a>
   <nav class="sus" aria-label="Principal"><a href="https://monitor.accessinfo.ro/#judete">Alt județ</a>
     <a class="verb" href="https://monitor.accessinfo.ro/verifica/?judet={{JUDET}}">Verifică o primărie</a></nav></div></header>
 <main><div class="wrap" id="app"><p class="empty" style="padding:48px 0">Se încarcă...</p></div></main>

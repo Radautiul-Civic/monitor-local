@@ -98,6 +98,30 @@
   }
 
   // ---- reguli ----
+  // Consiliile județene și Consiliul General al Capitalei au aceleași obligații, dar alte cuvinte: „consiliul județean”, „HCJ”,
+  // „dispozițiile președintelui”. Schimbăm titlurile, petiția și tiparele de căutare; ponderile rămân aceleași.
+  function pentruConsiliu(O, general) {
+    O = JSON.parse(JSON.stringify(O));
+    var cons = general ? "consiliului general" : "consiliului județean", consN = general ? "consiliul general" : "consiliul județean";
+    function vorbe(s) {
+      s = s.replace(/consiliului local/g, cons).replace(/consiliul local/g, consN).replace(/orașului sau al comunei/g, general ? "municipiului" : "județului").replace(/[Bb]ugetul(ui)? local/g, function (m) { return m.replace(" local", general ? " local" : " județean"); });
+      if (general) return s.replace(/Dispozițiile primarului/g, "Dispozițiile primarului general");
+      return s.replace(/aparatului de specialitate al primarului/g, "aparatului de specialitate al consiliului județean").replace(/primarului/g, "președintelui").replace(/Primarul, viceprimarul/g, "Președintele, vicepreședinții")
+        .replace(/la primar, viceprimar/g, "la președinte, vicepreședinți").replace(/primăriei/g, "consiliului județean").replace(/primăria/g, "consiliul județean");
+    }
+    function tipar(s) {
+      return s.replace(/consiliului local/g, "consiliului (local|judetean|general)").replace(/\\bhcl\\b/g, "\\b(hcl|hcj\\w{0,2}|hcgmb)\\b").replace(/\(hcl\|/g, "(hcl|hcj|hcgmb|").replace(/\|comunei\|/g, "|judetului|comunei|")
+        .replace(/\|comun\|/g, "|comun|judet|").replace(/\(primarului\|/g, "(primarului|presedintelui|").replace(/al primarului/g, "al (primarului|presedintelui)").replace(/viceprimar/g, "vice(primar|presedint)")
+        .replace(/consilier\\w\* local/g, "consilier\\w* (local|judetean|general)").replace(/interes local/g, "interes (local|judetean)").replace(/\(local\|de venituri/g, "(local|propriu|judet\\w*|de venituri");
+    }
+    (O.zone || []).forEach(function (z) { if (z.titlu) z.titlu = vorbe(z.titlu); });
+    O.indicatori.forEach(function (i) {
+      ["titlu", "explicatie", "petitie", "wp"].forEach(function (k) { if (i[k]) i[k] = vorbe(i[k]); });
+      if (i.cauta) i.cauta = i.cauta.map(tipar);
+    });
+    O.consiliu = general ? "general" : "judetean";
+    return O;
+  }
   function compileaza(O) {
     O.indicatori.forEach(function (ind) {
       ind._re = (ind.cauta || []).map(function (s) { return new RegExp(s); });
@@ -162,7 +186,9 @@
   // hotărâri puse pe site la mult timp după ședință. Doar unde site-ul ne dă destule date; altfel nu spunem nimic.
   var LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
   var RE_LUNA = new RegExp("\\b(" + LUNI.join("|") + ")\\s+(?:anul\\s+)?(20\\d\\d)\\b", "g");
-  var RE_HCL = /\b(?:hcl|hotararea|hotarare|hotararii|hotararile)\s+(?:(?:cl|consiliului local)\s+)?(?:nr\s+)?(\d{1,3})\s+(?:din\s+)?(?:(\d{1,2})\s+(\d{1,2})\s+)?(20\d\d)\b/g;
+  var RE_HCJ = /\b(?:hcj|hcgmb|hcl|hotararea|hotarare|hotararii|hotararile)\s+(?:(?:cj|cgmb|consiliului (?:judetean(?: [a-z]+)?|general))\s+)?(?:nr\s+)?(\d{1,3})\s+(?:din\s+)?(?:(\d{1,2})\s+(\d{1,2})\s+)?(20\d\d)\b/g;
+  var RE_HCL0 = /\b(?:hcl|hotararea|hotarare|hotararii|hotararile)\s+(?:(?:cl|consiliului local)\s+)?(?:nr\s+)?(\d{1,3})\s+(?:din\s+)?(?:(\d{1,2})\s+(\d{1,2})\s+)?(20\d\d)\b/g;
+  var RE_HCL = RE_HCL0;
   function dateDin(t, max) {
     var r = [];
     String(t || "").replace(/\b(\d{1,2})\s(\d{1,2})\s(20\d\d)\b/g, function (m, d, l, a) { d = +d; l = +l; a = +a; if (d >= 1 && d <= 31 && l >= 1 && l <= 12 && a <= max) r.push({ an: a, luna: l, zi: d }); return m; });
@@ -288,6 +314,7 @@
 
   async function scaneaza(opt) {
     var O = compileaza(JSON.parse(JSON.stringify(opt.obligatii)));
+    RE_HCL = O.consiliu ? RE_HCJ : RE_HCL0;
     var aduce = opt.aduce, azi = opt.azi ? new Date(opt.azi) : new Date();
     var progres = opt.progres || function () { };
     var maxPagini = opt.maxPagini || 80, maxWp = opt.maxCautari || 30, paralel = opt.paralel || 4;
@@ -355,7 +382,7 @@
           var lipseste = lipsa.indexOf(ind) >= 0;
           s += lipseste ? 2 + ind.pondere : 0.3;   // o pagină care adună mai multe obligații merită deschisă chiar dacă le-am găsit
         });
-        if (/informati\w* de interes public|monitor\w* oficial|transparent\w* decizional|primari|consiliul local|buget|achizit/.test(textItem(it)._tc)) s += 0.5;
+        if (/informati\w* de interes public|monitor\w* oficial|transparent\w* decizional|primari|consiliul (?:local|judetean|general)|buget|achizit/.test(textItem(it)._tc)) s += 0.5;
         if (it.ctx && it.ctx.indexOf("›") >= 0) s += 1;          // element de meniu
         if ((it.text || "").length > 90) s *= 0.3;                // titluri lungi: știri și anunțuri, nu secțiuni
         if (ext) { if (!O.indicatori.some(function (ind) { return ind.id === "mol" && potriveste(ind, it); }) || externe >= 2) return; s += 3; }
@@ -622,5 +649,5 @@
   function textDin(B) { return B.map(function (b) { return (b.stanga ? "   " : "") + b.t; }).join("\n\n").replace(/;\n\n(?=\s{3}[a-z]\))/g, ";\n"); }
 
   return { termene: termene, reclamatie: reclamatie, plangere: plangere, textDin: textDin, zi: zi,
-    norm: norm, parseaza: parseaza, compileaza: compileaza, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
+    norm: norm, parseaza: parseaza, compileaza: compileaza, pentruConsiliu: pentruConsiliu, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
 });

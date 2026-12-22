@@ -73,8 +73,9 @@ function markdown(nume, r) {
   return L.join("\n") + "\n";
 }
 
-async function unul(url, azi) {
-  const r = await V.scaneaza({ url, obligatii: OBLIGATII, aduce, azi, cuItemi: true, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
+async function unul(url, azi, tip) {
+  const oblig = tip === "consiliu județean" || tip === "primăria capitalei" ? V.pentruConsiliu(OBLIGATII, tip !== "consiliu județean") : OBLIGATII;
+  const r = await V.scaneaza({ url, obligatii: oblig, aduce, azi, cuItemi: true, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
   return r;
 }
 
@@ -97,7 +98,7 @@ async function main() {
     for (const u of uat) {
       process.stderr.write(`\n== ${u.nume} (${u.site})\n`);
       try {
-        const r = await unul(u.site, azi);
+        const r = await unul(u.site, azi, u.tip);
         fs.writeFileSync(path.join(dosar, `${u.slug}-linkuri.json`), JSON.stringify(r.itemi || []));
         delete r.itemi;
         fs.writeFileSync(path.join(dosar, `${u.slug}.json`), JSON.stringify(r, null, 1));

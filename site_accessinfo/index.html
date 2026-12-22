@@ -158,6 +158,7 @@ footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem}
 footer .wrap{padding-top:28px;padding-bottom:28px}
 footer a{color:#fff}
 @media (max-width:560px){.erou{padding:28px 0 20px}h1{font-size:2rem}.lead{font-size:1rem}.grid{grid-template-columns:1fr}.n{font-size:1.6rem}h2{font-size:1.35rem}.tag{font-size:.75rem}}
+.jdc{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:16px 20px;margin:0 0 12px;text-decoration:none}.jdc[hidden]{display:none}.jdc b{font-size:1.15rem}
 .jd{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .jd a,.jd div{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
 .jd a:hover{border-color:var(--accent)}.jd b{display:block;font-size:1.08rem}.jd small{color:var(--muted)}.jd div{background:none;border-style:dashed}
@@ -206,6 +207,7 @@ footer a{color:#fff}
   </section>
   <section aria-labelledby="judete" id="jd" style="margin-bottom:40px">
     <div class="h-row"><h2 id="judete">Toate județele</h2><span class="note" id="jd-n"></span></div>
+    <a class="jdc" id="jd-c" hidden href="judete/consilii-judetene/"><b>Consiliile județene și Primăria Capitalei</b><span></span></a>
     <div class="jd" id="jd-l"><p class="empty">Se încarcă...</p></div>
   </section>
   <section class="cum" aria-labelledby="cum-h">
@@ -233,7 +235,9 @@ footer a{color:#fff}
   }
   // județele: rezumatul scris de national.py după fiecare colectare; paginile lor sunt în judete/<județ>/
   get("judete/index.json").then(function (d) {
-    var J = d.judete || {}, k = Object.keys(J).sort(function (a, b) { return J[a].nume.localeCompare(J[b].nume, "ro"); });
+    var J = d.judete || {}, CJ = J["consilii-judetene"]; delete J["consilii-judetene"];
+    if (CJ && CJ.actualizat) { var c = document.getElementById("jd-c"); c.hidden = false; c.querySelector("span").textContent = nr(CJ.hcl) + " hotărâri" + (CJ.scor == null ? "" : " · transparență medie " + CJ.scor + " din 100"); c.href = RAD + "judete/consilii-judetene/"; }
+    var k = Object.keys(J).sort(function (a, b) { return J[a].nume.localeCompare(J[b].nume, "ro"); });
     var gata = k.filter(function (j) { return J[j].actualizat; }), h = gata.reduce(function (s, j) { return s + (J[j].hcl || 0); }, 0);
     document.getElementById("jd-n").textContent = gata.length < k.length ? gata.length + " din " + k.length + " strânse până acum" : nr(h) + " de hotărâri găsite";
     document.getElementById("jd-l").innerHTML = k.map(function (j) {

@@ -247,7 +247,10 @@ footer a{color:#fff}
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function sigur(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
 
+  var CJ = /[?&]judet=consilii-judetene(&|$)/.test(location.search);   // consiliile județene: aceleași obligații, cu numele lor
   fetch("obligatii.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (o) { OBLIG = o; });
+  function obligPentru(tip) { return CJ ? Verificator.pentruConsiliu(OBLIG, tip === "primăria capitalei") : OBLIG; }
+  function inJudet() { return CJ ? "" : CLAS.judet === "București" ? " în București" : " în județul " + CLAS.judet; }
   fetch("../uat/index.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (R) {
     if (!R || !R.uat) return;
     $("rapide").innerHTML = "Încearcă: " + R.uat.map(function (u) { return '<button type="button" data-u="' + esc(u.site) + '">' + esc(u.nume) + "</button>"; }).join(" ");
@@ -279,7 +282,7 @@ footer a{color:#fff}
     var asteapta = OBLIG ? Promise.resolve() : fetch("obligatii.json").then(function (r) { return r.json(); }).then(function (o) { OBLIG = o; });
     asteapta.then(function () {
       return Verificator.scaneaza({
-        url: url, obligatii: OBLIG, aduce: aduce, paralel: 3, maxPagini: 80,
+        url: url, obligatii: obligPentru(/(^|\.)pmb\.ro/.test(url) ? "primăria capitalei" : ""), aduce: aduce, paralel: 3, maxPagini: 80,
         progres: function (p) {
           n++; $("pas").textContent = p.text;
           var li = document.createElement("li"); li.textContent = p.text; $("jurnal").appendChild(li); $("jurnal").scrollTop = 1e6;
@@ -304,7 +307,7 @@ footer a{color:#fff}
     $("cerc").style.setProperty("--p", r.scor); $("cerc").style.setProperty("--c", culoare);
     $("scor").textContent = r.scor; $("nota").textContent = r.nota;
     var gz = r.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), xs = randDin(r);
-    $("site").textContent = xs ? (xs.tip === "comună" ? "Comuna " : xs.tip === "oraș" ? "Orașul " : "Municipiul ") + xs.nume + " · " + gz : gz;
+    $("site").textContent = xs ? (xs.tip === "comună" ? "Comuna " : xs.tip === "oraș" ? "Orașul " : xs.tip === "municipiu" ? "Municipiul " : "") + xs.nume + " · " + gz : gz;
     var c = r.numar;
     $("cifre").innerHTML = ["gasit", "vechi", "partial", "negasit", "nu_se_aplica"].filter(function (k) { return c[k]; })
       .map(function (k) { return '<span class="st-' + k + '">' + c[k] + " " + ETICHETA[k] + "</span>"; }).join("");
@@ -313,7 +316,7 @@ footer a{color:#fff}
     if (!$("zone").dataset.facut || $("zone").dataset.facut !== r.url + r.data) { deseneaza(); $("zone").dataset.facut = r.url + r.data; }
     else actualizeazaChipuri();
     var xr = randDin(r);
-    $("loc").innerHTML = xr && xr.loc ? "Locul " + xr.loc + " din " + CLAS.scanate + " în județul " + esc(CLAS.judet) + " · " + esc(xr.tip) : "";
+    $("loc").innerHTML = xr && xr.loc ? "Locul " + xr.loc + " din " + CLAS.scanate + esc(inJudet()) + " · " + esc(xr.tip) : "";
     $("laClasament").hidden = !CLAS;
     $("semnale").innerHTML = semnaleDin(r).map(function (s) { return '<div class="semnal' + (s.g ? " galben" : "") + '"><i>!</i><span>' + esc(s.t) + "</span></div>"; }).join("");
     $("shareBtn").hidden = !(navigator.canShare && window.File);
@@ -471,11 +474,18 @@ footer a{color:#fff}
     var cu = C.uat.filter(function (x) { return x.scor != null; });
     var med = cu.length ? Math.round(cu.reduce(function (s, x) { return s + x.scor; }, 0) / cu.length) : 0;
     var are = function (re) { return cu.filter(function (x) { return (x.semnale || []).some(function (s) { return re.test(s); }); }).length; };
-    $("statj").innerHTML = stat(cu.length, " primării verificate în județul " + C.judet) + stat(med, " scorul mediu din 100") +
+    $("statj").innerHTML = stat(cu.length, (CJ ? " consilii verificate" : " primării verificate" + inJudet())) + stat(med, " scorul mediu din 100") +
       stat(are(/hotărâri lipsă|luni fără/), " unde par să lipsească hotărâri") + stat(are(/ordine de zi/), " cu ședințe fără ordine de zi găsită");
-    $("clasH").textContent = "Clasamentul transparenței, județul " + C.judet;
-    $("clasP").textContent = "Verificare automată din " + fd(C.data) + ": " + cu.length + " din " + C.numar + " primării au putut fi verificate.";
+    $("clasH").textContent = CJ ? "Clasamentul consiliilor județene" : "Clasamentul transparenței, " + (C.judet === "București" ? "București" : "județul " + C.judet);
+    $("clasP").textContent = "Verificare automată din " + fd(C.data) + ": " + cu.length + " din " + C.numar + (CJ ? " de consilii au putut fi verificate." : " primării au putut fi verificate.");
     $("clasament").hidden = false;
+    if (CJ) {
+      $("filtre").style.display = "none"; document.title = "Verifică site-ul consiliului județean - AccessInfo";
+      document.querySelector("h1").innerHTML = "Cât de <span>transparent</span> e consiliul județean?";
+      document.querySelector("p.lead").textContent = document.querySelector("p.lead").textContent.replace("site-ul primăriei", "site-ul consiliului județean").replace("consiliului local", "consiliului județean");
+      document.querySelector("label[for=adresa]").textContent = "Consiliul județean sau adresa site-ului lui"; $("adresa").placeholder = "ex. Consiliul Județean Suceava";
+      Array.prototype.forEach.call(document.querySelectorAll("h2"), function (h) { h.textContent = h.textContent.replace("Cere primăriei", "Cere consiliului județean").replace("primăria nu", "consiliul județean nu"); });
+    }
     tabel();
     var m = /[?&]uat=([a-z0-9-]+)/.exec(location.search), h = /^#([a-z0-9-]+)$/.exec(location.hash);
     if (!m && h && h[1] !== "clasament") deschide(h[1]);
@@ -595,7 +605,7 @@ footer a{color:#fff}
     g.fillStyle = "#0e2a52"; g.font = '800 56px Nunito, sans-serif'; g.fillText("Nota " + nota, 560, 468);
     g.fillStyle = "#fff"; g.font = '700 34px "Nunito Sans", sans-serif';
     var yy = 560;
-    if (x && x.loc && CLAS) { yy = linii(g, "Locul " + x.loc + " din " + CLAS.scanate + " în județul " + CLAS.judet, 540, yy, 470, 44, 2); }
+    if (x && x.loc && CLAS) { yy = linii(g, "Locul " + x.loc + " din " + CLAS.scanate + inJudet(), 540, yy, 470, 44, 2); }
     var L = scurt(r);
     if (L.length) {
       g.fillStyle = "rgba(255,255,255,.75)"; g.font = '800 28px Nunito, sans-serif'; g.fillText("CE N-AM GĂSIT PE SITE", 80, 805);
@@ -611,7 +621,7 @@ footer a{color:#fff}
     fundal(g, W);
     g.fillStyle = "rgba(255,255,255,.75)"; g.font = '800 30px Nunito, sans-serif'; g.fillText("CLASAMENTUL TRANSPARENȚEI", 80, 118);
     g.fillStyle = "#fff"; g.font = '800 64px Nunito, sans-serif';
-    var y = linii(g, "Cele mai transparente " + (FILTRU === "comună" ? "comune" : FILTRU === "oraș" ? "orașe" : FILTRU === "municipiu" ? "municipii" : "primării") + " din județul " + CLAS.judet, 80, 200, 920, 72, 2) + 10;
+    var y = linii(g, "Cele mai transparente " + (FILTRU === "comună" ? "comune" : FILTRU === "oraș" ? "orașe" : FILTRU === "municipiu" ? "municipii" : CJ ? "consilii județene" : "primării") + (CJ ? "" : CLAS.judet === "București" ? " din București" : " din județul " + CLAS.judet), 80, 200, 920, 72, 2) + 10;
     cu.forEach(function (x, i) {
       var yy = y + i * 64;
       g.fillStyle = "rgba(255,255,255,.7)"; g.font = '800 34px Nunito, sans-serif'; g.textAlign = "right"; g.fillText(String(i + 1), 130, yy + 12); g.textAlign = "left";
