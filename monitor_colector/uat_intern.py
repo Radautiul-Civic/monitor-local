@@ -236,6 +236,7 @@ def pagina(copiaza=False):
         for n in ("index.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
             I.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
         I.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
+        I.urca(os.path.join(RADACINA, "surse", "judete", "consilii-judetene.json"), "accessinfo/judete/consilii.json")
         # datele lui de lucru (cache, limită, corecții), închise pentru web; scanare_lib.php scrie aceeași regulă
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")

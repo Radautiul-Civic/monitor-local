@@ -58,6 +58,24 @@ if ($sec === 'date.php') { chdir($SUS); require $SUS . '/date.php'; exit; }
 if ($sec === 'assets') trimite($SUS . '/assets', $rest, 86400);
 if ($sec === 'uat') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($SUS . '/uat', $rest); }
 if ($sec === 'clasament') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($SUS . '/clasament', $rest); }
+/* Până se strâng hotărârile consiliilor: numele, site-ul și conducerea aleasă, din lista de bază (judete/consilii.json). */
+function consilii_baza($cale) {
+    $d = json_decode((string)@file_get_contents($cale), true); $o = array();
+    foreach (isset($d['uat']) ? $d['uat'] : array() as $u) {
+        unset($u['sursa_site'], $u['pagini'], $u['prin_server'], $u['siruta']);
+        $o[] = $u;
+    }
+    return $o;
+}
+function raspuns_json($d) {
+    header('Content-Type: application/json; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: public, max-age=300');
+    echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
+}
+if ($sec === 'date' && $rest === 'consiliu.json' && !is_file($AICI . '/date/' . $CONS . '/loc/' . $judet . '.json'))
+    foreach (consilii_baza($AICI . '/consilii.json') as $u) if ($u['slug'] === $judet)
+        raspuns_json($u + array('hcl' => array(), 'pv' => array(), 'proiecte' => array(), 'hcl_pe_ani' => new stdClass(), 'stare' => 'necitit'));
+if ($sec === 'date' && $rest === 'consilii.json' && !is_file($AICI . '/date/' . $CONS . '/judet.json'))
+    raspuns_json(array('judet' => 'Consilii județene', 'slug' => $CONS, 'uat' => consilii_baza($AICI . '/consilii.json')));
 if ($sec === 'date' && $rest === 'consiliu.json') trimite($AICI . '/date/' . $CONS . '/loc', $judet . '.json');   // consiliul județului ăstuia
 if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');
 if ($sec === 'date') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($AICI . '/date/' . $judet, $rest); }
