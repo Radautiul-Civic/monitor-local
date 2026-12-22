@@ -175,6 +175,22 @@ def e_primaria(t, nume, judet, strict=True):
     return not strict or curat(judet) in c
 
 
+# Site-ul unei primării are cel puțin câteva din astea; un portal de turism sau de promovare cu numele localității, nu
+# (22.12.2026: Târgu Jiu, Piatra-Neamț, Costești, Băile Herculane și Doicești primiseră asemenea pagini, și note pe măsură).
+SEMNE = [re.compile(x) for x in (r"\bhotarar|\bhcl\b|hatarozat", r"declarati\w* (?:de )?(?:avere|interese)|vagyonnyilatkozat", r"\b544\b|interes public|kozerdeku", r"monitor\w* oficial|hivatalos kozlony",
+                                 r"consili\w* local|helyi tanacs", r"stare civila|anyakonyv", r"registratur|program\w* (?:cu|de lucru cu) publicul|audient", r"transparent\w* decizional", r"urbanism|urbanisztika", r"achiziti\w* publice|kozbeszerz",
+                                 r"\bbuget|koltsegvetes", r"dispoziti\w* primar", r"taxe (?:si|locale)|impozit", r"viceprimar|alpolgarmester", r"formulare|cereri tip")]
+
+
+def text_simplu(t):
+    return curat(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I))
+
+
+def oficial(t):
+    c = text_simplu(t)
+    return sum(1 for r in SEMNE if r.search(c)) >= 3
+
+
 AUTO = dict(zip("alba arad arges bacau bihor bistrita-nasaud botosani brasov braila buzau caras-severin calarasi cluj constanta covasna dambovita dolj galati giurgiu gorj harghita hunedoara ialomita iasi ilfov maramures mehedinti mures neamt olt prahova satu-mare salaj sibiu suceava teleorman timis tulcea vaslui valcea vrancea".split(),
                 "ab ar ag bc bh bn bt bv br bz cs cl cj ct cv db dj gl gr gj hr hd il is if mm mh ms nt ot ph sm sj sb sv tr tm tl vs vl vn".split()))
 
@@ -219,14 +235,32 @@ def consiliu(u):
     return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
 
 
+def gazda(u):
+    return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0].lower()
+
+
+def reverifica(u):
+    """Site-ul găsit automat, încă o dată: dacă pagina se poate citi și nu are nimic din ce are site-ul unei primării, îl scoatem."""
+    if not u.get("site") or u["siruta"].startswith("cj-") or not re.match(r"wikidata|adresă obișnuită", u.get("sursa_site") or ""):
+        return u
+    f, t, st = pagina(u["site"])
+    if not f or oficial(t) or re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I):
+        return u
+    if len(text_simplu(t)) < 1500:   # pagină goală fără JavaScript: nu putem judeca; colectorul o tratează separat
+        return u
+    print("  scos:", u["nume"], u["site"], "|", text_simplu(t)[:110])
+    return dict(u, site=None, scos=gazda(u["site"]))
+
+
 def unul(u, judet, W):
+    nu = {u.pop("scos", None)}
     if u["siruta"].startswith("cj-"):
         return consiliu(u)
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
         if not f and site.startswith("http:"):
             f, t, st = pagina("https:" + site[5:])
-        if f and e_primaria(t, u["nume"], judet, strict=False):
+        if f and gazda(f) not in nu and e_primaria(t, u["nume"], judet, strict=False) and oficial(t):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
     # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum)
     for h in ADRESE.get(u["siruta"], {}).get("adrese", []):
@@ -239,23 +273,26 @@ def unul(u, judet, W):
     for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)
-            if f and e_primaria(t, u["nume"], judet):
+            if f and gazda(f) not in nu and e_primaria(t, u["nume"], judet) and oficial(t):
                 return dict(u, site=f, sursa_site="adresă obișnuită, verificată automat")
             if st == 404 or (f and t):
                 break
     # site-ul din Wikidata care răspunde, dar nu se confirmă din text (pagini doar JavaScript)
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
-        if f and not PARCARE.search(t[:60000]) and re.search(r"primari|comuna|oras|" + re.escape(curat(u["nume"]).replace(" ", "")), curat(f).replace(" ", "")):
+        if f and gazda(f) not in nu and len(text_simplu(t)) < 1500 and not PARCARE.search(t[:60000]) and re.search(r"primari|comuna|oras|" + re.escape(curat(u["nume"]).replace(" ", "")), curat(f).replace(" ", "")):
             return dict(u, site=f, sursa_site="wikidata, neconfirmat din text", wikidata=q)
     return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
 
 
-def site_uri(j, iesire):
+def site_uri(j, iesire, din_nou=False):
     cale = os.path.join(DIR, j + ".json")
     with open(cale, encoding="utf-8") as f:
         D = json.load(f)
     L = D["uat"]
+    if din_nou:
+        with cf.ThreadPoolExecutor(12) as ex:
+            L = list(ex.map(reverifica, L))
     de_cautat = [u for u in L if not u.get("site")]
     W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat and j != CONSILII else {}
     with cf.ThreadPoolExecutor(12) as ex:
@@ -281,8 +318,9 @@ if __name__ == "__main__":
     ap.add_argument("--baza")
     ap.add_argument("--site-uri", dest="site")
     ap.add_argument("--iesire")
+    ap.add_argument("--reverifica", action="store_true", help="verifică din nou și site-urile găsite automat")
     a = ap.parse_args()
     if a.baza:
         baza(a.baza)
     if a.site:
-        site_uri(a.site, a.iesire)
+        site_uri(a.site, a.iesire, a.reverifica)

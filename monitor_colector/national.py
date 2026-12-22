@@ -602,6 +602,8 @@ def urca(judet, dosar):
                 with open(cale, encoding="utf-8") as f:
                     r = json.load(f)
             vechi = I.json(f"{b}/loc/{u['slug']}.json", None)
+            if vechi and not acelasi_site(vechi, u):   # între timp am aflat că site-ul oficial e altul (sau că acela nu era al primăriei)
+                vechi = None
             r = imbina(vechi, r) if r else vechi
             if r:
                 r.update({k: u.get(k) for k in CAMPURI if u.get(k)})
@@ -619,6 +621,39 @@ def urca(judet, dosar):
         J = {"v": VERSIUNE, "judet": D["judet"], "slug": judet, "actualizat": AZI, "uat": randuri}
         I.scrie(f"{b}/judet.json", J)
     print(D["judet"], len(randuri), "localități;", sum(1 for x in randuri if x.get("hcl")), "cu hotărâri;", sum(x.get("hcl") or 0 for x in randuri), "hotărâri")
+
+
+def acelasi_site(vechi, u):
+    """Hotărârile strânse de pe un site rămân cât timp el e site-ul localității din listă."""
+    from .clasament import gazda
+    a, b = gazda(vechi.get("site")), gazda(u.get("site"))
+    return not a or bool(b) and (a == b or a.endswith("." + b) or b.endswith("." + a))
+
+
+def corecteaza(U, sursa):
+    """Rândurile unui județ, după lista de acum: fără datele luate de pe un site care nu e al primăriei și fără note nesigure.
+    Întoarce slug-urile ale căror hotărâri trebuie scoase."""
+    from .clasament import SCOR_NESIGUR
+    scoase, schimbat = [], False
+    for x in U:
+        u = sursa.get(x["slug"])
+        if x.get("inrolat") or not u:
+            continue
+        if x.get("site") and not acelasi_site(x, u):
+            for k in ("hcl", "ani", "ultima", "pv", "proiecte", "scor", "nota", "loc", "refuz", "site"):
+                x.pop(k, None)
+            if u.get("site"):
+                x["site"] = u["site"]
+            scoase.append(x["slug"])
+            schimbat = True
+        if x.get("scor") is not None and x["scor"] < SCOR_NESIGUR:
+            for k in ("scor", "nota", "loc"):
+                x.pop(k, None)
+            schimbat = True
+    if schimbat:
+        for i, x in enumerate(sorted((x for x in U if x.get("scor") is not None), key=lambda x: (-x["scor"], x["nume"])), 1):
+            x["loc"] = i
+    return scoase, schimbat
 
 
 def index():
@@ -647,6 +682,16 @@ def index():
                 J["v"] = VERSIUNE
                 I.scrie(f"accessinfo/judete/date/{j['slug']}/judet.json", J)
                 print("recitit cu regulile noi:", j["nume"])
+            sursa = {u["slug"]: u for u in lista(j["slug"])["uat"]} if U else {}
+            scoase, schimbat = corecteaza(U, sursa)
+            for s in scoase:
+                cale = f"accessinfo/judete/date/{j['slug']}/loc/{s}.json"
+                r = I.json(cale, None)
+                if r:
+                    I.scrie(cale, dict(r, site=sursa[s].get("site"), hcl=[], pv=[], proiecte=[], hcl_pe_ani={}, stare="necitit"))
+            if schimbat:
+                I.scrie(f"accessinfo/judete/date/{j['slug']}/judet.json", J)
+                print("corectat:", j["nume"], "site schimbat la", len(scoase), "localități")
             cu = [x["scor"] for x in U if x.get("scor") is not None]
             out[j["slug"]] = {"nume": j["nume"], "numar": j["numar"], **({"consilii": True} if j.get("consilii") else {}), "cu_hotarari": sum(1 for x in U if x.get("hcl")), "hcl": sum(x.get("hcl") or 0 for x in U),
                               "verificate": len(cu), "scor": round(sum(cu) / len(cu)) if cu else None, "actualizat": (J or {}).get("actualizat")}

@@ -8,6 +8,9 @@ on:
       judete:
         description: "slug-urile județelor, separate prin spațiu (gol = toate)"
         default: ""
+      reverifica:
+        description: "verifică din nou și site-urile găsite automat (da/nu)"
+        default: "nu"
 
 permissions:
   contents: write
@@ -48,7 +51,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python tools/judete_lista.py --site-uri "${{ matrix.judet }}" --iesire iesire | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python tools/judete_lista.py --site-uri "${{ matrix.judet }}" --iesire iesire ${{ inputs.reverifica == 'da' && '--reverifica' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: judet-${{ matrix.judet }}

@@ -48,6 +48,12 @@ def rand(u, r):
     return x
 
 
+# Sub acest scor, de regulă am citit altceva decât site-ul primăriei (portal de turism, pagină care merge doar cu JavaScript).
+# O notă publică pe nedrept e mai rea decât lipsa ei: nu o afișăm până nu e verificată de om.
+SCOR_NESIGUR = 25
+NESIGUR = "Am găsit prea puțin ca să dăm o notă: site-ul poate fi făcut altfel decât știm să citim. Îl verificăm de mână."
+
+
 def n_gasit(r):
     n = r.get("numar") or {}
     return n.get("gasit", 0) + n.get("partial", 0) + n.get("vechi", 0)
@@ -71,6 +77,12 @@ def construieste(dosar, lista):
             x["eroare"] = ("Site-ul nu a putut fi citit automat: pagina de start nu are conținut sau linkuri fără JavaScript. "
                            "Verificarea trebuie făcută de mână.")
             randuri.append(x)
+            continue
+        if r is not None and r.get("scor") is not None and r["scor"] < SCOR_NESIGUR and not u.get("inrolat"):
+            x = rand(u, None)
+            x["eroare"] = NESIGUR
+            randuri.append(x)
+            rapoarte.pop(u["slug"], None)
             continue
         x = rand(u, r)
         if r is None:
