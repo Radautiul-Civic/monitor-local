@@ -14,7 +14,7 @@ import re
 import time
 from urllib.parse import urljoin
 
-from .national import AN, AZI, VERSIUNE, citeste, data_din, nume_fisier
+from .national import AN, AZI, VERSIUNE, citeste, data_din, fara_rest, nume_fisier
 
 API = "https://apiv2.pmb.ro/api/menu-page/"
 BAZA = "https://www.pmb.ro/"
@@ -45,7 +45,7 @@ def hotarari(body, an):
         nr = int(a.group(1))
         if b and int(b.group(1)) != nr or nr < 1 or nr in out:
             continue
-        out[nr] = [nr, an, None, t[:260], u]
+        out[nr] = [nr, an, None, fara_rest(t)[:260], u]
     return out
 
 

@@ -1,0 +1,30 @@
+name: Probă - de ce găsim puține hotărâri
+
+on:
+  workflow_dispatch:
+    inputs:
+      lista:
+        description: "consilii-judetene sau slug-ul județului"
+        default: consilii-judetene
+      sluguri:
+        description: "slug-urile, despărțite prin spațiu"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          LISTA: ${{ inputs.lista }}
+          SLUGURI: ${{ inputs.sluguri }}
+        run: python tools/exploreaza.py "$LISTA" $SLUGURI

@@ -33,7 +33,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
 AN = date.today().year
-VERSIUNE = 3   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
+VERSIUNE = 4   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
@@ -130,13 +130,34 @@ def an_valid(a):
     return 2000 <= a <= AN
 
 
-NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
+LUNI_T = ("ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie")
+R_LUNA = re.compile(r"(\d{1,2})[\s.\-_,]+(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|aug|sept?|oct|noi|nov|dec)\b[\s.\-_,]+(20\d\d)")
+
+
+def data_text(t):
+    """Data dintr-un titlu: și „21.DECEMBRIE.2017”, „20 dec 2022”, „23092019”."""
+    z = data_din(t)
+    if not z:
+        m = R_LUNA.search(t)
+        if m:
+            a = {"nov": "noi"}.get(m.group(2)[:3], m.group(2)[:3])
+            z = f"{m.group(3)}-{[x[:3] for x in LUNI_T].index(a) + 1:02d}-{int(m.group(1)):02d}"
+        else:
+            m = re.search(r"(?<!\d)(\d\d)(\d\d)(20[0-2]\d)(?!\d)", t)
+            z = f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
+    try:
+        return date.fromisoformat(z).isoformat() if z else None
+    except ValueError:
+        return None
+
+
+NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|\bcnsu\b|\bcjsu\b|comitetul\w* (?:national|judetean|municipal|local)\w* (?:pentru|privind) situat|\b525\W{1,3}1996\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
 
 
 NU_CJ = re.compile(NU_CL.pattern.replace("|consiliului judetean", "|consiliului local"))
 
 
-R_ELECT = re.compile(r"birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b")
+R_ELECT = re.compile(r"\badm\w*\W+candi|\badmitere\w* candid|candidatur\w* (?:domn|doamn|la functia)|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b")
 R_SUBIECT = re.compile(r"^\W*(?:hot\w*|h\.?c\.?\w*)\W[^a-z]*(?:nr|numarul)?[^a-z]*\d[^a-z]*(?:din[^a-z]*\d[^a-z]*)?(?=privind|pentru|referito|cu privire|prin care|de )")
 
 
@@ -167,10 +188,15 @@ def hotarare(texte, an_pagina=None, cj=False):
         if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
+        cu_nr = re.search(r"\bnr|numar", m.group(0))
+        if not cu_nr and re.match(r"[.\s]*(" + "|".join(LUNI_T) + r")\w*[.\s]+(19|20)\d\d", dupa) and "_" not in t and "-" not in t[:m.end()]:   # „Hotărâri 1 august 2017”: data ședinței
+            continue
+        if re.search(r"hotarari", m.group(0)) and re.match(r"\s*[-\u2013,]\s*\d{1,3}\b(?!\s*[-./]\s*\d)", dupa):   # „hotărârile 369-400”: un interval, nu o hotărâre
+            continue
         ma = R_NR_AN.match(dupa)
         # data doar lipită de număr („nr. 12 din 28.02.2025”, „28.02.2025 - HCL 12”); restul titlului citează alte acte,
         # iar în „hcl-12-noiembrie-2026” 12 e numărul, nu ziua
-        zi = data_din(dupa[:28]) or data_din(n[max(0, m.start() - 24):m.start()])
+        zi = data_text(dupa[:30]) or data_text(n[max(0, m.start() - 24):m.start()])
         an = int(ma.group(1)) if ma else int(zi[:4]) if zi else None
         if an is None:
             a = [int(x) for x in R_AN.findall(n) if an_valid(int(x))]
@@ -193,12 +219,30 @@ def an_din(*texte):
 
 
 R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
+R_REST2 = re.compile(r"(<!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
+                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation", re.I)
+R_SOCIAL = re.compile(r"ajutor|handicap|dizabilit|insotitor|asistent\w* personal|indemnizati|caz\w* social|locuint\w* social|deces|inmormant|bolnav|tratament|anchet", re.I)
+R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
+
+
+def fara_persoane(t):
+    """În titlurile despre ajutoare, handicap sau situații sociale, numele persoanei nu se preia: rămâne în documentul primăriei."""
+    return R_NUME.sub(lambda m: m.group(1) + " [nume omis]", t) if R_SOCIAL.search(norm(t)) else t
+
+
+def fara_dublura(t):
+    """„Hotărârea nr. 147/2026 Hotărârea nr. 147/2026”: textul linkului repetat în atributul title."""
+    k = len(t) // 2
+    return t[:k].strip() if len(t) > 9 and t[:k].strip() == t[len(t) - k:].strip() else t
 
 
 def fara_rest(t):
     """Titlul fără resturile de interfață: butoane, mărimea fișierului."""
-    t = " ".join(R_REST.sub(" ", t or "").split())
-    return t.strip(" -|:•·,")
+    t = t or ""
+    if "&" in t:
+        t = H.unescape(H.unescape(t))
+    t = " ".join(R_REST.sub(" ", R_REST2.sub(" ", t)).split())
+    return fara_persoane(fara_dublura(t.strip(" -|:•·,◉»")))
 
 
 def titlu_bun(t, rand, fis):
@@ -227,7 +271,15 @@ class PrinServer(Sesiune):
         if r.status_code == 429:
             time.sleep(300)
             r = self.s.get(self.CITITOR, params={"u": url}, timeout=60)
-        j = r.json()
+        for i in range(3):   # uneori răspunde altceva decât cititorul (hostingul, prea multe cereri): mai încercăm
+            try:
+                j = r.json()
+                break
+            except ValueError:
+                if i == 2:
+                    raise requests.ConnectionError("cititorul de pe serverul nostru nu a răspuns")
+                time.sleep(45 * (i + 1))
+                r = self.s.get(self.CITITOR, params={"u": url}, timeout=60)
         if not j.get("ok"):
             raise requests.ConnectionError(j.get("eroare") or f"stare {j.get('status')}")
         return j.get("corp") or ""
