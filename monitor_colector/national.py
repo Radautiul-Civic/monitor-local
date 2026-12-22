@@ -308,10 +308,10 @@ class Colectare:
             self.pagini += 1
             if prima and re.search(r"wp-content|wp-json|wp-includes", r):
                 wp = self.wordpress()
+            L = citeste(r, u) if len(r) < 6_000_000 else []
+            if prima and not L:
+                stare = "site-ul cere o verificare anti-robot" if re.search(r"captcha|imunify|one moment|just a moment|checking your browser|bot protection", r[:20000], re.I) else "pagina de start nu se poate citi fără JavaScript"
             prima = False
-            if len(r) > 6_000_000:
-                continue
-            L = citeste(r, u)
             tm = re.search(r"<title[^>]*>(.*?)</title>", r, re.S | re.I)
             tit = " ".join(H.unescape(tm.group(1)).split())[:200] if tm else ""
             an_pag = an_din(unquote(u)) or an_din(tit)
@@ -397,9 +397,13 @@ def rand(u, r, c):
 
 
 def urca(judet, dosar):
-    from .clasament import construieste
+    from .clasament import construieste, din_anterior
     from .intern_ftp import Intern
     D = lista(judet)
+    try:
+        din_anterior(dosar, os.path.join(JUDETE, judet + ".json"))
+    except Exception as e:   # noqa: BLE001 - fără rapoartele vechi, doar ce a răspuns acum
+        print(f"::notice::rapoartele anterioare nu au putut fi citite: {e}")
     C, _ = construieste(dosar, os.path.join(JUDETE, judet + ".json"))
     clas = {x["slug"]: x for x in C["uat"]}
     b = f"accessinfo/judete/date/{judet}"

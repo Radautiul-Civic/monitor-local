@@ -111,17 +111,24 @@ def din_anterior(dosar, lista, zile=35):
     with Intern() as I:
         for u in L["uat"]:
             e = os.path.join(dosar, f"{u['slug']}.eroare.json")
-            if not u.get("site") or os.path.isfile(os.path.join(dosar, f"{u['slug']}.json")) or not os.path.isfile(e):
+            acum = os.path.join(dosar, f"{u['slug']}.json")
+            if os.path.isfile(acum):
+                with open(acum, encoding="utf-8") as f:
+                    if n_gasit(json.load(f)):
+                        continue   # a răspuns; altfel (nimic găsit: pagină anti-robot) încercăm raportul dinainte
+            elif not os.path.isfile(e):
+                continue
+            if not u.get("site"):
                 continue
             r = I.json(f"intern/clasament/{j}/{u['slug']}.json", None)
             try:
                 vechime = (azi - datetime.date.fromisoformat(r["data"])).days
             except Exception:
                 continue
-            if vechime > zile:
+            if vechime > zile or not n_gasit(r):
                 continue
             r["din_rularea_anterioara"] = True
-            r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare")
+            r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare") if os.path.isfile(e) else "pagina de start nu a putut fi citită"
             with open(os.path.join(dosar, f"{u['slug']}.json"), "w", encoding="utf-8") as f:
                 json.dump(r, f, ensure_ascii=False)
             puse.append(u["nume"])
