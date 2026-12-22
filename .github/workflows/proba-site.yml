@@ -22,4 +22,15 @@ jobs:
       - run: pip install -q requests
       - env:
           ADRESE: ${{ inputs.adrese }}
-        run: python tools/proba_site.py $ADRESE
+        run: |
+          python tools/proba_site.py $ADRESE
+          # apoi prin verificator, ca la colectare: se vede dacă felul în care citește el pornește protecția site-ului
+          (cd site_accessinfo && VERIFICA_DATE=/tmp/verificator-date VERIFICA_LIMITA=100000 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
+          sleep 2
+          set -- $ADRESE
+          for i in 1 2; do
+            [ -n "${!i}" ] || continue
+            echo "== verificator: ${!i}"
+            VERIFICA_PROXY=http://127.0.0.1:8099/verifica/scanare.php timeout 400 node tools/verifica_site.js "${!i}" --json /tmp/r$i.json 2>&1 | head -3 | cut -c1-300
+            python tools/proba_site.py $ADRESE
+          done
