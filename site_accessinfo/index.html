@@ -252,13 +252,13 @@ footer a{color:#fff}
       var t = document.getElementById("tara"); t.hidden = false;
       t.innerHTML = '<svg viewBox="-6 -6 ' + (H.l + 12) + " " + (H.h + 12) + '" role="img" aria-label="Harta județelor">' + H.judete.map(function (h) {
         var x = J[h.s], p = '<path d="' + h.d + '"/>' + (h.s === "bucuresti" ? "" : '<text x="' + h.c[0] + '" y="' + h.c[1] + '">' + IND[h.s] + "</text>");
-        return x && x.actualizat ? '<a tabindex="-1" href="' + RAD + "judete/" + h.s + '/"><title>' + esc(x.nume) + ": " + nr(x.hcl) + " hotărâri</title>" + p + "</a>" : "<g>" + p + "</g>";
+        return x && x.actualizat ? '<a tabindex="-1" href="https://' + h.s + '.accessinfo.ro/"><title>' + esc(x.nume) + ": " + nr(x.hcl) + " hotărâri</title>" + p + "</a>" : "<g>" + p + "</g>";
       }).join("") + '</svg><p>Colorate: județele cu date. Limitele: <a href="https://geo-spatial.org/" rel="noopener">geo-spatial.org</a>, date ANCPI și INS, CC BY-SA 4.0.</p>';
     }
     function contur(j) { var h = C[j]; return h ? '<svg viewBox="' + h.b.join(" ") + '" aria-hidden="true"><path d="' + h.d + '"/></svg>' : "<span></span>"; }
     document.getElementById("jd-l").innerHTML = k.map(function (j) {
       var x = J[j], t = contur(j) + "<span><b>" + esc(x.nume) + "</b><small>";
-      return x.actualizat ? '<a class="cu" href="' + RAD + "judete/" + encodeURIComponent(j) + '/">' + t + nr(x.numar) + " localități · " + nr(x.hcl) + " hotărâri" + (x.scor == null ? "" : "<br>transparență medie " + x.scor + " din 100") + "</small></span></a>"
+      return x.actualizat ? '<a class="cu" href="https://' + encodeURIComponent(j) + '.accessinfo.ro/">' + t + nr(x.numar) + " localități · " + nr(x.hcl) + " hotărâri" + (x.scor == null ? "" : "<br>transparență medie " + x.scor + " din 100") + "</small></span></a>"
         : '<div class="cu">' + t + nr(x.numar) + " localități · urmează</small></span></div>";
     }).join("");
     if (location.hash === "#judete") setTimeout(function () { document.getElementById("judete").scrollIntoView(); }, 300);   // cardurile de deasupra se încarcă mai târziu
