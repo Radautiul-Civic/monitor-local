@@ -167,7 +167,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for p in "oras-falticeni-" "oras-vatradornei-" "oras-campulung-" "oras-suceava-"; do
+          for p in "oras-falticeni-" "oras-vatradornei-" "oras-campulung-" "oras-suceava-" "oras-bilca-" "oras-fratautiinoi-" "oras-fratautiivechi-"; do
             gh cache list --repo "$GITHUB_REPOSITORY" --key "$p" --sort created_at --order desc --limit 100 --json id,key,createdAt \
               -q '.[2:][] | "\(.id) \(.key) \(.createdAt)"' | while read -r id key la; do
               echo "șterg $key ($la)"; gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true
