@@ -548,7 +548,10 @@ def alege(n, cerute=""):
         ramase = 0
     else:
         with Intern() as I:
-            d = {j: {"actualizat": (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("actualizat")} for j in toate}
+            d = (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
+            for j in toate:   # rezumatul poate rămâne în urmă: la județele care lipsesc din el se uită direct
+                if j not in d:
+                    d[j] = {"actualizat": (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("actualizat")}
         prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
