@@ -1,0 +1,136 @@
+name: Transcriere ședințe - celelalte orașe
+
+# Ședințele din surse/uat/inregistrari.json (paginile oficiale ale primăriilor), una la fiecare rulare. Sunetul nu se păstrează;
+# transcrierea ajunge doar în zona internă, cu parolă: monitor.accessinfo.ro/intern/uat/<oraș>/sedinte/.
+on:
+  schedule:
+    - cron: "10 */4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: transcriere-uat
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write   # ștergerea artefactelor la final
+
+env:
+  MC_WHISPER: large-v3
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      gasit: ${{ steps.p.outputs.gasit }}
+      id: ${{ steps.p.outputs.id }}
+      uat: ${{ steps.p.outputs.uat }}
+      bucati: ${{ steps.a.outputs.bucati }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests yt-dlp
+      - id: p
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.transcriere_uat plan
+      - name: Descărcarea sunetului și tăierea în bucăți
+        id: a
+        if: steps.p.outputs.gasit == 'da'
+        env:
+          URL: ${{ steps.p.outputs.url }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          yt-dlp --no-progress -f "bestaudio/best" -o "audio.%(ext)s" "$URL" 2>&1 | tail -5
+          mkdir -p audio
+          ffmpeg -hide_banner -loglevel error -i audio.* -vn -ac 1 -ar 16000 -f segment -segment_time 1200 -c:a flac audio/parte%03d.flac
+          b=$(ls audio | sed -E 's/parte([0-9]+)\.flac/"\1"/' | paste -sd, -)
+          echo "bucati=[$b]" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.p.outputs.gasit == 'da'
+        with:
+          name: audio
+          path: audio/
+          retention-days: 1
+
+  transcrie:
+    needs: plan
+    if: needs.plan.outputs.gasit == 'da'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        parte: ${{ fromJSON(needs.plan.outputs.bucati) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: faster-whisper și ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install faster-whisper
+      - name: Modelul Whisper (din cache, ca să nu se descarce de fiecare dată)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-${{ env.MC_WHISPER }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio
+          path: audio
+      - name: Transcriere
+        env:
+          MC_ORAS: ${{ needs.plan.outputs.uat }}
+        run: python -m monitor_colector.video transcrie audio/parte${{ matrix.parte }}.flac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcriere-${{ matrix.parte }}
+          path: audio/parte${{ matrix.parte }}.json
+          retention-days: 2
+
+  gata:
+    needs: [plan, transcrie]
+    if: always() && needs.plan.outputs.gasit == 'da'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - uses: actions/download-artifact@v4
+        if: needs.transcrie.result == 'success'
+        with:
+          pattern: transcriere-*
+          path: bucati
+      - name: Transcrierea, în zona internă
+        if: needs.transcrie.result == 'success'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          V_ID: ${{ needs.plan.outputs.id }}
+          V_UAT: ${{ needs.plan.outputs.uat }}
+        run: python -m monitor_colector.transcriere_uat finalizeaza --uat "$V_UAT" --id "$V_ID" --bucati bucati
+      - name: Ștergerea artefactelor (depozitul e public; transcrierile rămân doar în zona internă)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" --jq '.artifacts[].id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" && echo "șters artefactul $id"
+          done
+      - name: Următoarea ședință din listă
+        if: needs.transcrie.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/transcriere-uat.yml/dispatches" -f ref=main

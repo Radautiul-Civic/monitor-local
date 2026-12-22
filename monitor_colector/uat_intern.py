@@ -168,6 +168,14 @@ def urca(slug, data_dir=None, db_path=None):
     return st
 
 
+def are_transcrieri(slug):
+    p = os.path.join(RADACINA, "surse", "uat", "inregistrari.json")
+    if not os.path.exists(p):
+        return False
+    with open(p, encoding="utf-8") as f:
+        return slug in json.load(f)
+
+
 def pagina_uat(u, toate, v, intern=False):
     """index.html al monitorului unui UAT: public pe accessinfo/<slug>/, sau intern (cu parolă) pe
     monitor.radautiulcivic.ro/intern/uat/<slug>/, cu toate datele, litigiile incluse. Aplicația e cea de la Rădăuți."""
@@ -196,7 +204,7 @@ def pagina_uat(u, toate, v, intern=False):
                   '<nav class="main" id="nav"', 1)
     if intern:
         t = re.sub(r"(<body[^>]*>)", r'\1\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">Versiune internă, cu parolă: '
-                   r'pe lângă ce e public, are litigiile. <a href="../" style="color:#fff">Toate orașele (intern)</a> · <a href="../../" style="color:#fff">Varianta publică</a></div>', t, count=1)
+                   r'pe lângă ce e public, are litigiile. <a href="../" style="color:#fff">Toate orașele (intern)</a> · <a href="../../" style="color:#fff">Varianta publică</a>' + (f' · <a href="../uat/{slug}/sedinte/" style="color:#fff">Transcrierile ședințelor</a>' if are_transcrieri(slug) else "") + "</div>", t, count=1)
     if not u.get("principal"):
         site = html.escape(u.get("site", ""))
         t = re.sub(r"<footer>.*?</footer>", (

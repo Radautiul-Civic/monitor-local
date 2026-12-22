@@ -81,7 +81,7 @@ def transcrie(fisier, model="large-v3", prag=None):
     from faster_whisper import WhisperModel
     m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
     segs, info = m.transcribe(audio(fisier), language="ro", beam_size=5, vad_filter=True, condition_on_previous_text=False,
-                              initial_prompt="Ședința Consiliului Local al Municipiului Rădăuți. Proiect de hotărâre, consilier local, primar, viceprimar, vot.")
+                              initial_prompt=f"Ședința Consiliului Local al Municipiului {os.environ.get('MC_ORAS', 'Rădăuți').title()}. Proiect de hotărâre, consilier local, primar, viceprimar, vot.")
     return [[round(s.start, 1), round(s.end, 1), s.text.strip()] for s in segs]
 
 
