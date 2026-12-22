@@ -239,9 +239,26 @@ def gazda(u):
     return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0].lower()
 
 
-def reverifica(u):
+ADRESA_OFICIALA = re.compile(r"^(primari[ae]|comuna|municipiul|oras(ul)?)[\w-]*\.", re.I)
+NU_SITE = re.compile(r"primariaonline\.ro|ghidulprimariilor|sitex\.ro|accounts\.google|facebook\.com", re.I)   # cataloage și pagini de vânzare
+
+
+def cu_hotarari(j):
+    """Localitățile de pe al căror site am strâns deja hotărâri: site-ul e bun, oricum ar arăta pagina de start."""
+    import requests
+    try:
+        r = requests.get(f"https://monitor.accessinfo.ro/judete/{j}/date/judet.json", headers={"User-Agent": UA}, timeout=40)
+        return {x["slug"] for x in r.json()["uat"] if (x.get("hcl") or 0) >= 5}
+    except (requests.RequestException, ValueError, KeyError) as e:
+        print(f"::warning::{j}: nu am putut citi ce s-a strâns ({type(e).__name__}); nu scot nimic")
+        return None
+
+
+def reverifica(u, bune=()):
     """Site-ul găsit automat, încă o dată: dacă pagina se poate citi și nu are nimic din ce are site-ul unei primării, îl scoatem."""
     if not u.get("site") or u["siruta"].startswith("cj-") or not re.match(r"wikidata|adresă obișnuită", u.get("sursa_site") or ""):
+        return u
+    if not NU_SITE.search(u["site"]) and (u["slug"] in bune or ADRESA_OFICIALA.match(gazda(u["site"]))):
         return u
     f, t, st = pagina(u["site"])
     if not f or oficial(t) or re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I):
@@ -260,7 +277,7 @@ def unul(u, judet, W):
         f, t, st = pagina(site)
         if not f and site.startswith("http:"):
             f, t, st = pagina("https:" + site[5:])
-        if f and gazda(f) not in nu and e_primaria(t, u["nume"], judet, strict=False) and oficial(t):
+        if f and gazda(f) not in nu and not NU_SITE.search(f) and e_primaria(t, u["nume"], judet, strict=False) and (oficial(t) or ADRESA_OFICIALA.match(gazda(f))):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
     # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum)
     for h in ADRESE.get(u["siruta"], {}).get("adrese", []):
@@ -273,14 +290,14 @@ def unul(u, judet, W):
     for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)
-            if f and gazda(f) not in nu and e_primaria(t, u["nume"], judet) and oficial(t):
+            if f and gazda(f) not in nu and not NU_SITE.search(f) and e_primaria(t, u["nume"], judet) and (oficial(t) or ADRESA_OFICIALA.match(h)):
                 return dict(u, site=f, sursa_site="adresă obișnuită, verificată automat")
             if st == 404 or (f and t):
                 break
     # site-ul din Wikidata care răspunde, dar nu se confirmă din text (pagini doar JavaScript)
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
-        if f and gazda(f) not in nu and len(text_simplu(t)) < 1500 and not PARCARE.search(t[:60000]) and re.search(r"primari|comuna|oras|" + re.escape(curat(u["nume"]).replace(" ", "")), curat(f).replace(" ", "")):
+        if f and gazda(f) not in nu and not NU_SITE.search(f) and len(text_simplu(t)) < 1500 and not PARCARE.search(t[:60000]) and re.search(r"primari|comuna|oras|" + re.escape(curat(u["nume"]).replace(" ", "")), curat(f).replace(" ", "")):
             return dict(u, site=f, sursa_site="wikidata, neconfirmat din text", wikidata=q)
     return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
 
@@ -292,7 +309,8 @@ def site_uri(j, iesire, din_nou=False):
     L = D["uat"]
     if din_nou:
         with cf.ThreadPoolExecutor(12) as ex:
-            L = list(ex.map(reverifica, L))
+            bune = cu_hotarari(j)
+            L = list(ex.map(lambda u: reverifica(u, bune), L)) if bune is not None else L
     de_cautat = [u for u in L if not u.get("site")]
     W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat and j != CONSILII else {}
     with cf.ThreadPoolExecutor(12) as ex:
