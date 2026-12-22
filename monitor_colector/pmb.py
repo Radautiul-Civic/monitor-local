@@ -65,6 +65,23 @@ def randuri_registru(text):
     return {n: z for n, z in D.items() if n not in dublu}
 
 
+def in_ordine(D):
+    """Hotărârile se numerotează în ordinea adoptării: păstrăm cel mai lung șir de date care nu scade, restul sunt citiri greșite."""
+    N = sorted(D)
+    best, prec = {}, {}
+    for i, n in enumerate(N):
+        best[n], prec[n] = 1, None
+        for m in N[:i]:
+            if D[m] <= D[n] and best[m] + 1 > best[n]:
+                best[n], prec[n] = best[m] + 1, m
+    n = max(N, key=lambda x: best[x]) if N else None
+    out = {}
+    while n is not None:
+        out[n] = D[n]
+        n = prec[n]
+    return out
+
+
 def registru(ses, url, max_pagini=400):
     import pdfplumber
     r = ses.s.get(url, timeout=120)
@@ -72,7 +89,7 @@ def registru(ses, url, max_pagini=400):
         return "", {}
     with pdfplumber.open(io.BytesIO(r.content)) as p:
         T = "\n".join((x.extract_text() or "") for x in p.pages[:max_pagini])
-    return T, randuri_registru(T)
+    return T, in_ordine(randuri_registru(T))
 
 
 def colecteaza(u, ses=None, arata=False):

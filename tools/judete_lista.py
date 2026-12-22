@@ -35,6 +35,11 @@ botosani=cjbotosani.ro brasov=judbrasov.ro,cjbrasov.ro braila=cjbraila.ro,portal
 covasna=kvmt.ro,cjcovasna.ro calarasi=calarasi.ro,cjcalarasi.ro dolj=cjdolj.ro dambovita=cjd.ro galati=cjgalati.ro giurgiu=cjgiurgiu.ro gorj=cjgorj.ro harghita=judetulharghita.ro,cjharghita.ro
 hunedoara=cjhunedoara.ro ialomita=cjialomita.ro,cicnet.ro iasi=icc.ro,cjiasi.ro ilfov=cjilfov.ro maramures=cjmaramures.ro mehedinti=cjmehedinti.ro mures=cjmures.ro neamt=cjneamt.ro olt=cjolt.ro
 prahova=cjph.ro satu-mare=cjsm.ro sibiu=cjsibiu.ro suceava=cjsuceava.ro salaj=cjsj.ro teleorman=cjteleorman.ro timis=cjtimis.ro tulcea=cjtulcea.ro vaslui=cjvs.ro vrancea=cjvrancea.ro valcea=cjvalcea.ro""".split())
+# site-uri care răspund doar cererilor din România: se citesc prin serverul nostru (monitor_colector/national.py, PrinServer);
+# „pagini” = paginile cu hotărâri pe care le știm
+CITIRE_CJ = {"suceava": {"prin_server": 1, "pagini": ["https://cjsuceava.ro/hotararile-autoritatii-deliberative/hotarari-adoptate"]
+                         + [f"https://cjsuceava.ro/hotarari-adoptate-in-{a}" for a in range(2026, 2011, -1)]},
+             "iasi": {"prin_server": 1}}
 # alegeri parțiale după 9 iunie 2024 (7 decembrie 2025)
 ALESI_NOI = {"bucuresti": ("Ciucu Ciprian", "PNL", "7 decembrie 2025"), "buzau": ("Ciolacu Marcel", "PSD", "7 decembrie 2025")}
 
@@ -63,6 +68,7 @@ def consilii(d, nume_judete):
         for k in ("site", "sursa_site"):
             if vechi.get(u["siruta"], {}).get(k):
                 u[k] = vechi[u["siruta"]][k]
+        u.update(CITIRE_CJ.get(s, {}))
         L.append(u)
     scrie(cale, "Consilii județene", L)
     return len(L)

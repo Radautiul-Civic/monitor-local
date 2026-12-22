@@ -18,3 +18,14 @@ jobs:
           cache: pip
       - run: pip install -q -r requirements.txt
       - run: python -m monitor_colector.pmb
+      - name: Consiliile citite prin serverul nostru
+        run: |
+          python - <<'P'
+          from monitor_colector.national import Colectare, lista
+          for u in lista("consilii-judetene")["uat"]:
+              if u["slug"] in ("suceava", "iasi", "brasov"):
+                  r = Colectare(u).ruleaza()
+                  print(u["nume"], r["stare"], r["pagini_citite"], "pagini", r["hcl_pe_ani"], len(r["pv"]), "pv; cu dată:", sum(1 for x in r["hcl"] if x[2]))
+                  for x in r["hcl"][:2] + r["hcl"][-2:]:
+                      print("  ", x)
+          P

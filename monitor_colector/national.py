@@ -136,13 +136,27 @@ NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circums
 NU_CJ = re.compile(NU_CL.pattern.replace("|consiliului judetean", "|consiliului local"))
 
 
+R_ELECT = re.compile(r"birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b")
+R_SUBIECT = re.compile(r"^\W*(?:hot\w*|h\.?c\.?\w*)\W[^a-z]*(?:nr|numarul)?[^a-z]*\d[^a-z]*(?:din[^a-z]*\d[^a-z]*)?(?=privind|pentru|referito|cu privire|prin care|de )")
+
+
+def strain(n, cj=False):
+    """E act al altcuiva (Guvern, AGA, birou electoral)? La „Hotărârea nr. 12 din 3.02.2026 privind ...” subiectul nu contează:
+    poate vorbi despre Guvern sau despre o adunare generală și tot a consiliului este."""
+    n = re.sub(r"[_\-]+", " ", n)
+    if R_ELECT.search(n):
+        return True
+    m = R_SUBIECT.match(n)
+    return bool((NU_CJ if cj else NU_CL).search(n[:m.end()] if m else n))
+
+
 def hotarare(texte, an_pagina=None, cj=False):
     """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
     for t in texte:
         n = norm(t or "")
         if not n:
             continue
-        if (NU_CJ if cj else NU_CL).search(re.sub(r"[_\-]+", " ", n)):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
+        if strain(n, cj):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
             return None
         m = (R_NR_CJ if cj else R_NR).search(n)
         if not m or int(m.group(1)) < 1:
@@ -201,11 +215,29 @@ def titlu_bun(t, rand, fis):
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
 
+class PrinServer(Sesiune):
+    """Site-urile care răspund doar cererilor din România (cjsuceava.ro, icc.ro): paginile publice se citesc prin serverul
+    nostru de la Romarg, cu același cititor ca verificatorul public (verifica/scanare.php) și sub numele nostru.
+    robots.txt se respectă la fel."""
+    CITITOR = "https://monitor.accessinfo.ro/verifica/scanare.php"
+
+    def html(self, url):
+        time.sleep(max(self.delay, 1.0))
+        r = self.s.get(self.CITITOR, params={"u": url}, timeout=60)
+        if r.status_code == 429:
+            time.sleep(300)
+            r = self.s.get(self.CITITOR, params={"u": url}, timeout=60)
+        j = r.json()
+        if not j.get("ok"):
+            raise requests.ConnectionError(j.get("eroare") or f"stare {j.get('status')}")
+        return j.get("corp") or ""
+
+
 class Colectare:
     def __init__(self, u, linkuri=None, ses=None):
         self.u, self.site = u, u["site"]
         self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
-        self.ses = ses or Sesiune(delay=0.3)
+        self.ses = ses or (PrinServer(delay=1.0) if u.get("prin_server") else Sesiune(delay=0.3))
         self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
         self.coada, self.vazute, self.n, self.pagini, self.bune = [], set(), 0, 0, 0
         self.t0 = time.time()
@@ -216,6 +248,13 @@ class Colectare:
     def permis(self, url):
         if self.robots is None:
             self.robots = urllib.robotparser.RobotFileParser()
+            if self.u.get("prin_server"):
+                try:
+                    t = self.ses.html(urljoin(self.site, "/robots.txt"))
+                except (requests.RequestException, ValueError):
+                    t = ""
+                self.robots.parse(t.splitlines() if "<html" not in t[:500].lower() else [])
+                return self.robots.can_fetch(config.USER_AGENT, url)
             try:
                 r = self.ses.s.get(urljoin(self.site, "/robots.txt"), timeout=15)
                 self.robots.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
@@ -323,6 +362,8 @@ class Colectare:
                 self.link(u, x.get("text") or "", x.get("ctx") or "", "", x.get("pe") or "")
         self.vazute.clear() if not self.initiale else None
         self.pune(self.site, 100)
+        for p in self.u.get("pagini") or []:   # paginile cu hotărâri pe care le știm
+            self.pune(p, 95)
         stare = "ok"
         prima = True
         wp = 0
@@ -392,7 +433,11 @@ def colecteaza(judet, parte, dosar):
         except (OSError, ValueError):
             L = []
         try:
-            r = Colectare(u, L).ruleaza()
+            if u.get("siruta") == "cj-bucuresti":   # pmb.ro merge doar cu JavaScript; hotărârile vin din Monitorul Oficial al Municipiului
+                from .pmb import colecteaza as pmb
+                r = pmb(u)
+            else:
+                r = Colectare(u, L).ruleaza()
         except Exception as e:   # noqa: BLE001
             print(f"::warning::{judet}/{u['slug']}: {type(e).__name__}: {e}", flush=True)
             continue
@@ -429,7 +474,7 @@ def reciteste(r):
     for nr, an, zi, t, u in r.get("hcl") or []:
         fis = nume_fisier(u)
         cj = "judetean" in norm(r.get("tip") or "") or "capitalei" in (r.get("tip") or "")
-        if (NU_CJ if cj else NU_CL).search(re.sub(r"[_\-]+", " ", norm(t + " " + fis))):
+        if strain(norm(t + " " + fis), cj):
             continue
         h = hotarare((t, fis), an, cj)
         if h and h[:2] != (nr, an) or not h and (R_NR_CJ if cj else R_NR).search(norm(t)):
