@@ -159,6 +159,10 @@ footer .wrap{padding-top:28px;padding-bottom:28px}
 footer a{color:#fff}
 @media (max-width:560px){.erou{padding:28px 0 20px}h1{font-size:2rem}.lead{font-size:1rem}.grid{grid-template-columns:1fr}.n{font-size:1.6rem}h2{font-size:1.35rem}.tag{font-size:.75rem}}
 .jdc{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:16px 20px;margin:0 0 12px;text-decoration:none}.jdc[hidden]{display:none}.jdc b{font-size:1.15rem}
+.tara{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 14px}.tara svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}.tara path{stroke:#fff;stroke-width:3;fill:var(--track)}.tara a path{fill:var(--accent)}.tara a:hover path{filter:brightness(1.25)}
+.tara text{font:700 24px "Nunito",sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none;stroke:none}.tara a text{fill:#fff}.tara p{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.jd .cu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}.jd .cu svg{width:44px;height:38px}.jd .cu svg path{fill:var(--accent);stroke:none}.jd div.cu svg path{fill:var(--line)}
+@media (max-width:560px){.tara{padding:10px}.tara text{font-size:34px}}
 .jd{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .jd a,.jd div{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
 .jd a:hover{border-color:var(--accent)}.jd b{display:block;font-size:1.08rem}.jd small{color:var(--muted)}.jd div{background:none;border-style:dashed}
@@ -208,6 +212,7 @@ footer a{color:#fff}
   <section aria-labelledby="judete" id="jd" style="margin-bottom:40px">
     <div class="h-row"><h2 id="judete">Toate județele</h2><span class="note" id="jd-n"></span></div>
     <a class="jdc" id="jd-c" hidden href="judete/consilii-judetene/"><b>Consiliile județene și Primăria Capitalei</b><span></span></a>
+    <div class="tara" id="tara" hidden></div>
     <div class="jd" id="jd-l"><p class="empty">Se încarcă...</p></div>
   </section>
   <section class="cum" aria-labelledby="cum-h">
@@ -240,11 +245,23 @@ footer a{color:#fff}
     var k = Object.keys(J).sort(function (a, b) { return J[a].nume.localeCompare(J[b].nume, "ro"); });
     var gata = k.filter(function (j) { return J[j].actualizat; }), h = gata.reduce(function (s, j) { return s + (J[j].hcl || 0); }, 0);
     document.getElementById("jd-n").textContent = gata.length < k.length ? gata.length + " din " + k.length + " strânse până acum" : nr(h) + " de hotărâri găsite";
+    fetch(RAD + "assets/harti/romania.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (H) {
+    var C = {}; if (H) H.judete.forEach(function (h) { C[h.s] = h; });
+    var IND = { bucuresti: "B", "bistrita-nasaud": "BN", "caras-severin": "CS", "satu-mare": "SM", alba: "AB", arad: "AR", arges: "AG", bacau: "BC", bihor: "BH", botosani: "BT", brasov: "BV", braila: "BR", buzau: "BZ", cluj: "CJ", constanta: "CT", covasna: "CV", calarasi: "CL", dolj: "DJ", dambovita: "DB", galati: "GL", giurgiu: "GR", gorj: "GJ", harghita: "HR", hunedoara: "HD", ialomita: "IL", iasi: "IS", ilfov: "IF", maramures: "MM", mehedinti: "MH", mures: "MS", neamt: "NT", olt: "OT", prahova: "PH", sibiu: "SB", suceava: "SV", salaj: "SJ", teleorman: "TR", timis: "TM", tulcea: "TL", vaslui: "VS", vrancea: "VN", valcea: "VL" };
+    if (H) {
+      var t = document.getElementById("tara"); t.hidden = false;
+      t.innerHTML = '<svg viewBox="-6 -6 ' + (H.l + 12) + " " + (H.h + 12) + '" role="img" aria-label="Harta județelor">' + H.judete.map(function (h) {
+        var x = J[h.s], p = '<path d="' + h.d + '"/>' + (h.s === "bucuresti" ? "" : '<text x="' + h.c[0] + '" y="' + h.c[1] + '">' + IND[h.s] + "</text>");
+        return x && x.actualizat ? '<a tabindex="-1" href="' + RAD + "judete/" + h.s + '/"><title>' + esc(x.nume) + ": " + nr(x.hcl) + " hotărâri</title>" + p + "</a>" : "<g>" + p + "</g>";
+      }).join("") + '</svg><p>Colorate: județele cu date. Limitele: <a href="https://geo-spatial.org/" rel="noopener">geo-spatial.org</a>, date ANCPI și INS, CC BY-SA 4.0.</p>';
+    }
+    function contur(j) { var h = C[j]; return h ? '<svg viewBox="' + h.b.join(" ") + '" aria-hidden="true"><path d="' + h.d + '"/></svg>' : "<span></span>"; }
     document.getElementById("jd-l").innerHTML = k.map(function (j) {
-      var x = J[j], t = "<b>" + esc(x.nume) + "</b><small>";
-      return x.actualizat ? '<a href="' + RAD + "judete/" + encodeURIComponent(j) + '/">' + t + nr(x.numar) + " localități · " + nr(x.hcl) + " hotărâri" + (x.scor == null ? "" : "<br>transparență medie " + x.scor + " din 100") + "</small></a>"
-        : "<div>" + t + nr(x.numar) + " localități · urmează</small></div>";
+      var x = J[j], t = contur(j) + "<span><b>" + esc(x.nume) + "</b><small>";
+      return x.actualizat ? '<a class="cu" href="' + RAD + "judete/" + encodeURIComponent(j) + '/">' + t + nr(x.numar) + " localități · " + nr(x.hcl) + " hotărâri" + (x.scor == null ? "" : "<br>transparență medie " + x.scor + " din 100") + "</small></span></a>"
+        : '<div class="cu">' + t + nr(x.numar) + " localități · urmează</small></span></div>";
     }).join("");
+    });
   }).catch(function () { document.getElementById("jd").style.display = "none"; });
   function nr(n) { return Number(n || 0).toLocaleString("ro-RO"); }
   var CUL = 6, SURSE = { dispozitii: "Dispoziții", angajari: "Angajări", ac: "Urbanism", pv: "Procese-verbale" };

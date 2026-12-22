@@ -197,6 +197,18 @@ footer a{color:#fff}
 .cj .sc{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.7rem;text-align:right;line-height:1.1}.cj .sc small{display:block;font-family:inherit;font-weight:600;font-size:.8rem;line-height:1.3;opacity:.85}
 .etcj{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:99px;margin-bottom:10px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;font-size:.92rem;margin:8px 0 0}.pr .b{grid-column:1/-1;height:8px;border-radius:99px;background:var(--track);overflow:hidden}.pr .b i{display:block;height:100%;border-radius:99px}.pr span:nth-child(3n+2){text-align:right;font-weight:700}
+.cst{display:flex;align-items:center;gap:18px}.ste{height:84px;width:auto;flex:none}
+.cj .st{display:flex;align-items:center}.stb{height:66px;width:auto;display:block}.cj .st svg:not(:only-child){display:none}
+.harta{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin:0 0 26px}
+.hz svg{display:block;width:100%;height:auto;max-height:660px}.hz a path{stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:opacity .12s}.hz a:hover path,.hz a.ales path{stroke:var(--ink);stroke-width:7}
+.ct{fill:none;stroke:var(--ink);stroke-width:6;stroke-linejoin:round;pointer-events:none}
+.hz text{font:700 27px "Nunito",sans-serif;fill:#1b1f23;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round;pointer-events:none}.hz text.m{font-size:36px;font-weight:800}
+.hz text.s{font-size:58px}
+.hd h2{font-size:1.3rem;margin-bottom:12px}.hm{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.hm button{min-height:44px;padding:0 14px;text-align:left;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.hm button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.hi{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-height:128px}.hi b{display:block;font-size:1.15rem;font-family:"Nunito",sans-serif}.hi p{margin:6px 0 8px}.hs{font-size:.82rem;margin:14px 0 0}
+.rp svg{display:block;width:100%;max-height:250px}.rp path{fill:var(--track);stroke:#fff;stroke-width:4}.rp path.ea{fill:var(--accent)}.rp path.ct{fill:none;stroke:var(--muted);stroke-width:7}
+@media (max-width:860px){.harta{grid-template-columns:1fr;padding:16px;gap:14px}.hm{flex-direction:row;flex-wrap:wrap}.hm button{flex:1 1 150px}.hi{min-height:0}}
+@media (max-width:560px){.ste{height:58px}.cst{gap:12px}.stb{height:48px}.hz text:not(.m){display:none}.hz text.m{font-size:56px;stroke-width:11px}.hz text.s{font-size:84px}}
 @media (max-width:560px){.cj{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:14px}.cj svg{width:40px;height:40px}.cj .sc{grid-column:1/-1;text-align:left;font-size:1.2rem}.cj .sc small{display:inline;margin-left:6px}}
 </style>
 </head>
@@ -205,7 +217,7 @@ footer a{color:#fff}
   <nav class="sus" aria-label="Principal"><a href="https://monitor.accessinfo.ro/#judete">Alt județ</a>
     <a class="verb" href="https://monitor.accessinfo.ro/verifica/?judet={{JUDET}}">Verifică o primărie</a></nav></div></header>
 <main><div class="wrap" id="app"><p class="empty" style="padding:48px 0">Se încarcă...</p></div></main>
-<footer><div class="wrap">Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original, și pot avea greșeli. Primarul și mandatele: Autoritatea Electorală Permanentă, alegerile din 9 iunie 2024, prin <a href="https://github.com/dorinspoaller/alegeri-locale-2024" rel="noopener">setul de date al lui Dorin Spoaller</a> (CC BY 4.0).</div></footer>
+<footer><div class="wrap">Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original, și pot avea greșeli. Primarul și mandatele: Autoritatea Electorală Permanentă, alegerile din 9 iunie 2024, prin <a href="https://github.com/dorinspoaller/alegeri-locale-2024" rel="noopener">setul de date al lui Dorin Spoaller</a> (CC BY 4.0). Hărțile: <a href="https://geo-spatial.org/" rel="noopener">geo-spatial.org</a>, pe baza datelor ANCPI și INS (CC BY-SA 4.0). Stemele: Wikimedia Commons, cu <a href="{{BAZA}}assets/embleme/surse.json">autorul și licența fiecăreia</a>.</div></footer>
 <script src="{{BAZA}}assets/judet.js"></script>
 </body>
 </html>
