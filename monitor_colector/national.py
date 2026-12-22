@@ -418,6 +418,8 @@ def rand(u, r, c):
         d = max((h[2] for h in r["hcl"] if h[2]), default=None)
         if d:
             x["ultima"] = d
+    if r and not r["hcl"] and not re.match(r"ok$|fără site", r.get("stare") or ""):
+        x["refuz"] = 1   # nu am putut citi site-ul: nu spunem că primăria nu publică
     if c and c.get("scor") is not None:
         x.update({"scor": c["scor"], "nota": c["nota"], "loc": c.get("loc")})
     return x

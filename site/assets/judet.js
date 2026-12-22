@@ -38,7 +38,7 @@
     var corp = document.getElementById("corp"), q = document.getElementById("q"), tab = "", ord = "nume", arat = PAS;
     function card(u) {
       return '<a class="uat' + (u.hcl ? "" : " gol") + '" href="' + BAZA + esc(u.slug) + '/"><div class="corp"><div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip) + (u.inrolat ? " · monitor complet" : "") + "</span></span>" + scor(u) + "</div>" +
-        (u.hcl ? '<div class="n">' + nr(u.hcl) + "<small>" + (u.hcl === 1 ? "hotărâre" : "hotărâri") + "</small></div>" + ani(u.ani) : "<p>" + (u.site ? "Nu am găsit hotărâri pe site-ul primăriei." : "Nu am găsit site-ul oficial al primăriei.") + "</p>") + "</div></a>";
+        (u.hcl ? '<div class="n">' + nr(u.hcl) + "<small>" + (u.hcl === 1 ? "hotărâre" : "hotărâri") + "</small></div>" + ani(u.ani) : "<p>" + (u.refuz ? "Site-ul nu ne-a lăsat să-l citim automat. Încercăm din nou săptămâna viitoare." : u.site ? "Nu am găsit hotărâri pe site-ul primăriei." : "Nu am găsit site-ul oficial al primăriei.") + "</p>") + "</div></a>";
     }
     function lista(L) {
       L = L.slice().sort(ord === "scor" ? function (a, b) { return (b.scor == null ? -1 : b.scor) - (a.scor == null ? -1 : a.scor); } : ord === "hcl" ? function (a, b) { return (b.hcl || 0) - (a.hcl || 0); } : function (a, b) { return a.nume.localeCompare(b.nume, "ro"); });
@@ -89,7 +89,7 @@
       Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === tab)); });
       var L, A = [];
       if (tab === "hcl") {
-        if (!H.length) { corp.innerHTML = '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">Nu am găsit hotărâri</h2><p style="margin:0">' + (R.site ? "Pe site-ul primăriei nu am găsit hotărâri numerotate ale consiliului local pe care să le putem citi automat. Pot fi publicate ca imagini, în arhive sau pe pagini pe care nu le putem deschide." : "Fără site-ul oficial nu avem de unde citi hotărârile.") + "</p></div>"; return; }
+        if (!H.length) { var necitit = R.site && R.stare && R.stare !== "ok"; corp.innerHTML = '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">' + (necitit ? "Nu am putut citi site-ul" : "Nu am găsit hotărâri") + '</h2><p style="margin:0">' + (necitit ? "Motivul: " + esc(R.stare) + ". Nu înseamnă că primăria nu publică hotărârile; încercăm din nou săptămâna viitoare." : R.site ? "Pe site-ul primăriei nu am găsit hotărâri numerotate ale consiliului local pe care să le putem citi automat. Pot fi publicate ca imagini, în arhive sau pe pagini pe care nu le putem deschide." : "Fără site-ul oficial nu avem de unde citi hotărârile.") + "</p></div>"; return; }
         A = Object.keys(R.hcl_pe_ani || {}).sort().reverse();
         L = H.filter(function (x) { return (!an || String(x[1]) === an) && (!s || cheie(x[3] + " " + x[0]).indexOf(s) >= 0); }).map(function (x) { return { k: x[0] + "/" + x[1], d: x[2], t: x[3], u: x[4] }; });
       } else L = (R[tab] || []).filter(function (x) { return !s || cheie(x[1]).indexOf(s) >= 0; }).map(function (x) { return { k: zi(x[0]) || "fără dată", d: "", t: x[1], u: x[2] }; });
