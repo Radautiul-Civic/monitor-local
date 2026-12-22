@@ -127,6 +127,7 @@
   var pJ = get("judet.json");
   var pC = CONS || !LOC ? get("consilii.json").catch(function () { return null; }) : Promise.resolve(null);
   (CONS ? Promise.all([get("consiliu.json"), pJ.catch(function () { return null; }), pC]).then(function (d) { localitate(d[0], d[1], d[2]); })
+      .catch(function (e) { if (CAP) return pJ.then(function (J) { CONS = false; judet(J, null); }); throw e; })   // până se strâng datele primăriei generale: sectoarele
     : LOC ? Promise.all([get("loc/" + LOC + ".json"), pJ.catch(function () { return null; })]).then(function (d) { localitate(d[0], d[1]); }) : Promise.all([pJ, TARA ? null : pC]).then(function (d) { judet(d[0], d[1]); }))
     .catch(function () { app.innerHTML = '<section class="erou"><h1>' + esc(document.title.replace(" - AccessInfo", "")) + '</h1><p class="lead">Strângem acum datele acestei pagini. Le vei vedea aici după prima colectare.</p><a class="btn" href="https://monitor.accessinfo.ro/#judete">Alte județe</a></section>'; });
 })();
