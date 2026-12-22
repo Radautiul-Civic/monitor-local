@@ -1,0 +1,26 @@
+name: Stemele județelor (Wikimedia Commons)
+
+# tools/embleme_judete.py: stema oficială a fiecărui județ și a Capitalei, cu autorul și licența fișierului, în site/assets/embleme/.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  embleme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - run: python tools/embleme_judete.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git add site/assets/embleme
+          git diff --cached --quiet && exit 0
+          git commit -m "Stemele județelor, de pe Wikimedia Commons, cu autorul și licența fiecărui fișier"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
