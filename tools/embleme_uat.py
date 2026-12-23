@@ -84,6 +84,52 @@ def din_wikipedia(lipsa):
     return {k: alege(v) for k, v in out.items() if alege(v)}
 
 
+def fara_marcaje(fis, judet):
+    """Numele localității rămas din numele fișierului: „ROU SV Vicovu de Sus CoA.png” -> „vicovu de sus”."""
+    t = re.sub(r"\.\w{3,4}$", "", fis)
+    t = re.sub(r"\b(actual|current|new|propus[aă]?|v?\d+)\b|[()]", " ", t, flags=re.I)
+    t = re.sub(r"^\W*(ROU?|Romania)\b[\s_]*([A-Z]{1,2}\b)?", " ", t)
+    t = norm(re.sub(r"_", " ", t))
+    t = re.sub(r"\b(coa|coats? of arms|arms|stema|stemei|comunei|comuna|orasului|orasul|orasul|oras|municipiului|municipiul|judetul(ui)?|county|romania|din|of|svg|jud)\b", " ", t)
+    return " ".join(w for w in t.split() if w not in norm(judet).split() or len(t.split()) == 1)
+
+
+def din_categorii(U, are):
+    """{siruta: fișier} din categoriile „Coats of arms of cities and communes of X County”, doar la potrivire exactă de nume în județ."""
+    with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
+        J = {j["slug"]: j["nume"] for j in json.load(f)["judete"]}
+    out, nepotrivite = {}, 0
+    for j, nume in J.items():
+        F, lipsa = [], {}
+        for k, u in U.items():
+            if u["j"] == j and k not in are:
+                lipsa.setdefault(norm(u["nume"]), []).append(k)
+        for pre in ("Coats", "SVG coats"):
+            cont = {}
+            while lipsa:
+                q = cere("https://commons.wikimedia.org/w/api.php", params=dict({"action": "query", "format": "json", "formatversion": 2, "list": "categorymembers", "cmtype": "file", "cmlimit": 500,
+                         "cmtitle": f"Category:{pre} of arms of cities and communes of {nume} County"}, **cont)).json()
+                F += [x["title"].split(":", 1)[1] for x in (q.get("query") or {}).get("categorymembers", [])]
+                if "continue" not in q:
+                    break
+                cont = q["continue"]
+        pot = {}
+        for f in F:
+            if VECHI.search(f):
+                continue
+            ks = lipsa.get(fara_marcaje(f, nume)) or []
+            if len(ks) == 1:   # două localități cu același nume în județ: nu ghicim
+                pot.setdefault(ks[0], []).append(f)
+            else:
+                nepotrivite += 1
+        out.update({k: alege(v) for k, v in pot.items() if alege(v)})
+        if F:
+            print(f"  {nume}: {len(F)} fișiere, {len(pot)} steme noi, {len(lipsa) - len(pot)} localități rămase")
+        time.sleep(0.3)
+    print("fișiere fără localitate nouă (deja luate, istorice sau cu alt nume):", nepotrivite)
+    return out
+
+
 def main():
     urca = "--fara-urcare" not in sys.argv
     U = {}
@@ -107,6 +153,9 @@ def main():
     W = din_wikipedia({k: u for k, u in U.items() if k not in ales})
     ales.update({k: (f, "ro.wikipedia") for k, f in W.items()})
     print("din Wikipedia:", len(W))
+    K = din_categorii(U, ales)
+    ales.update({k: (f, "categoria de pe Commons") for k, f in K.items()})
+    print("din categoriile Commons:", len(K))
     folosit = {}
     for k, (f, _s) in ales.items():
         folosit.setdefault(f, []).append(k)
