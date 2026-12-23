@@ -10,6 +10,8 @@ Descrierea unei analize:
    "fisier": "Caldura 24 noiembrie", "postari": {"facebook": "...", "instagram": "..."}, "surse": ["..."],
    "cartoane": [{"titlu": "...", "sub": "...", "sigla": "sc", "blocuri": [{"tip": "...", ...}]}]}
 
+Un carton cu "aspect": "vizual" are fotografie sau culoare plină și cifre mari (vezi pagina_vizuala); model: taxe-23-decembrie-2026.json.
+
 Tipuri de blocuri: text, cifra, vot, bare, legenda, lista, nota, pas, verificare, doua, persoana, sume, mic, html.
 În texte se poate folosi <b>. Imaginile se caută în tools/cartoane_res și în folderul „resurse” de lângă descriere;
 o imagine care lipsește e pur și simplu sărită (fotografiile cu drepturi neclare nu stau în depozitul public).
@@ -223,6 +225,85 @@ def pagina(spec, i, folder):
     return _fara_imagini_lipsa(h, folder)
 
 
+# ---------- cartoane vizuale: „aspect": "vizual” (fotografie sau culoare plină, cifre mari, puțin text) ----------
+
+ICOANE = {   # desenate pentru monitor, linie albă
+    "casa": '<path d="M12 50 50 18l38 32M22 44v40h56V44M42 84V60h16v24"/>',
+    "masina": '<path d="M12 66V52l12-4 10-18h30l12 18 12 4v14H12zM34 48h40M50 30v18"/><circle cx="30" cy="68" r="8"/><circle cx="70" cy="68" r="8"/>',
+    "gunoi": '<path d="M20 30h60M40 30V20h20v10M27 30l5 56h36l5-56M43 44v28M57 44v28"/>',
+    "parcare": '<rect x="18" y="14" width="64" height="72" rx="12"/><path d="M42 72V32h12a13 13 0 0 1 0 26H42"/>',
+    "calendar": '<rect x="16" y="24" width="68" height="60" rx="8"/><path d="M16 42h68M34 14v18M66 14v18M36 62l10 10 20-20"/>',
+    "caldura": '<path d="M50 12c4 18 26 26 26 48a26 26 0 0 1-52 0c0-12 8-18 12-28 4 6 6 8 8 14 6-10 8-20 6-34z"/>',
+}
+CSS_VIZUAL = """
+.vz{position:relative;width:1080px;height:1080px;overflow:hidden;color:#fff;display:flex;flex-direction:column}
+.vz .sus{position:absolute;z-index:3;top:40px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:23px;font-weight:700}
+.vz .sus span{background:rgba(0,0,0,.45);border-radius:99px;padding:8px 20px}
+.vz .fund{position:absolute;inset:0;background-size:cover}.vz .umbra{position:absolute;inset:0}
+.vz .corp{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:120px 56px 20px}
+.vz.jos .corp{justify-content:flex-end}
+.vz h1{font-size:76px;line-height:1.04;margin:0}.vz .mare{font-size:210px;line-height:.95;font-weight:800;letter-spacing:-.03em}
+.vz .lead{font-size:35px;line-height:1.32;margin-top:22px;font-weight:600}.vz .mic2{font-size:24px;line-height:1.35;margin-top:20px;opacity:.88}
+.vz .ic{width:150px;height:150px;margin-bottom:22px}.vz .ic svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.vz.st2 .corp{padding-top:100px}.vz.st2 .ic{width:100px;height:100px;margin-bottom:12px}.vz.st2 h1{font-size:60px}
+.vz .per{display:grid;grid-template-columns:1fr auto 46px auto;gap:0 22px;align-items:center;background:rgba(255,255,255,.14);border-radius:22px;padding:20px 30px;margin-top:18px}
+.vz .per .e{font-size:30px;font-weight:700;line-height:1.2}.vz .per .e small{display:block;font-size:22px;font-weight:400;opacity:.85}
+.vz .per .v1{font-size:38px;opacity:.8}.vz .per .sg{font-size:38px;text-align:center}.vz .per .v2{font-size:58px;font-weight:800;white-space:nowrap}
+.vz .cap{position:relative;height:var(--h,470px);flex:none;background-size:cover}.vz .cap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 40%,var(--c) 100%)}
+.vz .cap+.corp{padding-top:0;justify-content:flex-start;margin-top:-40px}.vz .cap+.corp h1{font-size:60px}
+.vz .nume{display:inline-block;align-self:flex-start;background:#fff;color:#1a1c1e;border-radius:10px;padding:8px 18px;font-size:27px;font-weight:800;margin-bottom:16px}.vz .nume small{font-weight:400;font-size:24px}
+.vz .pct{display:grid;gap:14px;margin-top:22px}.vz .pct div{font-size:30px;line-height:1.3;padding-left:26px;border-left:6px solid rgba(255,255,255,.65)}
+.vz .cut{background:#fff;color:#1a1c1e;border-radius:20px;padding:20px 28px;margin-top:22px;font-size:27px;line-height:1.34}.vz .cut .q{font-weight:800;font-size:29px}
+.vz .v{color:#1a1c1e;border:0;margin-top:20px}.vz .doi{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.vz .doi>div{background:rgba(255,255,255,.14);border-radius:24px;padding:28px 30px}.vz .doi b{display:block;font-size:88px;line-height:1;font-weight:800}.vz .doi p{font-size:28px;line-height:1.32;margin-top:12px}
+.vz .jos2{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 56px 34px;font-size:18px;line-height:1.3}
+.vz .jos2 p{opacity:.85;max-width:600px}.vz .jos2 .a{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;white-space:nowrap}.vz .jos2 img{width:44px;border-radius:6px}
+"""
+
+
+def _perechi(b):
+    h = ""
+    for r in b.get("perechi") or []:
+        h += (f'<div class="per"><div class="e">{_t(r["eticheta"])}' + (f'<small>{_t(r["sub"])}</small>' if r.get("sub") else "") +
+              f'</div><div class="v1">{_t(r.get("vechi"))}</div><div class="sg">&#8594;</div><div class="v2">{_t(r.get("nou"))}</div></div>')
+    return h
+
+
+def pagina_vizuala(spec, i, folder):
+    """Carton cu imagine sau culoare plină: fundal, foto, foto_pozitie, inaltime, icoana, nume, titlu, mare, lead, perechi, puncte, cutie, doi, vot, mic."""
+    k = spec["cartoane"][i]
+    c = _c(k.get("fundal"), "#123a6b")
+    foto = k.get("foto") if k.get("foto") and os.path.exists(os.path.join(folder, k["foto"])) else None
+    poz = esc(k.get("foto_pozitie") or "center")
+    plin = foto and k.get("foto_plina")
+    h = f'<div class="vz{" jos" if plin else ""}{" st2" if k.get("strans") else ""}" style="background:{c};--c:{c};--h:{int(k.get("inaltime") or 470)}px">'
+    h += f'<div class="sus"><span>{_t(k.get("antet") or spec.get("antet") or "")}</span><span>{i + 1}/{len(spec["cartoane"])}</span></div>'
+    if plin:
+        h += f'<div class="fund" style="background-image:url({foto});background-position:{poz}"></div><div class="umbra" style="background:linear-gradient(180deg,rgba(0,0,0,.1) 25%,{c}e8 66%,{c} 100%)"></div>'
+    elif foto:
+        h += f'<div class="cap" style="background-image:url({foto});background-position:{poz}"></div>'
+    h += '<div class="corp">'
+    if k.get("icoana") in ICOANE:
+        h += f'<div class="ic"><svg viewBox="0 0 100 100">{ICOANE[k["icoana"]]}</svg></div>'
+    if k.get("nume"):
+        h += f'<div class="nume">{_t(k["nume"])}' + (f' <small>{_t(k["rol"])}</small>' if k.get("rol") else "") + "</div>"
+    h += f'<h1>{_t(k.get("titlu"))}</h1>'
+    h += f'<div class="mare">{_t(k["mare"])}</div>' if k.get("mare") else ""
+    h += f'<div class="lead">{_t(k["lead"])}</div>' if k.get("lead") else ""
+    h += _perechi(k)
+    if k.get("puncte"):
+        h += '<div class="pct">' + "".join(f"<div>{_t(x)}</div>" for x in k["puncte"]) + "</div>"
+    if k.get("doi"):
+        h += '<div class="doi">' + "".join(f'<div><b>{_t(x["mare"])}</b><p>{_t(x["text"])}</p></div>' for x in k["doi"][:2]) + "</div>"
+    for v in k.get("voturi") or []:
+        h += b_vot(v)
+    if k.get("cutie"):
+        h += '<div class="cut">' + (f'<div class="q">{_t(k["cutie"]["titlu"])}</div>' if k["cutie"].get("titlu") else "") + f'{_t(k["cutie"].get("text"))}</div>'
+    h += f'<div class="mic2">{_t(k["mic"])}</div>' if k.get("mic") else ""
+    h += f'</div><div class="jos2"><p>{_t(k.get("sursa") or spec.get("sursa") or "")}</p><div class="a"><img src="sigla.png" alt="">Asociația Rădăuțiul Civic</div></div></div>'
+    return _fara_imagini_lipsa(f'<!doctype html><html lang="ro"><head><meta charset="utf-8"><style>{CSS}{CSS_VIZUAL}</style></head><body>{h}</body></html>', folder)
+
+
 async def _deseneaza(spec, out, folder):
     from playwright.async_api import async_playwright
     nume = []
@@ -232,10 +313,18 @@ async def _deseneaza(spec, out, folder):
         for i in range(len(spec["cartoane"])):
             f = os.path.join(folder, f"p{i + 1}.html")
             with open(f, "w", encoding="utf-8") as fh:
-                fh.write(pagina(spec, i, folder))
+                vizual = spec["cartoane"][i].get("aspect") == "vizual"
+                fh.write((pagina_vizuala if vizual else pagina)(spec, i, folder))
             await pg.goto("file://" + f)
             await pg.evaluate("document.fonts.ready")
             await pg.wait_for_timeout(150)
+            if vizual:
+                gol = await pg.evaluate("(()=>{const c=document.querySelector('.vz'),j=document.querySelector('.jos2').getBoundingClientRect(),m=document.querySelector('.corp');return Math.min(c.clientHeight-c.scrollHeight,1080-Math.ceil(j.bottom),m.clientHeight-m.scrollHeight)})()")
+                n = f'{spec.get("fisier") or "carton"} {i + 1}.png'
+                await pg.screenshot(path=os.path.join(out, n))
+                nume.append(n)
+                print(f"  {n}: vizual" + (f"  ATENȚIE: depășește cu {-gol}px" if gol < 0 else ""))
+                continue
             foto = 290 if await pg.evaluate("!!document.querySelector('.foto')") else 0
             while True:
                 z, gol = float(spec.get("scara_max") or 1.45), 0
