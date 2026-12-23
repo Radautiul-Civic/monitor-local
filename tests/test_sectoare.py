@@ -40,3 +40,14 @@ def test_orasele_in_verificare_nu_sunt_publice():
     assert "radauti" in publice
     assert all(u["vizibil"] in ("public", "intern") for u in toate.values())
     assert not {s for s, u in toate.items() if u["vizibil"] == "intern"} & publice
+
+
+def test_registrul_cu_numar_si_data_in_aceeasi_celula():
+    from monitor_colector import urbanism as u
+    T = [[["Nr.\nCrt.", "NR. A.C. DATA", "ADRESA LUCRĂRII", "DENUMIREA LUCRĂRII", "NR. CADASTRAL"],
+          ["1", "123-M/05.11.2026", "Strada Mare 12", "CONSTRUIRE LOCUINȚĂ", "212345"]],
+         [["2", "124 - M / 06.11.2026", "Calea Rahovei 7", "DESFIINȚARE", ""]]]
+    a = u._parse_simplu(T)
+    assert [(x["nr"], x["data"], x["adresa"]) for x in a] == [("123-M", "2026-11-05", "Strada Mare 12"), ("124-M", "2026-11-06", "Calea Rahovei 7")]
+    assert u._map_header(["Nr. crt.", "Nr. CU", "Data CU", "Solicitant", "Adresa"])["nr"] == 1
+    assert u._map_header(["Nr. crt.", "Data", "Solicitant"])["nr"] == 0

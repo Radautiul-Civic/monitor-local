@@ -265,6 +265,7 @@ def pagina(copiaza=False):
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
         I.scrie("verificator-date/index.html", "")
+        publice = [u for u in publice if u.get("principal") or copiaza or I.lista(f"accessinfo/uat/{u['slug']}/date")]   # doar orașele care au deja date
         I.scrie("accessinfo/uat/index.json", {"uat": publice})
         # monitor.accessinfo.ro e public (18.12.2026): din datele urcate înainte, cât era cu parolă, scoatem ce rămâne intern
         for u in toate:

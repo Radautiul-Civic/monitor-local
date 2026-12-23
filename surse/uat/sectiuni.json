@@ -197,26 +197,6 @@
     "max": 60
    },
    {
-    "sursa": "ac",
-    "start": [
-     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/autorizatii-de-construire/"
-    ],
-    "urmeaza": [
-     "/autorizatii-de-construire/.+"
-    ],
-    "max": 60
-   },
-   {
-    "sursa": "cu",
-    "start": [
-     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/certificate-de-urbanism/"
-    ],
-    "urmeaza": [
-     "/certificate-de-urbanism/.+"
-    ],
-    "max": 60
-   },
-   {
     "sursa": "proiecte",
     "titlu": "Documentație de urbanism: ",
     "start": [

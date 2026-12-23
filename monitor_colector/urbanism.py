@@ -15,9 +15,11 @@ import re
 import time
 import unicodedata
 
+from . import config
+
 log = logging.getLogger(__name__)
 
-VERSIUNE = 1   # se mărește când se schimbă extragerea, ca registrele să fie citite din nou
+VERSIUNE = 2 if config.ALT_UAT else 1   # se mărește când se schimbă extragerea, ca registrele să fie citite din nou
 
 DATE_RE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b")
 
@@ -146,7 +148,7 @@ CAMPURI_NOU = [   # (cheie, cuvinte din antet)
 
 
 def _map_header(row):
-    idx = {}
+    idx, crt = {}, None
     for i, cell in enumerate(row):
         h = _n((cell or "").replace("\n", " ")).replace("- ", "")
         h = re.sub(r"\s+", " ", h)
@@ -157,11 +159,59 @@ def _map_header(row):
             if any(w in h or w.replace(" ", "") in hz for w in words):
                 if key == "nr" and ("cadastral" in h or "cam" in h):
                     continue
+                if key == "nr" and "crt" in hz:   # numărul de ordine din tabel nu e numărul actului (decât dacă nu e altul)
+                    crt = i
+                    continue
                 if key == "data" and not h.startswith("data"):
                     continue
                 idx[key] = i
                 break
+    if "nr" not in idx and crt is not None:
+        idx["nr"] = crt
     return idx
+
+
+def _antet_simplu(row):
+    """Coloanele unei liste cu numărul și data în aceeași celulă („NR. A.C. DATA | ADRESA LUCRĂRII | DENUMIREA LUCRĂRII”)."""
+    H = [re.sub(r"[^a-z0-9]", "", _n(c or "")) for c in row]
+    idx = {}
+    for i, h in enumerate(H):
+        if "crt" in h:
+            continue
+        if "cadas" in h or "cadat" in h or "funciar" in h:
+            idx.setdefault("cadastral", i)
+        elif "adres" in h or "amplasament" in h:
+            idx.setdefault("adresa", i)
+        elif "beneficiar" in h or "solicitant" in h or "titular" in h or h.endswith("nume"):
+            idx.setdefault("solicitant", i)
+        elif "lucrar" in h or "scop" in h or "obiect" in h:
+            idx.setdefault("scop", i)
+        elif h in ("ac", "cu") or re.match(r"(nr|numar)", h):
+            idx.setdefault("nr", i)
+    return idx if "nr" in idx and "adresa" in idx else None
+
+
+R_NR_DATA = re.compile(r"^(.{1,24}?)\s*(?:/|\bdin\b)\s*(\d{1,2}[./-]\d{1,2}[./-]\d{4})\s*$")
+
+
+def _parse_simplu(tables):
+    acte, idx = [], None
+    for tb in tables:
+        for row in tb:
+            h = _antet_simplu(row)
+            if h and not any(R_NR_DATA.match(_clean(c)or "") for c in row):
+                idx = h
+                continue
+            if not idx or max(idx.values()) >= len(row):
+                continue
+            get = lambda k: (_clean(row[idx[k]]) or None) if k in idx else None
+            m = R_NR_DATA.match(get("nr") or "")
+            d = _date(m.group(2)) if m else None
+            if not d:
+                continue
+            acte.append({"nr": re.sub(r"\s+", "", m.group(1)), "data": d, "solicitant": get("solicitant"), "adresa": get("adresa"),
+                         "scop": get("scop"), "cf_cadastral": get("cadastral")})
+    return acte
 
 
 def _tip_din_antet(cells):
@@ -322,7 +372,14 @@ def parse_pdf(path):
         else:
             fmt = "nou"
         if fmt == "necunoscut":
-            return fmt, []
+            acte = _parse_simplu([tb for p in pdf.pages for tb in p.extract_tables()]) if config.ALT_UAT else []
+            if not acte:
+                return fmt, []
+            fmt = "simplu"
+            for a in acte:
+                a["strada"], a["pj"] = strada(a.get("adresa")), persoana_juridica(a.get("solicitant"))
+                a["categorie"] = categorie(a.get("scop") or "")
+            return fmt, acte
         if fmt == "nou":
             acte = _parse_nou([tb for p in pdf.pages for tb in p.extract_tables()])
         else:
@@ -444,7 +501,7 @@ def export(store):
         x = {k: a[k] for k in CAMPURI_PUBLICE if a.get(k) not in (None, "", "/")}
         x["registru_pdf"], x["registru_pagina"] = r["registru_pdf"], links.get(r["registru_wp_id"])
         g = geocod.pentru(coord, a.get("strada"), a.get("adresa"))
-        if not g and a.get("strada") and geocod.in_radauti(a.get("adresa")):   # strada negăsită după nume: punct pe strada din OSM
+        if not g and not config.ALT_UAT and a.get("strada") and geocod.in_radauti(a.get("adresa")):   # strada negăsită după nume: punct pe strada din OSM
             p = geocod.strada_osm(a.get("strada"))
             g = (p[0], p[1], "stradă") if p else None
         if g:   # poziția pe hartă (căutată automat după adresă, în OpenStreetMap)
