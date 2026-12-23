@@ -1,0 +1,264 @@
+{
+ "_despre": "Publicații locale candidate, pe județe, pentru știrile localităților (monitor_colector/presa.py). O publicație intră în pagini doar dacă are flux RSS activ și articole despre localitățile județului.",
+ "candidate": {
+  "alba": [
+   "ziarulunirea.ro",
+   "alba24.ro",
+   "albaiuliainfo.ro"
+  ],
+  "arad": [
+   "aradon.ro",
+   "arad24.net",
+   "criticarad.ro",
+   "specialarad.ro"
+  ],
+  "arges": [
+   "ziarulargesul.ro",
+   "jurnaluldearges.ro",
+   "bitpress.ro",
+   "curier.ro",
+   "epitesti.ro"
+  ],
+  "bacau": [
+   "desteptarea.ro",
+   "bacau.net",
+   "ziaruldebacau.ro"
+  ],
+  "bihor": [
+   "ebihoreanul.ro",
+   "crisana.ro",
+   "bihon.ro",
+   "bihorjust.ro"
+  ],
+  "bistrita-nasaud": [
+   "timponline.ro",
+   "bistriteanul.ro",
+   "bistrita24.ro",
+   "rasunetul.ro"
+  ],
+  "botosani": [
+   "monitorulbt.ro",
+   "botosaneanul.ro",
+   "botosani24.ro",
+   "stiri.botosani.ro"
+  ],
+  "brasov": [
+   "bzb.ro",
+   "biziday.ro",
+   "newsbv.ro",
+   "brasov.net",
+   "mytex.ro",
+   "brasovromania.net"
+  ],
+  "braila": [
+   "obiectivbr.ro",
+   "braila24.ro",
+   "arcasu.ro",
+   "infobraila.ro"
+  ],
+  "buzau": [
+   "opiniabuzau.ro",
+   "newsbuzau.ro",
+   "sansabuzoiana.ro",
+   "campusbuzau.ro"
+  ],
+  "caras-severin": [
+   "caon.ro",
+   "expressdebanat.ro",
+   "7est.ro",
+   "resita.ro"
+  ],
+  "calarasi": [
+   "obiectiv-online.ro",
+   "calarasipress.ro"
+  ],
+  "cluj": [
+   "monitorulcj.ro",
+   "actualdecluj.ro",
+   "clujust.ro",
+   "ziardecluj.ro",
+   "cluj24.ro",
+   "turdanews.net"
+  ],
+  "constanta": [
+   "ziuaconstanta.ro",
+   "cugetliber.ro",
+   "telegrafonline.ro",
+   "replicaonline.ro",
+   "ct100.ro"
+  ],
+  "covasna": [
+   "observatorulcovasna.ro",
+   "mesageruldecovasna.ro",
+   "weradio.ro",
+   "covasnamedia.ro"
+  ],
+  "dambovita": [
+   "gazetadambovitei.ro",
+   "targovistenews.ro",
+   "jurnaluldedambovita.ro",
+   "dambovitanews.ro"
+  ],
+  "dolj": [
+   "gds.ro",
+   "cvlpress.ro",
+   "editie.ro",
+   "craiovaforum.ro",
+   "lupamea.ro"
+  ],
+  "galati": [
+   "viata-libera.ro",
+   "galateanul.ro",
+   "presagalati.ro"
+  ],
+  "giurgiu": [
+   "giurgiuveanul.ro",
+   "jurnalgiurgiuvean.ro",
+   "giurgiu-net.ro"
+  ],
+  "gorj": [
+   "gorjeanul.ro",
+   "pandurul.ro",
+   "igj.ro",
+   "gorj-domino.ro",
+   "gorjonline.ro"
+  ],
+  "harghita": [
+   "informatiahr.ro",
+   "harghitanews.ro",
+   "szekelyhon.ro"
+  ],
+  "hunedoara": [
+   "mesagerulhunedorean.ro",
+   "avantulliber.ro",
+   "replicahd.ro",
+   "gazetadehunedoara.ro",
+   "zvj.ro"
+  ],
+  "ialomita": [
+   "ialomiteanul.ro",
+   "independentonline.ro",
+   "guraialomitei.com"
+  ],
+  "iasi": [
+   "ziaruldeiasi.ro",
+   "bzi.ro",
+   "iasi24.ro",
+   "7iasi.ro"
+  ],
+  "ilfov": [
+   "jurnaluldeilfov.ro",
+   "ilfov.live",
+   "buletin.de"
+  ],
+  "maramures": [
+   "graiul.ro",
+   "emaramures.ro",
+   "ziarmm.ro",
+   "directmm.ro",
+   "actualmm.ro"
+  ],
+  "mehedinti": [
+   "mehedinteanul.ro",
+   "obiectivmehedinteanul.ro",
+   "informatiadeseverin.ro"
+  ],
+  "mures": [
+   "zi-de-zi.ro",
+   "cuvantul-liber.ro",
+   "ziarulmures.ro",
+   "punctul.ro"
+  ],
+  "neamt": [
+   "monitorulneamt.ro",
+   "ziarulneamt.ro",
+   "zch.ro",
+   "mesagerulneamt.ro"
+  ],
+  "olt": [
+   "gazetanoua.ro",
+   "linia1.ro",
+   "oltulonline.ro",
+   "gazetaoltului.ro"
+  ],
+  "prahova": [
+   "ziarulprahova.ro",
+   "observatorulph.ro",
+   "republicaploiesti.net",
+   "ph-online.ro"
+  ],
+  "satu-mare": [
+   "gazetanord-vest.ro",
+   "informatia-zilei.ro",
+   "portalsm.ro"
+  ],
+  "salaj": [
+   "magazinsalajean.ro",
+   "salajeanul.ro",
+   "graiulsalajului.ro",
+   "sportulsalajean.ro"
+  ],
+  "sibiu": [
+   "turnulsfatului.ro",
+   "oradesibiu.ro",
+   "tribuna.ro",
+   "sibiu100.ro"
+  ],
+  "suceava": [
+   "monitorulsv.ro",
+   "crainou.ro",
+   "obiectivdesuceava.ro",
+   "newsbucovina.ro",
+   "svnews.ro",
+   "radiotopsuceava.ro",
+   "radiotop.ro",
+   "suceavasmartpress.ro",
+   "intermediatv.ro",
+   "suceavalive.ro",
+   "bucovinamedia.ro",
+   "vivafm.ro"
+  ],
+  "teleorman": [
+   "ziarulteleormanul.ro",
+   "liberinteleorman.ro",
+   "ziarulmara.ro",
+   "informatia-teleorman.ro"
+  ],
+  "timis": [
+   "tion.ro",
+   "opiniatimisoarei.ro",
+   "pressalert.ro",
+   "debanat.ro",
+   "renasterea-banateana.ro"
+  ],
+  "tulcea": [
+   "deltanews.ro",
+   "obiectivtulcea.ro",
+   "informatiatulcea.ro",
+   "ziaruldetulcea.ro"
+  ],
+  "vaslui": [
+   "vremeanoua.ro",
+   "estnews.ro",
+   "obiectivvaslui.ro",
+   "barladeanul.ro"
+  ],
+  "valcea": [
+   "ziaruldevalcea.ro",
+   "viatavalcii.ro",
+   "ramnicuvalceaweek.ro",
+   "curieruldevalcea.ro"
+  ],
+  "vrancea": [
+   "monitoruldevrancea.ro",
+   "ziaruldevrancea.ro",
+   "vrancea24.ro"
+  ],
+  "bucuresti": [
+   "b365.ro",
+   "buletin.de",
+   "bucurestifm.ro",
+   "hotnews.ro"
+  ]
+ }
+}
