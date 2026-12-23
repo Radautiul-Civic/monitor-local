@@ -1,0 +1,38 @@
+name: Stemele localităților (Wikimedia Commons)
+
+# tools/embleme_uat.py: stema fiecărui municipiu, oraș, sector și a fiecărei comune, direct pe hosting; lista cu autori și licențe în surse/uat/steme.json.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "12 5 3 * *"   # lunar: stemele adăugate între timp pe Commons
+
+permissions:
+  contents: write
+
+jobs:
+  embleme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python tools/embleme_uat.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plansa
+          path: plansa.png
+          if-no-files-found: ignore
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git add surse/uat/steme.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Stemele localităților: lista, cu autorul și licența fiecărui fișier"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
