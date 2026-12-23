@@ -1,0 +1,77 @@
+name: Reascultarea unor fragmente (voturi)
+
+# Transcrie din nou, în mai multe feluri, fragmente scurte dintr-o înregistrare (de obicei un vot care se aude greu).
+# Rezultatul se criptează cu cheia publică primită și stă pe ramura „fragmente-date” până e citit; „sterge” o șterge.
+# În jurnal nu apare text din transcriere.
+on:
+  workflow_dispatch:
+    inputs:
+      cheie:
+        description: "Cheia publică RSA (PEM, cu \\n); „sterge” șterge ramura"
+        required: true
+      url:
+        description: "Linkul înregistrării"
+        default: ""
+      fragmente:
+        description: "Secunde, început-sfârșit, separate prin virgulă (ex. 2960-3030,3750-3910)"
+        default: ""
+      context:
+        description: "Opțional: cuvinte care ajută recunoașterea"
+        default: "Ședință de consiliu local. Cine este pentru? Împotrivă? Abțineri? Zece voturi pentru, șapte abțineri, un vot împotrivă."
+
+permissions:
+  contents: write
+
+jobs:
+  fragmente:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ștergerea ramurii
+        if: inputs.cheie == 'sterge'
+        run: git push origin --delete fragmente-date || true
+      - uses: actions/setup-python@v6
+        if: inputs.cheie != 'sterge'
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        if: inputs.cheie != 'sterge'
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-large-v3
+      - name: Transcriere și criptare
+        if: inputs.cheie != 'sterge'
+        env:
+          URL: ${{ inputs.url }}
+          FRAGMENTE: ${{ inputs.fragmente }}
+          CONTEXT: ${{ inputs.context }}
+          CHEIE: ${{ inputs.cheie }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q faster-whisper yt-dlp
+          yt-dlp -q --no-progress -f "bestaudio/best" -o "/tmp/a.%(ext)s" "$URL"
+          python - <<'PY'
+          import glob, json, os, re, subprocess
+          from faster_whisper import WhisperModel
+          m = WhisperModel("large-v3", device="cpu", compute_type="int8")
+          src = glob.glob("/tmp/a.*")[0]; out = []
+          for fr in os.environ["FRAGMENTE"].split(","):
+              g = re.fullmatch(r"\s*(\d+)-(\d+)\s*", fr)
+              if not g: continue
+              a, b = map(int, g.groups())
+              for nume, af in (("curat", "anull"), ("intarit", "highpass=f=120,dynaudnorm=f=250:g=5:m=30")):
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-to", str(b), "-i", src, "-af", af, "-ac", "1", "-ar", "16000", "/tmp/f.wav"], check=True)
+                  for vad in (True, False):
+                      s, _ = m.transcribe("/tmp/f.wav", language="ro", beam_size=5, vad_filter=vad, condition_on_previous_text=False, initial_prompt=os.environ["CONTEXT"])
+                      out.append({"fragment": fr, "sunet": nume, "vad": vad, "text": [[round(a + x.start, 1), x.text.strip(), round(x.no_speech_prob, 2), round(x.avg_logprob, 2)] for x in s]})
+              print("fragment gata")
+          json.dump(out, open("/tmp/r.json", "w"), ensure_ascii=False)
+          PY
+          printf '%s\n' "$CHEIE" | sed 's/\\n/\n/g' > /tmp/pub.pem
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/r.json -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey /tmp/pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out k.enc
+          git config user.name "monitor-local"; git config user.email "monitor-local@users.noreply.github.com"
+          git checkout -q --orphan fragmente-date && git rm -rfq --cached . && git add -f r.enc k.enc
+          git commit -qm "fragmente criptate" && git push -qf origin fragmente-date
