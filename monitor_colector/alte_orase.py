@@ -499,6 +499,47 @@ def numere_din_text(store, oras):
     return n
 
 
+R_OBIECT = re.compile(r"\b(?:proiect\s+de\s+)?hot[aă]r[aâîã]re[a]?\b.{0,120}?\s((?:privind|pentru|referitoare?\s+la|cu\s+privire\s+la)\s.{15,420}?)"
+                      r"(?=(?:\s*\n\s*\n|\s*\n\s*consiliul\s+(?:local|general)|\s+(?:av[aâ]nd\s+[iî]n\s+vedere|[iî]n\s+temeiul|v[aă]z[aâ]nd|lu[aâ]nd\s+[iî]n|[iî]n\s+conformitate)))", re.I | re.S)
+
+
+def obiect_din_text(text):
+    """„privind aprobarea ...” din antetul unei hotărâri sau al unui proiect; None dacă nu se vede limpede."""
+    m = R_OBIECT.search(text[:3500])
+    if not m:
+        return None
+    t = " ".join(m.group(1).split()).strip(" .,;:-")
+    litere = sum(c.isalpha() for c in t)
+    if len(t) < 20 or litere < 0.7 * len(t.replace(" ", "")):   # text stricat la OCR
+        return None
+    if sum(c.isupper() for c in t) > 0.6 * litere:   # antet scris cu majuscule
+        t = t.lower()
+    return t[0].lower() + t[1:]
+
+
+def titluri_din_text(store):
+    """Hotărârile și proiectele publicate doar cu număr („HCL nr. 506 din 16.12.2026”, „Punctul 4 din 12.11.2025”):
+    obiectul se ia din textul documentului."""
+    from .national import fara_persoane
+    n = 0
+    for r in store.db.execute("SELECT p.wp_id, p.title, p.source, d.text_path FROM posts p JOIN documents d ON d.wp_id = p.wp_id "
+                              "WHERE p.source IN ('hcl','proiecte') AND d.text_path IS NOT NULL AND length(p.title) < 60").fetchall():
+        if re.search(r"\b(privi|pentru|aprob|modific|referito|anex)", norm(r["title"] or "")):
+            continue
+        try:
+            with open(r["text_path"], encoding="utf-8", errors="replace") as f:
+                o = obiect_din_text(f.read(6000))
+        except OSError:
+            continue
+        if o:
+            t = fara_persoane(f"{r['title']} {o}" if r["source"] == "hcl" else f"Proiect de hotărâre {o} ({r['title'][0].lower() + r['title'][1:]})")
+            store.db.execute("UPDATE posts SET title=? WHERE wp_id=?", (t, r["wp_id"]))
+            store.db.execute("UPDATE hcl SET title=? WHERE wp_id=?", (t, r["wp_id"]))
+            n += 1
+    store.db.commit()
+    return n
+
+
 ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava,
          "bilca": bilca, "fratautiivechi": fratautiivechi, "fratautiinoi": fratautiinoi}
 
@@ -515,8 +556,10 @@ def colecteaza(store, oras):
     if oras in ORASE:
         docs = ORASE[oras](Sesiune())
     else:
-        from .cititor import citeste_oras
-        docs = citeste_oras(Sesiune(delay=0.6), oras)
+        from .cititor import citeste_oras, configuratii
+        docs = citeste_oras(Sesiune(delay=configuratii()[oras].get("pauza", 0.6)), oras)
+    if not docs:   # site-ul nu a răspuns: rămân datele de data trecută, iar pașii următori merg mai departe
+        print(f"::warning::{oras}: site-ul nu a răspuns sau nu a dat niciun document")
     stats = {}
     for d in docs:
         sid = _sid(d["url"])
@@ -546,6 +589,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="monitor_colector.alte_orase")
     ap.add_argument("oras", help="slug din ORASE sau din surse/uat/sectiuni.json")
     ap.add_argument("--numere", action="store_true", help="doar numerele hotărârilor din textul documentelor descărcate")
+    ap.add_argument("--titluri", action="store_true", help="obiectul hotărârilor publicate doar cu număr, din textul lor")
     ap.add_argument("--certificat", metavar="URL", help="doar completează lanțul de certificate al site-ului și scrie "
                     "REQUESTS_CA_BUNDLE în GITHUB_ENV (pentru pașii următori: descărcarea documentelor)")
     a = ap.parse_args(argv)
@@ -567,6 +611,9 @@ def main(argv=None):
     from .store import Store
     if a.numere:
         print("hotărâri numerotate din text:", numere_din_text(Store(config.DB_PATH), a.oras))
+        return 0
+    if a.titluri:
+        print("titluri completate din text:", titluri_din_text(Store(config.DB_PATH)))
         return 0
     print(json.dumps(colecteaza(Store(config.DB_PATH), a.oras), ensure_ascii=False))
     return 0

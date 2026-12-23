@@ -246,6 +246,7 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
     stats = {"descarcate": 0, "cu_text": 0, "scanate": 0, "erori": 0, "reluate_incomplete": repara_trunchiate(store)}
     copie = Copie()
     stats["din_copie"] = 0
+    la_rand = 0   # erori una după alta: site-ul nu răspunde; la orașele noi ne oprim, nu așteptăm sute de cereri
     for row in store.documents_to_fetch(limit):
         url = row["url"]
         info = copie.descarca(url, data_dir)
@@ -258,7 +259,12 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
             except Exception as e:
                 log.warning("eșec descărcare %s: %s", url, e)
                 stats["erori"] += 1
+                la_rand += 1
+                if config.ALT_UAT and la_rand >= 10:
+                    print(f"::warning::descărcarea documentelor s-a oprit: {la_rand} erori la rând, ultima la {url}")
+                    break
                 continue
+        la_rand = 0
         fields = dict(info, fetched_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         ext = os.path.splitext(info["local_path"].lower())[1]
         if ext in (".doc", ".docx", ".odt"):   # alte primării publică documente Word / OpenDocument
@@ -321,3 +327,31 @@ def process_ocr(store, lang=config.OCR_LANG, limit=None, minutes=None):
         stats["pagini"] += text.count("\f") + 1
         log.info("OCR %s (%d/%s)", row["url"], stats["ocr"], limit or "-")
     return stats
+
+
+def usureaza(store, plafon_mb=150):
+    """La orașele noi: fișierele al căror text e deja extras se șterg de pe disc (rămân textul și adresa originală), iar
+    din cele care așteaptă OCR se păstrează cel mult plafon_mb; restul se descarcă din nou când le vine rândul.
+    Altfel cache-ul GitHub (10 GB pentru tot depozitul) se umple și orașele își pierd datele între rulări."""
+    from .urbanism import neprelucrate
+    asteapta_urbanism = neprelucrate(store)
+    sterse = amanate = 0
+    ramas = 0.0
+    for r in store.db.execute("SELECT url, local_path, text_layer, ocr_at, text_path FROM documents WHERE local_path IS NOT NULL ORDER BY rowid DESC").fetchall():
+        lp = r["local_path"]
+        if not lp or not os.path.isfile(lp):
+            continue
+        mb = os.path.getsize(lp) / 1048576
+        gata = bool(r["text_path"] and r["text_layer"] != 0) or bool(r["ocr_at"]) or r["text_layer"] is None
+        if r["text_layer"] is None and not r["text_path"] and not r["ocr_at"] and lp.lower().endswith(".pdf") and pdf_intreg(lp):
+            store.update_document(r["url"], ocr_at=time.strftime("%Y-%m-%dT%H:%M:%S"))   # PDF întreg, dar protejat sau de necitit: nu-l mai luăm de la capăt
+        if r["url"] in asteapta_urbanism or (not gata and ramas + mb <= plafon_mb):
+            ramas += mb
+            continue
+        os.remove(lp)
+        sterse += 1
+        if not gata:
+            store.update_document(r["url"], fetched_at=None, text_layer=None, pages=None)
+            amanate += 1
+    store.db.commit()
+    return {"sterse": sterse, "din_care_se_descarca_iar": amanate, "pastrate_mb": round(ramas, 1)}

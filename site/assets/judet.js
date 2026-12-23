@@ -153,7 +153,7 @@
       (R.site ? ' · <a href="' + url(R.site) + '" rel="noopener nofollow">' + esc(gazda) + "</a>" : "") + "</p></section>" +
       (SECT.length ? '<section style="margin:0 0 28px"><h2 style="margin-bottom:12px">Sectoarele</h2><div class="grid">' + SECT.map(function (s) {
         return '<a class="uat" href="' + "https://sector" + esc(s.slug.slice(-1)) + ".accessinfo.ro/" + '"><div class="corp"><div class="cap"><span><b>' + esc(s.nume) + "</b></span>" + scor(s) + "</div>" + (s.hcl ? '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" + ani(s.ani) : "<p>" + (s.refuz ? "Site-ul nu ne-a lăsat să-l citim automat." : "Nu am găsit hotărâri pe site.") + "</p>") + "</div></a>";
-      }).join("") + '</div></section><section class="harta" id="harta"></section><h2 style="margin-bottom:12px">Primăria generală</h2>' : "") +
+      }).join("") + '</div></section><section class="harta" id="harta"></section><h2 style="margin-bottom:12px">Primăria generală</h2><p id="moncap" hidden></p>' : "") +
       '<div class="fisa"><section class="cd"><h2>Transparența site-ului</h2>' + (u.scor != null ? '<div class="n">' + u.scor + "<small>din 100, nota " + esc(u.nota) + (u.loc ? ", locul " + u.loc + (CONS ? " între " : " în ") + esc(clasIn) : "") + "</small></div>" +
         '<p style="margin-top:12px"><a href="' + VER + "#" + encodeURIComponent(slugR) + '">Ce publică, ce lipsește și cererea către ' + (CONS && !CAP ? "consiliu" : "primărie") + ' →</a></p>' : "<p>" + (R.site ? "Site-ul nu a putut fi verificat automat." : "Nu am găsit site-ul oficial. Dacă îl știi, scrie-ne.") + "</p>") + "</section>" +
       (R.primar_2024 || tot ? '<section class="cd"><h2>' + (CONS ? "Conducerea aleasă" : "Aleși la 9 iunie 2024") + "</h2>" + (R.primar_2024 ? "<p>" + fata + ": <b>" + esc(R.primar_2024) + "</b>" + (R.partid_primar ? " (" + esc(R.partid_primar) + ")" : "") + (R.ales_la ? ", ales la " + esc(R.ales_la) : "") + "</p>" : "") +
@@ -164,6 +164,10 @@
         .map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + " <small>" + nr(t[2]) + "</small></button>"; }).join("") + '</div><div id="corp"></div>' +
       '<p class="note" style="margin-top:22px">' + (R.actualizat ? "Citit de pe site la " + zi(R.actualizat) + ". " : "") + "Numărul, data și titlul sunt scoase automat din paginile primăriei; documentul original e cel de pe site.</p>";
     pH.then(function (H) { if (SECT.length) harta(document.getElementById("harta"), H, SECT); reper(document.getElementById("reper"), H, CONS ? "" : LOC); });
+    if (SECT.length) fetch("uat/index.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {   // monitorul complet al Capitalei, când e publicat
+      if (!(d.uat || []).some(function (x) { return x.slug === "bucuresti"; })) return;
+      var m = document.getElementById("moncap"); m.hidden = false; m.innerHTML = '<a class="btn" href="' + esc(SUS) + 'primaria-capitalei/">Deschide monitorul complet: ședințe, voturi, urbanism, buget →</a>';
+    }).catch(function () {});
     var corp = document.getElementById("corp"), tab = "hcl", an = "", s = "", arat = 100;
     function arata() {
       Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === tab)); });

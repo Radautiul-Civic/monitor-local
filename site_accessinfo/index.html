@@ -315,11 +315,11 @@ footer a{color:#fff}
       document.getElementById("scala").innerHTML = "Fiecare pătrățel e un an, de la primele hotărâri găsite până azi:" +
         ' <span class="leg"><span><i></i>monitorul are hotărârile anului</span><span><i class="putin"></i>doar câteva</span><span><i class="nu"></i>niciuna găsită pe site-ul primăriei</span></span>';
       var oras = U.filter(function (u) { return u.tip !== "comună" && u.tip !== "comuna"; }), com = U.filter(function (u) { return oras.indexOf(u) < 0; });
-      document.getElementById("uat-h").textContent = oras.length + " municipii și orașe înrolate";
+      document.getElementById("uat-h").textContent = oras.length + " monitoare de orașe și sectoare";
       var card = function (u) {
         var i = U.indexOf(u), s = S[i] || {}, k = (i % CUL) + 1, ani = Object.keys(s.hcl_pe_ani || {}).map(Number).sort(), sty = ' style="--t:var(--t' + k + ');--i:var(--i' + k + ')"';
         var ill = '<img class="ill" src="' + RAD + 'assets/img/orase/' + encodeURIComponent(u.slug) + '.svg?v=3" alt="" onerror="this.remove()">';
-        var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip || "") + ", jud. " + esc(u.judet || "") + "</span></span>" +
+        var cap = '<div class="cap"><span><b>' + esc(u.nume) + '</b><span class="t">' + (u.tip === "capitala" ? "Primăria Capitalei și Consiliul General" : u.tip === "sector" ? "sector al Capitalei" : esc(u.tip || "") + ", jud. " + esc(u.judet || "")) + "</span></span>" +
           '<span class="tsc" data-n="' + esc(u.nume) + '" hidden></span>' + "</div>";
         if (!s.hcl) return '<div class="uat gol"' + sty + ">" + ill + '<div class="corp">' + cap + '<div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Strângem datele</div>' +
           "<p>Monitorul se deschide după prima colectare completă.</p></div></div>";

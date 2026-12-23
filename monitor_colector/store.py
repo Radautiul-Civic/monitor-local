@@ -122,7 +122,8 @@ class Store:
         # dispozițiile vechi din arhivă le folosim doar după titlu (sunt mii): nu le descărcăm aici
         q = ("SELECT d.* FROM documents d LEFT JOIN posts p ON p.wp_id = d.wp_id WHERE d.fetched_at IS NULL "
              "AND COALESCE(p.source, '') != 'dispozitii_arhiva' "
-             "ORDER BY " + ("(p.source = 'pv') DESC, (p.source LIKE 'decl_%') DESC, (p.source = 'hcl') DESC, " if config.ALT_UAT else "")
+             "ORDER BY " + ("(p.source IN ('cu','ac') AND p.date >= date('now','-2 years')) DESC, (p.source = 'dispozitii' AND lower(p.title) LIKE '%convoc%' AND p.date >= date('now','-60 days')) DESC, "
+              "(p.source = 'pv') DESC, (p.source LIKE 'decl_%') DESC, (p.source = 'hcl') DESC, COALESCE(p.date, '') DESC, " if config.ALT_UAT else "")
              + "(p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'rapoarte') DESC, d.rowid")
         # la orașele noi, întâi procesele-verbale (voturile), declarațiile și hotărârile; proiectele sunt mii și vin după
         return self.db.execute(q + (f" LIMIT {int(limit)}" if limit else "")).fetchall()

@@ -10,6 +10,7 @@ Rezultatul e publicat integral, așa cum îl publică primăria.
 """
 import json
 import logging
+import os
 import re
 import time
 import unicodedata
@@ -354,6 +355,16 @@ def _cheie(a):
     return f"{nr}/{a.get('data')}" if nr else f"fn/{a.get('data')}/{_n(a.get('solicitant') or '')[:40]}"
 
 
+def neprelucrate(store):
+    """Adresele registrelor CU/AC cu text, descărcate, dar necitite încă de colecteaza()."""
+    try:
+        return {r[0] for r in store.db.execute(
+            "SELECT d.url FROM registries r JOIN documents d ON d.wp_id = r.wp_id WHERE d.local_path IS NOT NULL AND d.text_layer = 1 "
+            "AND NOT EXISTS (SELECT 1 FROM urbanism_registre u WHERE u.url = d.url AND u.versiune = ?)", (VERSIUNE,))}
+    except Exception:   # noqa: BLE001 - tabelul apare la prima citire a registrelor
+        return set()
+
+
 def colecteaza(store, fortat=False):
     """Citește registrele CU/AC descărcate (PDF cu text) și salvează actele, fără dubluri.
     Registrele se suprapun; la același act rămâne varianta din registrul cel mai nou."""
@@ -374,6 +385,9 @@ def colecteaza(store, fortat=False):
         prev = db.execute("SELECT sha256, versiune FROM urbanism_registre WHERE url=?", (r["url"],)).fetchone()
         if prev and prev["sha256"] == r["sha256"] and prev["versiune"] == VERSIUNE and not fortat:
             stats["registre_sarite"] += 1
+            continue
+        if not os.path.exists(r["local_path"]):   # fișierul a fost șters după citire (documents.usureaza): se descarcă din nou
+            store.update_document(r["url"], fetched_at=None)
             continue
         try:
             fmt, acte = parse_pdf(r["local_path"])

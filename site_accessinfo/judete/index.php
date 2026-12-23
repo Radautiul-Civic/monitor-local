@@ -85,10 +85,26 @@ if ($sec === 'verifica') {
 }
 if ($sec === 'favicon.ico' || $sec === 'robots.txt') { if ($sec === 'robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow:\n"; exit; } trimite($SUS . '/assets', 'img/favicon.png', 86400); }
 
+/* Monitorul complet al Capitalei sau al unui sector, dacă e publicat (altfel rămâne fișa din colectarea națională). */
+function monitor_complet($SUS, $slug) {
+    $reg = json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true); $are = false;
+    foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $slug) $are = true;
+    if (!$are || !is_file($SUS . '/' . $slug . '/index.html')) return;
+    $t = (string)file_get_contents($SUS . '/' . $slug . '/index.html');
+    $t = str_replace(array('href="../"', 'value="../"'), array('href="https://bucuresti.accessinfo.ro/"', 'value="https://bucuresti.accessinfo.ro/"'), $t);
+    $t = preg_replace('~value="\.\./([a-z0-9-]+)/"~', 'value="https://monitor.accessinfo.ro/$1/"', $t);
+    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
+}
+
 $loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
 if ($sector !== '') {
     if ($rel !== '') lipsa();
     $loc = $sector;
+    monitor_complet($SUS, 'sector' . substr($sector, -1));
+} elseif ($rel === 'primaria-capitalei' || $rel === 'primaria-capitalei/') {
+    if ($judet !== 'bucuresti') lipsa();
+    if ($rel === 'primaria-capitalei') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
+    monitor_complet($SUS, 'bucuresti'); header('Location: ' . $radacina, true, 302); exit;
 } elseif ($rel === 'consiliul-judetean') { header('Location: ' . $radacina . $rel . '/', true, 301); exit;
 } elseif ($rel === 'consiliul-judetean/' && $judet !== $CONS) {
     if ($judet === 'bucuresti') { header('Location: ' . $radacina, true, 302); exit; }

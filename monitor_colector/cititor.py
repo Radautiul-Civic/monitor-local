@@ -34,7 +34,7 @@ AZI = date.today().isoformat()
 PRESC = ("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec")
 R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|aug|sept?|oct|noi|nov|dec)\.?[\s.-]+(20\d\d)\b")
 # „... 217 22 Decembrie 2026”: numărul și data actului, în capătul rândului (ps4.ro)
-R_COADA = re.compile(r"\s(?:(\d{1,4})\s+)?(\d{1,2}\s+(?:" + "|".join(LUNI_T) + r")\s+20\d\d|\d{1,2}\.\d{1,2}\.20\d\d)\s*$", re.I)
+R_COADA = re.compile(r"\s(?:(?<!sector )(?<!sectorului )(\d{1,4})\s+)?(\d{1,2}\s+(?:" + "|".join(LUNI_T) + r")\s+20\d\d|\d{1,2}\.\d{1,2}\.20\d\d)\s*$", re.I)
 R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)")
 R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
 R_DESCARCA = re.compile(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
@@ -99,6 +99,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         if not sect.get("altele"):
             return None
         sursa = sect["altele"]
+    if sursa != "hcl" and rand and R_COADA.search(R_DESCARCA.sub("", fara_rest(rand))) and norm(rand).startswith(norm(t)[:60]) and len(rand) < 400:
+        t = R_DESCARCA.sub("", fara_rest(rand))   # la procese-verbale și dispoziții data face parte din titlu
     coada = R_COADA.search(R_DESCARCA.sub("", " " + fara_rest(rand)))
     zi_coada = zi_din(coada.group(2)) if coada else None
     if sect.get("inlocuieste"):
@@ -108,11 +110,16 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         t = sect["titlu"] + t
     d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
     if sursa == "hcl":
+        if sect.get("nr_fisier") and not zi_coada and sect.get("an_din_url"):   # data din titlu e a altei hotărâri, citată în subiect
+            d["data"] = None
         an = next((int(m.group(1)) for x in (context, titlu_pag, pagina) for m in [re.search(r"(?<!\d)(20[0-2]\d)(?!\d)", x or "")] if m), None)
         m = re.search(sect["nr_fisier"], fis, re.I) if sect.get("nr_fisier") else None
         if m or coada and coada.group(1):
             nr = int(m.group(1)) if m else int(coada.group(1))
             a = int(m.group(2)) if m and m.lastindex and m.lastindex > 1 else int(d["data"][:4]) if zi_coada or d["data"] else an
+            if not zi_coada and sect.get("an_din_url"):   # fără dată în tabel: anul încărcării (ianuarie poate fi al anului trecut)
+                x = re.search(r"/uploads/(20\d\d)/(\d\d)/", url)
+                a = int(x.group(1)) - (x.group(2) == "01" and nr > 60) if x and int(x.group(1)) > 2022 else None
             if a and 0 < nr < 2000:
                 if not norm(t).startswith("hot") or len(t) < 12 or norm(t) == norm(fis):
                     d["titlu"] = f"Hotărârea nr. {nr} din {a}" + (f": {t}" if len(re.sub(r"[\W\d]+", "", t)) > 12 else "")
@@ -233,7 +240,7 @@ def proba(slug):
     from collections import Counter
 
     from .alte_orase import ORASE, Sesiune
-    ses = Sesiune(delay=0.5)
+    ses = Sesiune(delay=configuratii().get(slug, {}).get("pauza", 0.5))
     L = ORASE[slug](ses) if slug in ORASE else citeste_oras(ses, slug)
     print("=====", slug, len(L), dict(Counter(d["sursa"] for d in L)))
     for s in dict.fromkeys(d["sursa"] for d in L):

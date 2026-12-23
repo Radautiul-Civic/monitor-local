@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       oras:
-        description: "slug: falticeni, vatradornei, campulung, suceava, bilca, fratautiinoi, fratautiivechi (gol = toate)"
+        description: "slug-uri din surse/uat/uat.json, despărțite prin spațiu (gol = toate)"
         default: ""
       url:
         description: "adresa site-ului primăriei (doar pentru un oraș nou cu șablonul WordPress)"
@@ -28,18 +28,42 @@ permissions:
   contents: read
 
 jobs:
-  pilot:
+  lista:   # orașele de colectat: surse/uat/uat.json (fără Rădăuți, care are fluxul lui)
     runs-on: ubuntu-24.04
-    timeout-minutes: 210
+    timeout-minutes: 5
+    outputs:
+      orase: ${{ steps.l.outputs.orase }}
+      cache: ${{ steps.l.outputs.cache }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: l
+        env:
+          UNUL: ${{ inputs.oras }}
+          URL: ${{ inputs.url }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          U = [u for u in json.load(open("surse/uat/uat.json"))["uat"] if not u.get("principal")]
+          vrute = os.environ["UNUL"].split()
+          L = [{"oras": u["slug"], "url": os.environ["URL"] or u["site"], "litigii": u.get("litigii", True)} for u in U if not vrute or u["slug"] in vrute]
+          L += [{"oras": x, "url": os.environ["URL"], "litigii": True} for x in vrute if x not in {u["slug"] for u in U}]
+          print("orase=" + json.dumps(L))
+          print("cache=" + " ".join("oras-" + u["slug"] + "-" for u in U))
+          PY
+  pilot:
+    needs: lista
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        include: ${{ fromJSON(inputs.oras && format('[{{"oras":"{0}","url":"{1}"}}]', inputs.oras, inputs.url) || '[{"oras":"falticeni","url":"https://www.falticeni.ro"},{"oras":"vatradornei","url":"https://primariavatradornei.ro"},{"oras":"campulung","url":"https://campulungmoldovenesc.ro"},{"oras":"suceava","url":"https://www.primariasv.ro"},{"oras":"bilca","url":"https://primaria-bilca.ro"},{"oras":"fratautiinoi","url":"https://www.primaria-fratautii-noi.ro"},{"oras":"fratautiivechi","url":"https://www.primariafratautiivechi.ro"}]') }}
+        include: ${{ fromJSON(needs.lista.outputs.orase) }}
     concurrency:
       group: oras-${{ matrix.oras }}
       cancel-in-progress: false
     env:
-      MC_BASE_URL: ${{ matrix.url || (matrix.oras == 'falticeni' && 'https://www.falticeni.ro') || (matrix.oras == 'vatradornei' && 'https://primariavatradornei.ro') || (matrix.oras == 'suceava' && 'https://www.primariasv.ro') || (matrix.oras == 'bilca' && 'https://primaria-bilca.ro') || (matrix.oras == 'fratautiinoi' && 'https://www.primaria-fratautii-noi.ro') || (matrix.oras == 'fratautiivechi' && 'https://www.primariafratautiivechi.ro') || 'https://campulungmoldovenesc.ro' }}
+      MC_BASE_URL: ${{ matrix.url }}
       MC_DATA_DIR: data-${{ matrix.oras }}
       ORAS: ${{ matrix.oras }}
     steps:
@@ -61,11 +85,14 @@ jobs:
       - name: Certificatul site-ului (completat cu intermediarul, ca în browser, dacă lipsește; aprobat 15.12.2026)
         if: env.ORAS == 'suceava'
         run: python -m monitor_colector.alte_orase "$ORAS" --certificat "$MC_BASE_URL"
+      - name: Are cititor propriu? (alte_orase.py sau surse/uat/sectiuni.json; altfel, șablonul WordPress al Rădăuțiului)
+        id: cititor
+        run: python -c "import json,os;from monitor_colector.alte_orase import ORASE as O;print('propriu='+('da' if os.environ['ORAS'] in O or os.environ['ORAS'] in json.load(open('surse/uat/sectiuni.json')) else 'nu'))" >> "$GITHUB_OUTPUT"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (alte site-uri)
-        if: inputs.sonda == '' && contains(fromJSON('["vatradornei","campulung","suceava","bilca","fratautiinoi","fratautiivechi"]'), env.ORAS)
+        if: inputs.sonda == '' && steps.cititor.outputs.propriu == 'da'
         run: python -m monitor_colector.alte_orase "$ORAS"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (același șablon WordPress ca Rădăuți)
-        if: inputs.sonda == '' && !contains(fromJSON('["vatradornei","campulung","suceava","bilca","fratautiinoi","fratautiivechi"]'), env.ORAS)
+        if: inputs.sonda == '' && steps.cititor.outputs.propriu != 'da'
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)
       - name: Bugetul (transparenta.eu) și achizițiile publice (SICAP), după CUI-ul municipiului
         if: inputs.sonda == ''
@@ -79,7 +106,7 @@ jobs:
           python -m monitor_colector buget
           python -m monitor_colector sicap
       - name: Litigii (portalul instanțelor, după numele municipiului)
-        if: inputs.sonda == ''
+        if: inputs.sonda == '' && matrix.litigii
         continue-on-error: true
         timeout-minutes: 45
         # oprit din interior (timeout trimite SIGTERM și așteaptă), ca baza să nu rămână blocată pentru pașii următori;
@@ -98,6 +125,14 @@ jobs:
         if: inputs.sonda == '' && env.ORAS == 'fratautiinoi'
         continue-on-error: true
         run: python -m monitor_colector.alte_orase "$ORAS" --numere
+      - name: Obiectul hotărârilor publicate doar cu număr (din textul lor)
+        if: inputs.sonda == '' && steps.cititor.outputs.propriu == 'da'
+        continue-on-error: true
+        run: python -m monitor_colector.alte_orase "$ORAS" --titluri
+      - name: Registrele de urbanism (tabelele din PDF-uri)
+        if: inputs.sonda == ''
+        continue-on-error: true
+        run: python -m monitor_colector urbanism
       - name: Indicatori
         if: inputs.sonda == ''
         continue-on-error: true
@@ -136,6 +171,9 @@ jobs:
           for f in sorted(os.listdir(d)):
               print("  fișier", f, os.path.getsize(os.path.join(d, f)))
           PY
+      - name: Fără PDF-urile deja citite (rămân textul lor și adresele; altfel se umple cache-ul de 10 GB)
+        if: inputs.sonda == '' && always()
+        run: python -m monitor_colector usureaza; du -sh "$MC_DATA_DIR"
       - uses: actions/cache/save@v4
         if: inputs.sonda == '' && (always())
         with:
@@ -157,7 +195,7 @@ jobs:
   # Cache-ul depozitului are o limită (10 GB); cele vechi, înlocuite de unul nou, ar împinge afară datele altor fluxuri
   # (așa s-au pierdut pe 16.12.2026 datele orașelor din „Colectare alte municipii”). Păstrăm ultimele 2 cu același început.
   curata-cache:
-    needs: pilot
+    needs: [lista, pilot]
     if: always() && inputs.sonda == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -167,7 +205,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for p in "oras-falticeni-" "oras-vatradornei-" "oras-campulung-" "oras-suceava-" "oras-bilca-" "oras-fratautiinoi-" "oras-fratautiivechi-"; do
+          for p in ${{ needs.lista.outputs.cache }}; do
             gh cache list --repo "$GITHUB_REPOSITORY" --key "$p" --sort created_at --order desc --limit 100 --json id,key,createdAt \
               -q '.[2:][] | "\(.id) \(.key) \(.createdAt)"' | while read -r id key la; do
               echo "șterg $key ($la)"; gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true

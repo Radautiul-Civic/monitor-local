@@ -192,16 +192,40 @@ DEZB = "https://www3.pmb.ro/institutii/cgmb/dezb_publica/proiecte"
 PORTAL = "https://www3.pmb.ro/wwwt/institutii/CGMB/sedinte/ordinea_de_zi/"
 
 
+def zilele_portal(html):
+    """{id: (data, ora)} din lista ședințelor: „Ședința C.G.M.B. ... : Joi, 20 August 2026, ora 10:00”."""
+    Z = {}
+    for u, t, _s, _r in citeste(html, PORTAL):
+        m = re.search(r"/ordinea_de_zi/(\d+)$", u)
+        zi = data_text(norm(t)) if m else None
+        if zi:
+            h = re.search(r"ora\s+(\d{1,2})[:.](\d\d)", norm(t))
+            Z[int(m.group(1))] = (zi, f"{int(h.group(1)):02d}:{h.group(2)}" if h else None)
+    return Z
+
+
 def sedinte_portal(ses, ultima, pune, cate=30):
     """Portalul ședințelor: proiectele și amendamentele de pe ordinea de zi, la ultimele ședințe."""
+    Z = {}
+    for p in range(1, 9):
+        try:
+            Z.update(zilele_portal(ses.html(PORTAL.replace("/ordinea_de_zi/", "") + f"?page={p}")))
+        except Exception as e:   # noqa: BLE001
+            print(f"::notice::lista ședințelor, pagina {p}: {type(e).__name__}")
+            break
+        if Z and min(Z) <= ultima - cate:
+            break
     for k in range(ultima, max(0, ultima - cate), -1):
         try:
             h = ses.html(PORTAL + str(k))
         except Exception:   # noqa: BLE001 - numere sărite în numerotarea portalului
             continue
-        simplu = norm(re.sub(r"<[^>]+>", " ", h))
-        m = re.search(r"(20\d\d)-(\d\d)-(\d\d)", simplu)
-        zi = "-".join(m.groups()) if m else data_text(simplu[:3000])
+        zi, ora = Z.get(k, (None, None))
+        if not zi and k == ultima:   # doar pagina ultimei ședințe își scrie sigur data proprie
+            m = re.search(r"(20\d\d)-(\d\d)-(\d\d)", norm(re.sub(r"<[^>]+>", " ", h)))
+            zi = "-".join(m.groups()) if m else None
+        if zi and ora:
+            pune("dispozitii", PORTAL + str(k), f"Convocare: Consiliul General, ședința din {zi[8:]}.{zi[5:7]}.{zi[:4]} ora {ora}", "ordinea-de-zi", zi)
         for u, t, _s, _r in citeste(h, PORTAL + str(k)):
             if f"/sedinte/{k}/oz/" in u:
                 pune("proiecte", u, fara_rest(t) + (f" - ședința din {zi[8:]}.{zi[5:7]}.{zi[:4]}" if zi else ""), "ordinea-de-zi", zi)

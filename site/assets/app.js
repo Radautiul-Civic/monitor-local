@@ -8,7 +8,7 @@
   var DATA = INTERN ? "date/" : BASE + "date/", FTDATA = BASE + "date/";
   // monitor.accessinfo.ro: aceeași aplicație pentru fiecare UAT înrolat (<body data-uat="suceava" data-oras="Suceava"
   // data-date="../uat/suceava/date/">). ALT = alt UAT decât Rădăuți: doar secțiunile pentru care avem date.
-  var UAT = B.uat || "", ORAS = B.oras || "Rădăuți", ALT = !!UAT && UAT !== "radauti", ARE = {};
+  var UAT = B.uat || "", ORAS = B.oras || "Rădăuți", ADMIN = B.admin || "municipiului", ALT = !!UAT && UAT !== "radauti", ARE = {};
   if (B.date) { DATA = B.date; FTDATA = B.date; }
   var IND = null, L = null, WORD = {};
   var $ = function (id) { return document.getElementById(id); };
@@ -1128,7 +1128,7 @@
     var opt = function (cuv) { return { placeholder: "Caută în " + cuv, an: function (o) { return (o.p.postat || "").slice(0, 4); }, text: function (o) { return o.p.titlu; }, item: item }; };
     el.innerHTML = cap +
       '<section class="card section pr-des"><div class="h-row"><h2>În consultare publică acum <span class="nr-b">' + des.length + "</span></h2></div>" +
-      '<p class="note">Înainte de vot, primăria publică proiectele de hotărâre pentru consultare publică. Poți trimite propuneri până la termenul din anunț: butonul pregătește e-mailul către secretarul general al municipiului. După termen, proiectul ajunge pe ordinea de zi a unei <a href="#consiliu/sedinte">ședințe</a>.</p>' +
+      '<p class="note">Înainte de vot, primăria publică proiectele de hotărâre pentru consultare publică. Poți trimite propuneri până la termenul din anunț: butonul pregătește e-mailul către secretarul general al ' + ADMIN + '. După termen, proiectul ajunge pe ordinea de zi a unei <a href="#consiliu/sedinte">ședințe</a>.</p>' +
       '<details class="info"><summary>Ce spune legea</summary><p>Legea nr. 52/2003 privind transparența decizională îți dă dreptul să trimiți în scris propuneri, sugestii sau opinii la proiectele de hotărâre puse în consultare, în termenul anunțat de primărie. O asociație legal constituită sau o altă autoritate publică poate cere în scris organizarea unei dezbateri publice. Termenul e cel din anunțul primăriei; unde anunțul nu îl spune clar, arătăm 10 zile de la publicare.</p></details>' +
       (des.length ? des.map(consCard).join("") : '<p class="empty">Niciun proiect în consultare acum. Proiectele noi apar aici în ziua în care primăria le publică.</p>') + "</section>" +
       parcursHtml(SED.parcurs || []) +
@@ -1754,7 +1754,7 @@
     var pe = {}; H.forEach(function (x) { var a = String(x.an), k = fel(x); pe[a] = pe[a] || {}; pe[a][k] = (pe[a][k] || 0) + 1; });
     var ani = Object.keys(pe).sort(), A = []; if (ani.length) for (var y = +ani[0]; y <= +ani[ani.length - 1]; y++) A.push(String(y));
     var an = ani[ani.length - 1], rect = an ? (pe[an].rect || 0) : 0;
-    var h = head("Buget", "Bugetul municipiului: hotărârile consiliului despre buget, documentele de buget și bilanțurile publicate de primărie.", r) +
+    var h = head("Buget", "Bugetul " + ADMIN + ": hotărârile consiliului despre buget, documentele de buget și bilanțurile publicate de primărie.", r) +
       '<div class="grid">' + tile("Hotărâri despre buget", nr(H.length), "", ani.length ? "din " + ani[0] + " până în " + an : "") +
       (an ? tile("Rectificări de buget în " + an, nr(rect), "", "modificări ale bugetului aprobat la început de an") : "") +
       tile("Documente de buget publicate", nr((L.buget || []).length), "", "pe site-ul primăriei") +
@@ -1894,7 +1894,7 @@
       tile("Investiții " + a0 + "-" + a1, lei(sInv), "", "secțiunea de dezvoltare, în total") +
       tile("Împrumutat " + a0 + "-" + a1, lei(sTr), "", sInv ? "echivalentul a <strong>" + Math.round(100 * sTr / sInv) + "%</strong> din investițiile perioadei" : "") + "</div>" +
 
-      '<h3 style="margin-top:16px">De unde au venit banii, pe ani</h3><p class="note">Veniturile municipiului pe surse, în ' + un + '. Banii din împrumuturi apar separat.</p>' +
+      '<h3 style="margin-top:16px">De unde au venit banii, pe ani</h3><p class="note">Veniturile ' + ADMIN + ' pe surse, în ' + un + '. Banii din împrumuturi apar separat.</p>' +
       legend(surse.map(function (k) { return [k, culoareSursa(k)]; })) + '<div class="chart" id="ch-surse"></div>' +
 
       '<h3 style="margin-top:16px">Secțiunea de dezvoltare și secțiunea de funcționare</h3><p class="note">Bugetul local are două secțiuni: <strong>funcționare</strong> (salarii, utilități, întreținere, ajutoare sociale) și <strong>dezvoltare</strong> (investiții: construcții, străzi, clădiri, echipamente). Cheltuieli, în ' + un + ".</p>" +
@@ -1952,7 +1952,7 @@
     var cuImpr = ani.filter(function (a) { return (A[a].finantare_dezvoltare || {})["Împrumuturi"]; });
     var azi = String(new Date().getFullYear());
     var h = '<section class="card section"><h2>Bugetul aprobat: ce și-a propus primăria</h2>' +
-      '<p class="note">Bugetele municipiului așa cum au fost depuse la Ministerul Finanțelor (formularul „Buget individual”, Transparență bugetară), ' + ani[0] + "-" + ani[ani.length - 1] +
+      '<p class="note">Bugetele ' + ADMIN + ' așa cum au fost depuse la Ministerul Finanțelor (formularul „Buget individual”, Transparență bugetară), ' + ani[0] + "-" + ani[ani.length - 1] +
       ". Sunt bugetele de la începutul anului; pe parcurs se rectifică. Le comparăm cu ce s-a cheltuit efectiv (execuția).</p>" +
       '<h3 style="margin-top:12px">Investiții planificate și investiții realizate</h3><p class="note">Secțiunea de dezvoltare: cât prevedea bugetul aprobat și cât s-a plătit efectiv în anul respectiv, în ' + un + ".</p>" +
       legend([["Planificat (buget aprobat)", "var(--track)"], ["Realizat (execuție)", "var(--s1)"]]) + '<div class="chart" id="ch-apr"></div>' +
@@ -1985,7 +1985,7 @@
     var tr = sum("trageri"), ra = sum("rambursari"), dob = sum("dobanzi");
     var sd = Object.keys(S).sort(), ult = sd[sd.length - 1];
     var u = unitate(Math.max.apply(null, ani.map(function (a) { return Math.max(P[a].trageri, P[a].rambursari, P[a].dobanzi); }).concat([1])));
-    var h = '<section class="card section"><h2>Datoria publică a municipiului</h2>' +
+    var h = '<section class="card section"><h2>Datoria publică a ' + ADMIN + '</h2>' +
       '<p class="note">Din execuția bugetară: banii trași din împrumuturi (datorie nouă), ratele rambursate și dobânzile plătite în fiecare an. ' +
       "Soldul datoriei (cât mai are de rambursat municipiul) nu apare în aceste raportări; îl trecem din documentele publice ale primăriei, cu sursa.</p>" +
       '<div class="grid" style="margin:8px 0 0">' +
@@ -2024,10 +2024,10 @@
     var sold = (x.venituri || 0) - (x.cheltuieli || 0), inv = d.fel["Investiții (dezvoltare)"] || 0, chT = x.cheltuieli || 0;
     var parti = an === azi ? " (până la ultima raportare)" : "";
     var u = unitate(Math.max.apply(null, ani.map(function (a) { return Math.max(M.ani[a].venituri || 0, M.ani[a].cheltuieli || 0); }).concat([1])));
-    var h = '<section class="card section"><div class="h-row"><h2>Execuția bugetului municipiului</h2><label class="lbl-s">anul <select id="b-an">' +
+    var h = '<section class="card section"><div class="h-row"><h2>Execuția bugetului ' + ADMIN + '</h2><label class="lbl-s">anul <select id="b-an">' +
       ani.slice().reverse().map(function (a) { return "<option" + (a === an ? " selected" : "") + ">" + a + "</option>"; }).join("") + "</select></label></div>" +
       '<p class="note">Bani încasați și cheltuiți efectiv, din raportările primăriei către Ministerul Finanțelor (Transparență bugetară), prin <a href="https://transparenta.eu/entities/' + esc(M.cui) + '" rel="noopener">transparenta.eu</a>. ' +
-      "Cifrele municipiului includ și instituțiile finanțate prin primărie (școli, cultură, asistență socială).</p>" +
+      "Cifrele " + ADMIN + " includ și instituțiile finanțate prin primărie (școli, cultură, asistență socială).</p>" +
       '<div class="grid" style="margin:8px 0 0">' + tile("Venituri " + an + parti, lei(x.venituri), "", "încasate în buget") + tile("Cheltuieli " + an + parti, lei(x.cheltuieli), "", M.populatie ? "adică <strong>" + lei(chT / M.populatie) + "</strong> pe locuitor" : "") +
       tile(sold >= 0 ? "Excedent" : "Deficit", '<span style="color:var(--' + (sold >= 0 ? "good" : "bad") + ')">' + lei(Math.abs(sold)) + "</span>", "", "venituri minus cheltuieli") +
       (chT && inv ? tile("Investiții", Math.round(100 * inv / chT) + "%", "", "din cheltuieli, adică " + lei(inv) + "; restul e funcționare") : "") + "</div>" +
@@ -5819,7 +5819,7 @@
     if (T.I.length) h += '<section class="card section"><div class="h-row"><h2>Investiții</h2><a href="#bani/investitii">toate investițiile orașului</a></div><p class="note">Obiectivele aprobate de consiliul local, cu valoarea din ultima hotărâre și stadiul după documente.</p><div id="tg-i"></div></section>';
     if (T.S.length) h += '<section class="card section"><h2>' + (C.grupInst ? "Ce cumpără școlile și grădinițele" : "Achiziții publice") + '</h2><p class="note">Din SICAP, după obiectul achiziției' + (C.grupInst ? " (instituțiile de învățământ)" : "") + ". Doar achizițiile directe și contractele atribuite, în lei, fără anunțurile de licitație (care sunt estimări)." + (function () { var g = T.S.filter(function (x) { return !leiOk(x) && x.lei; }).length; return g ? " " + (g === 1 ? "O achiziție directă are" : g + " achiziții directe au") + " în SICAP o valoare de milioane, peste pragul legal, deci greșit introdusă; nu e adunată." : ""; })() + "</p>" +
       '<div class="chart" id="tg-s"></div><div id="tg-sl"></div></section>';
-    if (aniB.length) h += '<section class="card section"><h2>Cât cheltuie orașul: ' + esc(C.capitol) + '</h2><p class="note">Plățile efective din bugetul municipiului, pe ani (Ministerul Finanțelor, prin <a href="#bani/buget">pagina bugetului</a>).</p><div class="chart" id="tg-b"></div></section>';
+    if (aniB.length) h += '<section class="card section"><h2>Cât cheltuie orașul: ' + esc(C.capitol) + '</h2><p class="note">Plățile efective din bugetul ' + ADMIN + ', pe ani (Ministerul Finanțelor, prin <a href="#bani/buget">pagina bugetului</a>).</p><div class="chart" id="tg-b"></div></section>';
     if (T.Dz.length) h += '<section class="card section"><div class="h-row"><h2>Dispozițiile primarului</h2><a href="#primarie/dispozitii">toate dispozițiile</a></div><div id="tg-d"></div></section>';
     el.innerHTML = h;
     if (C.dupa) C.dupa(T);

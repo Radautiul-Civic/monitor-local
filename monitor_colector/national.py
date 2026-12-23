@@ -589,7 +589,7 @@ def urca(judet, dosar):
     clas = {x["slug"]: x for x in C["uat"]}
     b = f"accessinfo/judete/date/{judet}"
     with open(os.path.join(RAD, "surse", "uat", "uat.json"), encoding="utf-8") as f:
-        INR = {(u["judet"], norm(u["nume"])): u["slug"] for u in json.load(f)["uat"]}
+        INR = {(u["judet"], norm(u["nume"])): u["slug"] for u in json.load(f)["uat"] if u.get("vizibil") == "public"}
     randuri = []
     with Intern() as I:
         for u in D["uat"]:

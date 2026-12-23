@@ -1,5 +1,5 @@
 {
-  "_despre": "UAT-urile înrolate în monitor (monitor.accessinfo.ro). Ordinea e cea din selector. vizibil: intern = doar în panoul cu parolă; public = și pe monitor.accessinfo.ro (public din 18.12.2026, fără litigii și declarații). cui = CUI-ul UAT-ului (municipii: transparenta.eu, verificat 15.12.2026; comunele: transparenta.eu, 19.12.2026): bugetul și achizițiile se iau după el. nota_ani = de ce lipsesc anii mai vechi, când am verificat pe site-ul primăriei (apare sub anii cu hotărâri pe monitor.accessinfo.ro).",
+  "_despre": "UAT-urile înrolate în monitor (monitor.accessinfo.ro). Ordinea e cea din selector. vizibil: intern = doar în zona cu parolă, până se verifică datele; litigii: false = fără căutarea dosarelor în portal (la Capitală sunt zeci de mii); public = și pe monitor.accessinfo.ro (public din 18.12.2026, fără litigii și declarații). cui = CUI-ul UAT-ului (municipii: transparenta.eu, verificat 15.12.2026; comunele: transparenta.eu, 19.12.2026): bugetul și achizițiile se iau după el. nota_ani = de ce lipsesc anii mai vechi, când am verificat pe site-ul primăriei (apare sub anii cu hotărâri pe monitor.accessinfo.ro).",
   "uat": [
     {"slug": "radauti", "nume": "Rădăuți", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariaradauti.ro", "monitor": "https://monitor.radautiulcivic.ro", "vizibil": "public", "principal": true, "cui": "4244148", "nota_ani": "Arhiva primăriei de pe site începe cu 2013."},
     {"slug": "suceava", "nume": "Suceava", "tip": "municipiu", "judet": "Suceava", "site": "https://www.primariasv.ro", "vizibil": "public", "cui": "4244792"},
@@ -8,6 +8,12 @@
     {"slug": "vatradornei", "nume": "Vatra Dornei", "tip": "municipiu", "judet": "Suceava", "site": "https://primariavatradornei.ro", "vizibil": "public", "cui": "7467268"},
     {"slug": "bilca", "nume": "Bilca", "tip": "comună", "judet": "Suceava", "site": "https://primaria-bilca.ro", "vizibil": "public", "cui": "4327006"},
     {"slug": "fratautiinoi", "nume": "Frătăuții Noi", "tip": "comună", "judet": "Suceava", "site": "https://www.primaria-fratautii-noi.ro", "vizibil": "public", "cui": "4326990"},
-    {"slug": "fratautiivechi", "nume": "Frătăuții Vechi", "tip": "comună", "judet": "Suceava", "site": "https://www.primariafratautiivechi.ro", "vizibil": "public", "cui": "4244342"}
+    {"slug": "fratautiivechi", "nume": "Frătăuții Vechi", "tip": "comună", "judet": "Suceava", "site": "https://www.primariafratautiivechi.ro", "vizibil": "public", "cui": "4244342"},
+    {"slug": "bucuresti", "nume": "București", "tip": "capitala", "judet": "București", "site": "https://www.pmb.ro", "vizibil": "intern", "cui": "4267117", "litigii": false},
+    {"slug": "sector2", "nume": "Sectorul 2", "tip": "sector", "judet": "București", "site": "https://www.ps2.ro", "vizibil": "intern", "cui": "4204038", "litigii": false},
+    {"slug": "sector3", "nume": "Sectorul 3", "tip": "sector", "judet": "București", "site": "https://www.primarie3.ro", "vizibil": "intern", "cui": "4420465", "litigii": false},
+    {"slug": "sector4", "nume": "Sectorul 4", "tip": "sector", "judet": "București", "site": "https://www.ps4.ro", "vizibil": "intern", "cui": "4316422", "litigii": false},
+    {"slug": "sector5", "nume": "Sectorul 5", "tip": "sector", "judet": "București", "site": "https://sector5.ro", "vizibil": "intern", "cui": "4433953", "litigii": false},
+    {"slug": "sector6", "nume": "Sectorul 6", "tip": "sector", "judet": "București", "site": "https://www.primarie6.ro", "vizibil": "intern", "cui": "4340730", "litigii": false}
   ]
 }

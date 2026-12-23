@@ -52,6 +52,17 @@ def public_json(f, d):
     return d
 
 
+def inrolate(doar_publice=False):
+    """UAT-urile din surse/uat/uat.json; doar_publice: fără cele încă în verificare (vizibil: intern)."""
+    with open(os.path.join(RADACINA, "surse", "uat", "uat.json"), encoding="utf-8") as f:
+        U = json.load(f)["uat"]
+    return [u for u in U if not doar_publice or u.get("vizibil") == "public"]
+
+
+# cum se numește administrația, la genitiv: „bugetul municipiului”, „bugetul sectorului”
+GENITIV = {"comună": "comunei", "oraș": "orașului", "sector": "sectorului", "capitala": "Capitalei"}
+
+
 def stare(db_path, slug):
     s = {"slug": slug, "actualizat": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if not os.path.exists(db_path):
@@ -138,7 +149,9 @@ def urca(slug, data_dir=None, db_path=None):
     fisiere = [f for f in sorted(os.listdir(data_dir)) if f not in NU and f.endswith(".json")
                and os.path.isfile(os.path.join(data_dir, f)) and os.path.getsize(os.path.join(data_dir, f)) <= MAX]
     st["fisiere"] = len(fisiere)
-    reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
+    este_public = any(u["slug"] == slug for u in inrolate(True))
+    if not este_public:   # datele se verifică întâi în zona cu parolă
+        dosare.remove("accessinfo/uat")
     surse = {f: os.path.join(data_dir, f) for f in fisiere}
     # voturile și consilierii (la Rădăuți, în zona internă): paginile orașelor noi sunt deocamdată toate cu parolă
     for f in ("voturi.json",):
@@ -161,8 +174,7 @@ def urca(slug, data_dir=None, db_path=None):
                 I.urca(surse[f], f"{d}/{slug}/date/{f}")
             I.scrie(f"{d}/{slug}/date/fisiere.json", {f: n for f, n in marimi.items() if not public or f in PUBLIC})
             I.scrie(f"{d}/{slug}/stare.json", st)
-            if os.path.exists(reg):   # lista UAT-urilor înrolate, pentru selector
-                I.urca(reg, f"{d}/index.json")
+            I.scrie(f"{d}/index.json", {"uat": inrolate(public)})   # lista UAT-urilor înrolate, pentru selector
     st["dosare"] = dosare
     print(json.dumps(st, ensure_ascii=False))
     return st
@@ -191,7 +203,7 @@ def pagina_uat(u, toate, v, intern=False):
     t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
     t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="{rad}assets/app.js?v={v}"')
     t = t.replace('"assets/', f'"{rad}assets/')
-    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-date="{html.escape(date)}">', t)
+    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
     def adresa(x):   # Rădăuți are monitorul lui, pe monitor.radautiulcivic.ro (intern: /intern/)
         if x.get("principal") and intern:
@@ -209,7 +221,7 @@ def pagina_uat(u, toate, v, intern=False):
         site = html.escape(u.get("site", ""))
         t = re.sub(r"<footer>.*?</footer>", (
             '<footer>\n    <p id="actualizat"></p>\n'
-            f'    <p>Monitorul {"comunei" if u.get("tip", "").startswith("comun") else "orașului" if u.get("tip") == "oraș" else "municipiului"} {html.escape(nume)}: date strânse automat de pe site-ul primăriei, în curs de verificare. '
+            f'    <p>Monitorul {"Capitalei" if u.get("tip") == "capitala" else "" if u.get("tip") == "sector" else GENITIV.get(u.get("tip"), "municipiului") + " "}{"" if u.get("tip") == "capitala" else html.escape(nume)}: date strânse automat de pe site-ul primăriei, în curs de verificare. '
             f'Sursa: <a href="{site}" rel="noopener">{site.replace("https://", "")}</a>; fiecare intrare duce la documentul publicat de primărie. '
             '<a href="../">Toate UAT-urile</a> · un proiect al <a href="https://radautiulcivic.ro">Asociației Rădăuțiul Civic</a>.</p>\n  </footer>'), t, flags=re.S)
     else:
@@ -222,9 +234,7 @@ def pagina_uat(u, toate, v, intern=False):
 def pagina(copiaza=False):
     """Pagina monitor.accessinfo.ro (site_accessinfo/) și, la cerere, datele deja urcate în intern/uat/."""
     from .intern_ftp import Intern
-    reg = os.path.join(RADACINA, "surse", "uat", "uat.json")
-    with open(reg, encoding="utf-8") as f:
-        toate = json.load(f)["uat"]
+    toate, publice = inrolate(), inrolate(True)
     assets = os.path.join(RADACINA, "site", "assets")
     with open(os.path.join(assets, "app.js"), "rb") as f1, open(os.path.join(assets, "app.css"), "rb") as f2:
         v = hashlib.sha1(f1.read() + f2.read()).hexdigest()[:10]
@@ -241,7 +251,7 @@ def pagina(copiaza=False):
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
         I.scrie("verificator-date/index.html", "")
-        I.urca(reg, "accessinfo/uat/index.json")
+        I.scrie("accessinfo/uat/index.json", {"uat": publice})
         # monitor.accessinfo.ro e public (18.12.2026): din datele urcate înainte, cât era cu parolă, scoatem ce rămâne intern
         for u in toate:
             if u.get("principal"):
@@ -265,8 +275,8 @@ def pagina(copiaza=False):
             rel = os.path.relpath(dirpath, assets)
             for n in names:
                 I.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
-        for u in toate:
-            I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, toate, v))
+        for u in publice:
+            I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, publice, v))
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
@@ -277,11 +287,11 @@ def pagina(copiaza=False):
             for u in toate:
                 if not u.get("principal"):
                     I.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, toate, v, intern=True))
-            I.urca(reg, f"{INTERN_AI}/uat/index.json")
+            I.scrie(f"{INTERN_AI}/uat/index.json", {"uat": toate})
             print("intern: monitor.accessinfo.ro/intern/ cu", ", ".join(u["slug"] for u in toate if not u.get("principal")))
         else:
             print("::notice::monitor.accessinfo.ro/intern/ nu cere parola: nu urc acolo nimic intern")
-        print("pagina urcată:", ", ".join(PAGINA), "+ verifica/ + aplicația pentru", ", ".join(u["slug"] for u in toate))
+        print("pagina urcată:", ", ".join(PAGINA), "+ verifica/ + aplicația pentru", ", ".join(u["slug"] for u in publice))
         if copiaza and intern_ai_protejat():   # datele complete din intern/uat/ în monitor.accessinfo.ro/intern/ (cu parolă)
             for slug in I.lista("intern/uat"):
                 if "." in slug:

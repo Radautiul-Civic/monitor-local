@@ -150,7 +150,9 @@
     "urmeaza": [
      "autoritatii-deliberative/hotarari/\\?page_n=\\d+$"
     ],
-    "max": 420
+    "max": 420,
+    "nr_fisier": "^(?:af[-_ ])?H(?:ot(?:ararea)?)?[-_. ]*(?:nr[-_. ]*)?(\\d{1,3})(?!\\d)",
+    "an_din_url": true
    },
    {
     "sursa": "proiecte",
@@ -196,24 +198,21 @@
    },
    {
     "sursa": "ac",
-    "doar": "autoriza|(^|\\W)ac(\\W|$)",
     "start": [
-     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"
+     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/autorizatii-de-construire/"
     ],
     "urmeaza": [
-     "autorizatii-de-construire-si-certificate-de-urbanism/.+",
-     "urbanism/.*autorizatii-de-construire.*20\\d\\d"
+     "/autorizatii-de-construire/.+"
     ],
     "max": 60
    },
    {
     "sursa": "cu",
     "start": [
-     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"
+     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/certificate-de-urbanism/"
     ],
     "urmeaza": [
-     "autorizatii-de-construire-si-certificate-de-urbanism/.+",
-     "urbanism/.*certificate.*20\\d\\d"
+     "/certificate-de-urbanism/.+"
     ],
     "max": 60
    },
@@ -324,7 +323,8 @@
     "max": 400,
     "pagina_e_document": true
    }
-  ]
+  ],
+  "pauza": 2.0
  },
  "sector6": {
   "baza": "https://primarie6.ro/",
@@ -364,7 +364,30 @@
      "primarie_sector6/.*(sedint|ordinea-de-zi|convoca)"
     ],
     "max": 200
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/urbanism?tab=certificate"
+    ],
+    "urmeaza": [
+     "urbanism\\?.*tab=certificate.*page=\\d+",
+     "urbanism\\?.*page=\\d+.*tab=certificate"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/urbanism?tab=autorizatii"
+    ],
+    "urmeaza": [
+     "urbanism\\?.*tab=autorizatii.*page=\\d+",
+     "urbanism\\?.*page=\\d+.*tab=autorizatii"
+    ],
+    "max": 40
    }
-  ]
+  ],
+  "pauza": 3.0
  }
 }

@@ -31,7 +31,7 @@ from .wp import WPClient
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="monitor_colector", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("comanda", choices=["categorii", "colecteaza", "arhiva", "descarca", "ocr", "word", "urbanism", "geocodare", "sicap", "litigii", "buget", "indicatori", "tot", "coada", "ocr-lot", "importa"])
+    ap.add_argument("comanda", choices=["categorii", "colecteaza", "arhiva", "descarca", "ocr", "word", "urbanism", "geocodare", "sicap", "litigii", "buget", "indicatori", "tot", "coada", "ocr-lot", "importa", "usureaza"])
     ap.add_argument("ani", nargs="*", type=int)
     ap.add_argument("--tot", action="store_true", help="colectare completă, nu incrementală")
     ap.add_argument("--max", type=int, default=None, help="limită de documente")
@@ -78,6 +78,8 @@ def main(argv=None):
             stats["descarca"] = documents.process_downloads(store, WPClient().s, limit=a.max)
         if a.comanda == "ocr" or (a.comanda == "tot" and documents.ocr_available()):
             stats["ocr"] = documents.process_ocr(store, limit=a.max, minutes=a.minute)
+        if a.comanda == "usureaza":
+            stats["usureaza"] = documents.usureaza(store)
         if a.comanda in ("coada", "importa"):
             from . import recuperare
             if a.comanda == "coada":
