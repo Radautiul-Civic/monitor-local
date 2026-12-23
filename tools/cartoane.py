@@ -233,6 +233,7 @@ ICOANE = {   # desenate pentru monitor, linie albă
     "gunoi": '<path d="M20 30h60M40 30V20h20v10M27 30l5 56h36l5-56M43 44v28M57 44v28"/>',
     "parcare": '<rect x="18" y="14" width="64" height="72" rx="12"/><path d="M42 72V32h12a13 13 0 0 1 0 26H42"/>',
     "calendar": '<rect x="16" y="24" width="68" height="60" rx="8"/><path d="M16 42h68M34 14v18M66 14v18M36 62l10 10 20-20"/>',
+    "balanta": '<path d="M50 14v70M30 86h40M18 28h64M18 28 6 56h24zM82 28 70 56h24z"/>',
     "caldura": '<path d="M50 12c4 18 26 26 26 48a26 26 0 0 1-52 0c0-12 8-18 12-28 4 6 6 8 8 14 6-10 8-20 6-34z"/>',
 }
 CSS_VIZUAL = """
