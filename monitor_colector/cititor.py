@@ -7,6 +7,9 @@ documentele în forma din alte_orase.py, ca restul fluxului să fie cel de la R�
 O secțiune: {"sursa": "hcl", "start": ["https://..."], "urmeaza": ["regex", ...], "max": 200}
   sau, pentru site-urile WordPress: {"sursa": "hcl", "wp": ["slug-categorie", ...], "max": 2000}
   „titlu”: prefix pus titlurilor (de exemplu „Convocare: ”); „doar”: regex pe care îl respectă titlul sau adresa documentului;
+  „fara”: regex al documentelor care se sar; „altele”: sursa în care merg documentele care nu respectă „doar”
+  „inlocuieste”: [regex, text] aplicat titlurilor înainte de citirea numărului („HCLS 3 nr. 506”: 3 e sectorul)
+  „nr_fisier”: regex cu numărul (și, opțional, anul) hotărârii în numele fișierului; „de_la”: documentele mai vechi se sar
   „pagina_e_document”: articolul însuși e documentul (nu are PDF atașat)
 """
 import calendar
@@ -17,6 +20,7 @@ import os
 import re
 from collections import deque
 from datetime import date
+from urllib.parse import urlparse
 
 import requests
 
@@ -27,7 +31,13 @@ from .parse import norm
 log = logging.getLogger("cititor")
 SURSA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "sectiuni.json")
 AZI = date.today().isoformat()
-R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r")\w*[\s._-]+(20\d\d)\b")
+PRESC = ("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec")
+R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|aug|sept?|oct|noi|nov|dec)\.?[\s.-]+(20\d\d)\b")
+# „... 217 22 Decembrie 2026”: numărul și data actului, în capătul rândului (ps4.ro)
+R_COADA = re.compile(r"\s(?:(\d{1,4})\s+)?(\d{1,2}\s+(?:" + "|".join(LUNI_T) + r")\s+20\d\d|\d{1,2}\.\d{1,2}\.20\d\d)\s*$", re.I)
+R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)")
+R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
+R_DESCARCA = re.compile(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
 R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
 
 
@@ -41,10 +51,10 @@ def configuratii():
 
 def perioada(t):
     """Luna unui registru („CU 11.2026”, „Listă certificate - NOIEMBRIE 2026”): (prima zi, ultima zi) sau None."""
-    n = norm(t)
+    n = norm(t).replace("_", " ")
     m = R_LUNA_AN.search(n)
     if m:
-        l, a = LUNI_T.index(m.group(1)) + 1, int(m.group(2))
+        l, a = PRESC.index({"nov": "noi"}.get(m.group(1)[:3], m.group(1)[:3])) + 1, int(m.group(2))
     else:
         m = R_LUNA_NR.search(n)
         if not m:
@@ -55,7 +65,10 @@ def perioada(t):
 
 def zi_din(*texte):
     for t in texte:
-        z = data_text(norm(t or ""))
+        z = data_text(norm(t or "").replace("_", " "))
+        if not z:
+            m = R_COMPACT.search(t or "")
+            z = "-".join(m.groups()) if m else None
         if z and "1995" < z[:4] and z <= f"{AN + 1}-12-31":
             return z
     return None
@@ -66,9 +79,12 @@ def titlu_bun(text, rand, context, fis):
     t = fara_rest(text)
     if t and not R_GENERIC.match(norm(t).strip()) and len(re.sub(r"[\W\d]+", "", t)) > 3:
         return t[:400]
-    r = fara_rest(rand)
-    r = re.sub(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", "", r, flags=re.I)
-    if context and (not r or len(r) > 260):
+    if R_NUMARATOARE.search(context or ""):
+        context = ""
+    r = R_COADA.sub("", R_DESCARCA.sub("", fara_rest(rand)))
+    if R_NUMARATOARE.search(r) or "read more" in r.lower() or len(re.findall(r"\d{1,2}\.\d{1,2}\.20\d\d", r)) > 3 or len(re.sub(r"[\W\d]+", "", r)) < 4:
+        r = ""   # rândul cuprinde mai multe documente: nu spune nimic despre acesta
+    if context and (not r or len(r) > 300):
         return fara_rest(context)[:400]
     return (r or fara_rest(context or "") or re.sub(r"[_\s]+", " ", fis))[:400]
 
@@ -76,13 +92,32 @@ def titlu_bun(text, rand, context, fis):
 def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     sursa, fis = sect["sursa"], nume_fisier(url)
     t = titlu_bun(text, rand, context, fis)
-    if sect.get("doar") and not re.search(sect["doar"], norm(t + " " + fis)):
+    tf = norm(t + " " + fis).replace("_", " ")
+    if sect.get("fara") and re.search(sect["fara"], tf):
         return None
-    if sect.get("titlu") and not norm(t).startswith(norm(sect["titlu"])[:6]):
+    if sect.get("doar") and not re.search(sect["doar"], tf):
+        if not sect.get("altele"):
+            return None
+        sursa = sect["altele"]
+    coada = R_COADA.search(R_DESCARCA.sub("", " " + fara_rest(rand)))
+    zi_coada = zi_din(coada.group(2)) if coada else None
+    if sect.get("inlocuieste"):
+        t = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], t, flags=re.I)
+        fis = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], fis, flags=re.I)
+    if sect.get("titlu") and sursa == sect["sursa"] and not norm(t).startswith(norm(sect["titlu"])[:6]):
         t = sect["titlu"] + t
-    d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
+    d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
     if sursa == "hcl":
         an = next((int(m.group(1)) for x in (context, titlu_pag, pagina) for m in [re.search(r"(?<!\d)(20[0-2]\d)(?!\d)", x or "")] if m), None)
+        m = re.search(sect["nr_fisier"], fis, re.I) if sect.get("nr_fisier") else None
+        if m or coada and coada.group(1):
+            nr = int(m.group(1)) if m else int(coada.group(1))
+            a = int(m.group(2)) if m and m.lastindex and m.lastindex > 1 else int(d["data"][:4]) if zi_coada or d["data"] else an
+            if a and 0 < nr < 2000:
+                if not norm(t).startswith("hot") or len(t) < 12 or norm(t) == norm(fis):
+                    d["titlu"] = f"Hotărârea nr. {nr} din {a}" + (f": {t}" if len(re.sub(r"[\W\d]+", "", t)) > 12 else "")
+                d.update(nr=nr, an=a, data=d["data"] if d["data"] and int(d["data"][:4]) == a else None)
+                return d
         h = hotarare((t, context or "", rand if len(rand or "") < 260 else "", fis), an or (int(data_pag[:4]) if data_pag else None))
         if not h:
             d["sursa"] = "hcl_anexe"
@@ -94,6 +129,12 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         p = perioada(t) or perioada(fis)
         if p:
             d["perioada"], d["data"] = p, p[1].isoformat() if p[1].isoformat() <= AZI else p[0].isoformat()
+    elif sursa == "dispozitii" and sect.get("titlu") and d["data"] and not zi_din(d["titlu"]):
+        d["titlu"] += f" - ședința din data de {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"   # calendarul ia data din titlu
+    elif sursa in ("angajari", "contracte", "pv") and (d["data"] or "") > AZI:
+        d["data"] = data_pag if (data_pag or "9") <= AZI else None
+    if sect.get("de_la") and (d["data"] or "9") < sect["de_la"]:
+        return None
     return d
 
 
@@ -102,6 +143,7 @@ def pagini(ses, sect, comune):
     U = [re.compile(x) for x in sect.get("urmeaza") or []]
     nu = re.compile(sect["nu"]) if sect.get("nu") else None
     coada, vazute, out, docs, n = deque((u, "") for u in sect["start"]), set(sect["start"]), [], set(), 0
+    gazde = {".".join(urlparse(u).netloc.split(".")[-2:]) for u in sect["start"]}
     while coada and n < sect.get("max", 60):
         url, ctx = coada.popleft()
         n += 1
@@ -120,7 +162,7 @@ def pagini(ses, sect, comune):
                     docs.add(u)
                     out.append(d)
                     gasit = True
-            elif u not in vazute and u not in comune and any(x.search(u) for x in U) and not (nu and nu.search(u)):
+            elif u not in vazute and u not in comune and ".".join(urlparse(u).netloc.split(".")[-2:]) in gazde and any(x.search(u) for x in U) and not (nu and nu.search(u)):
                 vazute.add(u)
                 coada.append((u, t if not re.fullmatch(r"\W*\d{0,4}\W*|(următoarea|ultima|prima|next|last).*", t, re.I) else ""))
         if sect.get("pagina_e_document") and not gasit and ctx:

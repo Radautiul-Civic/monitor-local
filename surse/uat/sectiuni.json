@@ -1,45 +1,370 @@
 {
  "_despre": "Secțiunile site-urilor citite de monitor_colector/cititor.py. Se adaugă aici un oraș nou; proba: fluxul „Probă - cititorul unui oraș”.",
- "sector2": {"baza": "https://cl.ps2.ro/", "sectiuni": [
-   {"sursa": "hcl", "start": ["https://cl.ps2.ro/index.php/consiliul-local/hotarari"], "urmeaza": ["consiliul-local/hotarari/20\\d\\d(-hcl)?(\\?start=\\d+)?$"], "max": 420},
-   {"sursa": "pv", "start": ["https://cl.ps2.ro/index.php/consiliul-local/hotarari/pv-sedinta"], "urmeaza": ["hotarari/pv-sedinta/pv-20\\d\\d(\\?start=\\d+)?$"], "max": 40},
-   {"sursa": "proiecte", "start": ["https://cl.ps2.ro/index.php/consiliul-local/proiecte-supuse-dezbaterii-publice"], "urmeaza": ["proiecte-supuse-dezbaterii-publice(\\?start=\\d+|/.+)$"], "max": 120, "pagina_e_document": true},
-   {"sursa": "dispozitii", "start": ["https://ps2.ro/component/edocman/monitorul-oficial-dispozitiile-autoritatii-executive"], "urmeaza": ["edocman/.*dispozi.*(\\?start=\\d+)?$"], "max": 40}
- ]},
- "sector3": {"baza": "https://www.primarie3.ro/", "sectiuni": [
-   {"sursa": "hcl", "start": ["https://www.primarie3.ro/index.php/consiliul_local/hotarari"], "urmeaza": ["consiliul_local/hotarari/20\\d\\d(/\\d\\d)?$"], "max": 260},
-   {"sursa": "pv", "start": ["https://www.primarie3.ro/index.php/consiliul_local/procese_verbale"], "urmeaza": ["consiliul_local/procese_verbale/.+"], "max": 60},
-   {"sursa": "dispozitii", "titlu": "Convocare: ", "doar": "convocator|ordin\\w+ de zi", "start": ["https://www.primarie3.ro/index.php/consiliul_local/diverse/7055", "https://www.primarie3.ro/index.php/consiliul_local/diverse/708"]},
-   {"sursa": "proiecte", "start": ["https://www.primarie3.ro/index.php/consiliul_local/proiecte_dezbatere", "https://www.primarie3.ro/index.php/consiliul_local/proiecte_hotarari"], "urmeaza": ["consiliul_local/proiecte_(hotarari|dezbatere)/.+"], "max": 60},
-   {"sursa": "cu", "start": ["https://www.primarie3.ro/index.php/primaria/certificate_urbanism"], "urmeaza": ["primaria/certificate_urbanism/.+"]},
-   {"sursa": "ac", "start": ["https://www.primarie3.ro/index.php/primaria/autorizatii_constructii"], "urmeaza": ["primaria/autorizatii_constructii/.+"]},
-   {"sursa": "contracte", "start": ["https://www.primarie3.ro/index.php/informatii_publice/contracte"], "urmeaza": ["informatii_publice/detaliu_contract/\\d+"], "max": 80},
-   {"sursa": "angajari", "start": ["https://www.primarie3.ro/index.php/informatii_publice/concursuri"], "urmeaza": ["informatii_publice/(concursuri|detaliu_concurs)/.+"], "max": 60}
- ]},
- "sector4": {"baza": "https://ps4.ro/", "sectiuni": [
-   {"sursa": "hcl", "start": ["https://ps4.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotarari/"], "urmeaza": ["autoritatii-deliberative/hotarari/\\?page_n=\\d+$"], "max": 420},
-   {"sursa": "proiecte", "start": ["https://ps4.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/proiecte-de-hotarare/"], "urmeaza": ["proiecte-de-hotarare/\\?page_n=\\d+$"], "max": 120},
-   {"sursa": "pv", "start": ["https://ps4.ro/monitorul-oficial-local/alte-documente/procesele-verbale-ale-sedintelor-consiliului-local/"], "urmeaza": ["procesele-verbale-ale-sedintelor-consiliului-local/\\?page_n=\\d+$"], "max": 60},
-   {"sursa": "dispozitii", "titlu": "Convocare: ", "start": ["https://ps4.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/registru-pentru-evidenta-dispozitiilor/dispozitii-de-convocare-a-consiliului-local-sector-4/"], "urmeaza": ["dispozitii-de-convocare-a-consiliului-local-sector-4/\\?page_n=\\d+$"], "max": 40},
-   {"sursa": "dispozitii", "start": ["https://ps4.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/dispozitii/"], "urmeaza": ["autoritatii-executive/dispozitii/\\?page_n=\\d+$"], "max": 60},
-   {"sursa": "ac", "doar": "autoriza|(^|\\W)ac(\\W|$)", "start": ["https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"], "urmeaza": ["autorizatii-de-construire-si-certificate-de-urbanism/.+", "urbanism/.*autorizatii-de-construire.*20\\d\\d"], "max": 60},
-   {"sursa": "cu", "start": ["https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"], "urmeaza": ["autorizatii-de-construire-si-certificate-de-urbanism/.+", "urbanism/.*certificate.*20\\d\\d"], "max": 60},
-   {"sursa": "proiecte", "titlu": "Documentație de urbanism: ", "start": ["https://ps4.ro/urbanism/documentatii-de-urbanism-aflate-in-procedura-de-informare-si-consultare-a-publicului/", "https://ps4.ro/urbanism/puz-uri-in-consultare/"], "max": 10}
- ]},
- "sector5": {"baza": "https://sector5.ro/", "sectiuni": [
-   {"sursa": "hcl", "wp": ["hotarari-de-consiliu-2026", "hotarari-de-consiliu-2025", "hotarari-de-consiliu-2024", "hotarari-de-consiliu-2023", "hotarari-de-consiliu-2022", "hotarari-de-consiliu-2021", "hotarari-de-consiliu-2020", "hotarari-de-consiliu-2019", "hotarari-de-consiliu-2018", "hotarari-de-consiliu"], "max": 3000},
-   {"sursa": "hcl", "start": ["https://sector5.ro/hotarari-de-consiliu/"], "urmeaza": ["sector5\\.ro/hotarari-de-consiliu/hotarari-de-consiliu-20\\d\\d/$"], "max": 20},
-   {"sursa": "pv", "start": ["https://sector5.ro/procese-verbale-de-sedinta/"], "urmeaza": ["sector5\\.ro/(procese-verbale|proces-verbal).+"], "max": 200},
-   {"sursa": "dispozitii", "titlu": "Convocare: ", "start": ["https://sector5.ro/convocator-de-sedinta/"], "urmeaza": ["sector5\\.ro/.*(convoca|ordinea-de-zi|sedint).*/$"], "nu": "/category/|procese|video|consiliul-local/", "max": 80, "pagina_e_document": true},
-   {"sursa": "proiecte", "wp": ["proiecte-in-dezbatere", "informare-si-consultare-publica-documentatii-p-u-d"], "max": 600, "pagina_e_document": true},
-   {"sursa": "cu", "doar": "certificat", "wp": ["certificate-de-urbanism"], "max": 400, "pagina_e_document": false},
-   {"sursa": "ac", "doar": "autoriza", "wp": ["certificate-de-urbanism"], "max": 400, "pagina_e_document": false},
-   {"sursa": "dispozitii", "wp": ["dispozitiile-emise-de-primarul-sectorului-5"], "max": 600},
-   {"sursa": "angajari", "wp": ["concursuri"], "max": 400, "pagina_e_document": true}
- ]},
- "sector6": {"baza": "https://primarie6.ro/", "sectiuni": [
-   {"sursa": "hcl", "start": ["https://primarie6.ro/primarie_sector6/hotarari-ale-consiliului-local", "https://primarie6.ro/primarie_sector6/arhiva-hotarari-ale-consiliului-local"], "urmeaza": ["hotarari-ale-consiliului-local\\?page=\\d+$", "primarie_sector6/hotarare-"], "max": 1500},
-   {"sursa": "proiecte", "start": ["https://primarie6.ro/primarie_sector6/consiliu/proiecte-locale", "https://primarie6.ro/primarie_sector6/consiliu/dezbateri-publice"], "urmeaza": ["consiliu/(proiecte-locale|dezbateri-publice)\\?page=\\d+$", "primarie_sector6/proiect-de-hotarare"], "max": 300},
-   {"sursa": "dispozitii", "titlu": "Convocare: ", "start": ["https://primarie6.ro/primarie_sector6/consiliu/ordinea-de-zi"], "urmeaza": ["consiliu/ordinea-de-zi\\?page=\\d+$", "primarie_sector6/.*(sedint|ordinea-de-zi|convoca)"], "max": 200}
- ]}
+ "sector2": {
+  "baza": "https://cl.ps2.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://cl.ps2.ro/index.php/consiliul-local/hotarari"
+    ],
+    "urmeaza": [
+     "consiliul-local/hotarari/20\\d\\d(-hcl)?(\\?start=\\d+)?$"
+    ],
+    "max": 420,
+    "nr_fisier": "^H(\\d+)-(20\\d\\d)$",
+    "fara": "rectific"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://cl.ps2.ro/index.php/consiliul-local/hotarari/pv-sedinta"
+    ],
+    "urmeaza": [
+     "hotarari/pv-sedinta/pv-20\\d\\d(\\?start=\\d+)?$"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://cl.ps2.ro/index.php/consiliul-local/proiecte-supuse-dezbaterii-publice"
+    ],
+    "urmeaza": [
+     "proiecte-supuse-dezbaterii-publice(\\?start=\\d+|/.+)$"
+    ],
+    "max": 120,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://ps2.ro/component/edocman/monitorul-oficial-dispozitiile-autoritatii-executive"
+    ],
+    "urmeaza": [
+     "edocman/.*dispozi.*(\\?start=\\d+)?$"
+    ],
+    "max": 40
+   }
+  ],
+  "fara_descarcare": true
+ },
+ "sector3": {
+  "baza": "https://www.primarie3.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primarie3.ro/index.php/consiliul_local/hotarari"
+    ],
+    "urmeaza": [
+     "consiliul_local/hotarari/20\\d\\d(/\\d\\d)?$"
+    ],
+    "max": 260,
+    "inlocuieste": [
+     "\\b(LISTA\\s+)?HC?LS?[\\s_]*3\\b[\\s_]*",
+     "\\1HCL "
+    ],
+    "fara": "^lista|\\blista hcl"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primarie3.ro/index.php/consiliul_local/procese_verbale"
+    ],
+    "urmeaza": [
+     "consiliul_local/procese_verbale/.+"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "doar": "convocator|ordin\\w+ de zi",
+    "start": [
+     "https://www.primarie3.ro/index.php/consiliul_local/diverse/7055",
+     "https://www.primarie3.ro/index.php/consiliul_local/diverse/708"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primarie3.ro/index.php/consiliul_local/proiecte_dezbatere",
+     "https://www.primarie3.ro/index.php/consiliul_local/proiecte_hotarari"
+    ],
+    "urmeaza": [
+     "consiliul_local/proiecte_(hotarari|dezbatere)/.+"
+    ],
+    "max": 60,
+    "de_la": "2024-10-01"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.primarie3.ro/index.php/primaria/certificate_urbanism"
+    ],
+    "urmeaza": [
+     "primaria/certificate_urbanism/.+"
+    ]
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.primarie3.ro/index.php/primaria/autorizatii_constructii"
+    ],
+    "urmeaza": [
+     "primaria/autorizatii_constructii/.+"
+    ]
+   },
+   {
+    "sursa": "contracte",
+    "start": [
+     "https://www.primarie3.ro/index.php/informatii_publice/contracte"
+    ],
+    "urmeaza": [
+     "informatii_publice/detaliu_contract/\\d+"
+    ],
+    "max": 80,
+    "de_la": "2024-01-01"
+   },
+   {
+    "sursa": "angajari",
+    "start": [
+     "https://www.primarie3.ro/index.php/informatii_publice/concursuri"
+    ],
+    "urmeaza": [
+     "informatii_publice/(concursuri|detaliu_concurs)/.+"
+    ],
+    "max": 60
+   }
+  ]
+ },
+ "sector4": {
+  "baza": "https://ps4.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://ps4.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotarari/"
+    ],
+    "urmeaza": [
+     "autoritatii-deliberative/hotarari/\\?page_n=\\d+$"
+    ],
+    "max": 420
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://ps4.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/proiecte-de-hotarare/"
+    ],
+    "urmeaza": [
+     "proiecte-de-hotarare/\\?page_n=\\d+$"
+    ],
+    "max": 120,
+    "de_la": "2024-10-01"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://ps4.ro/monitorul-oficial-local/alte-documente/procesele-verbale-ale-sedintelor-consiliului-local/"
+    ],
+    "urmeaza": [
+     "procesele-verbale-ale-sedintelor-consiliului-local/\\?page_n=\\d+$"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://ps4.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/registru-pentru-evidenta-dispozitiilor/dispozitii-de-convocare-a-consiliului-local-sector-4/"
+    ],
+    "urmeaza": [
+     "dispozitii-de-convocare-a-consiliului-local-sector-4/\\?page_n=\\d+$"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://ps4.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/dispozitii/"
+    ],
+    "urmeaza": [
+     "autoritatii-executive/dispozitii/\\?page_n=\\d+$"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "ac",
+    "doar": "autoriza|(^|\\W)ac(\\W|$)",
+    "start": [
+     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"
+    ],
+    "urmeaza": [
+     "autorizatii-de-construire-si-certificate-de-urbanism/.+",
+     "urbanism/.*autorizatii-de-construire.*20\\d\\d"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://ps4.ro/urbanism/autorizatii-de-construire-si-certificate-de-urbanism/"
+    ],
+    "urmeaza": [
+     "autorizatii-de-construire-si-certificate-de-urbanism/.+",
+     "urbanism/.*certificate.*20\\d\\d"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "proiecte",
+    "titlu": "Documentație de urbanism: ",
+    "start": [
+     "https://ps4.ro/urbanism/documentatii-de-urbanism-aflate-in-procedura-de-informare-si-consultare-a-publicului/",
+     "https://ps4.ro/urbanism/puz-uri-in-consultare/"
+    ],
+    "max": 10
+   }
+  ]
+ },
+ "sector5": {
+  "baza": "https://sector5.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "wp": [
+     "hotarari-de-consiliu-2026",
+     "hotarari-de-consiliu-2025",
+     "hotarari-de-consiliu-2024",
+     "hotarari-de-consiliu-2023",
+     "hotarari-de-consiliu-2022",
+     "hotarari-de-consiliu-2021",
+     "hotarari-de-consiliu-2020",
+     "hotarari-de-consiliu-2019",
+     "hotarari-de-consiliu-2018",
+     "hotarari-de-consiliu"
+    ],
+    "max": 3000
+   },
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://sector5.ro/hotarari-de-consiliu/"
+    ],
+    "urmeaza": [
+     "sector5\\.ro/hotarari-de-consiliu/hotarari-de-consiliu-20\\d\\d/$"
+    ],
+    "max": 20
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://sector5.ro/procese-verbale-de-sedinta/"
+    ],
+    "urmeaza": [
+     "sector5\\.ro/(procese-verbale|proces-verbal).+"
+    ],
+    "max": 200
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://sector5.ro/convocator-de-sedinta/"
+    ],
+    "urmeaza": [
+     "sector5\\.ro/.*(convoca|ordinea-de-zi|sedint).*/$"
+    ],
+    "nu": "/category/|procese|video|consiliul-local/",
+    "max": 80,
+    "pagina_e_document": true,
+    "doar": "convoca|ordin\\w+ de zi|suplimentar",
+    "altele": "proiecte"
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "proiecte-in-dezbatere",
+     "informare-si-consultare-publica-documentatii-p-u-d"
+    ],
+    "max": 600,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "cu",
+    "doar": "certificat",
+    "wp": [
+     "certificate-de-urbanism"
+    ],
+    "max": 400,
+    "pagina_e_document": false
+   },
+   {
+    "sursa": "ac",
+    "doar": "autoriza",
+    "wp": [
+     "certificate-de-urbanism"
+    ],
+    "max": 400,
+    "pagina_e_document": false
+   },
+   {
+    "sursa": "dispozitii",
+    "wp": [
+     "dispozitiile-emise-de-primarul-sectorului-5"
+    ],
+    "max": 600
+   },
+   {
+    "sursa": "angajari",
+    "wp": [
+     "concursuri"
+    ],
+    "max": 400,
+    "pagina_e_document": true
+   }
+  ]
+ },
+ "sector6": {
+  "baza": "https://primarie6.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/hotarari-ale-consiliului-local",
+     "https://primarie6.ro/primarie_sector6/arhiva-hotarari-ale-consiliului-local"
+    ],
+    "urmeaza": [
+     "hotarari-ale-consiliului-local\\?page=\\d+$",
+     "primarie_sector6/hotarare-"
+    ],
+    "max": 1500
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/consiliu/proiecte-locale",
+     "https://primarie6.ro/primarie_sector6/consiliu/dezbateri-publice"
+    ],
+    "urmeaza": [
+     "consiliu/(proiecte-locale|dezbateri-publice)\\?page=\\d+$",
+     "primarie_sector6/proiect-de-hotarare"
+    ],
+    "max": 300
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/consiliu/ordinea-de-zi"
+    ],
+    "urmeaza": [
+     "consiliu/ordinea-de-zi\\?page=\\d+$",
+     "primarie_sector6/.*(sedint|ordinea-de-zi|convoca)"
+    ],
+    "max": 200
+   }
+  ]
+ }
 }

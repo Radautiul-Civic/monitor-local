@@ -39,6 +39,8 @@ for url in (x for x in sys.argv[2:] if x.startswith("http")):   # o pagină anum
     L = [x for x in n.citeste(h, url) if x[1] or x[3]]
     print("=====", url, len(h), "car.,", len(L), "legături;", "iframe:", n.re.findall(r"<iframe[^>]+src=[\"']([^\"']+)", h)[:4], "json:", sorted(set(n.re.findall(r"[\"'](/?[\w/.-]*(?:api|ajax|json)[\w/.?=&-]*)[\"']", h)))[:8])
     k = len(L)
+    simplu = n.re.sub(r"\s+", " ", n.re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", h, flags=n.re.S))
+    print("    DATE:", [simplu[max(0, m.start() - 50):m.end() + 12] for m in n.re.finditer(r"20\d\d-\d\d-\d\d", simplu)][:5])
     for x in L[k // 2:k // 2 + 6] + L[int(k * .8):int(k * .8) + 4]:
         print("   ", repr(x[1][:110]), "| titlu:", x[2][:50], "| rând:", x[3][:140], ">", x[0][-120:])
 

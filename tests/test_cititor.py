@@ -35,3 +35,27 @@ def test_convocare():
     d = c.element({"sursa": "dispozitii", "titlu": "Convocare: "}, "https://a.ro/x.pdf", "Convocatorul sedintei ordinare a CLS3 din 16.12.2026", "", "", "", "https://a.ro/c")
     k = parse_convocare(d["titlu"])
     assert k["data"] == "2026-12-16" and k["tip"] == "ordinara"
+
+
+def el(o, i, *a, **k):
+    return c.element(c.configuratii()[o]["sectiuni"][i], *a, **k)
+
+
+def test_formatele_sectoarelor():
+    d = el("sector3", 0, "https://x/HCLS_3_nr._506_din_16_.12.2026.pdf", "HCLS 3 nr. 506 din 16.12.2026", "", "", "", "https://x/2026/12")
+    assert (d["sursa"], d["nr"], d["an"], d["data"]) == ("hcl", 506, 2026, "2026-12-16")
+    assert el("sector3", 0, "https://x/Lista.pdf", "Lista HCLS 3 nr. 471 - 506 din 16.12.2026", "", "", "", "") is None
+    r = "Hotărâre pentru modificarea Anexei la Hotărârea Consiliului Local Sector 4 nr. 236/31.10.2024 privind Comisia nr. 1 216 22 Decembrie 2026 Descarcă"
+    d = el("sector4", 0, "https://x/H_216-af.pdf", "Descarcă", r, "", "", "https://x/hotarari/")
+    assert (d["nr"], d["an"], d["data"]) == (216, 2026, "2026-12-22") and d["titlu"].endswith("Comisia nr. 1")
+    d = el("sector2", 0, "https://x/H442-2026.pdf", "Descărcare", "Descărcare", "", "2026 ( 442 Documente )", "https://x/2026")
+    assert (d["nr"], d["an"]) == (442, 2026) and d["titlu"] == "Hotărârea nr. 442 din 2026"
+    d = el("sector2", 1, "https://x/20261012_PV_sedinta.pdf", "Descărcare", "", "", "PV 2026 ( 19 Documente )", "https://x")
+    assert d["data"] == "2026-10-12"
+
+
+def test_convocarea_primeste_data_si_punctele_devin_proiecte():
+    d = el("sector5", 3, "https://x/Dispozitie-convocare.pdf", "Dispozitie convocare", "", "", "Ședința ordinară din 17.12.2026", "https://x")
+    assert d["sursa"] == "dispozitii" and d["titlu"].endswith("17.12.2026")
+    assert el("sector5", 3, "https://x/Punctul-1.pdf", "Punctul 1", "", "", "Ședința ordinară din 17.12.2026", "https://x")["sursa"] == "proiecte"
+    assert c.perioada("LISTA_AUTORIZATII_CONSTRUIRE_NOV 2026")[0].month == 11 and c.perioada("LISTA_CERTIFICATE_URBANISM_IUN_2024")[0].month == 6
