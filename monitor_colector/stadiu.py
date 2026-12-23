@@ -5,7 +5,24 @@ indicatori; elementele planificate sunt listate aici și se actualizează odată
 cu modulele noi.
 """
 
+import json
+import os
 
+from . import config
+
+
+def _oras():
+    """Numele localității din textele interne (la alte orașe: din surse/uat/uat.json)."""
+    if not config.ALT_UAT:
+        return "Rădăuți"
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "uat.json"), encoding="utf-8") as f:
+            return next(u["nume"] for u in json.load(f)["uat"] if u["slug"] == os.environ.get("ORAS"))
+    except (OSError, ValueError, StopIteration):
+        return "oraș"
+
+
+ORASUL = _oras()
 LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august",
         "septembrie", "octombrie", "noiembrie", "decembrie"]
 
@@ -101,23 +118,23 @@ def compute(ind):
     sc = ind.get("sicap") or {}
     if sc.get("achizitii_directe"):
         add("Achiziții publice", "Achiziții din SICAP", "complet",
-            f"{sc['institutii']} instituții din Rădăuți, {sc['achizitii_directe']:,} achiziții directe și "
+            f"{sc['institutii']} instituții din {ORASUL}, {sc['achizitii_directe']:,} achiziții directe și "
             f"{sc['atribuiri']:,} contracte atribuite prin licitație, din 2018; ultima achiziție: {_zi(sc['ultima'])}."
             .replace(",", "."))
         add("Achiziții publice", "Câștigătorii licitațiilor", "planificat",
             "Furnizorul câștigător al fiecărui contract atribuit prin licitație (din anunțurile de atribuire).")
     else:
         add("Achiziții publice", "Achiziții din SICAP", "planificat",
-            "Proceduri, anunțuri și contracte din sistemul național de achiziții, pentru toate instituțiile din Rădăuți.")
+            f"Proceduri, anunțuri și contracte din sistemul național de achiziții, pentru toate instituțiile din {ORASUL}.")
 
     # ---- Alte surse ----
     lt = ind.get("litigii") or {}
     if lt.get("total"):
         add("Litigii", "Dosare în instanță", "complet",
-            f"{lt['total']} dosare în care e parte o autoritate din Rădăuți (din {lt['primul_an']}), {lt['in_curs']} în curs; "
+            f"{lt['total']} dosare în care e parte o autoritate din {ORASUL} (din {lt['primul_an']}), {lt['in_curs']} în curs; "
             f"{len(lt.get('autoritati') or {}) or 1} autorități; sursa: portal.just.ro, verificat zilnic.")
     else:
-        add("Litigii", "Dosare în instanță", "planificat", "Dosarele în care sunt parte autoritățile din Rădăuți (portal.just.ro).")
+        add("Litigii", "Dosare în instanță", "planificat", f"Dosarele în care sunt parte autoritățile din {ORASUL} (portal.just.ro).")
 
     cc = ind.get("concursuri") or {}
     if cc.get("total"):

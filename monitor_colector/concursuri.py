@@ -504,8 +504,8 @@ def export(store, azi=None):
         O = []
     return {"generat_la": (azi or date.today()).isoformat(), "concursuri": C, "statistici": statistici(C, azi),
             "organigrama": [{k: v for k, v in o.items() if not k.startswith("_")} for o in O],
-            "organigrama_curenta": {"pagina": "https://primariaradauti.ro/organigrama/",
-                                    "stat_de_functii": "https://primariaradauti.ro/stat-de-functii/"},
+            "organigrama_curenta": {} if config.ALT_UAT else {"pagina": "https://primariaradauti.ro/organigrama/",
+                                                              "stat_de_functii": "https://primariaradauti.ro/stat-de-functii/"},
             "postari": len(P)}, P, O
 
 
