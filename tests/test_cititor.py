@@ -122,3 +122,28 @@ def test_numere(monkeypatch):
     L = C.numere(s, {"sursa": "hcl", "numere": "https://x.ro/hcl/{an}/{nr}", "de_la_an": C.AN, "nr_url": r"/hcl/(?=20\d\d/(\d+)$)(20\d\d)"}, {f"https://x.ro/hcl/{C.AN}/1"})
     assert [(d["nr"], d["an"]) for d in L] == [(2, C.AN), (3, C.AN)] and f"https://x.ro/hcl/{C.AN}/1" not in s.cerute
     assert "aprobarea bugetului" in L[0]["titlu"]
+
+
+def test_pagina_hotararii(tmp_path, monkeypatch):
+    from monitor_colector import config, documents as D
+    monkeypatch.setattr(config, "ALT_UAT", True)
+    a, b = D.local_path_for("https://p.ro:4443/R/Details?type=hcl&Number=1&Year=2026", "d"), D.local_path_for("https://p.ro:4443/R/Details?type=hcl&Number=2&Year=2026", "d")
+    assert a != b and a.endswith(".html")
+    assert D.local_path_for("https://t.ro/pv/index.php?dir=2016/&file=PV%201.pdf", "d").endswith(".pdf")
+    assert D.local_path_for("https://x.ro/hotarari/hcl-597-2026/", "d").endswith("hcl-597-2026.html")
+    p = tmp_path / "a.html"
+    p.write_text('<!DOCTYPE html><html><nav><a href="/rof.pdf">Hotărâre ROF</a></nav><main><h1>HCL 597</h1><p>' + "text " * 80 + '</p><a href="/f/anexa-hcl-597.pdf">Anexa</a><a href="/f/HCL_597.pdf">Descarcă</a></main></html>', encoding="utf-8")
+    assert D.e_html(p)
+    u, t = D.din_pagina(p, "https://x.ro/hotarari/hcl-597-2026/")
+    assert u == "https://x.ro/f/HCL_597.pdf" and "text text" in t and "ROF" not in t
+
+
+def test_date_din_adresa():
+    from monitor_colector import cititor as C
+    e = lambda sect, t, rand="", url="https://x.ro/a.pdf", s="", ctx="": C.element(sect, url, t, rand, s, ctx, "https://x.ro/p")
+    assert e({"sursa": "proiecte"}, "Proiect de hotărâre privind taxele", url="https://v.ro/sedinta-extraordinara-din-28-12-2026/proiect-de-hotarare-nr-1/")["data"] == "2026-12-28"
+    assert e({"sursa": "pv"}, "Stenograma sedintei din 2026_11_26_ordinara .pdf")["data"] == "2026-11-26"
+    r = "23/12/2026 extraordinara Proces verbal al ședinței extraordinare din data de 16.12.2026"
+    assert e({"sursa": "pv"}, r, r)["data"] == "2026-12-16"
+    d = e({"sursa": "hcl", "doar_context": True}, "DOCUMENT: hcl-328.docx", "DOCUMENT: hcl-328.docx", "https://s.ro/2026/328/hcl-328.docx", ctx="Hotărârea nr. 328 din 16.12.2026 privind rectificarea bugetului")
+    assert (d["nr"], d["data"]) == (328, "2026-12-16") and "rectificarea" in d["titlu"]

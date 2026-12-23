@@ -855,7 +855,7 @@
     "titlu": "Convocare: ",
     "max": 200,
     "detaliu": "ordinii-de-zi",
-    "doar": "\\bordin\\w+ de zi|convoc",
+    "doar": "^(proiectul?\\w* )?ordin\\w+ de zi|^dispozit|^convoc",
     "altele": "proiecte"
    },
    {
@@ -1207,10 +1207,12 @@
      "http://www.primariapn.ro/hotarari-ale-consiliului-local"
     ],
     "urmeaza": [
-     "/hotarari-ale-consiliului-local-20\\d\\d$"
+     "/hotarari-ale-consiliului-local-20\\d\\d$",
+     "/hotarari-ale-consiliului-local-20\\d\\d\\?.*_cur=\\d+"
     ],
     "pagina_act": "hotarari-ale-consiliului-local-20\\d\\d/-/asset_publisher/.*/article/",
-    "max": 30
+    "max": 60,
+    "fara_query": true
    }
   ],
   "pauza": 1.0,
@@ -1351,6 +1353,7 @@
      "/hotararea-nr-\\d+"
     ],
     "detaliu": "hotararea-nr",
+    "doar_context": true,
     "max": 900
    },
    {
@@ -1363,6 +1366,7 @@
      "/sedinta-.*proiect"
     ],
     "detaliu": "sedinta-",
+    "doar_context": true,
     "max": 300
    },
    {
@@ -1375,6 +1379,7 @@
      "/proces-verbal-"
     ],
     "detaliu": "proces-verbal-",
+    "doar_context": true,
     "max": 300
    },
    {
@@ -1389,6 +1394,7 @@
     ],
     "titlu": "Convocare: ",
     "detaliu": "anunt|sedcl",
+    "doar_context": true,
     "max": 250
    },
    {

@@ -19,13 +19,58 @@ from . import config
 
 log = logging.getLogger(__name__)
 
+DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(?=$|[?&#])", re.I)
 MIN_CHARS_PER_PAGE = 80   # sub acest prag considerăm pagina scanată
 
 
 def local_path_for(url, data_dir=config.DATA_DIR):
     p = urlparse(url)
     path = unquote(p.path).lstrip("/")
+    if config.ALT_UAT and not DOC_EXT.search(path):   # pagini de hotărâre și registre: „…/hcl-597-2026/”, „Details?Number=336&Year=2026”, „index.php?dir=…&file=PV 1.pdf”
+        ext = DOC_EXT.search(unquote(p.query))
+        path = path.rstrip("/") + ("-" + hashlib.sha1(p.query.encode()).hexdigest()[:12] if p.query else "") + (ext.group(0).lower() if ext else ".html")
+    if config.ALT_UAT:   # nume de fișier peste limita sistemului
+        path = "/".join(x if len(x.encode()) < 200 else hashlib.sha1(x.encode()).hexdigest()[:16] + os.path.splitext(x)[1][:6] for x in path.split("/"))
     return os.path.join(data_dir, "docs", p.netloc, path)
+
+
+def e_html(cale):
+    try:
+        with open(cale, "rb") as f:
+            c = f.read(2048).lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    except OSError:
+        return False
+    return c.startswith((b"<!doctype html", b"<html")) or b"<html" in c
+
+
+def din_pagina(cale, url):
+    """O hotărâre publicată ca pagină web: (adresa documentului din ea, textul ei). Documentul se alege doar dacă numele sau
+    legătura lui spune că e chiar hotărârea; altfel, textul din partea principală a paginii."""
+    import html as _h
+    from urllib.parse import urljoin
+    with open(cale, "rb") as f:
+        t = f.read().decode("utf-8", "replace")
+    t = re.sub(r"(?is)<!--.*?-->|<(script|style|noscript|svg|nav|header|footer|form|aside)\b.*?</\1>", " ", t)
+    for et in ("article", "main"):
+        m = re.findall(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", t)
+        if m and len(re.sub(r"<[^>]+>", "", max(m, key=len)).strip()) > 200:
+            t = max(m, key=len)
+            break
+    nr = re.search(r"(?:number=|hcl[-/]|hotarar\w*[-/](?:nr[-.]*)?|/20\d\d/)(\d{1,4})(?!\d)", url, re.I)
+    ales = None
+    for u, x in re.findall(r"""(?is)<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""", t):
+        u = urljoin(url, _h.unescape(u).strip())
+        if not DOC_EXT.search(unquote(urlparse(u).path + "?" + urlparse(u).query)):
+            continue
+        n = (unquote(u.split("/")[-1]) + " " + re.sub(r"<[^>]+>", " ", x)).lower()
+        if re.search(r"anex|proiect|referat|raport", n):
+            continue
+        if re.search(r"hcl|hot[aăâ]r|\bhot\b", n) or nr and re.search(rf"(?<!\d){nr.group(1)}(?!\d)", n):
+            ales = u
+            break
+    b = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h\d)>", "\n", t)
+    b = _h.unescape(re.sub(r"<[^>]+>", " ", b))
+    return ales, re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t\xa0]+", " ", b)).strip()
 
 
 def download(session, url, data_dir=config.DATA_DIR, timeout=config.TIMEOUT):
@@ -273,6 +318,27 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
                     break
                 continue
         la_rand = 0
+        if config.ALT_UAT and not din_copie and e_html(info["local_path"]):
+            doc, t = din_pagina(info["local_path"], url)
+            os.remove(info["local_path"])
+            if doc:
+                try:
+                    time.sleep(delay)
+                    info = download(session, doc, data_dir)
+                except Exception as e:   # noqa: BLE001 - rămâne textul paginii
+                    log.warning("eșec descărcare %s: %s", doc, e)
+                    doc = None
+            if not doc or e_html(info["local_path"]):
+                cale = info["local_path"] + ".txt"
+                if len(t) > 250:
+                    with open(cale, "w", encoding="utf-8", errors="replace") as f:
+                        f.write(t[:400000])
+                store.update_document(url, **dict(info, fetched_at=time.strftime("%Y-%m-%dT%H:%M:%S"), text_layer=1 if len(t) > 250 else None, **({"text_path": cale} if len(t) > 250 else {})))
+                store.db.commit()
+                stats["descarcate"] += 1
+                stats["cu_text"] += len(t) > 250
+                time.sleep(delay)
+                continue
         fields = dict(info, fetched_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         ext = os.path.splitext(info["local_path"].lower())[1]
         if ext in (".doc", ".docx", ".odt"):   # alte primării publică documente Word / OpenDocument
