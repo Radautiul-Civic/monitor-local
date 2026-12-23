@@ -16,3 +16,8 @@ de promovare, care primeau apoi note mici pe nedrept. De aceea:
   dacă adresa e de forma primaria…, comuna…, municipiul…; `judete-site.yml` cu `reverifica=da` le trece pe toate din nou;
 - un scor sub 25 nu se publică (`SCOR_NESIGUR` în `clasament.py`): de regulă n-am putut citi site-ul;
 - când se schimbă site-ul unei localități, hotărârile strânse de pe cel vechi se scot (`corecteaza` în `national.py`).
+
+## Știrile localităților
+`monitor_colector/presa.py` + `surse/presa/publicatii.json` + `presa.yml` (de patru ori pe zi): titlul, data, publicația și legătura,
+din fluxurile RSS ale presei locale. Un articol ajunge la o localitate doar dacă o numește limpede. Accidentele, infracțiunile și
+decesele nu se preiau. O publicație intră doar cu flux activ și cu articole despre județ. Fără publicații citite: Constanța, Mehedinți.
