@@ -51,3 +51,9 @@ def test_adrese_liferay_si_scurte():
     c.link("https://www.cjbotosani.ro/files/H285_20261222.pdf", "Hotărâre privind desemnarea reprezentantului Consiliului Judeţean Botoşani în Consiliul de administrație", "Hotărâri", "")
     x = c.hcl[(2026, 285)]
     assert x["data"] == "2026-12-22" and x["titlu"].startswith("Hotărâre privind desemnarea")
+
+
+def test_resturi_din_titluri():
+    from monitor_colector.national import fara_rest
+    assert fara_rest("Hotărârea nr.147/2026 mai departe") == "Hotărârea nr.147/2026"
+    assert fara_rest('!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/x.dtd" Hotărârea nr. 5 privind bugetul') == "Hotărârea nr. 5 privind bugetul"

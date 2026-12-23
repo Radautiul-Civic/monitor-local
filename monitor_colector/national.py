@@ -33,7 +33,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
 AN = date.today().year
-VERSIUNE = 4   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
+VERSIUNE = 5   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
@@ -238,8 +238,8 @@ def an_din(*texte):
 
 
 R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
-R_REST2 = re.compile(r"(<!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
-                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation", re.I)
+R_REST2 = re.compile(r"(<?!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
+                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?", re.I)
 R_SOCIAL = re.compile(r"ajutor|handicap|dizabilit|insotitor|asistent\w* personal|indemnizati|caz\w* social|locuint\w* social|deces|inmormant|bolnav|tratament|anchet", re.I)
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
 
