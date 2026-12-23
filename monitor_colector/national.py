@@ -688,6 +688,51 @@ def reface_noutati(cerute):
                 scrie_noutati(I, J, {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")})
 
 
+def azi_in_tara(N, S, azi=AZI):
+    """Prima pagină națională: N = {județ: noutati.json}, S = {județ: stiri/judet.json}. Din fiecare județ puțin, ca să se vadă toată țara."""
+    d7, d14 = (date.fromisoformat(azi) - timedelta(days=7)).isoformat(), (date.fromisoformat(azi) + timedelta(days=21)).isoformat()
+    dec, sed, sti, total = [], [], [], {"hotarari7": 0, "sedinte": 0, "stiri": 0}
+
+    def randuri(L, cate):   # pe rânduri: întâi câte unul de la fiecare județ, apoi al doilea
+        out = []
+        for i in range(cate):
+            out += sorted((x[i] for x in L if len(x) > i), key=lambda x: x[0], reverse=True)
+        return out
+    pe_jud, pe_st = [], []
+    for j, n in N.items():
+        if not n or j == "consilii-judetene":
+            continue
+        nume, vazut, L = n.get("nume") or {}, set(), []
+        total["hotarari7"] += sum(x["n"] for x in n.get("sedinte") or [] if d7 <= x["d"] <= azi)
+        for x in n.get("decizii") or []:
+            if x[1] in vazut or x[0] > azi or len(re.sub(r"[\W\d]+", "", x[4])) < 40 or not re.search(r"\bprivind|\bpentru|\baprob|referito", norm(x[4])):
+                continue   # câte una de la fiecare localitate, doar cele al căror obiect se înțelege
+            vazut.add(x[1])
+            L.append([x[0], j, x[1], nume.get(x[1], x[1]), x[2], x[3], x[4][:230], x[5]])
+        pe_jud.append(L[:4])
+        v = [x for x in n.get("sedinte") or [] if azi <= x["d"] <= d14 and not x["n"]]
+        total["sedinte"] += len(v)
+        sed += [[x["d"], x.get("ora"), j, x["s"], nume.get(x["s"], x["s"])] for x in v]
+    for j, s in S.items():
+        L = [x for x in (s or {}).get("stiri") or [] if x.get("l") and x["d"][:10] >= d7]
+        total["stiri"] += len(L)
+        nume = (N.get(j) or {}).get("nume") or {}
+        pe_st.append([[x["d"], j, x["l"][0], nume.get(x["l"][0], ""), x["t"], x["s"], x["u"]] for x in sorted(L, key=lambda x: (x["d"][:10], x.get("a", 0)), reverse=True)][:4])
+    dec, sti = randuri(pe_jud, 3), randuri(pe_st, 3)
+    return {"actualizat": azi, "total": total, "decizii": dec[:70], "sedinte": sorted(sed, key=lambda x: (x[0], x[1] or "99"))[:60], "stiri": sti[:70]}
+
+
+def scrie_azi():
+    from .intern_ftp import Intern
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        L = [j["slug"] for j in json.load(f)["judete"]]
+    with Intern() as I:
+        b = "accessinfo/judete/date/"
+        T = azi_in_tara({j: I.json(f"{b}{j}/noutati.json", None) for j in L}, {j: I.json(f"{b}{j}/stiri/judet.json", None) for j in L})
+        I.scrie("accessinfo/judete/azi.json", T)
+    print("azi în țară:", T["total"], len(T["decizii"]), "decizii,", len(T["sedinte"]), "ședințe,", len(T["stiri"]), "știri")
+
+
 CAMPURI = ("alegatori", "primar_2024", "partid_primar", "ales_la", "consiliu_2024", "voturi_2024", "inrolat")
 
 
@@ -868,7 +913,7 @@ def alege(n, cerute=""):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati"))
+    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati", "azi"))
     ap.add_argument("judet", nargs="?", default="")
     ap.add_argument("dosar_", nargs="?")
     ap.add_argument("--parte", default="1/1")
@@ -880,6 +925,9 @@ if __name__ == "__main__":
         index()
     elif a.ce == "noutati":
         reface_noutati([x for x in re.split(r"[\s,]+", a.judet.strip()) if x])
+        scrie_azi()
+    elif a.ce == "azi":
+        scrie_azi()
     elif a.ce == "alege":
         alege(int(os.environ.get("CATE", "6")), a.judet)
     else:

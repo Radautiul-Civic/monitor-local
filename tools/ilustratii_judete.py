@@ -419,6 +419,13 @@ pune("vrancea", b, "Județul Vrancea: podgoriile și Munții Vrancei")
 b = cer(1080, 56) + munti([(0, 170), (200, 110), (420, 162), (640, 96), (860, 158), (1200, 110)], "#b7cfe0", 16) + val(216, 9, 7, G2, 1) + palat(150, 264, 230, 66, 2, "#f0e2c4", "#6f7f8c", n=9) + palat(480, 264, 250, 72, 2, "#f0c9b8", "#8c4a35", turn_c=74, n=9) + palat(830, 264, 230, 66, 2, "#cddff0", "#5a8f6a", cupola=26, n=9) + copaci(262, (60, 110, 420, 450, 760, 800, 1100, 1150)) + sol(264, "#d9d2c2")
 pune("consilii-judetene", b, "Consiliile județene: palate administrative")
 
+# toată țara, pe prima pagină: munții și mănăstirea la stânga, cetatea și orașul la mijloc, câmpul și marea la dreapta
+b = cer(640, 62, (190, 52), (470, 34, .8), (900, 48, .9), (1100, 34, .7)) + munti([(0, 150), (90, 96), (190, 148), (300, 74), (420, 142), (520, 104), (640, 178), (860, 214), (1200, 222)], "#b7cfe0", 20)
+b += munti([(0, 200), (150, 172), (330, 204), (520, 180), (760, 214), (980, 232), (1200, 236)], "#cfe5d6") + brazi(226, 17, 0, 420) + r(860, 226, 340, 60, APA) + "".join(r(x, y, w, 2.4, "#fff", 1, opacity=".7") for x, y, w in ((900, 234, 70), (1010, 242, 90), (1120, 233, 60))) + vapor(1010, 236, .8) + val(238, 6, 7, G2, 1)
+b += manastire(96, 264, 128, 44, (.35, .7), "#bcd3e6", ROOF2) + case(264, (20, 262, 318)) + cetate(372, 262, 96, 40, PIATRA, ((372, 26, 66), (442, 26, 66))) + gotica(498, 264, 104, 58, 104) + palat(640, 264, 190, 62, 2, "#f3e3c0", "#6f7f8c", turn_c=54, n=9) + case(264, (858, 912, 966))
+b += p("M1010 268 Q1090 246 1200 250 L1200 300 L1010 300 Z", "#ecd9ac") + far(1150, 256, 84) + copaci(262, (70, 250, 484, 618, 846, 1026)) + sol(264, "#8cc39f") + p("M1000 300 Q1080 262 1200 262 L1200 300 Z", "#ecd9ac")
+pune("romania", b, "România: munții și mănăstirile, cetățile și orașele, câmpia și marea")
+
 if __name__ == "__main__":
     for k, v in O.items():
         with open(os.path.join(OUT, k + ".svg"), "w", encoding="utf-8") as f:

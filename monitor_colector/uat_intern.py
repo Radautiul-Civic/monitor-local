@@ -264,6 +264,13 @@ def pagina(copiaza=False):
         with open(os.path.join(RADACINA, "surse", "locuri-judete.json"), encoding="utf-8") as f:   # vecinii: știrile „din zonă” din pagina localității
             for j, L in json.load(f).items():
                 I.scrie(f"accessinfo/judete/date/{j}/vecini.json", {s: x[2] for s, x in L.items()})
+        with open(os.path.join(RADACINA, "surse", "judete", "index.json"), encoding="utf-8") as f:   # căutarea de pe prima pagină: toate localitățile
+            T = []
+            for j in json.load(f)["judete"]:
+                if j["slug"] != "consilii-judetene":
+                    with open(os.path.join(RADACINA, "surse", "judete", j["slug"] + ".json"), encoding="utf-8") as g:
+                        T.append([j["slug"], j["nume"], [[u["nume"], u["slug"], u["tip"][0], u.get("alegatori") or 0] for u in json.load(g)["uat"]]])
+        I.scrie("accessinfo/judete/localitati.json", T)
         # datele lui de lucru (cache, limită, corecții), închise pentru web; scanare_lib.php scrie aceeași regulă
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")

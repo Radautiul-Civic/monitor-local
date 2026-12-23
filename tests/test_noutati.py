@@ -40,3 +40,14 @@ def test_vreme():
     assert L[0] == [73, 2, -4, 1.4, None] and L[1][0] in (0, 1) and L[1][1:3] == [3, -6] and L[2][0] is None
     n = V.cu_dimineata({"a": [[3, 1, 0, 0, None]]}, {"zile": ["2026-12-23"], "loc": {"a": [[73, 2, -9, 0, None]]}}, "2026-12-23")
     assert n["a"][0][:3] == [3, 2, -9]
+
+
+def test_azi_in_tara():
+    azi = "2026-12-20"
+    x = lambda d, s, nr, t: [d, s, nr, 2026, t, f"u{nr}"]
+    t = "Hotărârea nr. 1 privind aprobarea rectificării bugetului local al comunei pe anul 2026"
+    N_ = {"alba": {"nume": {"a": "Alfa", "b": "Beta"}, "decizii": [x("2026-12-19", "a", 1, t), x("2026-12-19", "a", 2, t), x("2026-12-18", "b", 3, "HCL 3"), x("2026-12-10", "b", 4, t)],
+                   "sedinte": [{"d": "2026-12-19", "s": "a", "n": 2}, {"d": "2026-12-22", "s": "b", "n": 0, "ora": "10:00"}]}, "cluj": None}
+    T = N.azi_in_tara(N_, {"alba": {"stiri": [{"d": "2026-12-19", "t": "Titlu", "s": "P", "u": "https://p", "l": ["a"]}, {"d": "2026-10-01", "t": "vechi", "s": "P", "u": "x", "l": ["a"]}]}}, azi)
+    assert [d[4] for d in T["decizii"]] == [1, 4] and T["total"] == {"hotarari7": 2, "sedinte": 1, "stiri": 1}
+    assert T["sedinte"] == [["2026-12-22", "10:00", "alba", "b", "Beta"]] and T["stiri"][0][3] == "Alfa"
