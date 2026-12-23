@@ -90,7 +90,7 @@ def fara_marcaje(fis, judet):
     t = re.sub(r"\b(actual|current|new|propus[aă]?|v?\d+)\b|[()]", " ", t, flags=re.I)
     t = re.sub(r"^\W*(ROU?|Romania)\b[\s_]*([A-Z]{1,2}\b)?", " ", t)
     t = norm(re.sub(r"_", " ", t))
-    t = re.sub(r"\b(coa|coats? of arms|arms|stema|stemei|comunei|comuna|orasului|orasul|orasul|oras|municipiului|municipiul|judetul(ui)?|county|romania|din|of|svg|jud)\b", " ", t)
+    t = re.sub(r"\b(coa\d*|coats? of arms|arms|stema|stemei|comunei|comuna|orasului|orasul|orasul|oras|municipiului|municipiul|judetul(ui)?|county|romania|din|of|svg|jud)\b", " ", t)
     return " ".join(w for w in t.split() if w not in norm(judet).split() or len(t.split()) == 1)
 
 

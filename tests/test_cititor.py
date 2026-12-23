@@ -51,7 +51,7 @@ def test_formatele_sectoarelor():
     d = el("sector2", 0, "https://x/H442-2026.pdf", "Descărcare", "Descărcare", "", "2026 ( 442 Documente )", "https://x/2026")
     assert (d["nr"], d["an"]) == (442, 2026) and d["titlu"] == "Hotărârea nr. 442 din 2026"
     d = el("sector2", 1, "https://x/20261012_PV_sedinta.pdf", "Descărcare", "", "", "PV 2026 ( 19 Documente )", "https://x")
-    assert d["data"] == "2026-10-12"
+    assert d["data"] == "2026-10-12" and d["titlu"] == "Proces-verbal al ședinței din 12.10.2026"
 
 
 def test_convocarea_primeste_data_si_punctele_devin_proiecte():

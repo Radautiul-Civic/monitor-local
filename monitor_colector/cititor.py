@@ -108,6 +108,7 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         fis = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], fis, flags=re.I)
     if sect.get("titlu") and sursa == sect["sursa"] and not norm(t).startswith(norm(sect["titlu"])[:6]):
         t = sect["titlu"] + t
+    t = " ".join(re.sub(r"\b\d+\s+downloads?\b|\bEMPTY\b|\bPDF document\b", " ", t, flags=re.I).split())
     d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
     if sursa == "hcl":
         if sect.get("nr_fisier") and not zi_coada and sect.get("an_din_url"):   # data din titlu e a altei hotărâri, citată în subiect
@@ -140,6 +141,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         d["titlu"] += f" - ședința din data de {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"   # calendarul ia data din titlu
     elif sursa in ("angajari", "contracte", "pv") and (d["data"] or "") > AZI:
         d["data"] = data_pag if (data_pag or "9") <= AZI else None
+    if sursa == "pv" and d["data"] and len(re.sub(r"[\W\d_]+", "", t)) < 14:   # „20261012 PV sedinta”, „20.02.2020”
+        d["titlu"] = f"Proces-verbal al ședinței din {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"
     if sect.get("de_la") and (d["data"] or "9") < sect["de_la"]:
         return None
     return d

@@ -1,49 +1,34 @@
-"""Probă, doar citire: stemele sectoarelor (Commons, Wikipedia, imaginile din antetul site-urilor oficiale) și o planșă cu stemele urcate."""
+"""Planșe de control cu toate stemele alese (surse/uat/steme.json), din miniaturile Commons; plus imaginile date ca argumente."""
 import io
 import json
-import re
 import sys
-from urllib.parse import urljoin
+import time
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-sys.argv = sys.argv[:1]
-from embleme_uat import LISTA, UA, S as SES, cere  # noqa: E402
+extra, sys.argv = sys.argv[1:], sys.argv[:1]
+from embleme_uat import LISTA, api, cere, loturi  # noqa: E402
 
 with open(LISTA, encoding="utf-8") as f:
     S = json.load(f)["steme"]
-ks = sorted(S)
-
-
-def q(g, **p):
-    return cere(f"https://{g}/w/api.php", params=dict(p, action="query", format="json", formatversion=2)).json().get("query") or {}
-
-
-for t in ("Sector Bucuresti stema", "Sectorul 3 Bucuresti", "Bucharest sector coat of arms", "ROU Sector CoA", "Sector 6 Bucharest"):
-    print("CAUTARE", t, [x["title"] for x in q("commons.wikimedia.org", list="search", srsearch=t, srnamespace=6, srlimit=15).get("search", [])])
-for n in range(1, 7):
-    for g, t in (("ro.wikipedia.org", f"Sectorul {n}"), ("ro.wikipedia.org", f"Sectorul {n} (București)"), ("en.wikipedia.org", f"Sector {n} (Bucharest)")):
-        for p in q(g, titles=t, prop="images", imlimit=100, redirects=1).get("pages", []):
-            print(g, p["title"], [i["title"] for i in p.get("images") or [] if re.search("coa|stem|arms|sector|logo|sigla", i["title"], re.I)])
-for u in ("https://www.ps2.ro/", "https://www.primarie3.ro/", "https://ps4.ro/", "https://sector5.ro/", "https://primarie6.ro/"):
-    try:
-        h = SES.get(u, timeout=60, headers=UA).text
-        L = list(dict.fromkeys(urljoin(u, x) for x in re.findall(r"""[\"'(]([^\"'()\s]+\.(?:png|svg|jpe?g|webp|ico))""", h)))
-        print("SITE", u, [x for x in L if re.search("logo|stem|sigl|antet|header|icon", x, re.I)][:14], "| primele:", L[:4])
-    except Exception as e:  # noqa: BLE001
-        print("SITE", u, type(e).__name__)
-v = [k for k in ks if k.startswith("suceava/")] + ks[::7]
-v = v[:240]
-pl = Image.new("RGB", (20 * 78, (len(v) + 19) // 20 * 88), "white")
-for i, k in enumerate(v):
-    r = SES.get(f"https://monitor.accessinfo.ro/assets/steme/{k}.webp", timeout=30)
-    if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
-        print("nu s-a încărcat:", k, r.status_code, r.headers.get("content-type"))
-        if i < 3:
-            break
-        continue
-    im = Image.open(io.BytesIO(r.content)).convert("RGBA")
-    im.thumbnail((72, 82))
-    pl.paste(im, (i % 20 * 78 + 3, i // 20 * 88 + 3), im)
-pl.save("plansa.jpg", quality=80)
-print("ORDINE", " ".join(v))
+M = {}
+for lot in loturi(sorted({x["fisier"] for x in S.values()}), 50):
+    q = api("commons.wikimedia.org", titles="|".join("File:" + f for f in lot), prop="imageinfo", iiprop="url", iiurlwidth=120)
+    ina = {n["to"]: n["from"] for n in q.get("normalized", [])}
+    for p in q.get("pages", []):
+        if p.get("imageinfo"):
+            M[ina.get(p["title"], p["title"]).split(":", 1)[1]] = p["imageinfo"][0]["thumburl"]
+im_ = [("extra%d" % i, u) for i, u in enumerate(extra)] + [(k, M[x["fisier"]]) for k, x in sorted(S.items()) if x["fisier"] in M]
+for n, lot in enumerate(loturi(im_, 416)):
+    pl = Image.new("RGB", (26 * 74, (len(lot) + 25) // 26 * 88), "white")
+    d = ImageDraw.Draw(pl)
+    for i, (k, u) in enumerate(lot):
+        try:
+            im = Image.open(io.BytesIO(cere(u).content)).convert("RGBA")
+            im.thumbnail((68, 72))
+            pl.paste(im, (i % 26 * 74 + 3, i // 26 * 88 + 2), im)
+        except Exception as e:  # noqa: BLE001
+            print("eșec", k, str(e)[:80])
+        d.text((i % 26 * 74 + 2, i // 26 * 88 + 75), k.split("/")[-1][:12], fill="black")
+        time.sleep(0.15)
+    pl.save(f"plansa{n}.jpg", quality=80)
