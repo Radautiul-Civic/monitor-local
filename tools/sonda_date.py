@@ -526,3 +526,25 @@ elif fel == "post":   # o postare din baza colectorului după wp_id (sau ultimel
     for r in q:
         print("==", dict(r))
     print("== ultima postare colectată:", dict(db.execute("SELECT max(date) d, max(modified) m FROM posts").fetchone()))
+elif fel == "calitate":   # un oraș nou, înainte de „vizibil: public”: ce are, cât de bune sunt titlurile și dacă rămân texte ale Rădăuțiului
+    from collections import Counter
+
+    from monitor_colector.ascunde import ascunde as _a
+    print("surse:", dict(c.execute("SELECT source, COUNT(*) FROM posts GROUP BY source").fetchall()))
+    H = c.execute("SELECT year, number, adoption_date, title FROM hcl").fetchall()
+    ob = re.compile(r"\b(privi|pentru|aprob|modific|referito|acord|respin|constat|desemn|valid|stabil|rectific|ales|insusi|însuși)", re.I)
+    an = Counter(h[0] for h in H)
+    print("hotărâri pe ani (total, cu obiect în titlu, cu dată, numărul maxim):", {a: (n, sum(1 for h in H if h[0] == a and ob.search(h[3] or "")), sum(1 for h in H if h[0] == a and h[2]), max(h[1] or 0 for h in H if h[0] == a)) for a, n in sorted(an.items(), key=lambda x: x[0] or 0)})
+    print("documente (total, cu text, erori fără fișier):", c.execute("SELECT COUNT(*), SUM(text_path IS NOT NULL), SUM(fetched_at IS NULL) FROM documents").fetchone())
+    for s in [r[0] for r in c.execute("SELECT DISTINCT source FROM posts")]:
+        for t, d in c.execute("SELECT title, date FROM posts WHERE source=? AND date <= date('now','+60 days') ORDER BY date DESC LIMIT 3", (s,)):
+            print(f"   {s} | {d} | {_a(t or '')[:170]}")
+    for f in sorted(os.listdir("data")):
+        if f.endswith(".json"):
+            with open(os.path.join("data", f), encoding="utf-8", errors="replace") as fh:
+                t = fh.read()
+            n = [m.start() for m in re.finditer(r"r[aă]d[aă]u[tțţ]i", t, re.I)]
+            print(f"   {f}: {len(t) // 1024} KB" + (f"; RĂDĂUȚI de {len(n)} ori: {_a(t[max(0, n[0] - 60):n[0] + 60])!r}" if n else ""))
+    if os.path.exists("data/voturi.json"):
+        with open("data/voturi.json", encoding="utf-8") as fh:
+            print("voturi:", fh.read()[:300])
