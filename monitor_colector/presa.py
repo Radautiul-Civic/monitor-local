@@ -73,6 +73,8 @@ class Judet:
 
 
 def potrivit(titlu, rezumat):
+    if re.search(r"[\[(]\s*(?:P|A|Adv|publicitate|advertorial)\s*[\])]|\badvertorial|\bcazino|\bcasino|pariuri", titlu, re.I):   # reclame
+        return False
     return not DIVERS.search(fara_diacritice(titlu).lower()) and not re.search(r"accident(?:ul)? (?:rutier|grav)|a (?:murit|decedat)|dosar penal|perchezi", fara_diacritice(rezumat).lower())
 
 
@@ -153,19 +155,26 @@ def citeste_publicatia(site):
     return nume, ultima, []
 
 
+CITITE = {}
+
+
 def colecteaza(slug, candidate, arata=False):
     J, acum = Judet(slug), datetime.now(timezone.utc)
     pe, surse = {}, []
     for site in candidate:
-        nume, u, A = citeste_publicatia(site)
+        regional, site = site.startswith("~"), site.lstrip("~")
+        nume, u, A = CITITE.setdefault(site, None) or citeste_publicatia(site)
+        CITITE[site] = (nume, u, A)   # posturile regionale sunt la mai multe județe: se citesc o dată
         if not A:
             print(f"  {site}: {u}")
             continue
         nou = max(a[2] for a in A)
         L = [(a, J.localitati(a[0], a[3])) for a in A if acum - timedelta(days=ZILE) < a[2] < acum + timedelta(hours=3)]
+        if regional:   # același nume de comună e în mai multe județe: articolul trebuie să spună și județul
+            L = [(a, k if re.search(rf"\b{re.escape(J.nume)}\b", fara_diacritice(a[0] + " " + a[3])) else []) for a, k in L]
         cu = [(a, k) for a, k in L if k]
         jud = sum(bool(k) or J.nume in fara_diacritice(a[0] + " " + a[3]) for a, k in L)
-        bun = acum - nou < timedelta(days=10) and jud >= max(3, 0.12 * len(L))
+        bun = acum - nou < timedelta(days=10) and (regional and cu or jud >= max(3, 0.12 * len(L)))
         pastrate = [(a, k) for a, k in cu if potrivit(a[0], a[3])] if bun else []
         print(f"  {site} ({nume}): {len(A)} articole, ultimul {nou:%d.%m}, {jud} despre județ, {len(cu)} cu localitate, {len(pastrate)} păstrate{'' if bun else ' - NU INTRĂ'}")
         if not bun:

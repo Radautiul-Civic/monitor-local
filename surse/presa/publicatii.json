@@ -1,5 +1,5 @@
 {
- "_despre": "Publicații locale candidate, pe județe, pentru știrile localităților (monitor_colector/presa.py). O publicație intră în pagini doar dacă are flux RSS activ și articole despre localitățile județului.",
+ "_despre": "Publicații locale candidate, pe județe, pentru știrile localităților (monitor_colector/presa.py). O publicație intră în pagini doar dacă are flux RSS activ și articole despre localitățile județului. „~” în față: post regional (Radio România), din care se iau doar articolele ce numesc și județul.",
  "candidate": {
   "alba": [
    "ziarulunirea.ro",
@@ -28,13 +28,15 @@
    "ebihoreanul.ro",
    "crisana.ro",
    "bihon.ro",
-   "bihorjust.ro"
+   "bihorjust.ro",
+   "~radiocluj.ro"
   ],
   "bistrita-nasaud": [
    "timponline.ro",
    "bistriteanul.ro",
    "bistrita24.ro",
-   "rasunetul.ro"
+   "rasunetul.ro",
+   "~radiocluj.ro"
   ],
   "botosani": [
    "monitorulbt.ro",
@@ -54,7 +56,8 @@
    "obiectivbr.ro",
    "braila24.ro",
    "arcasu.ro",
-   "infobraila.ro"
+   "infobraila.ro",
+   "~radioconstanta.ro"
   ],
   "buzau": [
    "opiniabuzau.ro",
@@ -70,7 +73,8 @@
   ],
   "calarasi": [
    "obiectiv-online.ro",
-   "calarasipress.ro"
+   "calarasipress.ro",
+   "~radioconstanta.ro"
   ],
   "cluj": [
    "monitorulcj.ro",
@@ -85,13 +89,22 @@
    "cugetliber.ro",
    "telegrafonline.ro",
    "replicaonline.ro",
-   "ct100.ro"
+   "ct100.ro",
+   "info-sud-est.ro",
+   "focuspress.ro",
+   "reporterntv.ro",
+   "litoraltv.ro",
+   "dobrogealive.ro",
+   "~radioconstanta.ro"
   ],
   "covasna": [
    "observatorulcovasna.ro",
    "mesageruldecovasna.ro",
    "weradio.ro",
-   "covasnamedia.ro"
+   "covasnamedia.ro",
+   "covasna-media.ro",
+   "~radiomures.ro",
+   "~radiobrasov.ro"
   ],
   "dambovita": [
    "gazetadambovitei.ro",
@@ -109,12 +122,18 @@
   "galati": [
    "viata-libera.ro",
    "galateanul.ro",
-   "presagalati.ro"
+   "presagalati.ro",
+   "monitoruldegalati.ro",
+   "galatinews.ro",
+   "~radioiasi.ro"
   ],
   "giurgiu": [
    "giurgiuveanul.ro",
    "jurnalgiurgiuvean.ro",
-   "giurgiu-net.ro"
+   "giurgiu-net.ro",
+   "giurgiupesurse.ro",
+   "giurgiu24.ro",
+   "~bucurestifm.ro"
   ],
   "gorj": [
    "gorjeanul.ro",
@@ -126,7 +145,8 @@
   "harghita": [
    "informatiahr.ro",
    "harghitanews.ro",
-   "szekelyhon.ro"
+   "szekelyhon.ro",
+   "~radiomures.ro"
   ],
   "hunedoara": [
    "mesagerulhunedorean.ro",
@@ -138,18 +158,24 @@
   "ialomita": [
    "ialomiteanul.ro",
    "independentonline.ro",
-   "guraialomitei.com"
+   "guraialomitei.com",
+   "ialomitaonline.ro",
+   "ialomiteni.ro",
+   "~radioconstanta.ro",
+   "~bucurestifm.ro"
   ],
   "iasi": [
    "ziaruldeiasi.ro",
    "bzi.ro",
    "iasi24.ro",
-   "7iasi.ro"
+   "7iasi.ro",
+   "~radioiasi.ro"
   ],
   "ilfov": [
    "jurnaluldeilfov.ro",
    "ilfov.live",
-   "buletin.de"
+   "buletin.de",
+   "~bucurestifm.ro"
   ],
   "maramures": [
    "graiul.ro",
@@ -161,42 +187,60 @@
   "mehedinti": [
    "mehedinteanul.ro",
    "obiectivmehedinteanul.ro",
-   "informatiadeseverin.ro"
+   "informatiadeseverin.ro",
+   "severinpress.ro",
+   "mehedinti-online.ro",
+   "~radiocraiova.ro"
   ],
   "mures": [
    "zi-de-zi.ro",
    "cuvantul-liber.ro",
    "ziarulmures.ro",
-   "punctul.ro"
+   "punctul.ro",
+   "stiridemures.ro",
+   "mures24.ro",
+   "~radiomures.ro"
   ],
   "neamt": [
    "monitorulneamt.ro",
    "ziarulneamt.ro",
    "zch.ro",
-   "mesagerulneamt.ro"
+   "mesagerulneamt.ro",
+   "ziarpiatraneamt.ro",
+   "newsneamt.ro",
+   "ziarulderoman.ro",
+   "telegrafdeneamt.ro",
+   "~radioiasi.ro"
   ],
   "olt": [
    "gazetanoua.ro",
    "linia1.ro",
    "oltulonline.ro",
-   "gazetaoltului.ro"
+   "gazetaoltului.ro",
+   "~radiocraiova.ro"
   ],
   "prahova": [
    "ziarulprahova.ro",
    "observatorulph.ro",
    "republicaploiesti.net",
-   "ph-online.ro"
+   "ph-online.ro",
+   "actualitateaprahoveana.ro",
+   "ziarulincomod.ro",
+   "telegrama.ro",
+   "~bucurestifm.ro"
   ],
   "satu-mare": [
    "gazetanord-vest.ro",
    "informatia-zilei.ro",
-   "portalsm.ro"
+   "portalsm.ro",
+   "~radiocluj.ro"
   ],
   "salaj": [
    "magazinsalajean.ro",
    "salajeanul.ro",
    "graiulsalajului.ro",
-   "sportulsalajean.ro"
+   "sportulsalajean.ro",
+   "~radiocluj.ro"
   ],
   "sibiu": [
    "turnulsfatului.ro",
@@ -222,7 +266,11 @@
    "ziarulteleormanul.ro",
    "liberinteleorman.ro",
    "ziarulmara.ro",
-   "informatia-teleorman.ro"
+   "informatia-teleorman.ro",
+   "teleormannews.ro",
+   "gazetadeteleorman.ro",
+   "~bucurestifm.ro",
+   "~radiocraiova.ro"
   ],
   "timis": [
    "tion.ro",
@@ -235,7 +283,10 @@
    "deltanews.ro",
    "obiectivtulcea.ro",
    "informatiatulcea.ro",
-   "ziaruldetulcea.ro"
+   "ziaruldetulcea.ro",
+   "tulceanoastra.ro",
+   "info-sud-est.ro",
+   "~radioconstanta.ro"
   ],
   "vaslui": [
    "vremeanoua.ro",
@@ -247,7 +298,11 @@
    "ziaruldevalcea.ro",
    "viatavalcii.ro",
    "ramnicuvalceaweek.ro",
-   "curieruldevalcea.ro"
+   "curieruldevalcea.ro",
+   "voceavalcii.ro",
+   "arenavalceana.ro",
+   "valceaturistica.ro",
+   "~radiocraiova.ro"
   ],
   "vrancea": [
    "monitoruldevrancea.ro",

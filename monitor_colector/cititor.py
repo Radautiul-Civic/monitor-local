@@ -198,8 +198,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         if mu:
             nr, a = int(mu.group(1)), int(mu.group(2))
             t = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), t)   # „H O T Ă R Â R E”
-            t = re.sub(r"^\W*(hot[aă]r[aâ]re\w*|hcl)\W*(nr\W*)?(\d+\s*/?\s*(20\d\d)?\W*)?", "", t, flags=re.I) or t
-            d.update(nr=nr, an=a, titlu=f"Hotărârea nr. {nr} din {a}: {t}", data=z if (z := zi_coada or zi_act(rand) or zi_act(d["titlu"])) and z[:4] == str(a) else None)
+            t = re.sub(r"^\W*(hot[aă]r[aâ]re\w*|hcl)\W*(nr\W*)?(\d+\s*/?\s*(20\d\d)?\W*)?", "", t, flags=re.I)
+            d.update(nr=nr, an=a, titlu=f"Hotărârea nr. {nr} din {a}" + (f": {t}" if len(re.sub(r"[\W\d]+", "", t)) > 5 else ""), data=z if (z := zi_coada or zi_act(rand) or zi_act(d["titlu"])) and z[:4] == str(a) else None)
             return d
         if sect.get("nr_fisier") and not zi_coada and sect.get("an_din_url"):   # data din titlu e a altei hotărâri, citată în subiect
             d["data"] = None
