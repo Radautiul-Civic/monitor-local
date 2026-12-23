@@ -557,13 +557,15 @@ def colecteaza(store, oras):
         docs = ORASE[oras](Sesiune())
     else:
         from .cititor import citeste_oras, configuratii
-        docs = citeste_oras(Sesiune(delay=configuratii()[oras].get("pauza", 0.6)), oras)
+        stiute = {r[0] for r in store.db.execute("SELECT DISTINCT p.link FROM posts p JOIN documents d ON d.wp_id = p.wp_id")}
+        docs = citeste_oras(Sesiune(delay=configuratii()[oras].get("pauza", 0.6)), oras, stiute)
     if not docs:   # site-ul nu a răspuns: rămân datele de data trecută, iar pașii următori merg mai departe
         print(f"::warning::{oras}: site-ul nu a răspuns sau nu a dat niciun document")
     stats = {}
     for d in docs:
         sid = _sid(d["url"])
         _pseudo_post(store, sid, d["sursa"], d["pagina"], d["titlu"])
+        store.db.execute("UPDATE posts SET source=? WHERE wp_id=? AND source<>?", (d["sursa"], sid, d["sursa"]))   # secțiunea corectată în configurare
         if d.get("data"):
             store.db.execute("UPDATE posts SET date=COALESCE(date, ?) WHERE wp_id=?", (d["data"] + "T00:00:00", sid))
         store.add_document(d["url"], sid, "site", d["titlu"])
@@ -581,6 +583,12 @@ def colecteaza(store, oras):
         if d["sursa"] in ("cu", "ac") and d.get("perioada"):
             store.upsert_registry(sid, d["sursa"], {"start": d["perioada"][0], "end": d["perioada"][1]}, None, d["titlu"])
         stats[d["sursa"]] = stats.get(d["sursa"], 0) + 1
+    if stats.get("cu", 0) + stats.get("ac", 0) > 10:   # rămase din configurări mai vechi: documente din meniu luate drept registre
+        vazute = {_sid(d["url"]) for d in docs}
+        for (w,) in store.db.execute("SELECT wp_id FROM posts WHERE source IN ('cu','ac') AND date IS NULL AND wp_id NOT IN (SELECT wp_id FROM registries)").fetchall():
+            if w not in vazute:
+                store.db.execute("DELETE FROM documents WHERE wp_id=?", (w,))
+                store.db.execute("DELETE FROM posts WHERE wp_id=?", (w,))
     store.db.commit()
     return stats
 

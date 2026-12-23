@@ -276,7 +276,7 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
             fields.update(pages=None, text_layer=1 if t.strip() else None)   # fără text: nu e PDF scanat, nu-l trimitem la OCR
             if t.strip():
                 tp = text_path_for(info["local_path"])
-                with open(tp, "w", encoding="utf-8") as f:
+                with open(tp, "w", encoding="utf-8", errors="replace") as f:   # unele PDF-uri dau caractere stricate
                     f.write(t)
                 fields["text_path"] = tp
                 stats["cu_text"] += 1
@@ -286,7 +286,7 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
             if has_text:
                 tp = text_path_for(info["local_path"])
                 t = extract_text(info["local_path"])
-                with open(tp, "w", encoding="utf-8") as f:
+                with open(tp, "w", encoding="utf-8", errors="replace") as f:   # unele PDF-uri dau caractere stricate
                     f.write(t)
                 fields["text_path"] = tp
                 stats["cu_text"] += 1
@@ -323,7 +323,7 @@ def process_ocr(store, lang=config.OCR_LANG, limit=None, minutes=None):
             stats["erori"] += 1
             continue
         tp = text_path_for(row["local_path"])
-        with open(tp, "w", encoding="utf-8") as f:
+        with open(tp, "w", encoding="utf-8", errors="replace") as f:   # unele PDF-uri dau caractere stricate
             f.write(text)
         store.update_document(row["url"], text_path=tp, ocr_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         store.db.commit()

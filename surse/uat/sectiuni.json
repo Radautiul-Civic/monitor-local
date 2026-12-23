@@ -244,7 +244,9 @@
     "urmeaza": [
      "sector5\\.ro/(procese-verbale|proces-verbal).+"
     ],
-    "max": 200
+    "max": 200,
+    "fara": "^hcl|^hot|afisa|anunt|\\bph\\b|registru|sectiune|proiect",
+    "nu": "anunt|afisare|proiect"
    },
    {
     "sursa": "dispozitii",
@@ -304,7 +306,8 @@
     "pagina_e_document": true
    }
   ],
-  "pauza": 2.0
+  "pauza": 3.0,
+  "rabdare": 60
  },
  "sector6": {
   "baza": "https://primarie6.ro/",
@@ -319,7 +322,8 @@
      "hotarari-ale-consiliului-local\\?page=\\d+$",
      "primarie_sector6/hotarare-"
     ],
-    "max": 1500
+    "max": 900,
+    "detaliu": "primarie_sector6/hotarare-"
    },
    {
     "sursa": "proiecte",
@@ -334,6 +338,18 @@
     "max": 300
    },
    {
+    "sursa": "pv",
+    "start": [
+     "https://primarie6.ro/primarie_sector6/consiliu/ordinea-de-zi"
+    ],
+    "urmeaza": [
+     "consiliu/ordinea-de-zi\\?page=\\d+$",
+     "primarie_sector6/.*(sedint|ordinea-de-zi|convoca)"
+    ],
+    "max": 200,
+    "doar": "proces\\W*verbal|\\bpv\\b|\\dpv"
+   },
+   {
     "sursa": "dispozitii",
     "titlu": "Convocare: ",
     "start": [
@@ -343,7 +359,8 @@
      "consiliu/ordinea-de-zi\\?page=\\d+$",
      "primarie_sector6/.*(sedint|ordinea-de-zi|convoca)"
     ],
-    "max": 200
+    "max": 200,
+    "fara": "proces\\W*verbal|\\bpv\\b|\\dpv"
    },
    {
     "sursa": "cu",
@@ -351,10 +368,12 @@
      "https://primarie6.ro/primarie_sector6/urbanism?tab=certificate"
     ],
     "urmeaza": [
-     "urbanism\\?.*tab=certificate.*page=\\d+",
-     "urbanism\\?.*page=\\d+.*tab=certificate"
+     "certifica(t|r)e?-de-urbanism-emise"
     ],
-    "max": 40
+    "urmeaza_text": "certifica\\w+ de urbanism .*(emise|perioada)",
+    "doar": "certifica|\\bcu\\b|lista",
+    "max": 150,
+    "detaliu": "."
    },
    {
     "sursa": "ac",
@@ -362,12 +381,15 @@
      "https://primarie6.ro/primarie_sector6/urbanism?tab=autorizatii"
     ],
     "urmeaza": [
-     "urbanism\\?.*tab=autorizatii.*page=\\d+",
-     "urbanism\\?.*page=\\d+.*tab=autorizatii"
+     "autorizati\\w+-de-construire-emise"
     ],
-    "max": 40
+    "urmeaza_text": "autorizati\\w+ de (construire|desfiintare).*(emise|perioada)",
+    "doar": "autoriza|\\bac\\b|lista",
+    "max": 150,
+    "detaliu": "."
    }
   ],
-  "pauza": 3.0
+  "pauza": 3.0,
+  "rabdare": 90
  }
 }

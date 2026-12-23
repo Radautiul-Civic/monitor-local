@@ -103,7 +103,15 @@ SICAP_TERMENI_EXTRA = ("ACET", "SERVICII COMUNALE", "HURMUZACHI", "MOTRESCU", "F
                        "POLITIEI LOCALE RADAUTI", "CASA MUNICIPALA DE CULTURA", "MUZEUL DE ETNOGRAFIE RADAUTI",
                        "ZOOLOGIC RADAUTI", "GALERIILE DE ARTA RADAUTI")
 
-if ALT_UAT:
+if ALT_UAT:   # orașele cu server lent sau sensibil: pauza și răbdarea din surse/uat/sectiuni.json țin și la descărcarea documentelor
+    try:
+        import json as _json
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "sectiuni.json"), encoding="utf-8") as _f:
+            _c = _json.load(_f).get(os.environ.get("ORAS", ""), {})
+        REQUEST_DELAY = max(REQUEST_DELAY, float(_c.get("pauza", 0)))
+        TIMEOUT = max(TIMEOUT, float(_c.get("rabdare", 0)))
+    except (OSError, ValueError, AttributeError):
+        pass
     SICAP_CUI_EXTRA = tuple(x for x in os.environ.get("MC_SICAP_CUI", "").split(",") if x.strip())
     SICAP_TERMENI_EXTRA = ()
 

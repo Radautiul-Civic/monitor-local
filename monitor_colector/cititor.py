@@ -10,7 +10,11 @@ O secțiune: {"sursa": "hcl", "start": ["https://..."], "urmeaza": ["regex", ...
   „fara”: regex al documentelor care se sar; „altele”: sursa în care merg documentele care nu respectă „doar”
   „inlocuieste”: [regex, text] aplicat titlurilor înainte de citirea numărului („HCLS 3 nr. 506”: 3 e sectorul)
   „nr_fisier”: regex cu numărul (și, opțional, anul) hotărârii în numele fișierului; „de_la”: documentele mai vechi se sar
+  „urmeaza_text”: regex pe textul legăturii (când adresele nu spun nimic: „/node/9489”)
   „pagina_e_document”: articolul însuși e documentul (nu are PDF atașat)
+  „detaliu”: regex al paginilor cu un singur act; cele citite deja (în baza orașului) nu se mai deschid, așa că rularea
+  de fiecare zi citește doar ce e nou, iar listele lungi se termină în câteva zile
+La nivelul orașului: „pauza” (secunde între cereri) și „rabdare” (cât așteptăm un răspuns), valabile și la descărcare.
 """
 import calendar
 import html as H
@@ -39,6 +43,7 @@ R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(
 R_OBIECT = re.compile(r"\b(privi|pentru|aprob|modific|referito|cu privire)")
 R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
 R_DESCARCA = re.compile(r"\s*(descarc\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
+R_INTERVAL = re.compile(r"(\d\d?)[._/-](\d\d?)[._/-](20\d\d)\s*(?:-|\u2013|pana la|la|si)\s*(\d\d?)[._/-](\d\d?)[._/-](20\d\d)")
 R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
 
 
@@ -53,6 +58,14 @@ def configuratii():
 def perioada(t):
     """Luna unui registru („CU 11.2026”, „Listă certificate - NOIEMBRIE 2026”): (prima zi, ultima zi) sau None."""
     n = norm(t).replace("_", " ")
+    m = R_INTERVAL.search(n)
+    if m:   # „emise în perioada 01.11.2026 - 30.11.2026”
+        try:
+            a, b = date(int(m.group(3)), int(m.group(2)), int(m.group(1))), date(int(m.group(6)), int(m.group(5)), int(m.group(4)))
+            if a <= b and (b - a).days < 370:
+                return a, b
+        except ValueError:
+            pass
     m = R_LUNA_AN.search(n)
     if m:
         l, a = PRESC.index({"nov": "noi"}.get(m.group(1)[:3], m.group(1)[:3])) + 1, int(m.group(2))
@@ -95,6 +108,9 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     t = titlu_bun(text, rand, context, fis)
     if sursa in ("hcl", "proiecte") and not R_OBIECT.search(norm(t)) and R_OBIECT.search(norm(context or "")) and not R_NUMARATOARE.search(context):
         t = " ".join(context.split())[:420]   # „HCL nr. 150-17.12.2026”: obiectul e doar în titlul paginii
+    if sursa == "proiecte" and re.fullmatch(r"\W*(punct\w*|pct\.?|proiect\w*|anexa)?\W*\d{0,3}\W*(suplimentar\w*)?\W*", norm(t)) and zi_din(context):   # „Punctul 14”: al cărei ședințe?
+        z = zi_din(context)
+        t = f"{t} din {z[8:]}.{z[5:7]}.{z[:4]}"
     tf = norm(t + " " + fis).replace("_", " ")
     if sect.get("fara") and re.search(sect["fara"], tf):
         return None
@@ -151,9 +167,11 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     return d
 
 
-def pagini(ses, sect, comune):
-    """Parcurge paginile unei secțiuni HTML."""
+def pagini(ses, sect, comune, stiute=()):
+    """Parcurge paginile unei secțiuni HTML. stiute: paginile actelor strânse deja (vezi „detaliu”)."""
+    detaliu = re.compile(sect["detaliu"]) if sect.get("detaliu") and stiute else None
     U = [re.compile(x) for x in sect.get("urmeaza") or []]
+    UT = re.compile(sect["urmeaza_text"]) if sect.get("urmeaza_text") else None
     nu = re.compile(sect["nu"]) if sect.get("nu") else None
     coada, vazute, out, docs, n = deque((u, "") for u in sect["start"]), set(sect["start"]), [], set(), 0
     gazde = {".".join(urlparse(u).netloc.split(".")[-2:]) for u in sect["start"]}
@@ -175,8 +193,10 @@ def pagini(ses, sect, comune):
                     docs.add(u)
                     out.append(d)
                     gasit = True
-            elif u not in vazute and u not in comune and ".".join(urlparse(u).netloc.split(".")[-2:]) in gazde and any(x.search(u) for x in U) and not (nu and nu.search(u)):
+            elif u not in vazute and u not in comune and ".".join(urlparse(u).netloc.split(".")[-2:]) in gazde and (any(x.search(u) for x in U) or UT and UT.search(norm(t))) and not (nu and nu.search(u)):
                 vazute.add(u)
+                if detaliu and u in stiute and detaliu.search(u):
+                    continue
                 coada.append((u, t if not re.fullmatch(r"\W*\d{0,4}\W*|(următoarea|ultima|prima|next|last).*", t, re.I) else ""))
         if sect.get("pagina_e_document") and not gasit and ctx:
             d = element(sect, url, ctx, "", "", ctx, url)
@@ -223,7 +243,7 @@ def wordpress(ses, sect, baza):
     return out
 
 
-def citeste_oras(ses, slug):
+def citeste_oras(ses, slug, stiute=()):
     C = configuratii()[slug]
     comune = set()   # documentele și paginile din meniu, prezente pe toate paginile: nu țin de nicio secțiune
     try:
@@ -234,7 +254,7 @@ def citeste_oras(ses, slug):
         comune = {x for x in comune if DOC.search(x)}
     out, urls = [], set()
     for s in C["sectiuni"]:
-        for d in (wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") else pagini(ses, s, comune)):
+        for d in (wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") else pagini(ses, s, comune, stiute)):
             if d["url"] not in urls:
                 urls.add(d["url"])
                 out.append(d)
