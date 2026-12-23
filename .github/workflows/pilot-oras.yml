@@ -65,6 +65,7 @@ jobs:
     env:
       MC_BASE_URL: ${{ matrix.url }}
       MC_DATA_DIR: data-${{ matrix.oras }}
+      MC_DESCARCA_MINUTE: "60"
       ORAS: ${{ matrix.oras }}
     steps:
       - uses: actions/checkout@v5

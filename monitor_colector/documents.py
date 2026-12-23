@@ -246,6 +246,7 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
     stats = {"descarcate": 0, "cu_text": 0, "scanate": 0, "erori": 0, "reluate_incomplete": repara_trunchiate(store)}
     copie = Copie()
     stats["din_copie"] = 0
+    stop = time.time() + 60 * float(os.environ.get("MC_DESCARCA_MINUTE") or 1e6)   # serverele lente (doc.pmb.ro) nu țin pe loc restul pașilor
     la_rand = 0   # erori una după alta: site-ul nu răspunde; la orașele noi ne oprim, nu așteptăm sute de cereri
     for row in store.documents_to_fetch(limit):
         url = row["url"]
@@ -297,6 +298,9 @@ def process_downloads(store, session, data_dir=config.DATA_DIR, limit=None, dela
         if din_copie:
             continue   # din copia noastră: nu e nevoie de pauză (nu încărcăm site-ul primăriei)
         time.sleep(delay)
+        if time.time() > stop:
+            print("::notice::descărcarea s-a oprit la limita de timp; restul, la rularea următoare")
+            break
     return stats
 
 
