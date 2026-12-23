@@ -175,7 +175,7 @@
       if (!(d.uat || []).some(function (x) { return x.slug === "bucuresti"; })) return;
       var m = document.getElementById("moncap"); m.hidden = false; m.innerHTML = '<a class="btn" href="' + esc(SUS) + 'primaria-capitalei/">Deschide monitorul complet: ședințe, voturi, urbanism, buget →</a>';
     }).catch(function () {});
-    var corp = document.getElementById("corp"), tab = "hcl", an = "", s = "", arat = 100;
+    var corp = document.getElementById("corp"), tab = location.hash === "#stiri" && (R.stiri || []).length ? "stiri" : "hcl", an = "", s = "", arat = 100;
     function arata() {
       Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === tab)); });
       var L, A = [];
