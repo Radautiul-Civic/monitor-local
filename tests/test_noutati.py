@@ -23,3 +23,10 @@ def test_noutati():
     assert [x[3] for x in n["proiecte"]] == ["p1"]
     assert n["sedinte"] == [{"d": "2026-12-10", "s": "a", "n": 2, "pv": "pv1"}, {"d": "2026-12-22", "s": "b", "n": 0, "ora": "10:00"},
                             {"d": "2026-12-29", "s": "a", "n": 0, "ora": "14:00", "u": "c1"}]
+
+
+def test_vreme():
+    from monitor_colector import vreme as V
+    z = {"time": ["2026-12-23", "2026-12-24"], "weather_code": [71, None], "temperature_2m_max": [1.6, 2], "temperature_2m_min": [-4.4, 0], "precipitation_probability_max": [80, 10], "wind_gusts_10m_max": [31.2, 20]}
+    d = V.fisa(["a"], [{"daily": z}])
+    assert d["loc"]["a"] == [[71, 2, -4, 80, 31], [None, 2, 0, 10, 20]] and d["zile"][0] == "2026-12-23"

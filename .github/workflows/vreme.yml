@@ -1,0 +1,34 @@
+name: Vremea localităților
+
+# monitor_colector/vreme.py: prognoza pe trei zile de la Open-Meteo.com, pentru „Azi, pe scurt” din pagina fiecărei localități.
+on:
+  schedule:
+    - cron: "12 3,12 * * *"
+  workflow_dispatch:
+    inputs:
+      judete:
+        description: "slug-uri de județe (gol = toate)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vreme
+
+jobs:
+  vreme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - env:
+          JUDETE: ${{ inputs.judete }}
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.vreme $JUDETE

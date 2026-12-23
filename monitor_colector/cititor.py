@@ -46,8 +46,11 @@ PRESC = ("ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "
 R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|aug|sept?|oct|noi|nov|dec)\.?[\s.-]+(20\d\d)\b")
 # „... 217 22 Decembrie 2026”: numărul și data actului, în capătul rândului (ps4.ro)
 R_COADA = re.compile(r"\s(?:(?<!sector )(?<!sectorului )(\d{1,4})\s+)?(\d{1,2}\s+(?:" + "|".join(LUNI_T) + r")\s+20\d\d|\d{1,2}\.\d{1,2}\.20\d\d)\s*$", re.I)
+R_AN_INTAI = re.compile(r"(?<![\d.])(20[0-2]\d)[.\-/](0?[1-9]|1[0-2])[.\-/](0?[1-9]|[12]\d|3[01])(?![\d.])")
+# rândul care începe cu numărul și data actului: „319 31-Aug-17 ORDINARA …”, „581 22/12/2022 HOTĂRÂRE …”, „137 individual 15.06.2026 …”
+R_CAP = re.compile(r"^\W*(\d{1,4})\s+(?:individual\w*\s+|normativ\w*\s+)?(\d{1,2})\s?[./\- ]\s?(\d{1,2}|ian|feb|mar|apr|mai|may|iun|jun|iul|jul|aug|sep|sept|oct|noi|nov|dec|jan)\w*[./\- ](20\d\d|\d\d)(?!\d)", re.I)
 R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)")
-R_OBIECT = re.compile(r"\b(privi|pentru|aprob|modific|referito|cu privire)")
+R_OBIECT = re.compile(r"\b(privi|pentru|aprob|modific|referito|cu privire|complet|actualiz|abrog|revoc)")
 R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
 R_DESCARCA = re.compile(r"\s*(descarc\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
 R_INTERVAL = re.compile(r"(\d\d?)[._/-](\d\d?)[._/-](20\d\d)\s*(?:-|\u2013|pana la|la|si)\s*(\d\d?)[._/-](\d\d?)[._/-](20\d\d)")
@@ -86,13 +89,42 @@ def perioada(t):
 
 def zi_din(*texte):
     for t in texte:
-        z = data_text(norm(t or "").replace("_", " "))
+        z = data_text(norm(t or "")) or data_text(norm(t or "").replace("_", " "))
+        if not z:   # „Hotărârea nr. 340 (2026.11.26)”
+            m = R_AN_INTAI.search(t or "")
+            try:
+                z = date(*map(int, m.groups())).isoformat() if m else None
+            except ValueError:
+                z = None
         if not z:
             m = R_COMPACT.search(t or "")
             z = "-".join(m.groups()) if m else None
         if z and "1995" < z[:4] and z <= f"{AN + 1}-12-31":
             return z
     return None
+
+
+def cap_rand(*texte):
+    """(nr, data) din începutul rândului, când registrul are pe primele coloane numărul și data hotărârii."""
+    for t in texte:
+        m = R_CAP.match(t or "")
+        if m:
+            l = m.group(3).lower()[:3]
+            l = int(l) if l.isdigit() else {"ian": 1, "jan": 1, "feb": 2, "mar": 3, "apr": 4, "mai": 5, "may": 5, "iun": 6, "jun": 6, "iul": 7, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "noi": 11, "nov": 11, "dec": 12}[l]
+            a = int(m.group(4)) + (2000 if len(m.group(4)) == 2 else 0)
+            try:
+                z = date(a, l, int(m.group(2))).isoformat()
+            except ValueError:
+                continue
+            if 0 < int(m.group(1)) < 2000 and 1995 < a and z <= AZI:
+                return int(m.group(1)), z, t[m.end():]
+    return None
+
+
+def zi_act(t):
+    """Data hotărârii dintr-un titlu, nu a celei pe care o modifică: doar ce e scris înaintea obiectului („privind”, „modificarea…”)."""
+    m = R_OBIECT.search(norm(t or ""))
+    return zi_din(t[:m.start()] if m else t)
 
 
 def titlu_bun(text, rand, context, fis):
@@ -112,11 +144,14 @@ def titlu_bun(text, rand, context, fis):
 
 def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     sursa, fis = sect["sursa"], nume_fisier(url)
+    if sect.get("din_sectiune"):   # numărul și data sunt în titlul de deasupra documentului
+        text = context = titlu_pag or context
+        rand = ""
     t = titlu_bun(text, rand, context, fis)
     if sursa in ("hcl", "proiecte") and not R_OBIECT.search(norm(t)) and R_OBIECT.search(norm(context or "")) and not R_NUMARATOARE.search(context):
         t = " ".join(context.split())[:420]   # „HCL nr. 150-17.12.2026”: obiectul e doar în titlul paginii
-    if sursa == "proiecte" and re.fullmatch(r"\W*(punct\w*|pct\.?|proiect\w*|anexa)?\W*\d{0,3}\W*(suplimentar\w*)?\W*", norm(t)) and zi_din(context):   # „Punctul 14”: al cărei ședințe?
-        z = zi_din(context)
+    if sursa == "proiecte" and re.fullmatch(r"\W*(punct\w*|pct\.?|proiect\w*|anexa)?\W*\d{0,3}\W*(suplimentar\w*)?\W*", norm(t)) and (zi_din(context) or zi_din(titlu_pag)):   # „Punctul 14”: al cărei ședințe?
+        z = zi_din(context) or zi_din(titlu_pag)
         t = f"{t} din {z[8:]}.{z[5:7]}.{z[:4]}"
     tf = norm(t + " " + fis).replace("_", " ")
     if sect.get("fara") and re.search(sect["fara"], tf):
@@ -128,6 +163,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     if sursa != "hcl" and rand and R_COADA.search(R_DESCARCA.sub("", fara_rest(rand))) and norm(rand).startswith(norm(t)[:60]) and len(rand) < 400:
         t = R_DESCARCA.sub("", fara_rest(rand))   # la procese-verbale și dispoziții data face parte din titlu
     coada = R_COADA.search(R_DESCARCA.sub("", " " + fara_rest(rand)))
+    if coada and len(set(re.findall(r"\d{1,2}[./-]\d{1,2}[./-]20\d\d", rand))) > 1:   # rândul cuprinde mai multe documente
+        coada = None
     zi_coada = zi_din(coada.group(2)) if coada else None
     if sect.get("inlocuieste"):
         t = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], t, flags=re.I)
@@ -136,16 +173,37 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         t = sect["titlu"] + t
     t = " ".join(re.sub(r"\b\d+\s+downloads?\b|\bEMPTY\b|\bPDF document\b", " ", t, flags=re.I).split())
     d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
+    if sursa in ("pv", "dispozitii", "proiecte") and not d["data"]:
+        d["data"] = zi_din(titlu_pag)
+    if sursa == "proiecte" and re.fullmatch(r"\W*(proiect\w*( de hot\w*| hcl)?|p\.?h\.?c\.?l\.?)( nr\W*)?\W*\d{1,4}(\W*pdf)?\W*", norm(t)):   # „Proiect de hotărâre nr. 424”: din ce an?
+        m = re.search(r"/(20[0-2]\d)/", url)
+        d["titlu"] += f" din {m.group(1)}" if m else ""
     if sursa == "hcl":
+        c = cap_rand(fara_rest(rand), t)
+        if c:
+            rest = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), c[2])   # „H O T Ă R Â R E”
+            rest = re.sub(r"^\W*((extra)?ordinar\w*|de îndată|convocat\w* de îndată)?\W*(hot[aă]r[aâ]re\w*)?\W*", "", R_DESCARCA.sub("", rest), flags=re.I).strip()
+            d.update(nr=c[0], an=int(c[1][:4]), data=c[1], titlu=(f"Hotărârea nr. {c[0]} din {c[1][8:]}.{c[1][5:7]}.{c[1][:4]}" + (f": {rest}" if len(rest) > 5 else ""))[:420])
+            if re.search(r"\banex", norm(text + " " + fis)) and not re.search(r"\bh(ot|cl)", norm(fis)):
+                d["sursa"] = "hcl_anexe"
+            return d
         mu = re.search(sect["nr_url"], url) if sect.get("nr_url") else None
         if mu:
             nr, a = int(mu.group(1)), int(mu.group(2))
             t = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), t)   # „H O T Ă R Â R E”
             t = re.sub(r"^\W*(hot[aă]r[aâ]re\w*|hcl)\W*(nr\W*)?(\d+\s*/?\s*(20\d\d)?\W*)?", "", t, flags=re.I) or t
-            d.update(nr=nr, an=a, titlu=f"Hotărârea nr. {nr} din {a}: {t}", data=d["data"] if (d["data"] or "")[:4] == str(a) and zi_din(rand) else None)
+            d.update(nr=nr, an=a, titlu=f"Hotărârea nr. {nr} din {a}: {t}", data=z if (z := zi_coada or zi_act(rand) or zi_act(d["titlu"])) and z[:4] == str(a) else None)
             return d
         if sect.get("nr_fisier") and not zi_coada and sect.get("an_din_url"):   # data din titlu e a altei hotărâri, citată în subiect
             d["data"] = None
+        if sect.get("data_fisier"):   # „h_456_181226.pdf”
+            m = re.search(sect["data_fisier"], fis)
+            try:
+                d["data"] = date(2000 + int(m.group(3)) % 100, int(m.group(2)), int(m.group(1))).isoformat() if m else None
+            except ValueError:
+                d["data"] = None
+        elif sect.get("nr_fisier") and not zi_coada and d["data"]:   # data din subiect e a hotărârii modificate
+            d["data"] = zi_act(t) or zi_din(fis)
         an = next((int(m.group(1)) for x in (context, titlu_pag, pagina) for m in [re.search(r"(?<!\d)(20[0-2]\d)(?!\d)", x or "")] if m), None)
         m = re.search(sect["nr_fisier"], fis, re.I) if sect.get("nr_fisier") else None
         if m or coada and coada.group(1):

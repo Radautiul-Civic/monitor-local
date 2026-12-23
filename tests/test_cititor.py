@@ -82,3 +82,24 @@ def test_actele_stiute_nu_se_redeschid():
 def test_perioada_in_interval():
     from datetime import date
     assert c.perioada("Certificate de Urbanism emise in perioada 01.11.2026 - 30.11.2026") == (date(2026, 11, 1), date(2026, 11, 30))
+
+
+def test_date_si_numere_din_resedinte():
+    from monitor_colector import cititor as C
+    from monitor_colector.national import fara_persoane
+    e = lambda sect, t, rand="", url="https://x.ro/a.pdf", s="", ctx="": C.element(sect, url, t, rand, s, ctx, "https://x.ro/p")
+    d = e({"sursa": "hcl"}, "acordarea unei finanțări", "319 31-Aug-17 ORDINARA acordarea unei finanțări nerambursabile", "https://x.ro/319.pdf")
+    assert (d["nr"], d["an"], d["data"]) == (319, 2017, "2017-08-31") and d["titlu"].startswith("Hotărârea nr. 319 din 31.08.2017: acordarea")
+    d = e({"sursa": "hcl"}, "Descarcă", "581 22/12/2022 H O T Ă R Â R E privind aprobarea acordului", "https://x.ro/58.pdf")
+    assert d["titlu"] == "Hotărârea nr. 581 din 22.12.2022: privind aprobarea acordului"
+    sl = {"sursa": "hcl", "nr_fisier": r"^h_(\d+)_", "data_fisier": r"_(\d\d)(\d\d)(\d\d)$"}
+    d = e(sl, "Hotărârea nr. 456/2026 - modificare HCL nr. 143/11.05.2026 referitoare la buget", url="https://x.ro/h_456_181226.pdf")
+    assert (d["nr"], d["an"]) == (456, 2026) and d["data"] in ("2026-12-18", None)
+    d = e({"sursa": "hcl", "nr_fisier": r"hcl[-\\s]*(?:nr[\\s.\\-]*)?(\d{1,3})(?!\d)"}, "8522 hcl nr 4 privind modificare Anexa 1 la HCL nr. 311/08.12.2021", url="https://x.ro/hcl-nr-4-privind-modificare.pdf", s="Hotărâri Consiliu Local în 2022")
+    assert (d["nr"], d["an"], d["data"]) == (4, 2022, None)
+    assert e({"sursa": "pv"}, "procesvb_20_01_2026.pdf")["data"] == "2026-01-20"
+    d = e({"sursa": "hcl", "din_sectiune": True}, "Descarcă", url="https://x.ro/9.pdf", s="Hotărârea nr. 340 (2026.11.26) privind aprobarea bugetului")
+    assert (d["nr"], d["an"], d["data"]) == (340, 2026, "2026-11-26")
+    assert e({"sursa": "proiecte"}, "Proiect de hotărâre nr. 424", url="https://x.ro/MOL/2026/P_424.pdf")["titlu"].endswith("din 2026")
+    assert "Alina" not in fara_persoane("acordarea unui sprijin financiar doamnei Popescu Alina-Maria, pentru centrală")
+    assert "Marian" not in fara_persoane("ajutor de urgență d-lui Neagu Marian")
