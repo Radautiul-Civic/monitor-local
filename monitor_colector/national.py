@@ -19,7 +19,7 @@ import re
 import sys
 import time
 import urllib.robotparser
-from datetime import date
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from urllib.parse import unquote, urldefrag, urljoin, urlparse
 
@@ -295,6 +295,24 @@ def titlu_bun(t, rand, fis):
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
 
+DE_LA_SED = (date.today() - timedelta(days=45)).isoformat()
+PANA_SED = (date.today() + timedelta(days=75)).isoformat()
+R_CONV = re.compile(r"\bconvoc|\bordin\w+ de zi|\bsedint\w+ (ordinar|extraordinar|publica|de indata|a consiliului|consiliului|c\.?l)|consiliul\w* local\w* .*sedint")
+R_NU_CONV = re.compile(r"proces\w*\W*verbal|\bpv\b|minut[ae]|hotarare\w* nr|\bhcl\b|proiect|comisi\w* (de|tehnic|pentru)|ctatu|asociati|actionar|parint|licitat|inregistrar|raport|parcar")
+
+
+def convocare(t):
+    """(zi, ora) dintr-un titlu care anunță o ședință a consiliului; None dacă nu e limpede."""
+    n = " ".join(norm(re.sub(r"[_]+", " ", t or "")).split())
+    if not n or not R_CONV.search(n) or R_NU_CONV.search(n):
+        return None
+    z = data_text(n)
+    if not z or z > PANA_SED:
+        return None
+    m = re.search(r"\bora\w*\s*:?\s*(\d{1,2})(?:\s*[:.,]\s*(\d\d))?\b", n)
+    return z, f"{int(m.group(1)):02d}:{m.group(2) or '00'}" if m and 6 <= int(m.group(1)) <= 21 else None
+
+
 class PrinServer(Sesiune):
     """Site-urile care răspund doar cererilor din România (cjsuceava.ro, icc.ro): paginile publice se citesc prin serverul
     nostru de la Romarg, cu același cititor ca verificatorul public (verifica/scanare.php) și sub numele nostru.
@@ -327,6 +345,7 @@ class Colectare:
         self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
         self.ses = ses or (PrinServer(delay=1.0) if u.get("prin_server") else Sesiune(delay=0.3))
         self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
+        self.sedinte = {}   # convocările recente și viitoare, pentru calendar: zi -> {ora, titlu, url}
         self.coada, self.vazute, self.n, self.pagini, self.bune = [], set(), 0, 0, 0
         self.t0 = time.time()
         self.robots = None
@@ -370,6 +389,7 @@ class Colectare:
         if PERSONALE.search(tot):
             return 0
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
+        self.convocare(u, t, rand if len(rand) <= 330 else "", fis)
         rand_scurt = rand if len(rand) <= 330 else ""
         dd = din_dosar(u, t) if doc and not re.search(r"proiect|anexa", tot) else None
         if dd and dd[1::-1] not in self.hcl:
@@ -424,6 +444,16 @@ class Colectare:
         if p:
             self.pune(u, p)
         return 0
+
+    def convocare(self, u, t, rand, fis):
+        """„Convocare ședință ordinară 22.12.2026, ora 16:00”, „Ordinea de zi a ședinței din 22 decembrie 2026”."""
+        for x in (t, rand, fis):
+            c = convocare(x)
+            if c and c[0] >= DE_LA_SED and (self.al_nostru(u) or DOC.search(u)):
+                v = self.sedinte.get(c[0])
+                if not v or not v["ora"] and c[1]:
+                    self.sedinte[c[0]] = {"ora": c[1], "titlu": fara_rest(x)[:200], "url": u}
+                return
 
     def wordpress(self):
         """Toate documentele încărcate (wp-json/wp/v2/media), dacă site-ul are interfața deschisă."""
@@ -506,7 +536,8 @@ class Colectare:
                 "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, "hcl_pe_ani": dict(sorted(pe_ani.items())),
                 "hcl": [[x["nr"], x["an"], x["data"], x["titlu"], x["url"]] for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
-                "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]]}
+                "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],
+                "sedinte": [[d, x["ora"], x["titlu"], x["url"]] for d, x in sorted(self.sedinte.items(), reverse=True)[:30]]}
 
 
 def lista(judet):
@@ -560,6 +591,9 @@ def imbina(vechi, nou):
         D = {x[2]: x for x in vechi.get(c) or []}
         D.update({x[2]: x for x in nou.get(c) or []})
         nou[c] = sorted(D.values(), key=lambda x: x[0] or "", reverse=True)[:300]
+    D = {x[0]: x for x in vechi.get("sedinte") or [] if x[0] >= DE_LA_SED}
+    D.update({x[0]: x for x in nou.get("sedinte") or []})
+    nou["sedinte"] = [D[k] for k in sorted(D, reverse=True)][:30]
     return nou
 
 
@@ -598,6 +632,62 @@ def rand(u, r, c):
     return x
 
 
+def noutati(J, rezultate, monitoare=None, azi=AZI):
+    """Ce e nou în județ, pentru pagina lui: ultimele hotărâri, proiectele, calendarul ședințelor. rezultate: {slug: fișa localității};
+    monitoare: {slug: sedinte.json al monitorului complet}. O zi în care s-au adoptat hotărâri a fost zi de ședință."""
+    nume = {u["slug"]: u["nume"] for u in J["uat"]}
+    de_la, dec, pr, zile = (date.fromisoformat(azi) - timedelta(days=400)).isoformat(), [], [], {}
+
+    def zi(d, s, **k):
+        if d and de_la <= d <= (date.fromisoformat(azi) + timedelta(days=75)).isoformat():
+            v = zile.setdefault((d, s), {"d": d, "s": s, "n": 0})
+            for a, b in k.items():
+                if b and (a == "n" or not v.get(a)):
+                    v[a] = b
+    for s in nume:
+        r = rezultate.get(s) or {}
+        H_ = sorted((x for x in r.get("hcl") or [] if x[2] and de_la <= x[2] <= azi), key=lambda x: (x[2], x[0]), reverse=True)
+        cate = {}
+        for x in H_:
+            cate[x[2]] = cate.get(x[2], 0) + 1
+        for d, n in cate.items():
+            zi(d, s, n=n)
+        dec += [[x[2], s, x[0], x[1], x[3][:240], x[4]] for x in H_[:12]]
+        for x in r.get("pv") or []:
+            if x[0] and x[0] <= azi:
+                zi(x[0], s, pv=x[2])
+        for x in r.get("sedinte") or []:
+            zi(x[0], s, ora=x[1], u=x[3])
+        pr += [[x[0], s, x[1][:240], x[2]] for x in (r.get("proiecte") or [])[:40] if x[0] and x[0] >= (date.fromisoformat(azi) - timedelta(days=60)).isoformat()][:5]
+        for x in (monitoare or {}).get(s) or []:
+            zi(x.get("data"), s, ora=x.get("ora"), u=x.get("pagina") if str(x.get("pagina") or "").startswith("http") else None)
+    return {"actualizat": azi, "nume": nume, "decizii": sorted(dec, key=lambda x: (x[0], x[2]), reverse=True)[:240],
+            "proiecte": sorted(pr, key=lambda x: x[0], reverse=True)[:60], "sedinte": sorted(zile.values(), key=lambda x: (x["d"], x["s"]))}
+
+
+def scrie_noutati(I, J, rezultate):
+    mon = {}
+    for u in J["uat"]:
+        if u.get("inrolat"):
+            d = I.json(f"accessinfo/uat/{u['inrolat']}/date/sedinte.json", None) or {}
+            mon[u["slug"]] = (d.get("urmatoare") or []) + (d.get("recente") or [])
+    n = noutati(J, rezultate, mon)
+    I.scrie(f"accessinfo/judete/date/{J['slug']}/noutati.json", n)
+    print(J["judet"], "noutăți:", len(n["decizii"]), "hotărâri,", len(n["proiecte"]), "proiecte,", len(n["sedinte"]), "zile de ședință")
+
+
+def reface_noutati(cerute):
+    """Noutățile județelor din datele deja urcate (fără să citească vreun site)."""
+    from .intern_ftp import Intern
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        L = [j["slug"] for j in json.load(f)["judete"]]
+    for j in [x for x in L if not cerute or x in cerute]:
+        with Intern() as I:
+            J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
+            if J:
+                scrie_noutati(I, J, {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")})
+
+
 CAMPURI = ("alegatori", "primar_2024", "partid_primar", "ales_la", "consiliu_2024", "voturi_2024", "inrolat")
 
 
@@ -614,7 +704,7 @@ def urca(judet, dosar):
     b = f"accessinfo/judete/date/{judet}"
     with open(os.path.join(RAD, "surse", "uat", "uat.json"), encoding="utf-8") as f:
         INR = {(u["judet"], norm(u["nume"])): u["slug"] for u in json.load(f)["uat"] if u.get("vizibil") == "public"}
-    randuri = []
+    randuri, toate = [], {}
     with Intern() as I:
         for u in D["uat"]:
             u = dict(u)
@@ -641,9 +731,14 @@ def urca(judet, dosar):
                 if isinstance(st, dict) and st.get("hcl"):
                     x["hcl"], x["ani"] = st["hcl"], st.get("hcl_pe_ani") or {}
             I.scrie(f"{b}/loc/{u['slug']}.json", r)
+            toate[u["slug"]] = r
             randuri.append(x)
         J = {"v": VERSIUNE, "judet": D["judet"], "slug": judet, "actualizat": AZI, "uat": randuri}
         I.scrie(f"{b}/judet.json", J)
+        try:
+            scrie_noutati(I, J, toate)
+        except Exception as e:   # noqa: BLE001 - noutățile se refac și zilnic
+            print(f"::warning::noutățile {judet}: {type(e).__name__}: {e}")
     print(D["judet"], len(randuri), "localități;", sum(1 for x in randuri if x.get("hcl")), "cu hotărâri;", sum(x.get("hcl") or 0 for x in randuri), "hotărâri")
 
 
@@ -773,7 +868,7 @@ def alege(n, cerute=""):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege"))
+    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati"))
     ap.add_argument("judet", nargs="?", default="")
     ap.add_argument("dosar_", nargs="?")
     ap.add_argument("--parte", default="1/1")
@@ -783,6 +878,8 @@ if __name__ == "__main__":
         colecteaza(a.judet, a.parte, a.dosar)
     elif a.ce == "index":
         index()
+    elif a.ce == "noutati":
+        reface_noutati([x for x in re.split(r"[\s,]+", a.judet.strip()) if x])
     elif a.ce == "alege":
         alege(int(os.environ.get("CATE", "6")), a.judet)
     else:

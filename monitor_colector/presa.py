@@ -212,12 +212,16 @@ def main():
         with Intern() as I:
             b = f"accessinfo/judete/date/{j}/stiri"
             idx = (I.json(f"{b}/index.json", None) or {}).get("localitati", {})
+            tot = {}   # știrile județului, cu localitățile despre care vorbesc: coloana de știri din pagina județului
             for k in sorted(set(pe) | set(idx)):
                 v = (I.json(f"{b}/{k}.json", None) or {}).get("stiri", []) if k in idx else []
                 n = imbina(v, pe.get(k, []))
                 if n != v:
                     I.scrie(f"{b}/{k}.json", {"stiri": n})
                 idx[k] = len(n)
+                for x in n:
+                    tot.setdefault(x["u"], dict(x, l=[]))["l"].append(k)
+            I.scrie(f"{b}/judet.json", {"actualizat": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "stiri": sorted(tot.values(), key=lambda x: x["d"], reverse=True)[:60]})
             I.scrie(f"{b}/index.json", {"actualizat": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "surse": surse, "localitati": {k: n for k, n in idx.items() if n}})
         print("  localități cu știri:", sum(1 for n in idx.values() if n))
 

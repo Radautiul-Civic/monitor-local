@@ -199,7 +199,7 @@
     }).join("") + "</nav>";
   }
   function orasIlu(cls) {
-    return '<img class="' + cls + '" src="' + BASE + "assets/img/orase/" + encodeURIComponent(UAT || "radauti") + '.svg?v=3" alt="" decoding="async" onerror="this.remove()">';
+    return '<img class="' + cls + '" src="' + BASE + "assets/img/orase/" + encodeURIComponent(UAT || "radauti") + '.svg?v=3" alt="" decoding="async" data-jud="' + BASE + "assets/img/judete/" + (document.body.dataset.judet || "x") + '.svg" onerror="if(this.dataset.jud){this.src=this.dataset.jud;this.dataset.jud=\'\'}else this.remove()">';   // orașul fără desenul lui îl are pe al județului
   }
   function head(title, text, r, share) {
     var rr = r || route(), sid = (rr.s || {}).id, icn = SEC_IC[sid];

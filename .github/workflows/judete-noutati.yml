@@ -1,0 +1,36 @@
+name: Județe - noutăți (calendar și ultimele decizii)
+
+# Paginile județelor: calendarul ședințelor, ultimele hotărâri și proiecte, din datele deja strânse (nu citește niciun site).
+# Zilnic, după colectarea monitoarelor complete; judete.yml le scrie și el pentru județele nopții.
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+    inputs:
+      judete:
+        description: "slug-urile județelor, separate prin spațiu (gol = toate)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judete-noutati
+
+jobs:
+  noutati:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          JUDETE: ${{ inputs.judete }}
+        run: python -m monitor_colector.national noutati "$JUDETE" | tee -a "$GITHUB_STEP_SUMMARY"
