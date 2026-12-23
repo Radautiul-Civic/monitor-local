@@ -10,6 +10,7 @@ Rezultatele sunt deocamdată doar pentru pagina internă (data/intern-date/votur
 proceselor-verbale variază de la an la an și extragerea trebuie verificată pe documente reale
 înainte de publicare.
 """
+from functools import lru_cache
 import json
 import os
 import re
@@ -23,6 +24,7 @@ from . import config
 GHILIMELE = "„”“\"«»‚‘’`'"
 
 
+@lru_cache(maxsize=None)
 def _baza(c):
     if c in GHILIMELE:
         return "'"
@@ -317,10 +319,11 @@ def extrage(text):
 
 # ---------- legarea de hotărâri ----------
 
+@lru_cache(maxsize=60000)   # aceleași titluri se compară între ele la fiecare ședință (la PMB, zeci de minute)
 def _cuv(t):
-    return {w for w in re.findall(r"[a-z]{4,}", normalizeaza(t or "")) if w not in
+    return frozenset(w for w in re.findall(r"[a-z]{4,}", normalizeaza(t or "")) if w not in
             {"privind", "pentru", "aprobarea", "hotarare", "proiect", "proiectul", "municipiului", "radauti", "local",
-             "consiliul", "anul", "nr"}}
+             "consiliul", "anul", "nr"})
 
 
 def _scor(titlu, h):
@@ -576,6 +579,7 @@ def _lev(a, b, maxim=2):
     return prev[-1]
 
 
+@lru_cache(maxsize=2000000)
 def _seaman(a, b):
     """Același cuvânt dintr-un nume, cu erorile obișnuite de OCR („Peru”/„Petru”, „Cosma”/„Cozma”)."""
     if a == b:
@@ -892,7 +896,15 @@ def consilieri(sedinte, mandate=None, azi=None, evenimente=None, min_mentiuni=2)
             ros.remove(k)
         return ros
 
-    def rezolva(n, d, ros):
+    stiute = {}
+
+    def rezolva(n, d, ros):   # același nume, în aceeași componență a consiliului: se caută o singură dată
+        c = (n, tuple(ros))
+        if c not in stiute:
+            stiute[c] = _rezolva(n, d, ros)
+        return stiute[c]
+
+    def _rezolva(n, d, ros):
         t = _tok(n)
         if len(t) >= 2:
             k = uni.get(" ".join(sorted(t)))
