@@ -90,7 +90,8 @@ jobs:
         run: python -c "import json,os;from monitor_colector.alte_orase import ORASE as O;print('propriu='+('da' if os.environ['ORAS'] in O or os.environ['ORAS'] in json.load(open('surse/uat/sectiuni.json')) else 'nu'))" >> "$GITHUB_OUTPUT"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (alte site-uri)
         if: inputs.sonda == '' && steps.cititor.outputs.propriu == 'da'
-        run: python -m monitor_colector.alte_orase "$ORAS"
+        continue-on-error: true   # site-ul poate cădea la mijloc: rămân datele de data trecută, iar restul pașilor merg
+        run: python -m monitor_colector.alte_orase "$ORAS" || python -m monitor_colector.alte_orase "$ORAS"
       - name: Hotărâri, proiecte, procese-verbale, dispoziții (același șablon WordPress ca Rădăuți)
         if: inputs.sonda == '' && steps.cititor.outputs.propriu != 'da'
         run: python -m monitor_colector colecteaza --surse hcl,proiecte,pv,dispozitii,cu,ac,buget,contracte,angajari $([ "${{ inputs.tot }}" = "da" ] && echo --tot)

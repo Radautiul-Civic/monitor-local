@@ -1032,6 +1032,7 @@ nav.main .nav-mai-l a{border-radius:10px}
 .erou{display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 0 28px}
 .erou-t{flex:999 1 480px;min-width:0}
 .erou-s{margin:0 0 10px;font-weight:700;color:var(--cald);font-size:.95rem}
+.erou-st{height:88px;width:auto;display:block;margin:0 0 14px}
 .erou h1{margin:0;font-size:2.75rem;line-height:1.1;letter-spacing:-.01em}
 .erou-p{margin:16px 0 22px;font-size:1.1rem;color:var(--ink-2);max-width:58ch}
 .erou-c{display:flex;gap:8px;flex-wrap:wrap;max-width:600px}

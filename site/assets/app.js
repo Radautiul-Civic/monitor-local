@@ -659,6 +659,7 @@
   function acasa() {
     // prima pagină (design din 16.12.2026, Claude Design): salut, titlu pe înțelesul tuturor, căutare și ședința următoare
     var h = '<section class="erou cer"><div class="erou-in"><div class="erou-t"><p class="erou-s">' + (INTERN ? "Versiunea internă a monitorului" : "Bună! Aici afli ce se hotărăște în orașul tău.") + "</p>" +
+      (B.stema ? '<img class="erou-st" src="' + BASE + esc(B.stema) + '" alt="Stema: ' + esc(ORAS) + '" onerror="this.remove()">' : "") +
       "<h1>" + (INTERN ? "Ce publică Primăria Municipiului " + esc(ORAS) : "Ce se întâmplă în " + esc(ORAS) + ", pe înțelesul tuturor") + "</h1>" +
       '<p class="erou-p">' + (INTERN ? "Monitorul verifică zilnic actele publicate de primărie și consiliul local, din surse publice." : ALT ? "Hotărârile consiliului local și banii orașului, adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei." :
         "Hotărârile consiliului, banii orașului, ce se construiește și cine se angajează. Adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei.") + "</p>" +

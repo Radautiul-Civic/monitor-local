@@ -21,6 +21,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -52,10 +53,23 @@ def public_json(f, d):
     return d
 
 
+def _slug(s):
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
 def inrolate(doar_publice=False):
     """UAT-urile din surse/uat/uat.json; doar_publice: fără cele încă în verificare (vizibil: intern)."""
     with open(os.path.join(RADACINA, "surse", "uat", "uat.json"), encoding="utf-8") as f:
         U = json.load(f)["uat"]
+    p = os.path.join(RADACINA, "surse", "uat", "steme.json")
+    if os.path.exists(p):   # stema: assets/steme/<județ>/<localitate>.webp (tools/embleme_uat.py)
+        with open(p, encoding="utf-8") as f:
+            S = json.load(f)["steme"]
+        for u in U:
+            k = f"{_slug(u['judet'])}/{_slug(u['nume'])}"
+            if k in S:
+                u["stema"] = k
     return [u for u in U if not doar_publice or u.get("vizibil") == "public"]
 
 
@@ -203,7 +217,7 @@ def pagina_uat(u, toate, v, intern=False):
     t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
     t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="{rad}assets/app.js?v={v}"')
     t = t.replace('"assets/', f'"{rad}assets/')
-    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-date="{html.escape(date)}">', t)
+    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if slug == "bucuresti" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
     def adresa(x):   # Rădăuți are monitorul lui, pe monitor.radautiulcivic.ro (intern: /intern/)
         if x.get("principal") and intern:

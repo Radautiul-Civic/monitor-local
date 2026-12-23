@@ -12,6 +12,8 @@ import html as H
 import io
 import re
 import time
+
+import requests
 from urllib.parse import urljoin
 
 from .parse import norm
@@ -25,8 +27,15 @@ R_REG = re.compile(r"^\s*(?:\d{1,4}[.\s]+)?(\d{1,4})\s*[/|\s]\s*(\d{1,2}[./]\d{1
 
 
 def pagina(ses, slug):
-    r = ses.s.get(API + slug, timeout=60)
-    if r.status_code != 200:
+    r = None
+    for i in range(4):   # serverul mai rupe câte o conexiune: cu răbdare, din nou
+        try:
+            r = ses.s.get(API + slug, timeout=60)
+            break
+        except requests.RequestException as e:
+            print(f"::notice::{slug}: {type(e).__name__}, încercarea {i + 1}")
+            time.sleep(20 * (i + 1))
+    if r is None or r.status_code != 200:
         return ""
     try:
         return r.json().get("body") or ""

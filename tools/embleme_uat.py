@@ -92,7 +92,7 @@ def main():
         if j in ("index", "consilii-judetene"):
             continue
         with open(f, encoding="utf-8") as fh:
-            for u in json.load(fh)["uat"]:
+            for u in json.load(fh).get("uat") or []:
                 U[u["siruta"]] = {"j": j, "slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "img": [], "art": None}
     for b in cere("https://query.wikidata.org/sparql", params={"query": Q, "format": "json"}).json()["results"]["bindings"]:
         u = U.get(b["s"]["value"].strip())
