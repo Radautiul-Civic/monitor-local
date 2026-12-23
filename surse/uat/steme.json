@@ -445,12 +445,6 @@
 "sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
-"arad/plescuta": {
-"fisier": "Plescuta jud Arad.svg",
-"licenta": "OGL",
-"sursa": "ro.wikipedia",
-"autor": "ANCPI, Geo-Spatial, User:Reodorant"
-},
 "arad/santana": {
 "fisier": "ROU AR Santana CoA.jpg",
 "licenta": "Public domain",
@@ -3271,12 +3265,6 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
-"galati/liesti": {
-"fisier": "ROU GL Liesti CoA.jpg",
-"licenta": "Public domain",
-"sursa": "categoria de pe Commons",
-"autor": "Primăria comunei Liești"
-},
 "galati/tecuci": {
 "fisier": "ROU GL Tecuci CoA.png",
 "licenta": "Public domain",
@@ -5563,6 +5551,12 @@
 "sursa": "wikidata",
 "autor": "ro:Leftbogdan"
 },
+"prahova/blejoi": {
+"fisier": "ROU PH Blejoi CoA1.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
+},
 "prahova/boldesti-gradistea": {
 "fisier": "ROU PH Boldesti-Gradistea CoA.jpg",
 "licenta": "Public domain",
@@ -7813,12 +7807,6 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
-"valcea/tetoiu": {
-"fisier": "Tetoiu en distrikto Vâlcea.png",
-"licenta": "CC0",
-"sursa": "wikidata",
-"autor": "Asybaris01 , Aisano"
-},
 "valcea/vaideeni": {
 "fisier": "ROU VL Vaideeni CoA.PNG",
 "licenta": "Public domain",
@@ -7932,12 +7920,6 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "State of Romania"
-},
-"vrancea/marasesti": {
-"fisier": "ROU VN Marasesti CoA.png",
-"licenta": "Public domain",
-"sursa": "wikidata",
-"autor": "ro:Kokane88"
 },
 "vrancea/movilita": {
 "fisier": "ROU VN Movilița CoA.png",
