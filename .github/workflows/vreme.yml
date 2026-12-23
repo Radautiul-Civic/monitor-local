@@ -1,6 +1,6 @@
 name: Vremea localităților
 
-# monitor_colector/vreme.py: prognoza pe trei zile de la Open-Meteo.com, pentru „Azi, pe scurt” din pagina fiecărei localități.
+# monitor_colector/vreme.py: prognoza pe trei zile de la MET Norway, pentru „Azi, pe scurt” din pagina fiecărei localități.
 on:
   schedule:
     - cron: "12 3,12 * * *"

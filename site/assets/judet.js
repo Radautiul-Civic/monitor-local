@@ -127,7 +127,7 @@
   function vremeHtml(V, slug) {
     var i = V && (V.zile || []).indexOf(AZI), L = V && V.loc && V.loc[slug]; if (!L || i < 0 || !L[i] || L[i][1] == null) return "";
     var a = L[i], m = L[i + 1], x = vremea(a[0]), y = m && vremea(m[0]);
-    return '<div class="az vr"><svg viewBox="0 0 48 48" aria-hidden="true">' + VIC[x[1]] + '</svg><div><small>Vremea azi</small><b>' + grade(a[2]) + " / " + grade(a[1]) + "</b><span>" + x[0] + (a[3] >= 30 && !/ploaie|zapada|furtuna/.test(x[1]) ? ", " + a[3] + "% șanse de precipitații" : "") + (a[4] >= 60 ? ", rafale până la " + a[4] + " km/h" : "") + "</span>" + (m && m[1] != null ? "<span>Mâine: " + grade(m[2]) + " / " + grade(m[1]) + ", " + y[0] + "</span>" : "") + "</div></div>";
+    return '<div class="az vr"><svg viewBox="0 0 48 48" aria-hidden="true">' + VIC[x[1]] + '</svg><div><small>Vremea azi</small><b>' + grade(a[2]) + " / " + grade(a[1]) + "</b><span>" + x[0] + (a[3] >= 5 && x[1] === "ploaie" ? ", " + String(a[3]).replace(".", ",") + " mm de apă" : "") + "</span>" + (m && m[1] != null ? "<span>Mâine: " + grade(m[2]) + " / " + grade(m[1]) + ", " + y[0] + "</span>" : "") + "</div></div>";
   }
   // desenul localității: cel făcut de mână (Suceava), reperul reședinței de județ sau peisajul ei
   var DEMANA = { suceava: ["bilca", "campulung", "falticeni", "fratautiinoi", "fratautiivechi", "radauti", "suceava", "vatradornei"] };
@@ -358,7 +358,7 @@
           C.map(function (p) { return '<li><i style="background:' + culp(p[0]) + '"></i>' + esc(p[0]) + " " + p[1] + "</li>"; }).join("") + "</ul>" : "") + '<p class="note" style="margin:10px 0 0">Între timp pot fi schimbări.</p></section>' : "") + (CONS && CAP ? "" : '<section class="cd rp" id="reper"></section>') + "</div>" +
       '<div id="localitati">' + capS("dec", 4, "Toate documentele") + '</div><div class="tabs" role="tablist">' + [["hcl", "Hotărâri", H.length], ["pv", "Procese-verbale", (R.pv || []).length], ["proiecte", "Proiecte de hotărâre", (R.proiecte || []).length], ["stiri", "Știri", (R.stiri || []).length]].filter(function (t, i) { return !i || t[2]; })
         .map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + " <small>" + nr(t[2]) + "</small></button>"; }).join("") + '</div><div id="corp"></div>' +
-      '<p class="note" style="margin-top:22px">' + (R.actualizat ? "Citit de pe site la " + zi(R.actualizat) + ". " : "") + (V && V.loc && V.loc[LOC] ? 'Vremea: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>. ' : "") + "Numărul, data și titlul sunt scoase automat din paginile primăriei; documentul original e cel de pe site." + (CONS ? "" : stemaSursa(LOC)) + "</p></div>";
+      '<p class="note" style="margin-top:22px">' + (R.actualizat ? "Citit de pe site la " + zi(R.actualizat) + ". " : "") + (V && V.loc && V.loc[LOC] ? 'Vremea: <a href="https://www.met.no/en" rel="noopener">MET Norway</a> (CC BY 4.0). ' : "") + "Numărul, data și titlul sunt scoase automat din paginile primăriei; documentul original e cel de pe site." + (CONS ? "" : stemaSursa(LOC)) + "</p></div>";
     if (EV.length) calendar(EV, null); decizii(DL, null); stiriPorneste(); aMea(R);
     var bi = document.getElementById("ics"); if (bi) bi.addEventListener("click", function () { ics(EV.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], R.nume); });
     pH.then(function (H) { if (SECT.length) harta(document.getElementById("harta"), H, SECT); reper(document.getElementById("reper"), H, CONS ? "" : LOC); });

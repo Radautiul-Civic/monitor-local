@@ -782,7 +782,7 @@
       var i = (V.zile || []).indexOf(azi), L = (V.loc || {})[p[p.length - 1]], el = $("erou-v"); if (!el || i < 0 || !L || !L[i] || L[i][1] == null) return;
       function ce(c) { return c === 0 ? "senin" : c <= 2 ? "parțial senin" : c === 3 ? "înnorat" : c <= 48 ? "ceață" : c <= 57 ? "burniță" : c <= 67 ? "ploaie" : c <= 77 ? "ninsoare" : c <= 82 ? "averse" : c <= 86 ? "averse de ninsoare" : "furtună"; }
       function g(x) { return ce(x[0]) + ", " + String(x[2]).replace("-", "\u2212") + "° / " + String(x[1]).replace("-", "\u2212") + "°"; }
-      el.innerHTML = "<b>Azi:</b> " + g(L[i]) + (L[i + 1] && L[i + 1][1] != null ? " · <b>mâine:</b> " + g(L[i + 1]) : "") + ' <small>(<a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>)</small>'; el.hidden = false;
+      el.innerHTML = "<b>Azi:</b> " + g(L[i]) + (L[i + 1] && L[i + 1][1] != null ? " · <b>mâine:</b> " + g(L[i + 1]) : "") + ' <small>(<a href="https://www.met.no/en" rel="noopener">MET Norway</a>)</small>'; el.hidden = false;
     }).catch(function () {});
   }
   function anCard() {

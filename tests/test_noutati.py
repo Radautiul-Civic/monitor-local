@@ -26,7 +26,17 @@ def test_noutati():
 
 
 def test_vreme():
+    from datetime import date as D
     from monitor_colector import vreme as V
-    z = {"time": ["2026-12-23", "2026-12-24"], "weather_code": [71, None], "temperature_2m_max": [1.6, 2], "temperature_2m_min": [-4.4, 0], "precipitation_probability_max": [80, 10], "wind_gusts_10m_max": [31.2, 20]}
-    d = V.fisa(["a"], [{"daily": z}])
-    assert d["loc"]["a"] == [[71, 2, -4, 80, 31], [None, 2, 0, 10, 20]] and d["zile"][0] == "2026-12-23"
+
+    def ora(t, grade, simbol=None, mm=0, o=1):
+        d = {"instant": {"details": {"air_temperature": grade}}}
+        if simbol:
+            d[f"next_{o}_hours"] = {"summary": {"symbol_code": simbol}, "details": {"precipitation_amount": mm}}
+        return {"time": t, "data": d}
+    J = {"properties": {"timeseries": [ora("2026-12-23T08:00:00Z", -4.4, "lightsnow", .5), ora("2026-12-23T09:00:00Z", 1.6, "snow", .9), ora("2026-12-23T10:00:00Z", 1, "cloudy"),
+                                       ora("2026-12-24T06:00:00Z", -6, "clearsky_day", 0, 6), ora("2026-12-24T12:00:00Z", 3, "fair_day", 0, 6)]}}
+    L = V.zile(J, D(2026, 12, 23))
+    assert L[0] == [73, 2, -4, 1.4, None] and L[1][0] in (0, 1) and L[1][1:3] == [3, -6] and L[2][0] is None
+    n = V.cu_dimineata({"a": [[3, 1, 0, 0, None]]}, {"zile": ["2026-12-23"], "loc": {"a": [[73, 2, -9, 0, None]]}}, "2026-12-23")
+    assert n["a"][0][:3] == [3, 2, -9]
