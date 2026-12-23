@@ -245,6 +245,37 @@ def pagina_uat(u, toate, v, intern=False):
     return t
 
 
+class Schimbate:
+    """Urcă doar ce s-a schimbat de la publicarea trecută (amprentele stau într-un folder închis): altfel fiecare publicare ținea un sfert de oră."""
+    LOC = "verificator-date/amprente-pagina.json"
+
+    def __init__(self, I):
+        self.I, self.a, self.urcate = I, I.json(self.LOC, None) or {}, 0
+
+    def _nou(self, p, b):
+        h = hashlib.sha1(b).hexdigest()[:16]
+        if self.a.get(p) == h:
+            return False
+        self.a[p] = h
+        self.urcate += 1
+        return True
+
+    def urca(self, local, p):
+        with open(local, "rb") as f:
+            b = f.read()
+        if self._nou(p, b):
+            self.I.urca(local, p)
+
+    def scrie(self, p, d):
+        b = d if isinstance(d, bytes) else (json.dumps(d, ensure_ascii=False, separators=(",", ":")) if isinstance(d, (dict, list)) else d).encode("utf-8")
+        if self._nou(p, b):
+            self.I.scrie(p, b)
+
+    def gata(self):
+        self.I.scrie(self.LOC, self.a)
+        print("fișiere schimbate:", self.urcate, "din", len(self.a))
+
+
 def pagina(copiaza=False):
     """Pagina monitor.accessinfo.ro (site_accessinfo/) și, la cerere, datele deja urcate în intern/uat/."""
     from .intern_ftp import Intern
@@ -253,24 +284,25 @@ def pagina(copiaza=False):
     with open(os.path.join(assets, "app.js"), "rb") as f1, open(os.path.join(assets, "app.css"), "rb") as f2:
         v = hashlib.sha1(f1.read() + f2.read()).hexdigest()[:10]
     with Intern() as I:
+        Z = Schimbate(I)
         for n in PAGINA:
-            I.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
+            Z.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
-            I.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
+            Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
         for n in ("index.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
-            I.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
-        I.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
-        I.urca(os.path.join(RADACINA, "surse", "judete", "consilii-judetene.json"), "accessinfo/judete/consilii.json")
+            Z.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
+        Z.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
+        Z.urca(os.path.join(RADACINA, "surse", "judete", "consilii-judetene.json"), "accessinfo/judete/consilii.json")
         with open(os.path.join(RADACINA, "surse", "locuri-judete.json"), encoding="utf-8") as f:   # vecinii: știrile „din zonă” din pagina localității
             for j, L in json.load(f).items():
-                I.scrie(f"accessinfo/judete/date/{j}/vecini.json", {s: x[2] for s, x in L.items()})
+                Z.scrie(f"accessinfo/judete/date/{j}/vecini.json", {s: x[2] for s, x in L.items()})
         with open(os.path.join(RADACINA, "surse", "judete", "index.json"), encoding="utf-8") as f:   # căutarea de pe prima pagină: toate localitățile
             T = []
             for j in json.load(f)["judete"]:
                 if j["slug"] != "consilii-judetene":
                     with open(os.path.join(RADACINA, "surse", "judete", j["slug"] + ".json"), encoding="utf-8") as g:
                         T.append([j["slug"], j["nume"], [[u["nume"], u["slug"], u["tip"][0], u.get("alegatori") or 0] for u in json.load(g)["uat"]]])
-        I.scrie("accessinfo/judete/localitati.json", T)
+        Z.scrie("accessinfo/judete/localitati.json", T)
         # datele lui de lucru (cache, limită, corecții), închise pentru web; scanare_lib.php scrie aceeași regulă
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
@@ -312,9 +344,9 @@ def pagina(copiaza=False):
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)
             for n in names:
-                I.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
+                Z.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
         for u in publice:
-            I.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, publice, v))
+            Z.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, publice, v))
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
@@ -324,11 +356,12 @@ def pagina(copiaza=False):
             I.scrie(f"{INTERN_AI}/index.html", t)
             for u in toate:
                 if not u.get("principal"):
-                    I.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, toate, v, intern=True))
+                    Z.scrie(f"{INTERN_AI}/{u['slug']}/index.html", pagina_uat(u, toate, v, intern=True))
             I.scrie(f"{INTERN_AI}/uat/index.json", {"uat": toate})
             print("intern: monitor.accessinfo.ro/intern/ cu", ", ".join(u["slug"] for u in toate if not u.get("principal")))
         else:
             print("::notice::monitor.accessinfo.ro/intern/ nu cere parola: nu urc acolo nimic intern")
+        Z.gata()
         print("pagina urcată:", ", ".join(PAGINA), "+ verifica/ + aplicația pentru", ", ".join(u["slug"] for u in publice))
         if copiaza and intern_ai_protejat():   # datele complete din intern/uat/ în monitor.accessinfo.ro/intern/ (cu parolă)
             for slug in I.lista("intern/uat"):
