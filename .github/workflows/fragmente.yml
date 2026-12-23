@@ -53,6 +53,7 @@ jobs:
           yt-dlp -q --no-progress -f "bestaudio/best" -o "/tmp/a.%(ext)s" "$URL"
           python - <<'PY'
           import glob, json, os, re, subprocess
+          import numpy as np
           from faster_whisper import WhisperModel
           m = WhisperModel("large-v3", device="cpu", compute_type="int8")
           src = glob.glob("/tmp/a.*")[0]; out = []
@@ -61,9 +62,10 @@ jobs:
               if not g: continue
               a, b = map(int, g.groups())
               for nume, af in (("curat", "anull"), ("intarit", "highpass=f=120,dynaudnorm=f=250:g=5:m=30")):
-                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-to", str(b), "-i", src, "-af", af, "-ac", "1", "-ar", "16000", "/tmp/f.wav"], check=True)
+                  pcm = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-to", str(b), "-i", src, "-af", af, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], check=True, stdout=subprocess.PIPE).stdout
+                  sunet = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
                   for vad in (True, False):
-                      s, _ = m.transcribe("/tmp/f.wav", language="ro", beam_size=5, vad_filter=vad, condition_on_previous_text=False, initial_prompt=os.environ["CONTEXT"])
+                      s, _ = m.transcribe(sunet, language="ro", beam_size=5, vad_filter=vad, condition_on_previous_text=False, initial_prompt=os.environ["CONTEXT"])
                       out.append({"fragment": fr, "sunet": nume, "vad": vad, "text": [[round(a + x.start, 1), x.text.strip(), round(x.no_speech_prob, 2), round(x.avg_logprob, 2)] for x in s]})
               print("fragment gata")
           json.dump(out, open("/tmp/r.json", "w"), ensure_ascii=False)
