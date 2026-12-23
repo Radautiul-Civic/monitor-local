@@ -191,7 +191,7 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
             rest = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), c[2])   # „H O T Ă R Â R E”
             rest = re.sub(r"^\W*((extra)?ordinar\w*|de îndată|convocat\w* de îndată)?\W*(hot[aă]r[aâ]re\w*)?\W*", "", R_DESCARCA.sub("", rest), flags=re.I).strip()
             d.update(nr=c[0], an=int(c[1][:4]), data=c[1], titlu=(f"Hotărârea nr. {c[0]} din {c[1][8:]}.{c[1][5:7]}.{c[1][:4]}" + (f": {rest}" if len(rest) > 5 else ""))[:420])
-            if re.search(r"\banex", norm(text + " " + fis)) and not re.search(r"\bh(ot|cl)", norm(fis)):
+            if e_anexa(text, fis):
                 d["sursa"] = "hcl_anexe"
             return d
         mu = re.search(sect["nr_url"], url) if sect.get("nr_url") else None
@@ -220,16 +220,17 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
                 x = re.search(r"/uploads/(20\d\d)/(\d\d)/", url)
                 a = int(x.group(1)) - (x.group(2) == "01" and nr > 60) if x and int(x.group(1)) > 2022 else None
             if a and 0 < nr < 2000:
-                if not norm(t).startswith("hot") or len(t) < 12 or norm(t) == norm(fis):
-                    d["titlu"] = f"Hotărârea nr. {nr} din {a}" + (f": {t}" if len(re.sub(r"[\W\d]+", "", t)) > 12 else "")
+                if not norm(t).startswith("hot") or norm(t).startswith("hotarari ") or len(t) < 12 or norm(t) == norm(fis):
+                    d["titlu"] = f"Hotărârea nr. {nr} din {a}" + (f": {t}" if len(re.sub(r"[\W\d]+", "", t)) > 12 and not norm(t).startswith("hotarari ") else "")
                 d.update(nr=nr, an=a, data=d["data"] if d["data"] and int(d["data"][:4]) == a else None)
                 return d
-        h = hotarare((t, context or "", rand if len(rand or "") < 260 else "", fis), an or (int(data_pag[:4]) if data_pag else None))
+        m = re.match(r"\W*hotararea\s+nr\W*(\d{1,4})\s*/\s*(20\d\d)\b", norm(t))
+        h = (int(m.group(1)), int(m.group(2)), None) if m and "guvern" not in norm(t) and int(m.group(1)) else hotarare((t, context or "", rand if len(rand or "") < 260 else "", fis), an or (int(data_pag[:4]) if data_pag else None))
         if not h:
             d["sursa"] = "hcl_anexe"
             return d
         d.update(nr=h[0], an=h[1], data=h[2] or (d["data"] if d["data"] and int(d["data"][:4]) == h[1] else None))
-        if re.search(r"\banex", norm(text + " " + fis)):
+        if e_anexa(text, fis):
             d["sursa"] = "hcl_anexe"
     elif sursa in ("cu", "ac"):
         p = perioada(t) or perioada(fis)
@@ -244,6 +245,12 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     if sect.get("de_la") and (d["data"] or "9") < sect["de_la"]:
         return None
     return d
+
+
+def e_anexa(text, fis):
+    """Documentul e anexa, nu hotărârea; „Hot nr 311 modif anexa 1B.pdf” și „modificarea Anexei nr. 2” sunt hotărâri."""
+    f = norm(fis).replace("_", " ").replace("-", " ")
+    return bool(re.match(r"\W*(document\W+)?anex", norm(text)) or re.search(r"\banex", f) and not re.search(r"\b(modif\w*|compl\w*|cu|si)\W+anex", f))
 
 
 def permis(ses, url):

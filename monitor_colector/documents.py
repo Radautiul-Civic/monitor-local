@@ -403,7 +403,7 @@ def process_ocr(store, lang=config.OCR_LANG, limit=None, minutes=None):
     return stats
 
 
-def usureaza(store, plafon_mb=150):
+def usureaza(store, plafon_mb=float(os.environ.get("MC_PLAFON_MB") or 150)):
     """La orașele noi: fișierele al căror text e deja extras se șterg de pe disc (rămân textul și adresa originală), iar
     din cele care așteaptă OCR se păstrează cel mult plafon_mb; restul se descarcă din nou când le vine rândul.
     Altfel cache-ul GitHub (10 GB pentru tot depozitul) se umple și orașele își pierd datele între rulări."""

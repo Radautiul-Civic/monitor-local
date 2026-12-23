@@ -147,3 +147,13 @@ def test_date_din_adresa():
     assert e({"sursa": "pv"}, r, r)["data"] == "2026-12-16"
     d = e({"sursa": "hcl", "doar_context": True}, "DOCUMENT: hcl-328.docx", "DOCUMENT: hcl-328.docx", "https://s.ro/2026/328/hcl-328.docx", ctx="Hotărârea nr. 328 din 16.12.2026 privind rectificarea bugetului")
     assert (d["nr"], d["data"]) == (328, "2026-12-16") and "rectificarea" in d["titlu"]
+
+
+def test_anexa_sau_hotarare():
+    from monitor_colector import cititor as C
+    assert C.e_anexa("Descarcă", "anexa la Hot nr 336") and C.e_anexa("DOCUMENT: anexa-1.docx", "x") and C.e_anexa("", "HCL_12_anexa_1")
+    assert not C.e_anexa("modificarea Anexei nr. 2", "h_114_260423") and not C.e_anexa("", "Hot nr 311 modif anexa 1B") and not C.e_anexa("", "HCL-137-cu-anexa")
+    d = C.element({"sursa": "hcl"}, "https://s.ro/h_459_081226.pdf", "Hotărârea nr. 459/2026 - aprobarea suportării din buget a amenzii", "", "", "", "p")
+    assert (d["sursa"], d["nr"], d["an"]) == ("hcl", 459, 2026)
+    d = C.element({"sursa": "hcl", "nr_fisier": r"^hcl[\s\-_.]*(\d{1,3})(?!\d)"}, "https://d.ro/hcl-319.pdf", "", "", "Hotărâri Consiliu Local în 2019", "Hotărâri Consiliu Local în 2019", "p")
+    assert (d["nr"], d["an"], d["titlu"]) == (319, 2019, "Hotărârea nr. 319 din 2019")

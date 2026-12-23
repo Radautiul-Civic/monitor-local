@@ -982,22 +982,11 @@
      "hotarari-consiliu-local-in-20\\d\\d(/\\d*)?/?$"
     ],
     "max": 40,
-    "nr_fisier": "^(?:\\d{4}[\\s\\-_]+)?hcl[\\s\\-_.]*(?:nr[\\s.\\-_]*)?(\\d{1,3})(?!\\d)"
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://primariadrobeta.ro/consiliul-local/sedinte-consiliul-local/"
-    ],
-    "doar": "punct|proiect"
-   },
-   {
-    "sursa": "dispozitii",
-    "start": [
-     "https://primariadrobeta.ro/consiliul-local/sedinte-consiliul-local/"
-    ],
-    "titlu": "Convocare: ",
-    "doar": "ordin|convoc"
+    "nr_fisier": "^(?:\\d{4}[\\s\\-_]+)?hcl[\\s\\-_.]*(?:nr[\\s.\\-_]*)?(\\d{1,3})(?!\\d)",
+    "inlocuieste": [
+     "^\\W*\\d{4}\\s+hcl\\s+(?:nr\\W*)?\\d+\\s*",
+     ""
+    ]
    },
    {
     "sursa": "hcl",
@@ -1234,15 +1223,9 @@
    },
    {
     "sursa": "hcl",
-    "start": [
+    "national": [
      "https://www.primariapitesti.ro/hotarari-ale-consiliului-local-p448"
-    ],
-    "urmeaza": [
-     "/20\\d\\d-p\\d+$|/hotar\\w+-.*-p\\d+$"
-    ],
-    "max": 60,
-    "nr_fisier": "^(?:HCL[_\\-\\s]*)?(\\d{1,3})(?=[_\\-\\s])",
-    "doar": "hcl|hotar"
+    ]
    },
    {
     "sursa": "proiecte",

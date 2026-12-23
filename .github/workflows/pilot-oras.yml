@@ -5,7 +5,8 @@ name: Colectare alte municipii (fără publicare)
 # Vatra Dornei și Câmpulung Moldovenesc au cititoare proprii (monitor_colector/alte_orase.py).
 on:
   schedule:
-    - cron: "20 2 * * *"   # zilnic, noaptea, toate orașele
+    - cron: "20 2 * * *"   # zilnic, noaptea, primele orașe
+    - cron: "50 17 * * *"  # zilnic, seara, orașele „usor” (înrolate din 24.12.2026)
   workflow_dispatch:
     inputs:
       oras:
@@ -34,21 +35,25 @@ jobs:
     outputs:
       orase: ${{ steps.l.outputs.orase }}
       cache: ${{ steps.l.outputs.cache }}
+      cache_usor: ${{ steps.l.outputs.cache_usor }}
     steps:
       - uses: actions/checkout@v5
       - id: l
         env:
           UNUL: ${{ inputs.oras }}
           URL: ${{ inputs.url }}
+          SEARA: ${{ github.event.schedule == '50 17 * * *' && 'da' || github.event.schedule && 'nu' || '' }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os
           U = [u for u in json.load(open("surse/uat/uat.json"))["uat"] if not u.get("principal")]
           vrute = os.environ["UNUL"].split()
-          L = [{"oras": u["slug"], "url": os.environ["URL"] or u["site"], "litigii": u.get("litigii", True)} for u in U if not vrute or u["slug"] in vrute]
-          L += [{"oras": x, "url": os.environ["URL"], "litigii": True} for x in vrute if x not in {u["slug"] for u in U}]
+          L = [{"oras": u["slug"], "url": os.environ["URL"] or u["site"], "litigii": u.get("litigii", True), "ocr": "30" if u.get("usor") else "75", "plafon": "40" if u.get("usor") else "150"}
+               for u in U if (u["slug"] in vrute if vrute else not os.environ["SEARA"] or bool(u.get("usor")) == (os.environ["SEARA"] == "da"))]
+          L += [{"oras": x, "url": os.environ["URL"], "litigii": True, "ocr": "30", "plafon": "150"} for x in vrute if x not in {u["slug"] for u in U}]
           print("orase=" + json.dumps(L))
-          print("cache=" + " ".join("oras-" + u["slug"] + "-" for u in U))
+          print("cache=" + " ".join("oras-" + u["slug"] + "-" for u in U if not u.get("usor")))
+          print("cache_usor=" + " ".join("oras-" + u["slug"] + "-" for u in U if u.get("usor")))
           PY
   pilot:
     needs: lista
@@ -67,6 +72,7 @@ jobs:
       MC_DATA_DIR: data-${{ matrix.oras }}
       MC_DESCARCA_MINUTE: "60"
       ORAS: ${{ matrix.oras }}
+      MC_PLAFON_MB: ${{ matrix.plafon }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -122,7 +128,7 @@ jobs:
       - name: Recunoașterea textului (documente scanate)
         if: inputs.sonda == ''
         continue-on-error: true
-        run: python -m monitor_colector ocr --minute 75
+        run: python -m monitor_colector ocr --minute ${{ matrix.ocr }}
       - name: Numerele hotărârilor din textul lor (site-uri care nu le scriu în pagină)
         if: inputs.sonda == '' && env.ORAS == 'fratautiinoi'
         continue-on-error: true
@@ -207,9 +213,13 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for p in ${{ needs.lista.outputs.cache }}; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$p" --sort created_at --order desc --limit 100 --json id,key,createdAt \
-              -q '.[2:][] | "\(.id) \(.key) \(.createdAt)"' | while read -r id key la; do
+          curata() {   # începutul cheii, câte copii rămân
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$1" --sort created_at --order desc --limit 100 --json id,key,createdAt \
+              -q ".[$2:][] | \"\(.id) \(.key) \(.createdAt)\"" | while read -r id key la; do
               echo "șterg $key ($la)"; gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true
             done
-          done
+          }
+          for p in ${{ needs.lista.outputs.cache }}; do curata "$p" 2; done
+          for p in ${{ needs.lista.outputs.cache_usor }}; do curata "$p" 1; done
+          gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" --jq '"cache: \(.active_caches_size_in_bytes / 1073741824 * 100 | round / 100) GB în \(.active_caches_count) copii"' | tee -a "$GITHUB_STEP_SUMMARY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --sort size_in_bytes --order desc --limit 40 --json key,sizeInBytes,createdAt -q '.[] | "\(.sizeInBytes / 1048576 | round) MB  \(.key)  \(.createdAt)"'
