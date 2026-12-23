@@ -11,6 +11,11 @@ O secțiune: {"sursa": "hcl", "start": ["https://..."], "urmeaza": ["regex", ...
   „inlocuieste”: [regex, text] aplicat titlurilor înainte de citirea numărului („HCLS 3 nr. 506”: 3 e sectorul)
   „nr_fisier”: regex cu numărul (și, opțional, anul) hotărârii în numele fișierului; „de_la”: documentele mai vechi se sar
   „urmeaza_text”: regex pe textul legăturii (când adresele nu spun nimic: „/node/9489”)
+  „pagina_act”: regex al legăturilor care sunt ele însele actul (pagina lui, fără PDF): se iau din listă, fără să fie deschise
+  „nr_url”: regex cu numărul și anul hotărârii în adresă („Number=337&Year=2026”)
+  „wp_tip”: în loc de categorii, un tip propriu de conținut WordPress („hotarari”)
+  „national”: hotărârile, procesele-verbale și proiectele găsite de cititorul național (national.py), cu mai mult timp;
+  valoarea e lista paginilor de la care pornește
   „pagina_e_document”: articolul însuși e documentul (nu are PDF atașat)
   „detaliu”: regex al paginilor cu un singur act; cele citite deja (în baza orașului) nu se mai deschid, așa că rularea
   de fiecare zi citește doar ce e nou, iar listele lungi se termină în câteva zile
@@ -22,6 +27,8 @@ import json
 import logging
 import os
 import re
+import time
+import urllib.robotparser
 from collections import deque
 from datetime import date
 from urllib.parse import urlparse
@@ -130,6 +137,13 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     t = " ".join(re.sub(r"\b\d+\s+downloads?\b|\bEMPTY\b|\bPDF document\b", " ", t, flags=re.I).split())
     d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
     if sursa == "hcl":
+        mu = re.search(sect["nr_url"], url) if sect.get("nr_url") else None
+        if mu:
+            nr, a = int(mu.group(1)), int(mu.group(2))
+            t = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), t)   # „H O T Ă R Â R E”
+            t = re.sub(r"^\W*(hot[aă]r[aâ]re\w*|hcl)\W*(nr\W*)?(\d+\s*/?\s*(20\d\d)?\W*)?", "", t, flags=re.I) or t
+            d.update(nr=nr, an=a, titlu=f"Hotărârea nr. {nr} din {a}: {t}", data=d["data"] if (d["data"] or "")[:4] == str(a) and zi_din(rand) else None)
+            return d
         if sect.get("nr_fisier") and not zi_coada and sect.get("an_din_url"):   # data din titlu e a altei hotărâri, citată în subiect
             d["data"] = None
         an = next((int(m.group(1)) for x in (context, titlu_pag, pagina) for m in [re.search(r"(?<!\d)(20[0-2]\d)(?!\d)", x or "")] if m), None)
@@ -161,22 +175,60 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     elif sursa in ("angajari", "contracte", "pv") and (d["data"] or "") > AZI:
         d["data"] = data_pag if (data_pag or "9") <= AZI else None
     if sursa == "pv" and d["data"] and len(re.sub(r"[\W\d_]+", "", t)) < 14:   # „20261012 PV sedinta”, „20.02.2020”
-        d["titlu"] = f"Proces-verbal al ședinței din {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"
+        d["titlu"] = f"{'Minuta ședinței' if 'minut' in norm(t + fis) else 'Proces-verbal al ședinței'} din {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"
     if sect.get("de_la") and (d["data"] or "9") < sect["de_la"]:
         return None
     return d
+
+
+def permis(ses, url):
+    """robots.txt al gazdei, citit o dată pe rulare."""
+    if not hasattr(ses, "s"):
+        return True
+    g = urlparse(url)
+    R = ses.__dict__.setdefault("robots", {})
+    if g.netloc not in R:
+        R[g.netloc] = urllib.robotparser.RobotFileParser()
+        try:
+            r = ses.s.get(f"{g.scheme}://{g.netloc}/robots.txt", timeout=20)
+            R[g.netloc].parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+        except requests.RequestException:
+            R[g.netloc].parse([])
+    return R[g.netloc].can_fetch(config.USER_AGENT, url)
+
+
+def din_national(sect, slug, site):
+    """Hotărârile, procesele-verbale și proiectele, cu regulile cititorului național, dar cu mai multe pagini și mai mult timp."""
+    from . import national as N
+    vechi = N.MAX_PAGINI, N.MAX_SECUNDE
+    N.MAX_PAGINI, N.MAX_SECUNDE = sect.get("max", 260), sect.get("secunde", 900)
+    try:
+        r = N.Colectare({"slug": slug, "nume": slug, "tip": "municipiu", "judet": "", "site": site, "pagini": sect["national"]}).ruleaza()
+    finally:
+        N.MAX_PAGINI, N.MAX_SECUNDE = vechi
+    log.info("cititorul național: %s, %d pagini, %s", r["stare"], r["pagini_citite"], r["hcl_pe_ani"])
+    pag = (sect["national"] or [site])[0]
+    out = [{"sursa": "hcl", "url": u, "titlu": t, "pagina": pag, "data": z, "nr": nr, "an": an} for nr, an, z, t, u in r["hcl"]]
+    for k in ("pv", "proiecte"):
+        if k in (sect.get("doar_surse") or (k,)):
+            out += [{"sursa": k, "url": u, "titlu": t, "pagina": pag, "data": z} for z, t, u in r[k]]
+    return out
 
 
 def pagini(ses, sect, comune, stiute=()):
     """Parcurge paginile unei secțiuni HTML. stiute: paginile actelor strânse deja (vezi „detaliu”)."""
     detaliu = re.compile(sect["detaliu"]) if sect.get("detaliu") and stiute else None
     U = [re.compile(x) for x in sect.get("urmeaza") or []]
+    act = re.compile(sect["pagina_act"]) if sect.get("pagina_act") else None
     UT = re.compile(sect["urmeaza_text"]) if sect.get("urmeaza_text") else None
     nu = re.compile(sect["nu"]) if sect.get("nu") else None
     coada, vazute, out, docs, n = deque((u, "") for u in sect["start"]), set(sect["start"]), [], set(), 0
     gazde = {".".join(urlparse(u).netloc.split(".")[-2:]) for u in sect["start"]}
     while coada and n < sect.get("max", 60):
         url, ctx = coada.popleft()
+        if not permis(ses, url):
+            log.info("robots.txt nu permite: %s", url)
+            continue
         n += 1
         try:
             L = citeste(ses.html(url), url)
@@ -185,10 +237,11 @@ def pagini(ses, sect, comune, stiute=()):
             continue
         gasit = False
         for u, t, s, r in L:
-            if DOC.search(u):
-                if u in comune or u in docs:
+            e_act = act and act.search(u)
+            if e_act or DOC.search(u):
+                if u in comune or u in docs or e_act and len(t) < 8:
                     continue
-                d = element(sect, u, t, r, s, ctx, url)
+                d = element(sect, u, t, r, s, "" if e_act else ctx, url)
                 if d:
                     docs.add(u)
                     out.append(d)
@@ -209,20 +262,24 @@ def pagini(ses, sect, comune, stiute=()):
 def wordpress(ses, sect, baza):
     """Articolele din categoriile WordPress ale secțiunii, prin wp-json."""
     out = []
-    for slug in sect["wp"]:
+    if not permis(ses, f"{baza}/wp-json/wp/v2/posts"):
+        log.info("robots.txt nu permite wp-json: %s", baza)
+        return out
+    for slug in sect.get("wp") or sect["wp_tip"]:
         try:
-            c = ses.s.get(f"{baza}/wp-json/wp/v2/categories", params={"slug": slug, "_fields": "id"}, timeout=60).json()
+            c = [{"id": None}] if sect.get("wp_tip") else ses.s.get(f"{baza}/wp-json/wp/v2/categories", params={"slug": slug, "_fields": "id"}, timeout=60).json()
             if not c:
                 log.info("categoria %s nu există", slug)
                 continue
             for p in range(1, 1 + (sect.get("max", 1000) + 99) // 100):
-                r = ses.s.get(f"{baza}/wp-json/wp/v2/posts", params={"categories": c[0]["id"], "per_page": 100, "page": p, "_fields": "link,title,date,content"}, timeout=90)
+                time.sleep(ses.delay)
+                r = ses.s.get(f"{baza}/wp-json/wp/v2/{slug if sect.get('wp_tip') else 'posts'}", params={**({} if sect.get("wp_tip") else {"categories": c[0]["id"]}), "per_page": 100, "page": p, "_fields": "link,title,date,content"}, timeout=90)
                 if r.status_code != 200:
                     break
                 P = r.json()
                 for x in P:
                     ctx = fara_rest(re.sub(r"<[^>]+>", " ", H.unescape(x["title"]["rendered"])))
-                    L = [y for y in citeste(x["content"]["rendered"], x["link"]) if DOC.search(y[0])]
+                    L = [y for y in citeste((x.get("content") or {}).get("rendered") or "", x["link"]) if DOC.search(y[0])]
                     v = set()
                     for u, t, s, rand in L:
                         if u in v:
@@ -252,11 +309,15 @@ def citeste_oras(ses, slug, stiute=()):
         log.info("%s: %s", C["baza"], str(e)[:160])
     if not C.get("exclude_meniul", True):
         comune = {x for x in comune if DOC.search(x)}
-    out, urls = [], set()
+    out, urls, acte = [], set(), set()
     for s in C["sectiuni"]:
-        for d in (wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") else pagini(ses, s, comune, stiute)):
+        for d in (din_national(s, slug, C["baza"]) if "national" in s else wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") or s.get("wp_tip") else pagini(ses, s, comune, stiute)):
+            if "national" in s and (d.get("an"), d.get("nr")) in acte:   # secțiunile scrise de mână au întâietate
+                continue
             if d["url"] not in urls:
                 urls.add(d["url"])
+                if d["sursa"] == "hcl" and d.get("nr"):
+                    acte.add((d["an"], d["nr"]))
                 out.append(d)
     return out
 

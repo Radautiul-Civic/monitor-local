@@ -13,7 +13,7 @@ def test_configuratia_e_valida():
     for o, C in c.configuratii().items():
         assert C["baza"].startswith("http") and C["sectiuni"], o
         for s in C["sectiuni"]:
-            assert s["sursa"] and (s.get("start") or s.get("wp"))
+            assert s["sursa"] and (s.get("start") or s.get("wp") or s.get("wp_tip") or "national" in s)
             [re.compile(x) for x in s.get("urmeaza", [])]
 
 
@@ -64,3 +64,21 @@ def test_convocarea_primeste_data_si_punctele_devin_proiecte():
 def test_obiectul_din_titlul_paginii():
     d = el("sector5", 0, "https://sector5.ro/x/HCL-150.pdf", "HCL nr. 150-17.12.2026", "", "", "Hotărârea nr. 150/17.12.2026 privind aprobarea Planului de acțiuni pentru anul 2027", "https://sector5.ro/x")
     assert (d["nr"], d["an"], d["data"]) == (150, 2026, "2026-12-17") and "Planului de acțiuni" in d["titlu"]
+
+
+def test_registru_pe_portal():
+    P = {"https://p.ro/R?Year=2026": '<table><tr><td>337</td><td><a href="/R/Details?type=hcl&Number=337&Year=2026">H O T Ă R Â R E privind aprobarea prelungirii duratei</a></td></tr></table>'}
+    L = c.pagini(Ses(P), {"sursa": "hcl", "start": ["https://p.ro/R?Year=2026"], "pagina_act": "R/Details\\?type=hcl", "nr_url": "Number=(\\d+)&Year=(20\\d\\d)"}, set())
+    assert [(d["nr"], d["an"], d["titlu"]) for d in L] == [(337, 2026, "Hotărârea nr. 337 din 2026: privind aprobarea prelungirii duratei")]
+
+
+def test_actele_stiute_nu_se_redeschid():
+    P = {"https://a.ro/h": '<a href="/h?p=2">2</a> <a href="/hotarare-1">Hotărârea 1</a>', "https://a.ro/h?p=2": '<a href="/hotarare-2">Hotărârea nr. 2</a>',
+         "https://a.ro/hotarare-2": '<h1>Hotărârea nr. 2 din 03.02.2026 privind bugetul</h1><a href="/f/h2.pdf">Descarcă</a>'}
+    L = c.pagini(Ses(P), {"sursa": "hcl", "start": ["https://a.ro/h"], "urmeaza": ["\\?p=\\d+$", "/hotarare-"], "detaliu": "/hotarare-"}, set(), {"https://a.ro/hotarare-1"})
+    assert [d["url"] for d in L] == ["https://a.ro/f/h2.pdf"]
+
+
+def test_perioada_in_interval():
+    from datetime import date
+    assert c.perioada("Certificate de Urbanism emise in perioada 01.11.2026 - 30.11.2026") == (date(2026, 11, 1), date(2026, 11, 30))

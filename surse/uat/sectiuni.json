@@ -391,5 +391,1365 @@
   ],
   "pauza": 3.0,
   "rabdare": 90
+ },
+ "albaiulia": {
+  "baza": "https://www.apulum.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.apulum.ro/index.php/consiliu/procese",
+     "https://www.apulum.ro/index.php/consiliu/minute"
+    ],
+    "urmeaza": [
+     "consiliu/(procese|minute)/P\\d+$"
+    ],
+    "max": 70
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.apulum.ro/index.php/consiliu/ordinea"
+    ],
+    "urmeaza": [
+     "consiliu/ordinea/P\\d+$"
+    ],
+    "titlu": "Convocare: ",
+    "max": 40
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.apulum.ro/index.php/primaria/consultare"
+    ],
+    "urmeaza": [
+     "primaria/consultare/P\\d+$"
+    ],
+    "max": 30,
+    "doar": "proiect|hotar|phcl|regulament"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://se.apulum.ro/Registratura/RegistruHCL"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "arad": {
+  "baza": "https://www.primariaarad.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariaarad.ro/dm_arad/portal.nsf/AllByUNID/procese-verbale-stenograme-ale-clm-arad-00002252?OpenDocument"
+    ],
+    "urmeaza": [
+     "procese-verbale-stenograme-ale-cl--20\\d\\d",
+     "(?i)(stenograma|proces-?verbal|minuta).*sedint"
+    ],
+    "detaliu": "(?i)stenograma-|proces-?verbal-al",
+    "max": 500
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariaarad.ro/dm_arad/portal.nsf/AllByUNID/ordine-de-zi-sedinte-00011e56?OpenDocument"
+    ],
+    "urmeaza": [
+     "ordine-de-zi-sedinte-20\\d\\d",
+     "(?i)(ordine|convoc|dispozit|sedint).*(din-data|ordinar|extraordinar)"
+    ],
+    "titlu": "Convocare: ",
+    "max": 300,
+    "detaliu": "(?i)din-data"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariaarad.ro/dm_arad/portal.nsf/AllByUNID/7C98BD762888CECAC22587640045125E?OpenDocument"
+    ],
+    "urmeaza": [
+     "transparenta-decizionala--20(2[4-9])",
+     "(?i)proiect.de.hotarare.nr"
+    ],
+    "detaliu": "(?i)proiect.de.hotarare",
+    "max": 400,
+    "doar": "proiect|phcl|hotar"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.primariaarad.ro/dm_arad/portal.nsf/AllByUNID/149CC4FED346FDC8C225876400451259?OpenDocument"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "bistrita": {
+  "baza": "https://primariabistrita.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariabistrita.ro/consiliul-local/informatii-sedinte/procese-verbale/",
+     "https://primariabistrita.ro/consiliul-local/informatii-sedinte/minute/"
+    ],
+    "urmeaza": [
+     "informatii-sedinte/(procese-verbale|minute)/.+"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariabistrita.ro/consiliul-local/informatii-sedinte/dispozitii/"
+    ],
+    "urmeaza": [
+     "informatii-sedinte/dispozitii/.+"
+    ],
+    "titlu": "Convocare: ",
+    "max": 30
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariabistrita.ro/consiliul-local/documente-sedinta/"
+    ],
+    "urmeaza": [
+     "documente-sedinta/.+"
+    ],
+    "max": 60,
+    "doar": "^\\d+\\.|\\bph\\b|proiect|hotar"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://primariabistrita.ro/primaria/urbanism-si-cadastru/certificate-de-urbanism/"
+    ],
+    "urmeaza": [
+     "certificate-de-urbanism/.+"
+    ],
+    "max": 10,
+    "doar": "certific|\\bcu\\b"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primariabistrita.ro/monitorul-oficial-local/hotararile-consiliului-local/"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "botosani": {
+  "baza": "https://primariabt.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariabt.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotararile-consiliului-local/"
+    ],
+    "urmeaza": [
+     "hotararile-consiliului-local/\\?"
+    ],
+    "max": 10,
+    "nr_fisier": "^(\\d{1,3})_(\\d\\d)(?!\\d)"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariabt.ro/consiliul-local/procese-verbale-ale-sedintelor-consiliului-local/",
+     "https://primariabt.ro/consiliul-local/minute-ale-sedintelor-de-consiliu-local/"
+    ]
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariabt.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/dispozitii-emise-de-primar-cu-caracter-normativ/"
+    ]
+   },
+   {
+    "sursa": "contracte",
+    "start": [
+     "https://primariabt.ro/informatii-de-interes-public/achizitii-publice/contracte-achizitii-5000euro/"
+    ]
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primariabt.ro/informatii-de-interes-public/transparenta-decizionala/proiecte-de-acte-normative/"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "braila": {
+  "baza": "https://www.primariabraila.ro/",
+  "sectiuni": [
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariabraila.ro/monitor-oficial-local/dispozitii-primar-2/1-dispozitii-cu-caracter-normativ"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariabraila.ro/monitor-oficial-local/alte-documente/sedinte-consiliul-local-municipal?drawer1=SEDINTE CLM"
+    ],
+    "urmeaza": [
+     "sedinte-consiliul-local-municipal\\?drawer1=SEDINTE CLM\\*202[3-9]"
+    ],
+    "max": 400,
+    "doar": "proiect|phcl|hotar"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariabraila.ro/monitor-oficial-local/alte-documente/sedinte-consiliul-local-municipal?drawer1=SEDINTE CLM"
+    ],
+    "urmeaza": [
+     "sedinte-consiliul-local-municipal\\?drawer1=SEDINTE CLM\\*202[3-9]"
+    ],
+    "max": 400,
+    "doar": "proces\\W*verbal|minuta|\\bpv\\b"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.primariabraila.ro/monitor-oficial-local"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "brasov": {
+  "baza": "https://www.brasovcity.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.brasovcity.ro/consiliul-local/procese-verbale-sedinte/"
+    ],
+    "urmeaza": [
+     "consiliul_local/procese_verbale_sedinte/\\d+$"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.brasovcity.ro/consiliul-local/proiecte-de-hotarare-dezbatere-publica"
+    ],
+    "doar": "proiect"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.brasovcity.ro/monitorul-oficial-local/alte-documente"
+    ],
+    "titlu": "Convocare: ",
+    "doar": "sedint"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://serviciielectronice.brasovcity.ro/SE/Registratura/ProiecteHotarari",
+     "https://www.brasovcity.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "buzau": {
+  "baza": "https://primariabuzau.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariabuzau.ro/consiliul-local/procese-verbale-sedinte-clm/",
+     "https://primariabuzau.ro/categorie/sedintele-consiliului-local/"
+    ],
+    "doar": "proces|\\bpv\\b|minuta|sedint"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariabuzau.ro/monitorul-oficial-local/"
+    ],
+    "titlu": "Convocare: ",
+    "doar": "convoc"
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "wp": [
+     "dispozitie-convocare-clm"
+    ],
+    "max": 300
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "propuneri-proiecte-hotarari"
+    ],
+    "max": 300,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primariabuzau.ro/categorie/hotararile-consiliului-local/",
+     "https://primariabuzau.ro/monitorul-oficial-local/"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "calarasi": {
+  "baza": "https://primariacalarasi.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariacalarasi.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/registrul-pentru-evidenta-hotararilor-autoritatii-deliberative/"
+    ]
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariacalarasi.ro/monitorul-oficial-local/alte-documente/procese-verbale-ale-sedintelor-consiliului-local/",
+     "https://primariacalarasi.ro/consiliul-local/minute-sedinte-consiliului-local/"
+    ]
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariacalarasi.ro/monitorul-oficial-local/alte-documente/ordine-de-zi-sedinte-de-consiliul-local/"
+    ],
+    "titlu": "Convocare: "
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariacalarasi.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/dispozitii-cu-caracter-normativ/"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariacalarasi.ro/monitorul-oficial-local/alte-documente/proiecte-de-acte-normative-aflate-in-consultare-publica/"
+    ]
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "clujnapoca": {
+  "baza": "https://primariaclujnapoca.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariaclujnapoca.ro/consiliu-local/hotarari-de-consiliu/"
+    ],
+    "urmeaza": [
+     "consiliu-local/hotarari-de-consiliu/\\?sf_paged=\\d+$"
+    ],
+    "pagina_act": "consiliu-local/hotarare-de-consiliu/hotararea-\\d+-din-20\\d\\d/$",
+    "nr_url": "hotararea-(\\d+)-din-(20\\d\\d)",
+    "max": 400
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariaclujnapoca.ro/consiliu-local/sedinte-de-consiliu/"
+    ],
+    "urmeaza": [
+     "sedinte-de-consiliu/sedinta-.*20(2[1-9])/$"
+    ],
+    "max": 320,
+    "detaliu": "sedinta-",
+    "doar": "minut|\\bpv\\b|proces"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariaclujnapoca.ro/strategii-urbane/informarea-si-consultarea-publicului-pud-si-puz/"
+    ],
+    "titlu": "Documentație de urbanism: ",
+    "doar": "anunt|raport|proiect"
+   },
+   {
+    "sursa": "proiecte",
+    "wp_tip": [
+     "consiliu-local/proiecte-de-hotarari"
+    ],
+    "max": 800,
+    "pagina_e_document": true
+   }
+  ],
+  "pauza": 1.5,
+  "exclude_meniul": false
+ },
+ "constanta": {
+  "baza": "https://primaria-constanta.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primaria-constanta.ro/pagina-pmc/monitorul-oficial-local/alte-documente/procesele-verbale-ale-sedintelor-consiliului-local-al-municipiului-constanta/"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primaria-constanta.ro/pagina-pmc/informatii-de-interes-public/transparenta-decizionala/informare-si-consultare-publica/"
+    ],
+    "urmeaza": [
+     "informare-si-consultare-publica-arhiva/$"
+    ],
+    "doar": "proiect"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primaria-constanta.ro/pagina-pmc/despre-institutie/consiliul-local/hotarari-ale-consiliului-local/"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "craiova": {
+  "baza": "https://www.primariacraiova.ro/ro/",
+  "sectiuni": [
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariacraiova.ro/ro/c/21/dispozi%C8%9Bii-de-convocare"
+    ],
+    "urmeaza": [
+     "/ro/c/\\d+/20(2[3-9])$",
+     "/ro/a/\\d+/proiectul-ordinii-de-zi"
+    ],
+    "titlu": "Convocare: ",
+    "max": 200,
+    "detaliu": "ordinii-de-zi"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariacraiova.ro/ro/c/24/procese-verbale"
+    ],
+    "urmeaza": [
+     "/ro/a/\\d+/(20\\d\\d)(---procese-verbale)?$"
+    ],
+    "max": 30,
+    "doar": "\\bpv\\b|proces|minut"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariacraiova.ro/ro/c/132/dezbateri-publice"
+    ],
+    "urmeaza": [
+     "/ro/a/\\d+/20(2[3-9])$"
+    ],
+    "max": 20,
+    "doar": "proiect|hotar|anunt"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.primariacraiova.ro/ro/c/48/hot%C4%83r%C3%A2rile-autorit%C4%83%C8%9Bii-deliberative"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "deva": {
+  "baza": "https://www.primariadeva.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariadeva.ro/index.php/consiliul_local/hotarari"
+    ],
+    "urmeaza": [
+     "consiliul_local/hotarari_detaliu/C\\d+(/P?\\d+)?$"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariadeva.ro/index.php/consiliul_local/procese_verbale",
+     "https://www.primariadeva.ro/index.php/consiliul_local/minute"
+    ],
+    "urmeaza": [
+     "consiliul_local/sedinte_detaliu/\\d+$"
+    ],
+    "doar": "proces|minut",
+    "max": 40
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariadeva.ro/index.php/consiliul_local/ordinea_de_zi"
+    ],
+    "urmeaza": [
+     "consiliul_local/sedinte_detaliu/\\d+$"
+    ],
+    "titlu": "Convocare: ",
+    "max": 20,
+    "doar": "ordin|convoc"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariadeva.ro/index.php/consiliul_local/proiecte_hotarari"
+    ],
+    "urmeaza": [
+     "consiliul_local/sedinte_detaliu/\\d+$"
+    ],
+    "max": 20,
+    "doar": "proiect|hotar"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.primariadeva.ro/index.php/servicii_publice/documente/C23"
+    ],
+    "urmeaza": [
+     "servicii_publice/documente/C23/.+"
+    ],
+    "max": 10,
+    "doar": "certificat"
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.primariadeva.ro/index.php/servicii_publice/documente/C22"
+    ],
+    "urmeaza": [
+     "servicii_publice/documente/C22/.+"
+    ],
+    "max": 10,
+    "doar": "autoriza"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariadeva.ro/index.php/primaria/dispozitiile_primarului"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "drobeta": {
+  "baza": "https://primariadrobeta.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariadrobeta.ro/consiliul-local/arhiva-hotarari-consiliul-local/"
+    ],
+    "urmeaza": [
+     "hotarari-consiliu-local-in-20\\d\\d(/\\d*)?/?$"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariadrobeta.ro/consiliul-local/sedinte-consiliul-local/"
+    ],
+    "doar": "punct|proiect"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariadrobeta.ro/consiliul-local/sedinte-consiliul-local/"
+    ],
+    "titlu": "Convocare: ",
+    "doar": "ordin|convoc"
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "focsani": {
+  "baza": "https://www.focsani.info/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.focsani.info/pagina/procese-verbale-ale-edintelor-consiliului-local-foc-ani",
+     "https://www.focsani.info/pagina/minutele-edintelor-consiliului-local-foc-ani"
+    ],
+    "urmeaza": [
+     "/pagina/anul-20\\d\\d$"
+    ],
+    "max": 30,
+    "doar": "proces|minut"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.focsani.info/pagina/dispozi-539-iile-autorita-539-ii-executive"
+    ],
+    "fara": "abandon|vehicul"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.focsani.info/pagina/dezbateri-publice"
+    ],
+    "urmeaza": [
+     "/pagina/.*(dezbat|proiect)"
+    ],
+    "max": 40,
+    "doar": "proiect|anunt|hotar"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.focsani.info/pagina/hotarari",
+     "https://www.focsani.info/pagina/hotarari-ale-consiliului"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "galati": {
+  "baza": "https://www.primariagalati.ro/",
+  "sectiuni": [
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/transparenta-decizionala-0001ba6a?OpenDocument"
+    ],
+    "doar": "proiect|modific|aprob|hotar|privind"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/hotararile-consiliului-local-0001b842?OpenDocument",
+     "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/sedinte-ale-consiliului-local-0001b8d6?OpenDocument"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "giurgiu": {
+  "baza": "https://primariagiurgiu.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariagiurgiu.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotarari-ale-consiliului-local/"
+    ],
+    "urmeaza": [
+     "hotarari-ale-consiliului-local/.+"
+    ],
+    "max": 40
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariagiurgiu.ro/monitorul-oficial-local/alte-documente/sedinte-de-consiliu-local/sedinte-consiliu/procese-verbale-ale-sedintelor-consiliului-local/"
+    ]
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariagiurgiu.ro/monitorul-oficial-local/alte-documente/sedinte-de-consiliu-local/sedinte-consiliu/ordinea-de-zi-a-sedintelor-consiliului-local/"
+    ],
+    "titlu": "Convocare: "
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariagiurgiu.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/proiecte-de-hotarari-ale-consiliului-local/proiecte-hcl-cu-caracter-normativ/"
+    ],
+    "urmeaza": [
+     "proiecte-hcl-cu-caracter-normativ/.+"
+    ],
+    "max": 30
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://primariagiurgiu.ro/informatii-de-interes-public/certificate-urbanism/"
+    ],
+    "doar": "\\bcu\\b|certific"
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://primariagiurgiu.ro/informatii-de-interes-public/autorizatii-de-construire-desfiintare/"
+    ],
+    "doar": "\\bac\\b|autoriz|desfiin"
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "miercureaciuc": {
+  "baza": "https://miercureaciuc.ro/ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://miercureaciuc.ro/ro/hotarari"
+    ],
+    "urmeaza": [
+     "/ro/hotarari\\?page=\\d+$"
+    ],
+    "max": 260
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://miercureaciuc.ro/ro/procese-verbale-ale-sedintelor"
+    ],
+    "urmeaza": [
+     "/ro/procese-verbale-ale-sedintelor\\?page=\\d+$"
+    ],
+    "max": 30
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://miercureaciuc.ro/ro/dispozitiile-primarului"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://miercureaciuc.ro/ro/dezbateri-publice"
+    ],
+    "urmeaza": [
+     "/ro/dezbateri-publice/.+"
+    ],
+    "max": 40
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "piatraneamt": {
+  "baza": "http://www.primariapn.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "http://www.primariapn.ro/procese-verbale"
+    ],
+    "doar": "proces|minut|\\bpv|\\d"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "http://www.primariapn.ro/certificate-de-urbanism"
+    ],
+    "doar": "certif"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "http://www.primariapn.ro/dispozitii-ale-primarului"
+    ]
+   },
+   {
+    "sursa": "hcl",
+    "start": [
+     "http://www.primariapn.ro/hotarari-ale-consiliului-local"
+    ],
+    "urmeaza": [
+     "/hotarari-ale-consiliului-local-20\\d\\d$"
+    ],
+    "pagina_act": "hotarari-ale-consiliului-local-20\\d\\d/-/asset_publisher/.*/article/",
+    "max": 30
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "pitesti": {
+  "baza": "https://www.primariapitesti.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariapitesti.ro/procese-verbale-de-edinta-p422"
+    ],
+    "urmeaza": [
+     "/20\\d\\d-p\\d+$"
+    ],
+    "max": 20,
+    "doar": "proces|minut"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.primariapitesti.ro/hotarari-ale-consiliului-local-p448",
+     "https://www.primariapitesti.ro/proiecte-de-hotarari-ale-consiliului-local-p429"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "ploiesti": {
+  "baza": "https://ploiesti.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://ploiesti.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative-2/hotarari-ale-consiliului-local/"
+    ],
+    "urmeaza": [
+     "hotarari-ale-consiliului-local/page/\\d+/$"
+    ],
+    "pagina_act": "ploiesti\\.ro/hotarari/hcl-\\d+-20\\d\\d/$",
+    "nr_url": "hcl-(\\d+)-(20\\d\\d)/",
+    "max": 600
+   },
+   {
+    "sursa": "proiecte",
+    "wp_tip": [
+     "proiect-hotarari"
+    ],
+    "max": 800,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "wp_tip": [
+     "sedinte"
+    ],
+    "max": 300,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "proiecte",
+    "wp_tip": [
+     "consultare"
+    ],
+    "max": 300,
+    "pagina_e_document": true
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "resita": {
+  "baza": "http://www.primariaresita.ro/",
+  "sectiuni": [
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "http://www.primariaresita.ro/portal/cs/resita/portal.nsf/AllByUNID/ordinea-de-zi-0000388e?OpenDocument"
+    ],
+    "urmeaza": [
+     "ordinea-de-zi--20\\d\\d"
+    ],
+    "titlu": "Convocare: ",
+    "max": 20,
+    "doar": "convoc|ordin|sedint"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "http://www.primariaresita.ro/portal/cs/resita/portal.nsf/AllByUNID/procese-verbale-00003882?OpenDocument"
+    ],
+    "urmeaza": [
+     "procese-verbale--20\\d\\d"
+    ],
+    "max": 20,
+    "doar": "proces|minut|pv"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://se.primariaresita.ro/SE/Registratura/RegistruHCL/",
+     "http://www.primariaresita.ro/portal/cs/resita/portal.nsf/AllByUNID/hotarari-consiliul-local-00003892?OpenDocument"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "satumare": {
+  "baza": "https://www.primariasm.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariasm.ro/hotararicl"
+    ],
+    "urmeaza": [
+     "/hotararicl\\?&page=\\d+$",
+     "/hotararea-nr-\\d+"
+    ],
+    "detaliu": "hotararea-nr",
+    "max": 900
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariasm.ro/proiecte-de-hotarari"
+    ],
+    "urmeaza": [
+     "/proiecte-de-hotarari\\?page=\\d+$",
+     "/sedinta-.*proiect"
+    ],
+    "detaliu": "sedinta-",
+    "max": 300
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariasm.ro/procese-verbale-ale-sedintelor"
+    ],
+    "urmeaza": [
+     "procese-verbale-ale-sedintelor\\?page=\\d+$",
+     "/proces-verbal-"
+    ],
+    "detaliu": "proces-verbal-",
+    "max": 300
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariasm.ro/sedinte-ale-consiliului-local"
+    ],
+    "urmeaza": [
+     "sedinte-ale-consiliului-local\\?page=\\d+$",
+     "/anunt-privind-convocarea",
+     "/sedcl"
+    ],
+    "titlu": "Convocare: ",
+    "detaliu": "anunt|sedcl",
+    "max": 250
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.primariasm.ro/autorizatii-de-construire-certificate-de-urbanism"
+    ],
+    "urmeaza": [
+     "/certificate-de-urbanism-eliberate-in-anul-20\\d\\d$"
+    ],
+    "max": 20
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.primariasm.ro/autorizatii-de-construire-certificate-de-urbanism"
+    ],
+    "urmeaza": [
+     "/autorizatii-de-construire-eliberate-in-anul-20\\d\\d$"
+    ],
+    "max": 20
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "sfantugheorghe": {
+  "baza": "https://www.sfantugheorgheinfo.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.sfantugheorgheinfo.ro/hotarari",
+     "https://www.sfantugheorgheinfo.ro/hotarari-normative"
+    ],
+    "urmeaza": [
+     "/hotarari(-normative)?\\?p=\\d+$",
+     "/hotarari(-normative)?/hotararea-nr"
+    ],
+    "pagina_act": "/hotarari(-normative)?/hotararea-nr",
+    "max": 400
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.sfantugheorgheinfo.ro/procese-verbale"
+    ],
+    "urmeaza": [
+     "/procese-verbale\\?p=\\d+$",
+     "/procese-verbale/proces"
+    ],
+    "detaliu": "/proces.*-al-",
+    "max": 250
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "slatina": {
+  "baza": "https://www.primariaslatina.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariaslatina.ro/hotarari_dispozitii_2026-H-pag1.html"
+    ],
+    "urmeaza": [
+     "hotarari_dispozitii_20\\d\\d-H-pag\\d+\\.html$"
+    ],
+    "max": 400
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://www.primariaslatina.ro/ordinea_de_zi.html",
+     "https://www.primariaslatina.ro/ordine_de_zi_suplimentara.html"
+    ],
+    "titlu": "Convocare: "
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariaslatina.ro/proiecte_hotarari.html",
+     "https://www.primariaslatina.ro/transparenta_decizionala.html"
+    ],
+    "doar": "proiect|hotar|anunt"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.primariaslatina.ro/registru_cu.html"
+    ],
+    "doar": "\\bcu\\b|registru|20\\d\\d",
+    "fara": "regulament|convocare"
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.primariaslatina.ro/registru_ac.html"
+    ],
+    "doar": "\\bac\\b|registru|20\\d\\d",
+    "fara": "regulament|convocare"
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "slobozia": {
+  "baza": "https://municipiulslobozia.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2026",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2025",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2024",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2023",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2022",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2021",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2020",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2019",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2018",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2017",
+     "https://portal.municipiulslobozia.ro:4443/RegistruHotDisp?type=hcl&Year=2016"
+    ],
+    "pagina_act": "RegistruHotDisp/Details\\?type=hcl",
+    "nr_url": "Number=(\\d+)&Year=(20\\d\\d)"
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "sedinte"
+    ],
+    "max": 300,
+    "doar": "proiect|hotar"
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "wp": [
+     "sedinte"
+    ],
+    "max": 300,
+    "doar": "convoc|ordin|dispozit|suplimentar"
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "transparenta-decizionala"
+    ],
+    "max": 200,
+    "pagina_e_document": true
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "targoviste": {
+  "baza": "https://www.pmtgv.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.pmtgv.ro/MonitorPMT/hot2026.html"
+    ],
+    "urmeaza": [
+     "MonitorPMT/hot20\\d\\d\\.html$"
+    ],
+    "max": 12
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.pmtgv.ro/MonitorPMT/pv.html",
+     "https://www.pmtgv.ro/MonitorPMT/pv/arhiva_pv.html"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.pmtgv.ro/MonitorPMT/MOL6.i/phot2026.html"
+    ],
+    "urmeaza": [
+     "MOL6\\.i/phot20\\d\\d.*\\.html$"
+    ],
+    "max": 8,
+    "doar": "proiect"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.pmtgv.ro/Urbanism/Liste_AC_CU/ListaCU.html"
+    ]
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.pmtgv.ro/Urbanism/Liste_AC_CU/ListaAC.html"
+    ]
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.pmtgv.ro/MonitorPMT/hot2023.html",
+     "https://www.pmtgv.ro/MonitorPMT/hot2020.html"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "targumures": {
+  "baza": "https://www.tirgumures.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.tirgumures.ro/pv2011/"
+    ],
+    "urmeaza": [
+     "pv2011/index\\.php\\?dir=20(1[6-9]|2\\d)"
+    ],
+    "max": 80
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.tirgumures.ro/proiecteh/"
+    ],
+    "urmeaza": [
+     "proiecteh/index\\.php\\?dir=20(2[4-9])"
+    ],
+    "max": 700,
+    "doar": "phcl|proiect|hotar",
+    "detaliu": "dir=20\\d\\d/[^/]+/.+"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.tirgumures.ro/registru/afisare_registru.php"
+    ]
+   }
+  ],
+  "pauza": 1.5,
+  "exclude_meniul": false
+ },
+ "timisoara": {
+  "baza": "https://www.primariatm.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariatm.ro/hcl"
+    ],
+    "urmeaza": [
+     "primariatm\\.ro/hcl\\?page=\\d+$"
+    ],
+    "pagina_act": "/hcl/20\\d\\d/\\d+$",
+    "nr_url": "/hcl/(?=20\\d\\d/(\\d+)$)(20\\d\\d)",
+    "max": 600
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariatm.ro/consiliul-local/sedinte"
+    ],
+    "urmeaza": [
+     "consiliul-local/sedinte/20\\d\\d$"
+    ],
+    "max": 10
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariatm.ro/transparenta/dezbateri-publice"
+    ],
+    "urmeaza": [
+     "transparenta/dezbateri-publice/20\\d\\d$"
+    ],
+    "pagina_act": "dezbateri-publice/20\\d\\d/[\\d.\\-]+$",
+    "max": 30
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "vaslui": {
+  "baza": "https://primariavaslui.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariavaslui.ro/sedinte-consiliul-local/"
+    ],
+    "urmeaza": [
+     "/sedinta-.*20\\d\\d/$"
+    ],
+    "max": 200,
+    "doar": "proces|minut",
+    "detaliu": "sedinta-"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariavaslui.ro/sedinte-consiliul-local/"
+    ],
+    "urmeaza": [
+     "/sedinta-.*20\\d\\d/$"
+    ],
+    "titlu": "Convocare: ",
+    "max": 200,
+    "doar": "convoc|dispozit|ordin"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariavaslui.ro/sedinte-consiliul-local/"
+    ],
+    "urmeaza": [
+     "/sedinta-.*20\\d\\d/$"
+    ],
+    "pagina_act": "/proiect-de-hotarare-nr-\\d+-sedinta",
+    "max": 200
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "consultari-publice"
+    ],
+    "max": 100,
+    "pagina_e_document": true
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primariavaslui.ro/monitorul-oficial-local/"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "zalau": {
+  "baza": "https://zalausj.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://zalausj.ro/portal/zalau/portal.nsf/AllByUNID/procesele-verbale-ale-sedintelor-consiliului-local-00001a62?OpenDocument"
+    ],
+    "urmeaza": [
+     "(?i)AllByUNID/20\\d\\d-0000"
+    ],
+    "max": 30,
+    "doar": "proces|sedint|pv",
+    "fara": "17/2014"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://zalausj.ro/portal/zalau/portal.nsf/AllByUNID/convocare-consiliu-local-00006fd6?OpenDocument"
+    ],
+    "titlu": "Convocare: ",
+    "doar": "convoc"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://zalausj.ro/portal/zalau/portal.nsf/AllByUNID/Certificate+de+Urbanism-00001AAE?OpenDocument"
+    ],
+    "urmeaza": [
+     "(?i)AllByUNID/20\\d\\d-0000"
+    ],
+    "max": 20,
+    "doar": "certific|cu"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://zalausj.ro/portal/zalau/portal.nsf/AllByUNID/dispozitiile-primarului-0000c646?OpenDocument"
+    ],
+    "doar": "dispozit"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://www.zalausj.ro/portal/zalau/portal.nsf/AllByUNID/hotararile-consiliului-local-00001a4e?OpenDocument"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
  }
 }
