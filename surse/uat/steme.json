@@ -25,6 +25,12 @@
 "sursa": "wikidata",
 "autor": "Cdrei"
 },
+"alba/almasu-mare": {
+"fisier": "ROU AB Almașu Mare CoA.svg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government · Almașu Mare local authorities"
+},
 "alba/avram-iancu": {
 "fisier": "ROU AB Avram Iancu CoA.svg",
 "licenta": "Public domain",
@@ -60,6 +66,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"alba/cetatea-de-balta": {
+"fisier": "ROU AB Cetatea de Balta CoA.svg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
 },
 "alba/ciugud": {
 "fisier": "ROU AB Ciugud CoA.svg",
@@ -115,6 +127,18 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"alba/garda-de-sus": {
+"fisier": "ROU AB Garda de Sus CoA.svg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
+},
+"alba/hoparta": {
+"fisier": "ROU AB Hoparta CoA.svg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
+},
 "alba/horea": {
 "fisier": "ROU AB Horea CoA.png",
 "licenta": "Public domain",
@@ -127,11 +151,23 @@
 "sursa": "wikidata",
 "autor": "Cdrei"
 },
+"alba/intregalde": {
+"fisier": "ROU AB Intregalde CoA.svg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
+},
 "alba/jidvei": {
 "fisier": "ROU AB Jidvei CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"alba/livezile": {
+"fisier": "ROU AB Livezile CoA.svg",
+"licenta": "CC BY-SA 4.0",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
 },
 "alba/lunca-muresului": {
 "fisier": "ROU AB Lunca Muresului CoA.png",
@@ -145,6 +181,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"alba/noslac": {
+"fisier": "ROU AB Noslac CoA.svg",
+"licenta": "CC BY-SA 4.0",
+"sursa": "categoria de pe Commons",
+"autor": "Cdrei"
+},
 "alba/ocna-mures": {
 "fisier": "Stema oraşului Ocna Mureş.png",
 "licenta": "CC BY-SA 4.0",
@@ -157,6 +199,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"alba/pianu": {
+"fisier": "ROU AB Pianu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "alba/ponor": {
 "fisier": "ROU AB Ponor CoA.jpg",
 "licenta": "Public domain",
@@ -167,6 +215,24 @@
 "fisier": "ROU AB Posaga CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"alba/radesti": {
+"fisier": "ROU AB Radesti CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"alba/salciua": {
+"fisier": "ROU AB Salciua CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"alba/sancel": {
+"fisier": "ROU AB Sancel CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "alba/santimbru": {
@@ -205,10 +271,28 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"alba/valea-lunga": {
+"fisier": "ROU AB Valea Lunga CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"alba/vintu-de-jos": {
+"fisier": "ROU AB Vintu de Jos CoA.jpg",
+"licenta": "CC BY-SA 4.0",
+"sursa": "categoria de pe Commons",
+"autor": "Fantomas1846"
+},
 "alba/zlatna": {
 "fisier": "ROU AB Zlatna CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"arad/almas": {
+"fisier": "ROU AR Almas CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "arad/arad": {
@@ -235,10 +319,28 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"arad/buteni": {
+"fisier": "Stema Buteni.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
+"arad/cermei": {
+"fisier": "Cermei stema.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
 "arad/chisineu-cris": {
 "fisier": "ROU AR Chisineu-Cris CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"arad/conop": {
+"fisier": "ROU AR Conop CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "arad/curtici": {
@@ -265,10 +367,28 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"arad/frumuseni": {
+"fisier": "ROU AR Frumuseni CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "arad/ghioroc": {
 "fisier": "ROU AR Ghioroc CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"arad/halmagiu": {
+"fisier": "ROU AR Halmagiu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"arad/hasmas": {
+"fisier": "ROU AR Hasmas CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "arad/ineu": {
@@ -295,6 +415,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"arad/olari": {
+"fisier": "ROU AR Olari CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "arad/pancota": {
 "fisier": "ROU AR Pancota CoA.gif",
 "licenta": "Public domain",
@@ -307,6 +433,18 @@
 "sursa": "wikidata",
 "autor": "ro:Angel74dm"
 },
+"arad/peregu-mare": {
+"fisier": "ROU AR Peregu Mare CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"arad/petris": {
+"fisier": "ROU AR Petris CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "arad/plescuta": {
 "fisier": "Plescuta jud Arad.svg",
 "licenta": "OGL",
@@ -317,6 +455,12 @@
 "fisier": "ROU AR Santana CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"arad/secusigiu": {
+"fisier": "ROU AR Secusigiu CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "arad/semlac": {
@@ -373,6 +517,12 @@
 "sursa": "wikidata",
 "autor": "Gemeinde Zabrani (Guttenbrunn), Kreis Arad, Rumänien"
 },
+"arad/zerind": {
+"fisier": "ROU AR Zerind CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "arges/albestii-de-arges": {
 "fisier": "ROU AG Albestii de Arges CoA.png",
 "licenta": "Public domain",
@@ -384,6 +534,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Primăria Arefu"
+},
+"arges/barla": {
+"fisier": "ROU AG Barla CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "arges/bascov": {
 "fisier": "ROU AG Bascov CoA.png",
@@ -583,6 +739,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"arges/valea-mare-pravat": {
+"fisier": "ROU AG Valea Mare Pravat CoA.jpg",
+"licenta": "Public domain",
+"sursa": "wikidata",
+"autor": "Unknown author Unknown author"
+},
 "arges/vedea": {
 "fisier": "ROU AG Vedea CoA.png",
 "licenta": "Public domain",
@@ -685,6 +847,12 @@
 "sursa": "wikidata",
 "autor": "Original uploader was Bahusz at hu.wikipedia"
 },
+"bihor/ineu": {
+"fisier": "ROU BH Ineu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "bihor/lugasu-de-jos": {
 "fisier": "ROU BH Lugasu de Jos CoA.jpg",
 "licenta": "Public domain",
@@ -696,6 +864,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"bihor/marghita": {
+"fisier": "ROU BH Marghita CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "ro:Scooter20"
 },
 "bihor/nucet": {
 "fisier": "ROU BH Nucet CoA.png",
@@ -793,6 +967,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"bistrita-nasaud/lechinta": {
+"fisier": "ROU BN Lechinta CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "bistrita-nasaud/lunca-ilvei": {
 "fisier": "ROU BN Lunca Ilvei CoA.jpg",
 "licenta": "Public domain",
@@ -811,6 +991,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"bistrita-nasaud/prundu-bargaului": {
+"fisier": "ROU BN Prundu Bargaului CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "bistrita-nasaud/rodna": {
 "fisier": "ROU BN Rodna CoA.jpg",
 "licenta": "Public domain",
@@ -827,6 +1013,12 @@
 "fisier": "ROU BN Sanmihaiu de Campie CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"bistrita-nasaud/sieu-odorhei": {
+"fisier": "ROU BN Sieu-Odorhei CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "bistrita-nasaud/telciu": {
@@ -1183,6 +1375,12 @@
 "sursa": "wikidata",
 "autor": "Unknown author Unknown author"
 },
+"braila/dudesti": {
+"fisier": "Comuna Dudesti.png",
+"licenta": "CC BY-SA 3.0",
+"sursa": "categoria de pe Commons",
+"autor": "Brailapebune"
+},
 "braila/faurei": {
 "fisier": "ROU BR Faurei CoA1.jpg",
 "licenta": "Public domain",
@@ -1200,6 +1398,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": ""
+},
+"braila/gemenele": {
+"fisier": "Comuna Gemenele.png",
+"licenta": "CC BY-SA 3.0",
+"sursa": "categoria de pe Commons",
+"autor": "Brailapebune"
 },
 "braila/gropeni": {
 "fisier": "ROU BR Gropeni CoA.jpg",
@@ -1309,6 +1513,12 @@
 "sursa": "wikidata",
 "autor": ""
 },
+"braila/zavoaia": {
+"fisier": "ROU BR Zăvoaia CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
+},
 "brasov/apata": {
 "fisier": "ROU BV Apata CoA.png",
 "licenta": "Public domain",
@@ -1363,6 +1573,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"brasov/codlea": {
+"fisier": "ROU BV Codlea CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "brasov/comana": {
 "fisier": "ROU BV Comana CoA.jpg",
 "licenta": "Public domain",
@@ -1397,6 +1613,12 @@
 "fisier": "ROU BV Fagaras CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"brasov/feldioara": {
+"fisier": "ROU BV Feldioara CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "brasov/fundata": {
@@ -1470,6 +1692,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"brasov/predeal": {
+"fisier": "ROU BV Predeal CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
 },
 "brasov/prejmer": {
 "fisier": "ROU BV Prejmer CoA.png",
@@ -1771,6 +1999,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"caras-severin/bautar": {
+"fisier": "ROU CS Bautar CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/berliste": {
 "fisier": "ROU CS Berliste CoA.jpg",
 "licenta": "Public domain",
@@ -1783,16 +2017,34 @@
 "sursa": "wikidata",
 "autor": "ro:Opossum"
 },
+"caras-severin/berzovia": {
+"fisier": "ROU CS Berzovia CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/bocsa": {
 "fisier": "ROU CS Bocsa CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": ""
 },
+"caras-severin/bolvasnita": {
+"fisier": "ROU CS Bolvasnita CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/bozovici": {
 "fisier": "ROU CS Bozovici CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"caras-severin/brebu": {
+"fisier": "ROU CS Brebu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "caras-severin/brebu-nou": {
@@ -1807,17 +2059,35 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"caras-severin/bucosnita": {
+"fisier": "ROU CS Bucosnita CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/caransebes": {
 "fisier": "ROU CS Caransebes CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "The original uploader was Andrei Stroe at English Wikipedia ."
 },
+"caras-severin/carasova": {
+"fisier": "ROU CS Carasova CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
+},
 "caras-severin/carbunari": {
 "fisier": "ROU CS Carbunari CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "ro:Opossum"
+},
+"caras-severin/ciclova-romana": {
+"fisier": "ROU CS Ciclova Romana CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "caras-severin/ciuchici": {
 "fisier": "ROU CS Ciuchici CoA.jpg",
@@ -1831,10 +2101,46 @@
 "sursa": "wikidata",
 "autor": "Utilizator:Opossum"
 },
+"caras-severin/constantin-daicoviciu": {
+"fisier": "ROU CS Constantin Daicoviciu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/copacele": {
+"fisier": "ROU CS Copacele CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/cornea": {
+"fisier": "ROU CS Cornea CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/cornereva": {
 "fisier": "ROU CS Cornereva CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"caras-severin/coronini": {
+"fisier": "ROU CS Coronini CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/dalboset": {
+"fisier": "ROU CS Dalboset CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/doclin": {
+"fisier": "ROU CS Doclin CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "caras-severin/dognecea": {
@@ -1843,11 +2149,35 @@
 "sursa": "wikidata",
 "autor": "Madboy74"
 },
+"caras-severin/domasnea": {
+"fisier": "ROU CS Domasnea CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/eftimie-murgu": {
+"fisier": "ROU CS Eftimie Murgu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/ezeris": {
 "fisier": "Ezeriș emblem.png",
 "licenta": "CC BY-SA 4.0",
 "sursa": "wikidata",
 "autor": "Unknown author Unknown author"
+},
+"caras-severin/farliug": {
+"fisier": "ROU CS Farliug CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/forotic": {
+"fisier": "ROU CS Forotic CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "caras-severin/garnic": {
 "fisier": "ROU CS Garnic CoA.jpg",
@@ -1861,6 +2191,36 @@
 "sursa": "wikidata",
 "autor": "Madboy74"
 },
+"caras-severin/goruia": {
+"fisier": "ROU CS Goruia CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/gradinari": {
+"fisier": "ROU CS Gradinari CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/iablanita": {
+"fisier": "ROU CS Iablanita CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/lapusnicel": {
+"fisier": "ROU CS Lapusnicel CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/lapusnicu-mare": {
+"fisier": "ROU CS Lapusnicu Mare CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/luncavita": {
 "fisier": "ROU CS Luncavita CoA.png",
 "licenta": "Public domain",
@@ -1873,10 +2233,28 @@
 "sursa": "wikidata",
 "autor": "ro:Opossum"
 },
+"caras-severin/marga": {
+"fisier": "ROU CS Marga CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/maureni": {
 "fisier": "ROU CS Maureni CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"caras-severin/mehadia": {
+"fisier": "ROU CS Mehadia CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/mehadica": {
+"fisier": "ROU CS Mehadica CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "caras-severin/moldova-noua": {
@@ -1884,6 +2262,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Primăria Moldova Nouă"
+},
+"caras-severin/naidas": {
+"fisier": "ROU CS Naidas CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "caras-severin/obreja": {
 "fisier": "ROU CS Obreja CoA.jpg",
@@ -1915,11 +2299,29 @@
 "sursa": "wikidata",
 "autor": "ro:Opossum"
 },
+"caras-severin/pojejena": {
+"fisier": "ROU CS Pojejena CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/prigor": {
+"fisier": "ROU CS Prigor CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/racasdia": {
 "fisier": "ROU CS Racasdia CoA.jpg",
 "licenta": "CC BY-SA 3.0",
 "sursa": "wikidata",
 "autor": "Cosmin latan at ro.wikipedia"
+},
+"caras-severin/ramna": {
+"fisier": "ROU CS Ramna CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "caras-severin/resita": {
 "fisier": "ROU CS Resita CoA.png",
@@ -1939,6 +2341,18 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"caras-severin/sasca-montana": {
+"fisier": "ROU CS Sasca Montana CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/sichevita": {
+"fisier": "ROU CS Sichevita CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/slatina-timis": {
 "fisier": "ROU CS Slatina-Timis CoA.png",
 "licenta": "Public domain",
@@ -1951,11 +2365,41 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"caras-severin/sopotu-nou": {
+"fisier": "ROU CS Sopotu Nou CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/tarnova": {
 "fisier": "ROU CS Tarnova CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Primăria Târnova"
+},
+"caras-severin/teregova": {
+"fisier": "ROU CS Teregova CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/ticvaniu-mare": {
+"fisier": "ROU CS Ticvaniu Mare CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/toplet": {
+"fisier": "ROU CS Toplet CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"caras-severin/turnu-ruieni": {
+"fisier": "ROU CS Turnu Ruieni CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "caras-severin/valiug": {
 "fisier": "ROU CS Valiug CoA.png",
@@ -1963,11 +2407,29 @@
 "sursa": "wikidata",
 "autor": "Primăria Văliug"
 },
+"caras-severin/varadia": {
+"fisier": "Stema varadia.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
+"caras-severin/vermes": {
+"fisier": "ROU CS Vermes CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "caras-severin/vrani": {
 "fisier": "ROU CS Vrani CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Primăria Vrani"
+},
+"caras-severin/zavoi": {
+"fisier": "ROU CS Zavoi CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "cluj/baciu": {
 "fisier": "ROU CJ Baciu CoA.jpg",
@@ -1999,6 +2461,18 @@
 "sursa": "wikidata",
 "autor": "Roamata"
 },
+"cluj/caseiu": {
+"fisier": "ROU CJ Caseiu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"cluj/ceanu-mare": {
+"fisier": "ROU CJ Ceanu Mare CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "cluj/cluj-napoca": {
 "fisier": "ROU CJ Cluj-Napoca CoA.png",
 "licenta": "Public domain",
@@ -2010,6 +2484,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Roamata"
+},
+"cluj/floresti": {
+"fisier": "ROU CJ Floresti CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Comuna Florești"
 },
 "cluj/frata": {
 "fisier": "ROU CJ Frata CoA.PNG",
@@ -2041,6 +2521,18 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"cluj/maguri-racatau": {
+"fisier": "ROU CJ Maguri-Racatau CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"cluj/margau": {
+"fisier": "ROU CJ Margau CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "cluj/mihai-viteazu": {
 "fisier": "ROU CJ Mihai Viteazu CoA.PNG",
 "licenta": "Public domain",
@@ -2051,6 +2543,12 @@
 "fisier": "CoA Mociu CJ ROU.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"cluj/petrestii-de-jos": {
+"fisier": "ROU CJ Petrestii de Jos CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "cluj/sacuieu": {
@@ -2070,6 +2568,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Roamata"
+},
+"cluj/viisoara": {
+"fisier": "ROU CJ Viisoara CoA..jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "constanta/23-august": {
 "fisier": "ROU CT 23 August CoA.jpg",
@@ -2281,6 +2785,18 @@
 "sursa": "wikidata",
 "autor": "(EN) Government of Romania; (RO) Guvernul României"
 },
+"covasna/aita-mare": {
+"fisier": "ROU CV Aita Mare CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Attila István Szekeres"
+},
+"covasna/arcus": {
+"fisier": "ROU CV Arcus CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Bahusz"
+},
 "covasna/baraolt": {
 "fisier": "RO CV Baraolt.jpg",
 "licenta": "Public domain",
@@ -2304,6 +2820,18 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Bahusz"
+},
+"covasna/bodoc": {
+"fisier": "ROU CV Bodoc CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Bahusz"
+},
+"covasna/borosneu-mare": {
+"fisier": "ROU CV Borosneu Mare CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Primaria Comunei Borosneu Mare"
 },
 "covasna/bradut": {
 "fisier": "ROU CV Bradut CoA.jpg",
@@ -2353,6 +2881,12 @@
 "sursa": "wikidata",
 "autor": "vector image: Gothika This W3C-unspecified vector image was created with Adobe Illustrator . W3C-val"
 },
+"covasna/dalnic": {
+"fisier": "ROU CV Dalnic CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "covasna/dobarlau": {
 "fisier": "ROU CV Dobarlau CoA.PNG",
 "licenta": "Public domain",
@@ -2370,6 +2904,18 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Madboy74"
+},
+"covasna/ghidfalau": {
+"fisier": "ROU CV Ghidfalau CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"covasna/ilieni": {
+"fisier": "ROU CV Ilieni CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Illyefalva"
 },
 "covasna/intorsura-buzaului": {
 "fisier": "ROU CV Intorsura Buzaului CoA1.jpg",
@@ -2395,6 +2941,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"covasna/micfalau": {
+"fisier": "Coat of arms Micfalău, județul Covasna.jpg",
+"licenta": "CC BY-SA 4.0",
+"sursa": "categoria de pe Commons",
+"autor": "Csaba Kertész"
+},
 "covasna/moacsa": {
 "fisier": "Coa Romania Town Maksa.svg",
 "licenta": "Public domain",
@@ -2411,6 +2963,12 @@
 "fisier": "ROU CV Ozun CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"covasna/poian": {
+"fisier": "ROU CV Poian CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "covasna/reci": {
@@ -2443,6 +3001,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"covasna/turia": {
+"fisier": "ROU CV Turia CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "covasna/valcele": {
 "fisier": "ROU CV Valcele CoA.jpg",
 "licenta": "Public domain",
@@ -2455,6 +3019,12 @@
 "sursa": "ro.wikipedia",
 "autor": "ro:Opossum"
 },
+"covasna/valea-mare": {
+"fisier": "ROU CV Valea Mare CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "covasna/varghis": {
 "fisier": "ROU CV Varghis CoA.png",
 "licenta": "Public domain",
@@ -2466,6 +3036,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "local municipality"
+},
+"covasna/zagon": {
+"fisier": "ROU CV Zagon CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "dambovita/aninoasa": {
 "fisier": "ROU DB Aninoasa CoA.jpg",
@@ -2695,6 +3271,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"galati/liesti": {
+"fisier": "ROU GL Liesti CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Primăria comunei Liești"
+},
 "galati/tecuci": {
 "fisier": "ROU GL Tecuci CoA.png",
 "licenta": "Public domain",
@@ -2797,6 +3379,12 @@
 "sursa": "wikidata",
 "autor": "Novaci"
 },
+"gorj/pades": {
+"fisier": "ROU GJ Pades CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "gorj/polovragi": {
 "fisier": "ROU GJ Polovragi CoA.png",
 "licenta": "Public domain",
@@ -2863,6 +3451,12 @@
 "sursa": "wikidata",
 "autor": ""
 },
+"harghita/atid": {
+"fisier": "ROU HR Atid CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "harghita/baile-tusnad": {
 "fisier": "ROU HR Baile Tusnad CoA.png",
 "licenta": "Public domain",
@@ -2887,10 +3481,28 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"harghita/bradesti": {
+"fisier": "ROU HR Bradesti CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"harghita/ciceu": {
+"fisier": "ROU HR Ciceu CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "local municipality"
+},
 "harghita/ciucsangeorgiu": {
 "fisier": "ROU HR Ciucsangeorgiu CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"harghita/corbu": {
+"fisier": "ROU HR Corbu CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "harghita/corund": {
@@ -2953,6 +3565,12 @@
 "sursa": "wikidata",
 "autor": "Original uploader was Bahusz at hu.wikipedia"
 },
+"harghita/lunca-de-jos": {
+"fisier": "ROU HR Lunca de Jos CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "harghita/lunca-de-sus": {
 "fisier": "ROU HR Lunca de Sus CoA.jpg",
 "licenta": "Public domain",
@@ -2965,17 +3583,35 @@
 "sursa": "wikidata",
 "autor": "Original uploader was Bahusz at hu.wikipedia"
 },
+"harghita/martinis": {
+"fisier": "ROU HR Martinis CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "harghita/miercurea-ciuc": {
 "fisier": "ROU HR Miercurea Ciuc CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"harghita/ocland": {
+"fisier": "ROU HR Ocland CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Rokarudi"
+},
 "harghita/odorheiu-secuiesc": {
 "fisier": "Coat of arms of Székelyudvarhely.svg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Municipality of Odorheiu Secuiesc"
+},
+"harghita/plaiesii-de-jos": {
+"fisier": "ROU HR Plaiesii de Jos CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Kászon municipality"
 },
 "harghita/remetea": {
 "fisier": "ROU HR Remetea CoA.png",
@@ -3001,6 +3637,18 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"harghita/santimbru": {
+"fisier": "ROU HR Santimbru CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Original uploader was Bahusz at hu.wikipedia"
+},
+"harghita/sarmas": {
+"fisier": "ROU HR Sarmas CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "harghita/satu-mare": {
 "fisier": "ROU HR Satu Mare CoA.PNG",
 "licenta": "Public domain",
@@ -3013,6 +3661,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"harghita/tomesti": {
+"fisier": "ROU HR Tomesti CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "harghita/toplita": {
 "fisier": "ROU HR Toplita CoA.jpg",
 "licenta": "Public domain",
@@ -3023,6 +3677,12 @@
 "fisier": "ROU HR Tulghes CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"harghita/tusnad": {
+"fisier": "ROU HR Tusnad CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "harghita/ulies": {
@@ -3043,6 +3703,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"harghita/zetea": {
+"fisier": "ROU HR Zetea CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Original uploaded by Bahusz (Transfered by Rokarudi )"
+},
 "hunedoara/aninoasa": {
 "fisier": "ROU HD Aninoasa CoA1.png",
 "licenta": "Public domain",
@@ -3054,6 +3720,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Madboy74"
+},
+"hunedoara/baia-de-cris": {
+"fisier": "ROU HD Baia de Cris CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "hunedoara/baita": {
 "fisier": "ROU HD Baita CoA.png",
@@ -3114,6 +3786,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Primăria Geoagiu"
+},
+"hunedoara/harau": {
+"fisier": "ROU HD Harau CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "hunedoara/hateg": {
 "fisier": "ROU HD Hateg CoA.jpg",
@@ -3198,6 +3876,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": ""
+},
+"hunedoara/teliucu-inferior": {
+"fisier": "ROU HD Teliucu Inferior CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "hunedoara/toplita": {
 "fisier": "ROU HD Toplita CoA.jpg",
@@ -3649,6 +4333,12 @@
 "sursa": "wikidata",
 "autor": "Pantelimon City Hall"
 },
+"ilfov/peris": {
+"fisier": "ROU IF Periș CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "ilfov/petrachioaia": {
 "fisier": "ROU IF Petrachioaia CoA.jpg",
 "licenta": "Public domain",
@@ -3877,11 +4567,47 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/alunis": {
+"fisier": "ROU MS Alunis CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/apold": {
+"fisier": "ROU MS Apold CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
+},
+"mures/atintis": {
+"fisier": "ROU MS Atintis CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/bagaciu": {
+"fisier": "ROU MS Bagaciu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/bahnea": {
+"fisier": "ROU MS Bahnea CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/bala": {
 "fisier": "ROU MS Bala CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"mures/balauseri": {
+"fisier": "ROU MS Balauseri CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
 },
 "mures/band": {
 "fisier": "ROU MS Band CoA.jpg",
@@ -3895,16 +4621,58 @@
 "sursa": "wikidata",
 "autor": "PRIMARIA BATOS"
 },
+"mures/beica-de-jos": {
+"fisier": "ROU MS Beica de Jos CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
+},
+"mures/bereni": {
+"fisier": "ROU MS Bereni CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/brancovenesti": {
+"fisier": "ROU MS Brancovenesti CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/breaza": {
 "fisier": "ROU MS Breaza CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/chetani": {
+"fisier": "ROU MS Chetani CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
 "mures/chibed": {
 "fisier": "ROU MS Chibed CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"mures/chiheru-de-jos": {
+"fisier": "ROU MS Chiheru de Jos CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/coroisanmartin": {
+"fisier": "ROU MS Coroisanmartin CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
+},
+"mures/corunca": {
+"fisier": "ROU MS Corunca CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "mures/cozma": {
@@ -3967,6 +4735,24 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/fantanele": {
+"fisier": "ROU MS Fantanele CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/faragau": {
+"fisier": "ROU MS Faragau CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/galesti": {
+"fisier": "ROU MS Galesti CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "commune of Gălești"
+},
 "mures/ganesti": {
 "fisier": "ROU MS Ganesti CoA.PNG",
 "licenta": "Public domain",
@@ -3989,6 +4775,24 @@
 "fisier": "ROU MS Grebenisu de Campie CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"mures/gurghiu": {
+"fisier": "ROU MS Gurghiu CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
+},
+"mures/ibanesti": {
+"fisier": "ROU MS Ibanesti CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
+"mures/iclanzel": {
+"fisier": "ROU MS Iclanzel CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "mures/iernut": {
@@ -4021,11 +4825,41 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/madaras": {
+"fisier": "ROU MS Madaras CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
+"mures/magherani": {
+"fisier": "ROU MS Magherani CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/mica": {
+"fisier": "ROU MS Mica CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/miercurea-nirajului": {
 "fisier": "ROU MS Miercurea Nirajului Nyaradszereda CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"mures/mihesu-de-campie": {
+"fisier": "ROU MS Mihesu de Campie CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/neaua": {
+"fisier": "ROU MS Neaua CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
 },
 "mures/ogra": {
 "fisier": "ROU MS Ogra CoA.png",
@@ -4039,6 +4873,30 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/papiu-ilarian": {
+"fisier": "ROU MS Papiu Ilarian CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/petelea": {
+"fisier": "ROU MS Petelea CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/pogaceaua": {
+"fisier": "ROU MS Pogaceaua CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/raciu": {
+"fisier": "ROU MS Raciu CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/rastolita": {
 "fisier": "ROU MS Rastolita CoA.jpg",
 "licenta": "Public domain",
@@ -4050,6 +4908,12 @@
 "licenta": "CC0",
 "sursa": "wikidata",
 "autor": "Serban Junior"
+},
+"mures/rusii-munti": {
+"fisier": "ROU MS Rusii-Munti CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "mures/sancraiu-de-mures": {
 "fisier": "ROU MS Sancraiu de Mures CoA.jpg",
@@ -4068,6 +4932,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Original uploader was Pixi at ro:Fişier:Coa Sangeorgiu de Padure RO.png"
+},
+"mures/sanger": {
+"fisier": "ROU MS Sanger CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "mures/sanpaul": {
 "fisier": "ROU MS Sanpaul CoA.jpg",
@@ -4093,6 +4963,18 @@
 "sursa": "wikidata",
 "autor": "http://www.orasulsarmasu.ro/"
 },
+"mures/saschiz": {
+"fisier": "ROU MS Saschiz CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/saulia": {
+"fisier": "ROU MS Saulia CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/sighisoara": {
 "fisier": "ROU MS Sighisoara CoA.jpg",
 "licenta": "Public domain",
@@ -4105,11 +4987,23 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/solovastru": {
+"fisier": "ROU MS Solovastru CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
+},
 "mures/sovata": {
 "fisier": "ROU MS Sovata CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"mures/stanceni": {
+"fisier": "ROU MS Stanceni CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Government of Romania"
 },
 "mures/suplac": {
 "fisier": "ROU MS Suplac CoA.PNG",
@@ -4135,10 +5029,22 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/taureni": {
+"fisier": "ROU MS Taureni CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/ungheni": {
 "fisier": "ROU MS Ungheni CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"mures/valea-larga": {
+"fisier": "ROU MS Valea Larga CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "mures/vanatori": {
@@ -4153,16 +5059,40 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"mures/vatava": {
+"fisier": "ROU MS Vatava CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"mures/vetca": {
+"fisier": "ROU MS Vetca CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/viisoara": {
 "fisier": "ROU MS Viisoara CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": ""
 },
+"mures/voivodeni": {
+"fisier": "ROU MS Voivodeni CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "mures/zagar": {
 "fisier": "ROU MS Zagar CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"mures/zau-de-campie": {
+"fisier": "ROU MS Zau de Campie CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "neamt/alexandru-cel-bun": {
@@ -4278,6 +5208,12 @@
 "licenta": "Public domain",
 "sursa": "ro.wikipedia",
 "autor": "State of Romania"
+},
+"olt/bals": {
+"fisier": "ROU OT Bals CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
 },
 "olt/balteni": {
 "fisier": "Stema Comunei Bălteni.png",
@@ -4765,6 +5701,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"prahova/filipestii-de-padure": {
+"fisier": "ROU PH Filipestii de Padure CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "prahova/filipestii-de-targ": {
 "fisier": "ROU PH Filipestii de Targ CoA.png",
 "licenta": "Public domain",
@@ -5197,6 +6139,12 @@
 "sursa": "wikidata",
 "autor": "Unknown author Unknown author"
 },
+"satu-mare/foieni": {
+"fisier": "ROU SM Foieni CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "satu-mare/halmeu": {
 "fisier": "ROU SM Halmeu CoA.PNG",
 "licenta": "Public domain",
@@ -5305,17 +6253,83 @@
 "sursa": "wikidata",
 "autor": "ro:Opossum"
 },
+"sibiu/alma": {
+"fisier": "ROU SB Alma CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/apoldu-de-jos": {
+"fisier": "ROU SB Apoldu de Jos CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/arpasu-de-jos": {
+"fisier": "ROU SB Arpasu de Jos CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/atel": {
+"fisier": "ROU SB Atel CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/avrig": {
 "fisier": "ROU SB Avrig CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Unknown author Unknown author"
 },
+"sibiu/axente-sever": {
+"fisier": "ROU SB Axente Sever CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/barghis": {
+"fisier": "ROU SB Barghis CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/bazna": {
+"fisier": "ROU SB Bazna CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/biertan": {
+"fisier": "ROU SB Biertan CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/boita": {
+"fisier": "ROU SB Boita CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/bradeni": {
 "fisier": "ROU SB Bradeni CoA.jpg",
 "licenta": "CC BY-SA 3.0",
 "sursa": "wikidata",
 "autor": "Uwum"
+},
+"sibiu/brateiu": {
+"fisier": "ROU SB Brateiu CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/cartisoara": {
+"fisier": "ROU SB Cartisoara CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "sibiu/cisnadie": {
 "fisier": "ROU SB Cisnadie CoA1.jpg",
@@ -5347,10 +6361,46 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"sibiu/hoghilag": {
+"fisier": "ROU SB Hoghilag CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/iacobeni": {
 "fisier": "ROU SB Iacobeni CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"sibiu/jina": {
+"fisier": "ROU SB Jina CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/laslea": {
+"fisier": "ROU SB Laslea CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/loamnes": {
+"fisier": "ROU SB Loamnes CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/ludos": {
+"fisier": "ROU SB Ludos CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/marpod": {
+"fisier": "ROU SB Marpod CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "sibiu/medias": {
@@ -5359,11 +6409,29 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"sibiu/micasasa": {
+"fisier": "ROU SB Micasasa CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/miercurea-sibiului": {
 "fisier": "Coa Romania Town Miercurea Sibiului.svg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "ArnoldPlaton"
+},
+"sibiu/mihaileni": {
+"fisier": "ROU SB Mihaileni CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/mosna": {
+"fisier": "ROU SB Mosna CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Comuna Moșna"
 },
 "sibiu/ocna-sibiului": {
 "fisier": "ROU SB Ocna Sibiului CoA.jpg",
@@ -5377,6 +6445,24 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"sibiu/pauca": {
+"fisier": "ROU SB Pauca CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/poplaca": {
+"fisier": "ROU SB Poplaca CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/porumbacu-de-jos": {
+"fisier": "ROU SB Porumbacu de Jos CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/rasinari": {
 "fisier": "ROU SB Rasinari CoA.png",
 "licenta": "Public domain",
@@ -5387,6 +6473,12 @@
 "fisier": "ROU SB Rosia CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"sibiu/sadu": {
+"fisier": "ROU SB Sadu CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "sibiu/saliste": {
@@ -5413,11 +6505,29 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"sibiu/sura-mare": {
+"fisier": "ROU SB Sura Mare CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"sibiu/sura-mica": {
+"fisier": "ROU SB Sura Mica CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/talmaciu": {
 "fisier": "ROU SB Talmaciu CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "ro:Danes Stefan Puiu"
+},
+"sibiu/tarnava": {
+"fisier": "ROU SB Tarnava CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "sibiu/tilisca": {
 "fisier": "ROU SB Tilisca CoA.png",
@@ -5425,11 +6535,23 @@
 "sursa": "wikidata",
 "autor": "Primăria comunei Tilișca"
 },
+"sibiu/turnu-rosu": {
+"fisier": "ROU SB Turnu Rosu CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "sibiu/valea-viilor": {
 "fisier": "ROU SB Valea Viilor CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "ro:Alex:D"
+},
+"sibiu/vurpar": {
+"fisier": "ROU SB Vurpar CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "suceava/adancata": {
 "fisier": "ROU SV Adancata CoA.png",
@@ -6049,6 +7171,12 @@
 "sursa": "wikidata",
 "autor": "Primăria orașului Vicovu de Sus"
 },
+"suceava/volovat": {
+"fisier": "ROU SV Volovat CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Primăria comunei Volovăț"
+},
 "suceava/vulturesti": {
 "fisier": "ROU SV Vulturesti CoA.png",
 "licenta": "Public domain",
@@ -6115,10 +7243,28 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"timis/belint": {
+"fisier": "ROU TM Belint CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Guvernul României"
+},
 "timis/biled": {
 "fisier": "ROU TM Biled CoA.PNG",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"timis/birda": {
+"fisier": "ROU TM Birda CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/boldur": {
+"fisier": "ROU TM Boldur CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "timis/bucovat": {
@@ -6175,6 +7321,12 @@
 "sursa": "wikidata",
 "autor": "ro:Radufan"
 },
+"timis/curtea": {
+"fisier": "ROU TM Curtea CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "timis/darova": {
 "fisier": "ROU TM Darova CoA.PNG",
 "licenta": "Public domain",
@@ -6223,6 +7375,12 @@
 "sursa": "wikidata",
 "autor": "Original uploader was Bahusz at hu.wikipedia"
 },
+"timis/ghiroda": {
+"fisier": "ROU TM Ghiroda CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "timis/giarmata": {
 "fisier": "ROU TM Giarmata CoA.PNG",
 "licenta": "Public domain",
@@ -6265,6 +7423,12 @@
 "sursa": "wikidata",
 "autor": "Comuna Lenauheim"
 },
+"timis/livezile": {
+"fisier": "ROU TM Livezile CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Guvernul României"
+},
 "timis/lovrin": {
 "fisier": "ROU TM Lovrin CoA.PNG",
 "licenta": "Public domain",
@@ -6277,11 +7441,77 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"timis/margina": {
+"fisier": "ROU TM Margina CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/mosnita-noua": {
+"fisier": "ROU TM Mosnita Noua CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/nadrag": {
+"fisier": "ROU TM Nadrag CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/nitchidorf": {
+"fisier": "ROU TM Nitchidorf CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/otelec": {
+"fisier": "ROU TM Otelec CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Consiliul local Otelec"
+},
+"timis/peciu-nou": {
+"fisier": "ROU TM Peciu Nou CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/periam": {
+"fisier": "ROU TM Periam CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/pesac": {
+"fisier": "ROU TM Pesac CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/pischia": {
+"fisier": "ROU TM Pischia CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "timis/recas": {
 "fisier": "Stema oraș Recaș.png",
 "licenta": "CC0",
 "sursa": "wikidata",
 "autor": "Logofatul71"
+},
+"timis/sacalaz": {
+"fisier": "ROU TM Sacalaz CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Guvernul României"
+},
+"timis/sag": {
+"fisier": "ROU TM Sag CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "timis/sanmihaiu-roman": {
 "fisier": "ROU TM Sanmihaiu Roman CoA.jpg",
@@ -6313,11 +7543,35 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"timis/tomnatic": {
+"fisier": "ROU TM Tomnatic CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/topolovatu-mare": {
+"fisier": "ROU TM Topolovatu Mare CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "timis/tormac": {
 "fisier": "ROU TM Tormac CoA.png",
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"timis/uivar": {
+"fisier": "ROU TM Uivar CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
+"timis/varias": {
+"fisier": "ROU TM Varias CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
 },
 "timis/victor-vlad-delamarina": {
 "fisier": "Logo Victor Vlad Delamarina.png",
@@ -6421,6 +7675,12 @@
 "sursa": "wikidata",
 "autor": "Primăria Nufăru"
 },
+"tulcea/sfantu-gheorghe": {
+"fisier": "ROU TL Sfantu Gheorghe CoA.jpg",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Unknown author Unknown author"
+},
 "tulcea/somova": {
 "fisier": "ROU TL Somova CoA.jpg",
 "licenta": "Public domain",
@@ -6505,10 +7765,22 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"valcea/golesti": {
+"fisier": "ROU VL Golesti CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "valcea/horezu": {
 "fisier": "ROU VL Horezu CoA.jpg",
 "licenta": "Public domain",
 "sursa": "wikidata",
+"autor": "Romanian Government"
+},
+"valcea/muereasca": {
+"fisier": "ROU VL Muereasca CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
 "autor": "Romanian Government"
 },
 "valcea/ocnele-mari": {
@@ -6529,6 +7801,12 @@
 "sursa": "wikidata",
 "autor": "Romanian Government"
 },
+"valcea/slatioara": {
+"fisier": "ROU VL Slatioara CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
+},
 "valcea/stoenesti": {
 "fisier": "ROU VL Stoenesti CoA.jpg",
 "licenta": "Public domain",
@@ -6540,6 +7818,12 @@
 "licenta": "CC0",
 "sursa": "wikidata",
 "autor": "Asybaris01 , Aisano"
+},
+"valcea/vaideeni": {
+"fisier": "ROU VL Vaideeni CoA.PNG",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "Romanian Government"
 },
 "vaslui/bacani": {
 "fisier": "Stemã comuna Bãcani.jpg",
@@ -6595,6 +7879,12 @@
 "sursa": "wikidata",
 "autor": "Primăria Pădureni"
 },
+"vaslui/poienesti": {
+"fisier": "ROU VS Poienesti CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": "ro:IoanCretu"
+},
 "vaslui/solesti": {
 "fisier": "ROU VS Solesti CoA.jpg",
 "licenta": "Public domain",
@@ -6606,6 +7896,12 @@
 "licenta": "Public domain",
 "sursa": "wikidata",
 "autor": "Romanian Government"
+},
+"vrancea/campuri": {
+"fisier": "ROU VN Câmpuri CoA.png",
+"licenta": "Public domain",
+"sursa": "categoria de pe Commons",
+"autor": ""
 },
 "vrancea/dumbraveni": {
 "fisier": "ROU VN Dumbraveni CoA.jpg",
