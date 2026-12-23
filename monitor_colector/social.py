@@ -217,6 +217,10 @@ class Meta:
         pid = self._r("POST", f"{self.page}/feed", **d)["id"]
         return {"id": pid, "link": f"https://www.facebook.com/{pid}"}
 
+    def fb_comentariu(self, postare, text):
+        """Primul comentariu al paginii la propria postare (de obicei, linkul către articolul de pe site)."""
+        return self._r("POST", f"{postare}/comments", message=text)["id"]
+
     def ig_carusel(self, urls, text):
         if len(urls) == 1:
             c = self._r("POST", f"{self.ig}/media", image_url=urls[0], caption=text)["id"]
@@ -316,6 +320,13 @@ def publica_cerere(I, M, c, tmp, proba=False):
             try:
                 rez[k] = {"ok": True, "rezultat": pasi[k]()}
                 print(f"  {NUME[k]}: publicat " + " ".join(linkuri(rez[k])), flush=True)
+                if k == "fb_postare" and texte.get("comentariu"):
+                    try:   # postarea a ieșit deja: un comentariu picat nu o face „eșuată”, ca să nu se publice de două ori
+                        rez[k]["comentariu"] = M.fb_comentariu(rez[k]["rezultat"]["id"], texte["comentariu"])
+                        print("  primul comentariu: publicat", flush=True)
+                    except Exception as e:   # noqa: BLE001
+                        rez[k]["comentariu_eroare"] = str(e)[:300]
+                        print(f"::warning::primul comentariu nu s-a publicat: {str(e)[:300]}", flush=True)
             except Exception as e:   # noqa: BLE001 - un format picat nu le oprește pe celelalte
                 rez[k] = {"ok": False, "eroare": str(e)[:400]}
                 print(f"::warning::{NUME[k]}: {str(e)[:300]}", flush=True)

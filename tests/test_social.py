@@ -109,6 +109,21 @@ class TestSocial(unittest.TestCase):
             self.assertTrue(S.publica_cerere(InternFals(), M, c, t)["fb_postare"]["ok"])
         self.assertEqual(M.cereri, [("POST", "PAG/feed", {"message": "Articol nou", "link": "https://www.radautiulcivic.ro/x"})])
 
+    def test_primul_comentariu(self):
+        """Linkul merge în primul comentariu; dacă acesta pică, postarea rămâne publicată."""
+        c = T.valideaza({"id": IDC, "formate": ["fb_postare"], "texte": {"facebook": "Salut", "comentariu": "https://www.radautiulcivic.ro/x"}})
+        M = MetaFals()
+        with tempfile.TemporaryDirectory() as t:
+            r = S.publica_cerere(InternFals(), M, c, t)["fb_postare"]
+            self.assertEqual(M.cereri[-1], ("POST", "x1/comments", {"message": "https://www.radautiulcivic.ro/x"}))
+            self.assertTrue(r["ok"] and r["comentariu"])
+            M.fb_comentariu = lambda *a: (_ for _ in ()).throw(RuntimeError("Meta 403"))
+            r = S.publica_cerere(InternFals(), M, c, t)["fb_postare"]
+        self.assertTrue(r["ok"])
+        self.assertIn("403", r["comentariu_eroare"])
+        with self.assertRaises(ValueError):
+            T.valideaza({"id": IDC, "cartoane": ["1.jpg"], "formate": ["ig_carusel"], "texte": {"instagram": "a", "comentariu": "b"}})
+
     def test_validare(self):
         bun = {"id": IDC, "cartoane": ["1.jpg"], "formate": ["fb_postare"], "texte": {"facebook": "a"}}
         T.valideaza(bun)

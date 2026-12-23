@@ -61,6 +61,9 @@ def valideaza(c):
         raise ValueError("lipsește textul pentru Instagram")
     if len(fb) > MAX_FACEBOOK or len(ig) > MAX_INSTAGRAM or len(re_) > MAX_INSTAGRAM:
         raise ValueError(f"text prea lung: Facebook {len(fb)} din {MAX_FACEBOOK}, Instagram {len(ig)} din {MAX_INSTAGRAM}")
+    com = str(t.get("comentariu") or "").strip()
+    if len(com) > 1000 or (com and "fb_postare" not in form):
+        raise ValueError("primul comentariu: cel mult 1000 de caractere și doar împreună cu o postare pe Facebook")
     link = str(c.get("link") or "").strip()
     if link and not re.match(r"^https?://[^\s]{4,1000}$", link):
         raise ValueError("linkul trebuie să înceapă cu https://")
@@ -74,7 +77,7 @@ def valideaza(c):
         datetime.strptime(cand, "%Y-%m-%dT%H:%M")
     return {"id": c["id"], "tip": "libera", "analiza": "", "titlu": (fb or ig or re_ or "Story").split("\n")[0][:80],
             "sursa": f"postari/{c['id']}/", "cartoane": n, "story": story, "formate": form,
-            "texte": {"facebook": fb, "instagram": ig, "reel": re_}, "link": link,
+            "texte": {"facebook": fb, "instagram": ig, "reel": re_, **({"comentariu": com} if com else {})}, "link": link,
             "secunde": max(2, min(8, int(c.get("secunde") or 4))), "cand": cand, "stare": "in_asteptare",
             "creat_la": S.acum(), "de": "din chat", "verificat": True}
 
@@ -125,7 +128,8 @@ def trimite(a):
     fb = citeste(a.facebook)
     c = {"id": f"chat-{datetime.now(S.RO):%Y%m%d-%H%M%S}-{secrets.token_hex(3)}", "formate": [x.strip() for x in a.formate.split(",") if x.strip()],
          "cartoane": [f"{i + 1}.jpg" for i in range(len(a.poze))], "story": [f"{x.strip()}.jpg" for x in a.story.split(",") if x.strip()],
-         "texte": {"facebook": fb, "instagram": citeste(a.instagram) or ("" if len(fb) > MAX_INSTAGRAM else fb), "reel": citeste(a.reel)},
+         "texte": {"facebook": fb, "instagram": citeste(a.instagram) or ("" if len(fb) > MAX_INSTAGRAM else fb), "reel": citeste(a.reel),
+                   "comentariu": a.comentariu},
          "link": a.link, "cand": a.cand, "secunde": a.secunde}
     c = valideaza(c)
     if c["cand"] and c["cand"] <= f"{datetime.now(S.RO):%Y-%m-%dT%H:%M}":
@@ -198,6 +202,7 @@ def main(argv=None):
     t.add_argument("--formate", default="fb_postare")
     t.add_argument("--story", default="")
     t.add_argument("--link", default="")
+    t.add_argument("--comentariu", default="", help="primul comentariu la postarea de pe Facebook (de obicei, linkul spre site)")
     t.add_argument("--cand", default="", help="AAAA-LL-ZZTHH:MM, ora României; gol: acum")
     t.add_argument("--secunde", type=int, default=4)
     t.add_argument("--proba", action="store_true")
