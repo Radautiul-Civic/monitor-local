@@ -38,7 +38,7 @@ R_COADA = re.compile(r"\s(?:(?<!sector )(?<!sectorului )(\d{1,4})\s+)?(\d{1,2}\s
 R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)")
 R_OBIECT = re.compile(r"\b(privi|pentru|aprob|modific|referito|cu privire)")
 R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
-R_DESCARCA = re.compile(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
+R_DESCARCA = re.compile(r"\s*(descarc\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
 R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
 
 

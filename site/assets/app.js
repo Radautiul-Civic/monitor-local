@@ -8,7 +8,9 @@
   var DATA = INTERN ? "date/" : BASE + "date/", FTDATA = BASE + "date/";
   // monitor.accessinfo.ro: aceeași aplicație pentru fiecare UAT înrolat (<body data-uat="suceava" data-oras="Suceava"
   // data-date="../uat/suceava/date/">). ALT = alt UAT decât Rădăuți: doar secțiunile pentru care avem date.
-  var UAT = B.uat || "", ORAS = B.oras || "Rădăuți", ADMIN = B.admin || "municipiului", ALT = !!UAT && UAT !== "radauti", ARE = {};
+  var UAT = B.uat || "", ORAS = B.oras || "Rădăuți", ADMIN = B.admin || "municipiului",
+    UATG = ADMIN === "sectorului" ? ORAS.replace(/^Sectorul/, "Sectorului") : ADMIN === "Capitalei" ? "Municipiului București" : ADMIN.charAt(0).toUpperCase() + ADMIN.slice(1) + " " + ORAS,   // „Municipiului Rădăuți”, „Sectorului 4”, „Comunei Bilca”
+    ALT = !!UAT && UAT !== "radauti", ARE = {};
   if (B.date) { DATA = B.date; FTDATA = B.date; }
   var IND = null, L = null, WORD = {};
   var $ = function (id) { return document.getElementById(id); };
@@ -660,7 +662,7 @@
     // prima pagină (design din 16.12.2026, Claude Design): salut, titlu pe înțelesul tuturor, căutare și ședința următoare
     var h = '<section class="erou cer"><div class="erou-in"><div class="erou-t"><p class="erou-s">' + (INTERN ? "Versiunea internă a monitorului" : "Bună! Aici afli ce se hotărăște în orașul tău.") + "</p>" +
       (B.stema ? '<img class="erou-st" src="' + BASE + esc(B.stema) + '" alt="Stema: ' + esc(ORAS) + '" onerror="this.remove()">' : "") +
-      "<h1>" + (INTERN ? "Ce publică Primăria Municipiului " + esc(ORAS) : "Ce se întâmplă în " + esc(ORAS) + ", pe înțelesul tuturor") + "</h1>" +
+      "<h1>" + (INTERN ? "Ce publică Primăria " + esc(UATG) : "Ce se întâmplă în " + esc(ORAS) + ", pe înțelesul tuturor") + "</h1>" +
       '<p class="erou-p">' + (INTERN ? "Monitorul verifică zilnic actele publicate de primărie și consiliul local, din surse publice." : ALT ? "Hotărârile consiliului local și banii orașului, adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei." :
         "Hotărârile consiliului, banii orașului, ce se construiește și cine se angajează. Adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei.") + "</p>" +
       '<form class="erou-c" role="search" id="erou-f"><label for="erou-q" class="sr">Caută în monitor</label><input id="erou-q" type="search" placeholder="Caută o stradă, o firmă sau un subiect" autocomplete="off">' +
@@ -897,7 +899,7 @@
     var total = ani.reduce(function (s, y) { return s + pe[y].gasite; }, 0);
     var scan = ani.reduce(function (s, y) { return s + pe[y].scanate; }, 0);
     var ultim = Object.keys(lag).filter(function (y) { return lag[y].fiabil !== false; }).sort().pop();
-    var h = head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului " + ORAS + ".", r) +
+    var h = head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al " + UATG + ".", r) +
       '<div class="grid">' + tile("Hotărâri în monitor", nr(total), "", "din " + cats[0] + " până în " + cats[cats.length - 1]) +
       (ultim ? tile("Durata medie de publicare (" + ultim + ")", dec(lag[ultim].medie_zile), zile(lag[ultim].medie_zile), "de la adoptare la postarea pe site, pentru " + lag[ultim].hcl + " hotărâri") : "") +
       tile("Hotărâri publicate doar ca scanare", nr(scan), "", "din " + nr(total) + " (" + Math.round(100 * scan / Math.max(total, 1)) + "%)") + "</div>" +
@@ -995,7 +997,7 @@
           (od.length ? '<ol class="odz">' + od.slice(0, 8).map(function (p) { return "<li>" + esc(p.text.length > 180 ? p.text.slice(0, 180) + "…" : p.text) + "</li>"; }).join("") + "</ol>" + (od.length > 8 ? '<p class="note">și încă ' + (od.length - 8) + " puncte</p>" : "") : "") +
           '<div class="cal-l">' + l.join("") + "</div></div>";
       }
-      tr.forEach(function (p) { h += '<div class="cal-x"><div class="h"><span class="tag t">termen de propuneri</span></div><h3>' + esc(p.obiect) + '</h3><div class="cal-l"><a class="btn ok" href="' + esc(mailPropuneri(p)) + '">✉ Trimite propuneri</a><a class="lk" href="#consiliu/urmatoare">toate proiectele în consultare</a></div></div>'; });
+      tr.forEach(function (p) { h += '<div class="cal-x"><div class="h"><span class="tag t">termen de propuneri</span></div><h3>' + esc(p.obiect) + '</h3><div class="cal-l">' + btnProp(p, "btn ok") + '<a class="lk" href="#consiliu/urmatoare">toate proiectele în consultare</a></div></div>'; });
       return h || '<p class="empty">Alege o zi marcată în calendar.</p>';
     }
     var ym = lunaSel, ant = function (ym, k) { var a = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; a += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return a + "-" + (m < 9 ? "0" : "") + (m + 1); };
@@ -1042,7 +1044,7 @@
     var nS = Object.keys(s).reduce(function (a, k) { return a + s[k]; }, 0);
     var tipuri = [["ordinara", "Ordinare", "var(--s1)"], ["extraordinara", "Extraordinare", "var(--s2)"], ["extraordinara_de_indata", "De îndată", "var(--s3)"]];
     if (ani.some(function (y) { return sed[y].necunoscut; })) tipuri.push(["necunoscut", "Tip nemenționat în titlu", "var(--plan)"]);
-    var h = (faraAntet ? '<h2 class="sp-h" id="sp-ist">Ședințele de până acum</h2>' : head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al Municipiului " + ORAS + ".", r)) + '<div class="grid">' +
+    var h = (faraAntet ? '<h2 class="sp-h" id="sp-ist">Ședințele de până acum</h2>' : head("Consiliul Local", "Proiectele de hotărâre, hotărârile adoptate și ședințele Consiliului Local al " + UATG + ".", r)) + '<div class="grid">' +
       (an ? tile("Ședințe în " + an, nS, "", tipuri.map(function (t) { return (s[t[0]] || 0) + " " + t[1].toLowerCase(); }).join(", ")) : "") +
       (an && nS ? tile("Ședințe convocate în regim de urgență (" + an + ")", Math.round(100 * ((s.extraordinara || 0) + (s.extraordinara_de_indata || 0)) / nS) + "%", "", "extraordinare și de îndată, din totalul ședințelor") : "") +
       (pv ? tile("Durata medie de publicare a procesului-verbal", dec(pv.medie_zile), zile(pv.medie_zile), "de la ședință la postare; maxim <strong>" + pv.max_zile + " zile</strong>, din " + pv.pv + " procese-verbale") : "") + "</div>" +
@@ -2230,7 +2232,7 @@
         '</tbody></table></div><p class="note">Apasă pe un an ca să vezi pe hartă străzile din anul acela.</p></section>';
     }
     el.innerHTML = cap + '<div class="grid">' + tile("Obiective de investiții", nr(D.length), "", "din hotărârile consiliului local") +
-      tile("Valoarea aprobată", lei(tot), "", "la " + cuV + " obiective cu valoarea citită din hotărâre") +
+      (!tot ? "" : tile("Valoarea aprobată", lei(tot), "", "la " + cuV + " obiective cu valoarea citită din hotărâre")) +
       tile("Străzi și asfaltări", nr(str.length), "", nr(Object.keys(nStr).length) + " străzi numite în obiective") + tile("Finalizate", nr(nr_("finalizat")), "", "după hotărârile de finalizare sau de trecere în inventar") + "</div>" +
       (!D.some(function (x) { return x.categorie; }) ? "" : '<section class="card section"><h2>Pe categorii</h2><p class="note">Categoria e dată automat, după cuvintele din numele obiectivului (asfalt, trotuar, școală, canalizare...). Un obiectiv are o singură categorie, cea mai potrivită. Apasă pe o categorie ca să vezi obiectivele.</p>' +
       '<div class="sx-2"><div><h3 class="an-h">Câte obiective</h3>' + hbl(cats.map(function (k) { return { l: numeCat(k), v: pc[k].n, href: "javascript:void(0)", k: k }; }), nr, D.length).replace(/href="javascript:void\(0\)"/g, 'href="#" data-cat') + "</div>" +
@@ -3392,7 +3394,7 @@
     var toate = (L.pv || []).map(function (p) { return p.data; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var i = toate.indexOf(data), prev = toate[i - 1], next = toate[i + 1];
     var tip = (P[0] || {}).tip;
-    var h = head("Ședința " + (TIP[tip] || "") + " din " + zi(data), "Consiliul Local al Municipiului " + ORAS + ".", r, ["sedinta-" + data, "Ședința Consiliului Local " + ORAS + " din " + zi(data)]) +
+    var h = head("Ședința " + (TIP[tip] || "") + " din " + zi(data), "Consiliul Local al " + UATG + ".", r, ["sedinta-" + data, "Ședința Consiliului Local " + ORAS + " din " + zi(data)]) +
       '<p class="back"><a href="#consiliu/sedinte">← Toate ședințele</a>' + (prev ? ' · <a href="#consiliu/sedinte/' + prev + '">ședința anterioară</a>' : "") + (next ? ' · <a href="#consiliu/sedinte/' + next + '">ședința următoare</a>' : "") + "</p>" +
       '<div class="grid">' + tile("Hotărâri adoptate", nr(H.length), "", H.length ? "HCL " + H[0].nr + (H.length > 1 ? " - " + H[H.length - 1].nr : "") + "/" + data.slice(0, 4) : "nicio hotărâre cu această dată în listele publicate") +
       tile("Procesul-verbal", P.length ? "publicat" : "lipsește", "", P[0] && P[0].postat ? "postat " + zi(P[0].postat) + " (după " + zileIntre(data, P[0].postat) + " zile)" : "") + "</div>" +
@@ -4980,11 +4982,19 @@
       (od.length ? '<span class="muted">Ordinea de zi e citită automat din dispoziție; verifică în document.</span>' : "") + "</div>" + (c.viitoare && mare ? postBox(postInainte(c), "Text gata de postat pe Facebook sau WhatsApp") : "") + "</article>";
   }
   // e-mailul cu propuneri la un proiect în consultare, adresat secretarului general (Legea nr. 52/2003)
+  // la alte orașe: doar adresa din anunțul lor sau cea trecută la oraș, niciodată cea a Primăriei Rădăuți
+  function emailProp(p) {
+    var e = p.email || (SED && SED.email) || (ALT ? "" : "secretariat@primariaradauti.ro");
+    return ALT && /primariaradauti/i.test(e) ? "" : e;
+  }
+  function btnProp(p, cls, text) {
+    return emailProp(p) ? '<a class="' + cls + '" href="' + esc(mailPropuneri(p)) + '">✉ ' + (text || "Trimite propuneri") + "</a>" : safeUrl(p.pagina) ? '<a class="' + cls + '" href="' + esc(p.pagina) + '" target="_blank" rel="noopener">Vezi anunțul</a>' : "";
+  }
   function mailPropuneri(p) {
-    var catre = p.email || (SED && SED.email) || "secretariat@primariaradauti.ro";
+    var catre = emailProp(p);
     var proiect = "proiectul de hotărâre" + (p.nr ? " înregistrat cu nr. " + p.nr + (p.postat ? " din " + zi(p.postat) : "") : "") + " privind " + p.obiect.replace(/^(proiect(ul)? de hot[aă]r[aâ]re\s*)?(nr\.?\s*[\w\/.-]+\s*)?(privind\s*)?/i, "");
     var subiect = "Propuneri la " + proiect.slice(0, 150) + (proiect.length > 150 ? "..." : "");
-    var corp = "Către: " + ((SED && SED.destinatar) || "Secretarul general al Municipiului " + ORAS) + "\n\n" +
+    var corp = "Către: " + ((!ALT && SED && SED.destinatar) || "Secretarul general al " + UATG) + "\n\n" +
       "Subsemnatul/Subsemnata, [nume și prenume], cu domiciliul în [localitatea], în temeiul Legii nr. 52/2003 privind transparența decizională în administrația publică, " +
       "transmit următoarele propuneri, sugestii și opinii la " + proiect + ":\n\n" +
       "1. [articolul sau prevederea din proiect] - [propunerea] - [motivarea]\n2. \n3. \n\n" +
@@ -5029,7 +5039,7 @@
       '</b><span class="muted">poți trimite propuneri până la termen</span></summary><div class="cm-l">' + des.map(function (p) {
         return '<div class="cm"><div class="cm-t"><a href="' + esc(safeUrl(p.pagina) || "#consiliu/proiecte") + '" rel="noopener">' + esc(p.obiect) + "</a>" +
           '<span class="cm-m">' + (p.nr ? "nr. " + esc(p.nr) + " · " : "") + "până pe <b>" + esc(zi(p.termen)) + "</b> · " + zr(p.termen) + "</span>" + sdjHtml(p, true) + "</div>" +
-          '<div class="cm-a"><a class="btn ok" href="' + esc(mailPropuneri(p)) + '">✉ Trimite propuneri</a>' + (p.nr ? shareBtn("proiect-" + p.nr, "Proiect în consultare: " + p.obiect) : "") + "</div></div>";
+          '<div class="cm-a">' + btnProp(p, "btn ok") + '' + (p.nr ? shareBtn("proiect-" + p.nr, "Proiect în consultare: " + p.obiect) : "") + "</div></div>";
       }).join("") + '</div><p class="cm-f"><a href="#consiliu/proiecte">Toate proiectele de hotărâre →</a></p></details>';
   }
   function consCard(p) {
@@ -5038,8 +5048,9 @@
       (p.nr && !p.adoptat ? shareBtn("proiect-" + p.nr, "Proiect în consultare: " + p.obiect) : "") + "</div>" +
       '<div class="t">' + esc(p.obiect) + '</div><div class="m">' + (safeUrl(p.pagina) ? '<a href="' + esc(p.pagina) + '" rel="noopener">anunțul și proiectul</a>' : "") +
       (p.adoptat ? '<a href="#consiliu/hcl/' + p.adoptat.an + "/" + p.adoptat.nr + '">hotărârea</a>' : "") + (p.termen && p.termen_din && !p.adoptat ? "<span>termen: " + esc(p.termen_din) + "</span>" : "") + "</div>" +
-      (p.deschis && !p.adoptat ? '<div class="cons-mail"><a class="btn ok" href="' + esc(mailPropuneri(p)) + '">✉ Trimite propuneri pe e-mail</a><span class="muted">către secretarul general (' +
-        esc(p.email || SED.email || "secretariat@primariaradauti.ro") + "), până pe " + esc(zi(p.termen)) + ". Se deschide un model de scrisoare, gata de completat.</span></div>" : "") + (p.deschis ? sdjHtml(p) : "") + "</div>";
+      (p.deschis && !p.adoptat && !emailProp(p) ? '<div class="cons-mail"><span class="muted">Propunerile se trimit la adresa din anunțul primăriei, până pe ' + esc(zi(p.termen)) + ".</span></div>" :
+        p.deschis && !p.adoptat ? '<div class="cons-mail"><a class="btn ok" href="' + esc(mailPropuneri(p)) + '">✉ Trimite propuneri pe e-mail</a><span class="muted">către secretarul general (' +
+        esc(emailProp(p)) + "), până pe " + esc(zi(p.termen)) + ". Se deschide un model de scrisoare, gata de completat.</span></div>" : "") + (p.deschis ? sdjHtml(p) : "") + "</div>";
   }
   function urmatoare(el, r) {
     var cap = head("Consiliul Local", "Ce se votează la ședința următoare și ce proiecte de hotărâre poți comenta acum.", r);
@@ -5051,7 +5062,7 @@
         ((SED.recente || [])[0] ? "<h3>Ultima ședință convocată</h3>" + sedCard(SED.recente[0], true) : "")) + "</section>" +
       '<section class="card section"><h2>Cum poți participa</h2><ul class="pasi">' +
       "<li><b>Vino la ședință.</b> Ședințele sunt publice; data, ora și locul sunt în convocare.</li>" +
-      "<li><b>Trimite propuneri la proiecte</b>, cu butonul de la fiecare proiect deschis, mai jos." + (safeUrl(SED.formular) ? ' Sau prin <a href="' + esc(SED.formular) + '" rel="noopener">formularul primăriei</a>.' : "") + "</li>" +
+      "<li><b>Trimite propuneri la proiecte</b>, cu butonul de la fiecare proiect deschis, mai jos." + (!ALT && safeUrl(SED.formular) ? ' Sau prin <a href="' + esc(SED.formular) + '" rel="noopener">formularul primăriei</a>.' : "") + "</li>" +
       "<li><b>Cere o dezbatere publică</b>, dacă reprezinți o asociație.</li>" +
       "<li><b>Vezi cum s-a votat</b>, după ședință, în <a href=\"#consiliu/sedinte\">Ședințe</a> și <a href=\"#consiliu/hcl\">Hotărâri</a>.</li></ul>" +
       '<details class="info"><summary>Ce spune legea</summary><p>Legea nr. 52/2003 privind transparența decizională îți dă dreptul să trimiți în scris propuneri, sugestii sau opinii la proiectele de hotărâre puse în consultare, în termenul anunțat de primărie. ' +
@@ -5817,7 +5828,7 @@
     if (T.urm.length || T.cons.length || T.P.length) {
       h += '<section class="card section"><h2>' + (T.urm.length || T.cons.length ? "Ce e în lucru acum" : "Proiecte puse în consultare în ultimul an") + '</h2><ul class="sc-l">' +
         T.urm.map(function (o) { return '<li><b>' + esc(zi(o.data)) + "</b>, pe ordinea de zi a ședinței " + esc(TIP[o.tip] || "") + ': <a href="#consiliu/sedinte/' + esc(o.data) + '">' + esc(o.text.slice(0, 220)) + "</a></li>"; }).join("") +
-        T.cons.map(function (p) { return "<li>Până la <b>" + esc(zi(p.termen)) + "</b> poți trimite propuneri la proiectul: " + esc((p.obiect || p.titlu).slice(0, 220)) + ' <a class="lk" href="' + esc(mailPropuneri(p)) + '">✉ Trimite propuneri</a></li>'; }).join("") +
+        T.cons.map(function (p) { return "<li>Până la <b>" + esc(zi(p.termen)) + "</b> poți trimite propuneri la proiectul: " + esc((p.obiect || p.titlu).slice(0, 220)) + ' ' + btnProp(p, "lk") + '</li>'; }).join("") +
         (T.cons.length ? "" : T.P.slice(0, 5).map(function (p) { return "<li>" + esc(zi(p.postat)) + ", pus în consultare: " + esc(p.titlu.replace(/^Anun\S+( din [\d.]+)?\s*[–-]?\s*/, "").replace(/^Proiect(ul)? de hot\S+\s+(înregistrat cu\s+)?(nr\.?\s*[\d\/.]+\s*)?/i, "").slice(0, 200)) + (safeUrl(p.pagina) ? ' <a class="lk" href="' + esc(p.pagina) + '" rel="noopener">anunțul</a>' : "") + "</li>"; }).join("")) +
         "</ul></section>";
     }

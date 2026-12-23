@@ -151,6 +151,10 @@ def termen_propuneri(text, postat):
 
 def email_propuneri(text):
     """Adresa la care se trimit propunerile, din textul anunțului (prima adresă a primăriei), altfel cea generală."""
+    if config.ALT_UAT:   # alt oraș: doar adresa din anunțul lui
+        a = [x.lower().strip(".") for x in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text or "")
+             if re.search(r"prim|ps\d|sector|pmb|cons|cl-|registr|secret|transp|dezbat|\.gov\.ro", x, re.I) and "radauti" not in x.lower()]
+        return (a[0], "din anunț") if a else (None, None)
     adrese = re.findall(r"[\w.+-]+@primariaradauti\.ro", text or "", re.I)
     adrese = [a.lower() for a in adrese if not a.lower().startswith(("admin@", "webmaster@"))]
     return (adrese[0], "din anunț") if adrese else (EMAIL_PROPUNERI, "adresa generală a primăriei")
@@ -388,7 +392,7 @@ def ics(sed, azi):
         d = p["termen"].replace("-", "")
         ev.append(["BEGIN:VEVENT", f"UID:termen-{p.get('nr') or zlib.crc32(p['titlu'].encode('utf-8'))}-{d}@monitor.radautiulcivic.ro", f"DTSTAMP:{acum}",
                    f"DTSTART;VALUE=DATE:{d}", "SUMMARY:" + _ics_text("Ultima zi pentru propuneri: " + (p.get("obiect") or p["titlu"])[:150]),
-                   "DESCRIPTION:" + _ics_text(f"Propunerile se trimit la {p.get('email') or EMAIL_PROPUNERI}.\n\n{p.get('pagina') or ''}"),
+                   "DESCRIPTION:" + _ics_text((f"Propunerile se trimit la {p.get('email') or EMAIL_PROPUNERI}.\n\n" if p.get("email") or not config.ALT_UAT else "Propunerile se trimit la adresa din anunțul primăriei.\n\n") + f"{p.get('pagina') or ''}"),
                    "URL:" + (p.get("pagina") or SITE), "END:VEVENT"])
     cap = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Asociatia Radautiul Civic//Monitor local//RO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
            "X-WR-CALNAME:" + _ics_text("Consiliul Local Rădăuți"), "X-WR-TIMEZONE:Europe/Bucharest", "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
@@ -410,8 +414,8 @@ def export(store, azi=None, concursuri=None):
     leaga_ordinea(conv, toate_pr, hcl)
     viit = sorted([c for c in conv if c["viitoare"]], key=lambda c: (c["data"], c["ora"] or ""))
     trecute = [c for c in conv if not c["viitoare"]][:6]
-    sed = {"generat_la": azi.isoformat(), "urmatoare": viit, "recente": trecute, "consultare": cons, "parcurs": parcurs_proiecte(conv, azi), "formular": FORMULAR_52,
-           "destinatar": SECRETAR_GENERAL, "email": EMAIL_PROPUNERI}
+    sed = {"generat_la": azi.isoformat(), "urmatoare": viit, "recente": trecute, "consultare": cons, "parcurs": parcurs_proiecte(conv, azi), "formular": None if config.ALT_UAT else FORMULAR_52,
+           "destinatar": None if config.ALT_UAT else SECRETAR_GENERAL, "email": None if config.ALT_UAT else EMAIL_PROPUNERI}
     ev = noutati(db, azi, conv, cons, concursuri)
     return sed, ev
 
