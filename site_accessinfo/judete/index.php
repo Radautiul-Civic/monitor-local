@@ -131,4 +131,16 @@ $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 $jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
 $sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : $radacina;
 $titlu = $judet === $CONS ? 'Consiliile județene' : ($sector !== '' ? 'Sectorul ' . substr($sector, -1) . ', București' : ($cons && $judet !== 'bucuresti' ? 'Consiliul Județean ' . $JUDETE[$judet] : ($judet === 'bucuresti' ? 'Primăria Capitalei și sectoarele' : 'Primăriile din ' . $jn)));
-echo strtr($t, array('{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{MENIU}}' => $loc !== '' || ($cons && $judet !== 'bucuresti') ? 'Documente' : ($judet === 'bucuresti' ? 'Sectoare' : ($judet === $CONS ? 'Consilii' : 'Localități')), '{{V}}' => dechex((int)@filemtime($SUS . '/assets/judet.js'))));
+/* previzualizarea din WhatsApp sau Facebook: numele localității și ultima ei hotărâre cu dată */
+$desc = $judet === $CONS ? 'Ce hotărăsc consiliile județene: hotărâri, ședințe, proiecte.' : 'Ultimele decizii, calendarul ședințelor și știri din ' . ($judet === 'bucuresti' ? 'Capitală' : 'fiecare localitate din ' . $jn) . '.';
+if ($loc !== '') {
+    $L = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/loc/' . $loc . '.json'), true);
+    if (!empty($L['nume'])) {
+        if ($sector === '') $titlu = $L['nume'] . ', ' . $jn;
+        $u = null;
+        foreach (isset($L['hcl']) ? $L['hcl'] : array() as $h) if (!empty($h[2]) && $h[2] <= date('Y-m-d') && ($u === null || $h[2] > $u[2])) $u = $h;
+        $desc = 'Ce se hotărăște la ' . $L['nume'] . ': decizii, ședințe, știri și vremea de azi.' . ($u ? ' Ultima ședință cu hotărâri: ' . implode('.', array_reverse(explode('-', $u[2]))) . '.' : '');
+    }
+}
+$adresa = 'https://' . ($gazda !== '' ? $gazda : 'monitor.accessinfo.ro') . $cale;
+echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{MENIU}}' => $loc !== '' || ($cons && $judet !== 'bucuresti') ? 'Documente' : ($judet === 'bucuresti' ? 'Sectoare' : ($judet === $CONS ? 'Consilii' : 'Localități')), '{{V}}' => dechex((int)@filemtime($SUS . '/assets/judet.js'))));
