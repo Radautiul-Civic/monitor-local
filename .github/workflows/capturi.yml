@@ -1,0 +1,25 @@
+name: Capturi ale paginilor publice
+on:
+  workflow_dispatch:
+    inputs:
+      adrese:
+        description: "adresele, despărțite prin spațiu (doar pagini publice)"
+        required: true
+permissions:
+  contents: write
+jobs:
+  capturi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright && playwright install --with-deps chromium >/dev/null
+      - env:
+          ADRESE: ${{ inputs.adrese }}
+        run: python tools/capturi.py $ADRESE
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan capturi; git rm -rq --cached .; git add -f captura*.jpg; git commit -qm "Capturi"; git push -qf origin capturi

@@ -1,0 +1,18 @@
+"""Capturi ale paginilor noastre publice (calculator și telefon), pentru verificare: python tools/capturi.py URL..."""
+import sys
+
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for i, u in enumerate(sys.argv[1:]):
+        for nume, w in (("mare", 1280), ("tel", 390)):
+            pg = b.new_page(viewport={"width": w, "height": 1500 if w > 500 else 1300})
+            er = []
+            pg.on("pageerror", lambda e: er.append(str(e)[:200]))
+            pg.goto(u, wait_until="load", timeout=90000)
+            pg.wait_for_timeout(9000)
+            rupte = pg.evaluate("[...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src).slice(0, 5)")
+            print(u, nume, "|", pg.title(), "| imagini:", pg.evaluate("document.images.length"), "rupte:", rupte, "| depășire:", pg.evaluate("document.documentElement.scrollWidth - innerWidth"), "| erori:", er)
+            pg.screenshot(path=f"captura{i}-{nume}.jpg", type="jpeg", quality=70)
+            pg.close()
