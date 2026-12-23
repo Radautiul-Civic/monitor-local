@@ -664,7 +664,7 @@
       (B.stema ? '<img class="erou-st" src="' + BASE + esc(B.stema) + '" alt="Stema: ' + esc(ORAS) + '" onerror="this.remove()">' : "") +
       "<h1>" + (INTERN ? "Ce publică Primăria " + esc(UATG) : "Ce se întâmplă în " + esc(ORAS) + ", pe înțelesul tuturor") + "</h1>" +
       '<p class="erou-p">' + (INTERN ? "Monitorul verifică zilnic actele publicate de primărie și consiliul local, din surse publice." : ALT ? "Hotărârile consiliului local și banii orașului, adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei." :
-        "Hotărârile consiliului, banii orașului, ce se construiește și cine se angajează. Adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei.") + "</p>" +
+        "Hotărârile consiliului, banii orașului, ce se construiește și cine se angajează. Adunate zilnic din documentele publice ale primăriei, fiecare cu sursa ei.") + "</p>" + (B.presa && !INTERN ? '<p class="erou-v" id="erou-v" hidden></p>' : "") +
       '<form class="erou-c" role="search" id="erou-f"><label for="erou-q" class="sr">Caută în monitor</label><input id="erou-q" type="search" placeholder="Caută o stradă, o firmă sau un subiect" autocomplete="off">' +
       '<button type="submit" class="btn-p">Caută</button></form>' +
       (!ALT && !INTERN ? '<p class="erou-d">Des căutate: <a href="#servicii/termoficare">prețul căldurii</a> · <a href="#servicii/salubrizare">salubrizare</a> · <a href="#strada">autorizații pe strada mea</a></p>' : "") +
@@ -677,7 +677,8 @@
     var reg = IND.registre_urbanism || {}, c = IND.contracte_site || {}, d = IND.documente || {};
     var scanPct = d.descarcate ? Math.round(100 * d.scanate / d.descarcate) : null;
     var hScan = ani.reduce(function (a, y) { return a + (pe[y].scanate || 0); }, 0);
-    if (!INTERN) return h + ghid() + '<div id="nou-card"></div><div id="an-card"></div><div id="presa-card"></div><div class="duo"><div id="nou-flux"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div>' +
+    if (!INTERN) return h + ghid() + '<div id="nou-card"></div><div id="an-card"></div>' + (B.presa ? '<div class="duo"><div id="nou-flux"></div><div class="duo-l"><div id="presa-card"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div></div>' :
+      '<div id="presa-card"></div><div class="duo"><div id="nou-flux"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div>') +
       semnale(ultim && lag[ultim], reg.cu, scanPct, d, total ? Math.round(100 * hScan / total) : null);
     h += '<div id="nou-card"></div>';
     h += '<div class="grid">' +
@@ -750,11 +751,38 @@
   var ACASA = null;
   function presaCard() {   // titluri din presa locală despre oraș (monitor_colector/presa.py); doar la orașele de pe AccessInfo
     var el = $("presa-card"); if (!el || !B.presa) return;
+    vremeAzi();
     get(BASE + "judete/date/" + B.presa + ".json").then(function (d) {
-      var L = (d.stiri || []).slice(0, 8); if (!$("presa-card") || !L.length) return;
-      $("presa-card").innerHTML = '<section class="card section"><h2>În presa locală</h2><ul class="presa">' + L.map(function (x) {
+      var L = (d.stiri || []).slice(0, 24); if (!$("presa-card") || !L.length) return;
+      $("presa-card").innerHTML = '<section class="card section stiri-l"><div class="stiri-h"><h2>Știri locale</h2><button type="button" class="stiri-b" hidden>Oprește</button></div><ul class="presa" tabindex="0" aria-label="Știri din presa locală">' + L.map(function (x) {
         return '<li><a href="' + esc(/^https?:/.test(x.u) ? x.u : "#") + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + "</a><small>" + esc(x.s) + ", " + zi(x.d) + "</small></li>";
       }).join("") + '</ul><p class="note">Titluri adunate automat; articolul e pe site-ul publicației. Nu preluăm accidente, infracțiuni sau decese.</p></section>';
+      deruleaza($("presa-card").querySelector("ul"), $("presa-card").querySelector("button"));
+    }).catch(function () {});
+  }
+  function deruleaza(r, b) {   // știrile din lateral se mișcă singure, încet; se opresc sub maus, la tastatură și din buton
+    if (!r || r.scrollHeight < r.clientHeight + 30) return;
+    var merge = !window.matchMedia("(prefers-reduced-motion: reduce)").matches, sta = false, poz = 0, t0 = 0, inalt, n = r.children.length;
+    Array.prototype.slice.call(r.children).forEach(function (x) { var c = x.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelector("a").tabIndex = -1; r.appendChild(c); });
+    inalt = function () { return r.children[n].offsetTop - r.children[0].offsetTop; };
+    function scrie() { b.hidden = false; b.textContent = merge ? "Oprește" : "Derulează"; }
+    ["mouseenter", "focusin", "touchstart"].forEach(function (e) { r.addEventListener(e, function () { sta = true; }, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (e) { r.addEventListener(e, function () { sta = false; }); });
+    b.addEventListener("click", function () { merge = !merge; sta = false; scrie(); }); scrie();
+    (function pas(t) {
+      if (!document.contains(r)) return;
+      if (merge && !sta && !document.hidden) { if (Math.abs(r.scrollTop - poz) > 3) poz = r.scrollTop; poz += Math.min(60, (t || 0) - (t0 || t || 0)) * 0.022; if (poz >= inalt()) poz -= inalt(); r.scrollTop = poz; } else poz = r.scrollTop;
+      t0 = t; requestAnimationFrame(pas);
+    })();
+  }
+  function vremeAzi() {   // vremea de azi și de mâine (monitor_colector/vreme.py)
+    var p = B.presa.split("/"), a = new Date(), azi = a.getFullYear() + "-" + ("0" + (a.getMonth() + 1)).slice(-2) + "-" + ("0" + a.getDate()).slice(-2);
+    if (!$("erou-v")) return;
+    get(BASE + "judete/date/" + p[0] + "/vreme.json").then(function (V) {
+      var i = (V.zile || []).indexOf(azi), L = (V.loc || {})[p[p.length - 1]], el = $("erou-v"); if (!el || i < 0 || !L || !L[i] || L[i][1] == null) return;
+      function ce(c) { return c === 0 ? "senin" : c <= 2 ? "parțial senin" : c === 3 ? "înnorat" : c <= 48 ? "ceață" : c <= 57 ? "burniță" : c <= 67 ? "ploaie" : c <= 77 ? "ninsoare" : c <= 82 ? "averse" : c <= 86 ? "averse de ninsoare" : "furtună"; }
+      function g(x) { return ce(x[0]) + ", " + String(x[2]).replace("-", "\u2212") + "° / " + String(x[1]).replace("-", "\u2212") + "°"; }
+      el.innerHTML = "<b>Azi:</b> " + g(L[i]) + (L[i + 1] && L[i + 1][1] != null ? " · <b>mâine:</b> " + g(L[i + 1]) : "") + ' <small>(<a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>)</small>'; el.hidden = false;
     }).catch(function () {});
   }
   function anCard() {

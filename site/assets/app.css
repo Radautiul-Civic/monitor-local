@@ -1088,6 +1088,8 @@ nav.main .nav-mai-l a{border-radius:10px}
 .duo>#nou-flux:empty{display:none}
 .duo>aside{flex:1 1 300px;min-width:0}
 .duo>aside:empty{display:none}
+.duo>.duo-l{flex:1 1 300px;min-width:0}.duo-l>#presa-card:empty{display:none}.stiri-l{border-radius:24px}.stiri-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.stiri-h h2{margin:0}.stiri-b{font:inherit;font-size:.85rem;font-weight:700;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
+.stiri-l .presa{max-height:430px;overflow:auto;scrollbar-width:thin;position:relative}.erou-v{margin:-4px 0 16px;font-size:.98rem}.erou-v small,.erou-v a{color:inherit}
 .duo #nou-flux>.section,.duo>aside>.section{border-radius:24px}
 .duo #nou-flux>.section{padding:22px 24px}
 .rez-s{background:var(--cald-bg);border-color:var(--cald-line)}
