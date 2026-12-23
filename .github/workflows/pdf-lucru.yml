@@ -1,0 +1,34 @@
+name: PDF-uri publice de lucru (text prin OCR)
+# Pentru analize: ia PDF-uri publice scanate (primariaradauti.ro, radautiziar.ro), le citește cu OCR în română și le pune, cu textul lor,
+# pe ramura „lucru-pdf”. Ramura se șterge după folosire (adrese = sterge).
+on:
+  workflow_dispatch:
+    inputs:
+      adrese:
+        description: "adresele PDF-urilor, despărțite prin spațiu; „sterge” șterge ramura"
+        required: true
+permissions:
+  contents: write
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - if: inputs.adrese == 'sterge'
+        run: git push origin --delete lucru-pdf || true
+      - if: inputs.adrese != 'sterge'
+        env:
+          ADRESE: ${{ inputs.adrese }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron >/dev/null
+          mkdir -p out; n=0
+          for u in $ADRESE; do
+            case "$u" in https://primariaradauti.ro/*.pdf|https://www.radautiziar.ro/*.pdf) ;; *) echo "sărit: $u"; continue;; esac
+            n=$((n+1)); f=$(basename "$u"); curl -fsSL --retry 3 --max-time 120 -A "MonitorLocal/1.0 (+https://monitor.radautiulcivic.ro)" -o "out/$f" "$u" || { echo "nu s-a descărcat: $u"; continue; }
+            pdfinfo "out/$f" | grep Pages; mkdir -p p; rm -f p/*; pdftoppm -r 200 -gray "out/$f" p/p
+            ls p/*.pgm | xargs -P 4 -I{} sh -c 'OMP_THREAD_LIMIT=1 tesseract {} {} -l ron --psm 6 >/dev/null 2>&1'
+            for t in p/*.txt; do echo "##### PAGINA $(basename $t | tr -dc 0-9)"; cat $t; done > "out/$f.txt"; wc -c "out/$f.txt"
+          done
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan lucru-pdf; git rm -rq --cached .; git add -f out; git commit -qm "PDF-uri publice de lucru"; git push -qf origin lucru-pdf
