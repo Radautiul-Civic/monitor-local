@@ -673,6 +673,7 @@ def scrie_noutati(I, J, rezultate):
             mon[u["slug"]] = (d.get("urmatoare") or []) + (d.get("recente") or [])
     n = noutati(J, rezultate, mon)
     I.scrie(f"accessinfo/judete/date/{J['slug']}/noutati.json", n)
+    I.scrie(f"accessinfo/judete/date/{J['slug']}/cautare.json", {"nume": n["nume"], "r": randuri_cautare(J, rezultate)})
     print(J["judet"], "noutăți:", len(n["decizii"]), "hotărâri,", len(n["proiecte"]), "proiecte,", len(n["sedinte"]), "zile de ședință")
 
 
@@ -686,6 +687,104 @@ def reface_noutati(cerute):
             J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
             if J:
                 scrie_noutati(I, J, {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")})
+
+
+# ---------- căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/) ----------
+# o hotărâre poate avea cel mult două teme; ordinea contează (prima găsită e cea principală)
+TEME = [
+    ("taxe", r"impozit|\btax[ae]\w*(?! de participare)"),
+    ("scoli", r"\bscol|\bscoal|gradinit|\bliceu|\belev[iu]|\bcres[ae]\b|\bcrese|invatamant|\bburse"),
+    ("sanatate", r"\bspital|dispensar|cabinet\w* medical|\bmedic|sanat[ao]"),
+    ("salubritate", r"salubri|deseu|gunoi|depozit\w* ecolog"),
+    ("apa", r"\bapa\b|\bapei\b|canalizar|\bapa-canal|statie\w* de epurare|\bfose?\b"),
+    ("energie", r"iluminat|fotovolt|energetic|gaze? natural|termoficar|\benergie|energia"),
+    ("drumuri", r"\bdrum|\bstrazi|\bstrad[aei]|trotuar|asfalt|\bpod(ul|uri|et|ete|etul)?\b|parcar|circulat\w* rutier|transport\w* (public|local)|trafic"),
+    ("urbanism", r"\bp\.?u\.?[zdg]\b|plan\w* urbanistic|urbanism|nomenclator\w* stradal"),
+    ("terenuri", r"\bteren|concesion|inchiri|vanzar|domeniul\w* (public|privat)|\bimobil|parcel|\bizlaz|pasun|pajist"),
+    ("cultura", r"\bsport|cultur|festival|\bzilele\b|zilei\b|bibliotec|\bmuze|sarbator|cetatean de onoare|cetatenie de onoare|eveniment"),
+    ("social", r"asisten\w* social|servicii\w* social|actiuni\w* .*interes local|locuint|ajutor|handicap|varstnic|venitul\w* minim"),
+    ("investitii", r"investit|tehnico|p\.?n\.?r\.?r|nerambursab|fezabilitate|\bd\.?a\.?l\.?i\b|modernizar|reabilitar|construire|cofinantar|fonduri europene"),
+    ("buget", r"\bbuget|rectific|executi\w* bugetar|excedent|imprumut"),
+    ("personal", r"organigram|stat\w* de functii|functii\w* publice|salari|functionar"),
+    ("ordine", r"politi\w* local|camer\w* (video|de supraveghere)|supraveghere video|\bcaini|ordin\w* public|situatii de urgenta|p\.?s\.?i\b"),
+]
+TEME = [(k, re.compile(r)) for k, r in TEME]
+R_PROCEDURA = re.compile(r"presedinte\w* de sedinta|alegerea\w* (unui )?presedinte|ordin\w+ de zi|proces\w*[- ]verbal\w* (al|a|de)|validarea|incetarea\w* (de drept|mandat)|comisi\w+ de specialitate")
+R_ANI_CAUTARE = 3
+R_CU_OBIECT = re.compile(r"\bprivind|\bpentru|\baprob|\breferito|\bcu privire|\bmodific|\bstabil|\bacord|\binsus|\brectific|\bactualiz")
+
+
+def teme(t):
+    n = norm(t)
+    if R_PROCEDURA.search(n):
+        return []
+    return [k for k, r in TEME if r.search(n)][:2]
+
+
+def randuri_cautare(J, rezultate, azi=AZI):
+    """Hotărârile din ultimii ani ale unui județ, pentru căutarea națională: [data, localitatea, nr, an, titlul, adresa]. Doar cele al căror
+    obiect se înțelege din titlu; actele care numesc o persoană rămân doar pe pagina localității, ca să nu poată fi căutate după nume."""
+    de_la, out, vazut = f"{int(azi[:4]) - R_ANI_CAUTARE}{azi[4:]}", [], set()
+    for u in J["uat"]:
+        for nr, an, zi, t, adr in (rezultate.get(u["slug"]) or {}).get("hcl") or []:
+            t = " ".join((t or "").split())
+            if not zi or not de_la <= zi <= azi or len(re.sub(r"[\W\d]+", "", t)) < 30 or not R_CU_OBIECT.search(norm(t)) or R_NUME.search(t):
+                continue
+            c = (u["slug"], nr, an, zi)
+            if c not in vazut:
+                vazut.add(c)
+                out.append([zi, u["slug"], nr, an, t[:300], adr])
+    return out
+
+
+def cautare(P, nume, azi=AZI):
+    """P = {județ: rândurile lui}, nume = {județ: {slug: nume}}. Întoarce (index, date, teme): „index” are câte un rând scurt, fără diacritice, pentru
+    fiecare hotărâre (cele noi întâi), cu locul rândului complet din „date”; PHP-ul citește doar indexul și sare la rândurile găsite."""
+    L = sorted(((x[0], j, x) for j, R in P.items() for x in R), key=lambda x: (x[0], x[1], x[2][1], x[2][2]), reverse=True)
+    idx, date_, loc, d30 = [], [], 0, (date.fromisoformat(azi) - timedelta(days=30)).isoformat()
+    T = {k: {"n30": 0, "loc30": set(), "n": 0, "ex": []} for k, _ in TEME}
+    for zi, j, (_, s, nr, an, t, adr) in L:
+        n = (nume.get(j) or {}).get(s, s)
+        r = "\t".join(str(x).replace("\t", " ").replace("\n", " ") for x in (zi, j, s, n, nr, an, t, adr)) + "\n"
+        q = teme(t)
+        idx.append(f"{loc} {zi} |{j}|{s}| #{'#'.join(q) or 'alte'}# " + " ".join(re.findall(r"[a-z0-9]+", norm(n + " " + t))) + " \n")
+        b = r.encode()
+        date_.append(b)
+        loc += len(b)
+        for k in q:
+            T[k]["n"] += 1
+            if zi >= d30:
+                T[k]["n30"] += 1
+                T[k]["loc30"].add((j, s))
+                if len(T[k]["ex"]) < 3 and s not in {x[2] for x in T[k]["ex"]} and k == q[0] and len(t) > 50:
+                    T[k]["ex"].append([zi, j, s, n, t[:230], adr])
+    return "".join(idx).encode("ascii", "ignore"), b"".join(date_), {
+        "actualizat": azi, "total": len(L), "localitati": len({(j, x[1]) for _, j, x in L}), "de_la": L[-1][0] if L else None,
+        "teme": [{"k": k, "n": v["n"], "n30": v["n30"], "loc30": len(v["loc30"]), "ex": v["ex"]} for k, v in T.items()]}
+
+
+def scrie_cautare():
+    from .intern_ftp import Intern
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        L = [j["slug"] for j in json.load(f)["judete"]]
+    with Intern() as I:
+        _scrie_cautare(I, L)
+
+
+def _scrie_cautare(I, L):
+    P, nume = {}, {}
+    for j in L:
+        d = I.json(f"accessinfo/judete/date/{j}/cautare.json", None)
+        if d:
+            P[j], nume[j] = d["r"], d["nume"]
+    if not P:
+        return
+    idx, dat, T = cautare(P, nume)
+    for f, b in (("hotarari.dat", dat), ("hotarari.idx", idx)):
+        I.scrie("accessinfo/judete/" + f, b)
+    I.scrie("accessinfo/judete/teme.json", T)
+    print("căutare:", T["total"], "hotărâri din", T["localitati"], "localități,", len(P), "județe;", len(idx) >> 20, "MB index,", len(dat) >> 20, "MB date;",
+          ", ".join(f"{x['k']} {x['n30']}" for x in sorted(T["teme"], key=lambda x: -x["n30"])))
 
 
 def azi_in_tara(N, S, azi=AZI):
@@ -913,7 +1012,7 @@ def alege(n, cerute=""):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati", "azi"))
+    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati", "azi", "cautare"))
     ap.add_argument("judet", nargs="?", default="")
     ap.add_argument("dosar_", nargs="?")
     ap.add_argument("--parte", default="1/1")
@@ -926,6 +1025,9 @@ if __name__ == "__main__":
     elif a.ce == "noutati":
         reface_noutati([x for x in re.split(r"[\s,]+", a.judet.strip()) if x])
         scrie_azi()
+        scrie_cautare()
+    elif a.ce == "cautare":
+        scrie_cautare()
     elif a.ce == "azi":
         scrie_azi()
     elif a.ce == "alege":

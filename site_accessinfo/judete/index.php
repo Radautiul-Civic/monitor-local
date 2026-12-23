@@ -45,7 +45,8 @@ if (preg_match('/^(?:www\.)?sector(?:ul)?-?([1-6])\.accessinfo\.ro$/', $gazda, $
     $pre = rtrim(str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/judete/index.php')), '/');
     $rest = ltrim($pre !== '' && strpos($cale, $pre . '/') === 0 ? substr($cale, strlen($pre)) : ($cale === $pre ? '' : $cale), '/');
     if ($rest === 'index.json') trimite($AICI . '/date', 'index.json');
-    if ($rest === 'azi.json' || $rest === 'localitati.json') trimite($AICI, $rest);   // prima pagină națională
+    if ($rest === 'azi.json' || $rest === 'localitati.json' || $rest === 'teme.json') trimite($AICI, $rest);   // prima pagină națională
+    if ($rest === 'cauta.json') { require $AICI . '/cauta.php'; exit; }   // căutarea în hotărârile din toată țara
     if ($rest === '') { header('Location: https://monitor.accessinfo.ro/#judete', true, 302); exit; }
     $p = explode('/', $rest, 2); $judet = strtolower($p[0]); $radacina = $pre . '/' . $judet . '/';
     if (!isset($p[1])) { header('Location: ' . $radacina, true, 301); exit; }

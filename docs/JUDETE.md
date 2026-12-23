@@ -31,6 +31,9 @@ decesele nu se preiau. O publicație intră doar cu flux activ și cu articole d
 - **Localitatea**: „Azi, pe scurt” (vremea, următoarea ședință cu fișier de calendar, ce a apărut de la ultima vizită), știrile ei sau ale zonei, deciziile ei sau ale
   vecinilor (`vecini.json`, din `surse/locuri-judete.json`), „În zilele acestea, în alți ani”, „E localitatea mea”. Ce ține minte pagina stă doar în browserul
   cititorului.
+- **Căutarea în hotărârile din toată țara** (`monitor.accessinfo.ro/hotarari/`): `national cautare` adună `date/<județ>/cautare.json` în `hotarari.idx` + `hotarari.dat`
+  (ultimii trei ani, doar titluri cu obiect; actele care numesc o persoană nu intră), iar `judete/cauta.php` caută în ele. Temele: `TEME` din `national.py` și
+  `site/assets/teme.js` (aceleași chei).
 - **Vremea** (`monitor_colector/vreme.py`, `vreme.yml`, de două ori pe zi): MET Norway, CC BY 4.0; se cere din flux, nu din browser.
 - **Ilustrațiile**: `tools/ilustratii_judete.py` (județele și România) și `site/assets/peisaj.js` (peisajul fiecărei localități, desenat în pagină după altitudine, regiune și
   mărime; cerul, zăpada și ferestrele urmează vremea și ora).

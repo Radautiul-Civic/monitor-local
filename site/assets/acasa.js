@@ -70,6 +70,13 @@
       deruleaza($("a-rol"), $("a-op"));
     });
   }).catch(function () {});
+  // ---------- temele lunii (judete/teme.json) ----------
+  get("judete/teme.json").then(function (T) {
+    var Te = window.Teme, L = (T.teme || []).filter(function (x) { return x.n30 && Te.T[x.k]; }).sort(function (a, b) { return b.n30 - a.n30; }).slice(0, 8); if (L.length < 4) return;
+    function de(n) { var r = n % 100; return n >= 20 && (r === 0 || r >= 20) ? " de" : ""; }
+    $("tem").hidden = false; $("tem-n").textContent = "Hotărârile din ultimele 30 de zile, pe teme.";
+    $("tem-l").innerHTML = L.map(function (x) { return '<a class="tm" style="' + Te.culoare(x.k) + '" href="' + RAD + "hotarari/?tema=" + x.k + '"><i>' + Te.desen(x.k) + "</i><span><b>" + esc(Te.nume(x.k)) + "</b><small>" + nr(x.n30) + de(x.n30) + " hotărâri</small></span><u><s style=\"width:" + Math.max(3, Math.round(x.n30 / L[0].n30 * 100)) + '%"></s></u></a>'; }).join("");
+  }).catch(function () {});
   function deruleaza(r, b) {   // ca în paginile localităților: încet, cu pauză sub maus, la tastatură și din buton
     var lat = window.matchMedia("(min-width: 901px)"), merge = !window.matchMedia("(prefers-reduced-motion: reduce)").matches, sta = false, poz = 0, t0 = 0, copie = null;
     function pune() {

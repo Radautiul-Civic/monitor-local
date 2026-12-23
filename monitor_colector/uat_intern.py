@@ -287,9 +287,10 @@ def pagina(copiaza=False):
         Z = Schimbate(I)
         for n in PAGINA:
             Z.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
+        Z.urca(os.path.join(RADACINA, "site_accessinfo", "hotarari", "index.html"), "accessinfo/hotarari/index.html")   # căutarea în hotărârile din toată țara
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
-        for n in ("index.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
+        for n in ("index.php", "cauta.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
         Z.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
         Z.urca(os.path.join(RADACINA, "surse", "judete", "consilii-judetene.json"), "accessinfo/judete/consilii.json")
