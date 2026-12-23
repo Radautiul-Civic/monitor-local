@@ -1,0 +1,18 @@
+/* Obiectul unei hotărâri, din titlul scos automat: fără număr, dată și resturi de pagină. Gol, dacă titlul nu spune despre ce e. */
+(function () {
+  "use strict";
+  function curat(t, nr_) {
+    t = String(t || "").replace(/\s*permanent link to.*$/i, "").replace(/\s*(document\s+pdf|deschide|descarc[aă]|vizualizeaz[aă]|\(site\))(\s+(document\s+pdf|deschide|descarc[aă]))*\s*$/i, "");
+    if ((t.match(/\bh\.?c\.?l\.?\b/gi) || []).length > 3) return "";   // lista mai multor hotărâri, nu obiectul uneia
+    var m_ = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);   // „Decembrie 2026 18 decembrie 2026 Hotărârea nr. 267/15.12.2026 privind … Hotărârea nr. 267/…”
+    if (m_ && +m_[1] === +nr_ && m_.index > 0 && m_.index < 70) t = t.slice(m_.index);
+    var d_ = m_ ? t.indexOf(m_[0], 12) : -1; if (d_ > 20) t = t.slice(0, d_);
+    var c = t.replace(/^\W*(\d+\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s+)?/, "").replace(/^[A-ZĂÂÎȘȚ][\wăâîșț]+,\s+(?=hcl)/i, "")
+      .replace(/^(hot[aăâ]r[aâîăe]r?e\w*|h\.?\s?c\.?\s?[lj]\.?(\s?m\.?)?|hcgmb)[\s\-_]*(nr\.?|numărul)?[\s_\-]*\d+\s*([\/\-_]\s*|\s+)?((din|\/)?\s*(data de\s*)?[\d][\d.\/\- ]*(\s*(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s*\d{4})?)?\s*[:;,.\-–]*\s*/i, "")
+      .replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/^vezi (documentul|hot[aă]r[aâ]r\S*).*(aici|pdf)\W*$/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();
+    if (c.replace(/[\W\d_]/g, "").length < 10) return "";
+    var L = c.replace(/[^A-Za-zĂÂÎȘȚăâîșțŞŢşţ]/g, ""); if (L.length > 14 && L.replace(/[a-zăâîșțşţ]/g, "").length > L.length * 0.8) c = c.toLocaleLowerCase("ro");   // SCRIS TOT CU MAJUSCULE
+    return c.charAt(0).toLocaleUpperCase("ro") + c.slice(1);
+  }
+  window.Titlu = { curat: curat };
+})();

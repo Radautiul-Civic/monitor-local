@@ -58,6 +58,9 @@ R_INTERVAL = re.compile(r"(\d\d?)[._/-](\d\d?)[._/-](20\d\d)\s*(?:-|\u2013|pana 
 R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
 
 
+LUNI_RO = ("ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie")
+
+
 def configuratii():
     try:
         with open(SURSA, encoding="utf-8") as f:
@@ -173,13 +176,19 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     if coada and len(set(re.findall(r"\d{1,2}[./-]\d{1,2}[./-]20\d\d", rand))) > 2:   # rândul cuprinde mai multe documente
         coada = None
     zi_coada = zi_din(coada.group(2)) if coada else None
+    m = re.match(r".{3,160}?\.(?:pdf|docx?)\s+(?=\S)(.+)$", t, re.I)   # „1. Proiect de h. majoare_1.pdf HCL nr. 267/22.12.2026”: numele fișierului, apoi titlul
+    if m and len(re.sub(r"[\W\d_]+", "", m.group(1))) >= 3 and not re.fullmatch(r"\W*(pdf|docx?|desc\w*)\W*", m.group(1), re.I):
+        t = m.group(1)
+    cu_data = t
+    if sursa in ("pv", "dispozitii"):   # „07/12/2026 DISPOZIŢIE privind convocarea …”: data e și în coloana ei
+        t = re.sub(r"^\W*\d{1,2}[./]\d{1,2}[./]20\d\d\s+(?=\D{12})", "", t)
     if sect.get("inlocuieste"):
         t = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], t, flags=re.I)
         fis = re.sub(sect["inlocuieste"][0], sect["inlocuieste"][1], fis, flags=re.I)
     if sect.get("titlu") and sursa == sect["sursa"] and not norm(t).startswith(norm(sect["titlu"])[:6]):
         t = sect["titlu"] + t
     t = " ".join(re.sub(r"\b\d+\s+downloads?\b|\bEMPTY\b|\bPDF document\b", " ", t, flags=re.I).split())
-    d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
+    d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_coada or zi_din(t, *((cu_data,) if cu_data != t else ()), fis, context) or (data_pag if sursa != "hcl" else None)}
     if sursa in ("pv", "dispozitii", "proiecte") and not d["data"]:
         d["data"] = zi_din(titlu_pag) or zi_din(*reversed([x for x in urlparse(url).path.split("/") if x][-3:]))   # „…/sedinta-extraordinara-din-28-12-2026/proiect-nr-1/”
     if sursa == "proiecte" and re.fullmatch(r"\W*(proiect\w*( de hot\w*| hcl)?|p\.?h\.?c\.?l\.?)( nr\W*)?\W*\d{1,4}(\W*pdf)?\W*", norm(t)):   # „Proiect de hotărâre nr. 424”: din ce an?
@@ -190,7 +199,7 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
         if c:
             rest = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), c[2])   # „H O T Ă R Â R E”
             rest = re.sub(r"^\W*((extra)?ordinar\w*|de îndată|convocat\w* de îndată)?\W*(hot[aă]r[aâ]re\w*)?\W*", "", R_DESCARCA.sub("", rest), flags=re.I).strip()
-            d.update(nr=c[0], an=int(c[1][:4]), data=c[1], titlu=(f"Hotărârea nr. {c[0]} din {c[1][8:]}.{c[1][5:7]}.{c[1][:4]}" + (f": {rest}" if len(rest) > 5 else ""))[:420])
+            d.update(nr=c[0], an=int(c[1][:4]), data=c[1], titlu=(f"Hotărârea nr. {c[0]} din {c[1][8:]}.{c[1][5:7]}.{c[1][:4]}" + (f": {rest}" if len(re.sub(r"\bhcl\b|\bnr\b|[\W\d_]+", "", rest, flags=re.I)) > 5 else ""))[:420])
             if e_anexa(text, fis):
                 d["sursa"] = "hcl_anexe"
             return d
@@ -235,6 +244,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     elif sursa in ("cu", "ac"):
         p = perioada(t) or perioada(fis)
         if p:
+            if len(re.sub(r"[\W\d]+", "", t)) < 12 or norm(t).strip(" .") in ("documentul", "document", "aici"):
+                d["titlu"] = f"{'Certificate de urbanism' if sursa == 'cu' else 'Autorizații de construire'}, {LUNI_RO[p[1].month - 1]} {p[1].year}"
             d["perioada"], d["data"] = p, p[1].isoformat() if p[1].isoformat() <= AZI else p[0].isoformat()
     elif sursa == "dispozitii" and sect.get("titlu") and d["data"] and not zi_din(d["titlu"]):
         d["titlu"] += f" - ședința din data de {d['data'][8:]}.{d['data'][5:7]}.{d['data'][:4]}"   # calendarul ia data din titlu

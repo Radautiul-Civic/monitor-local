@@ -157,3 +157,16 @@ def test_anexa_sau_hotarare():
     assert (d["sursa"], d["nr"], d["an"]) == ("hcl", 459, 2026)
     d = C.element({"sursa": "hcl", "nr_fisier": r"^hcl[\s\-_.]*(\d{1,3})(?!\d)"}, "https://d.ro/hcl-319.pdf", "", "", "Hotărâri Consiliu Local în 2019", "Hotărâri Consiliu Local în 2019", "p")
     assert (d["nr"], d["an"], d["titlu"]) == (319, 2019, "Hotărârea nr. 319 din 2019")
+
+
+def test_titluri_sector6_si_registre():
+    from monitor_colector import cititor as C
+    e = lambda sect, t, rand="", url="https://x.ro/a.pdf", s="", ctx="": C.element(sect, url, t, rand, s, ctx, "https://x.ro/p")
+    d = e({"sursa": "hcl"}, "1. Proiect de h. majoare.blurat_1.pdf HCL nr. 267/22.12.2026")
+    assert (d["nr"], d["an"], d["data"]) == (267, 2026, "2026-12-22") and d["titlu"].startswith("HCL nr. 267")
+    d = e({"sursa": "hcl"}, "x", "232 07/12/2026 HCL 232")
+    assert d["titlu"] == "Hotărârea nr. 232 din 07.12.2026"
+    d = e({"sursa": "dispozitii", "titlu": "Convocare: "}, "07/12/2026 DISPOZIŢIE privind convocarea Consiliului Local în şedinţă")
+    assert d["titlu"].startswith("Convocare: DISPOZIŢIE privind") and d["data"] == "2026-12-07"
+    d = e({"sursa": "ac"}, "documentul.", url="https://x.ro/AC_11.2026.pdf")
+    assert d["titlu"] == "Autorizații de construire, noiembrie 2026"

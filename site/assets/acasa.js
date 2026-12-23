@@ -50,12 +50,7 @@
   }
 
   // ---------- azi în România ----------
-  function curat(t, n) {
-    t = String(t || ""); var m = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);
-    if (m && +m[1] === +n && m.index > 0 && m.index < 70) t = t.slice(m.index); var d = m ? t.indexOf(m[0], 12) : -1; if (d > 20) t = t.slice(0, d);
-    var i = t.search(/\b(privind|privitoare la|referitoare la|cu privire la|pentru|aprobarea)\b/i); if (i > 0 && i < 90) t = t.slice(i);
-    t = t.replace(/^(privind|privitoare la|referitoare la|cu privire la)\s+/i, "").replace(/\s*permanent link to.*$/i, "").replace(/\s*\(?pdf\)?\s*$/i, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1);
-  }
+  var curat = window.Titlu.curat;   // assets/titlu.js
   get("judete/azi.json").then(function (A) {
     return pL.then(function () {
       var T = A.total || {}, S = (A.sedinte || []).filter(function (x) { return x[0] >= AZI; });
@@ -63,7 +58,7 @@
       $("azi").hidden = false;
       $("a-kpi").innerHTML = [[T.hotarari7, "hotărâri adoptate în ultimele 7 zile"], [S.length || T.sedinte, "ședințe anunțate"], [T.stiri, "știri locale în ultima săptămână"], [3180, "comune, orașe și municipii"]].filter(function (k) { return k[0]; }).map(function (k) { return "<div><b>" + nr(k[0]) + "</b><span>" + k[1] + "</span></div>"; }).join("");
       $("a-sed").innerHTML = S.length ? '<h3>Se întrunesc consiliile</h3><div class="urm">' + S.slice(0, 6).map(function (x) { var d = dt(x[0]); return '<a class="sed" href="' + adresa(x[2], x[3]) + '"><span class="foaie"><i>' + LUNI[d.getMonth()].slice(0, 3).toUpperCase() + "</i><b>" + d.getDate() + "</b></span><span><strong>" + esc(x[4]) + "</strong><small>" + esc(jn(x[2])) + " · " + (x[0] === AZI ? "azi" : cand(x[0]) === "mâine" ? "mâine" : ZILE[d.getDay()]) + (x[1] ? ", ora " + esc(x[1]) : "") + "</small></span></a>"; }).join("") + "</div>" : "";
-      var D = A.decizii || [], cate = 8;
+      var D = (A.decizii || []).filter(function (x) { return curat(x[6], x[4]); }), cate = 8;
       function dec() {
         $("a-dec").innerHTML = D.slice(0, cate).map(function (x) { var c = (x[1].length * 5 + x[1].charCodeAt(1)) % 6 + 1; return '<div class="dz" style="--t:var(--t' + c + ");--i:var(--i" + c + ')"><span class="cn"><a class="lo" href="' + adresa(x[1], x[2]) + '">' + esc(x[3]) + "</a><span>" + esc(jn(x[1])) + "</span><span>" + cand(x[0]) + '</span></span><a class="ti" href="' + url(x[7]) + '" rel="noopener nofollow" target="_blank">' + esc(curat(x[6], x[4])) + "</a></div>"; }).join("");
         $("a-mai").hidden = cate >= D.length;
