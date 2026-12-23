@@ -217,7 +217,7 @@ def pagina_uat(u, toate, v, intern=False):
     t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
     t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="{rad}assets/app.js?v={v}"')
     t = t.replace('"assets/', f'"{rad}assets/')
-    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if u.get("judet") == "București" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-date="{html.escape(date)}">', t)
+    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if u.get("judet") == "București" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-presa="{"" if u.get("principal") else _slug(u.get("judet") or "") + "/stiri/" + _slug(nume)}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
     def adresa(x):   # Rădăuți are monitorul lui, pe monitor.radautiulcivic.ro (intern: /intern/)
         if x.get("principal") and intern:
@@ -265,7 +265,20 @@ def pagina(copiaza=False):
         I.scrie("verificator-date/.htaccess", "# verificatorul de transparență: date de lucru, nu se servesc pe web\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
                 "<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n")
         I.scrie("verificator-date/index.html", "")
-        publice = [u for u in publice if u.get("principal") or copiaza or I.lista(f"accessinfo/uat/{u['slug']}/date")]   # doar orașele care au deja date
+        for u in publice:   # oraș trecut de curând pe „public”: setul public se ia din datele deja strânse în intern/uat/
+            b, sl = f"accessinfo/uat/{u['slug']}/date", u["slug"]
+            if u.get("principal") or I.lista(b):
+                continue
+            F = [f for f in I.lista(f"intern/uat/{sl}/date") if f in PUBLIC]
+            for f in F:
+                x = I.json(f"intern/uat/{sl}/date/{f}", None)
+                if x is not None:
+                    I.scrie(f"{b}/{f}", public_json(f, x) if f in ("indicatori.json", "componenta.json") else x)
+            if F:
+                m = I.json(f"intern/uat/{sl}/date/fisiere.json", {}) or {}
+                I.scrie(f"{b}/fisiere.json", {f: n for f, n in m.items() if f in PUBLIC})
+                print("date publice puse pentru", sl, len(F), "fișiere")
+        publice = [u for u in publice if u.get("principal") or I.lista(f"accessinfo/uat/{u['slug']}/date")]   # doar orașele care au deja date
         I.scrie("accessinfo/uat/index.json", {"uat": publice})
         # monitor.accessinfo.ro e public (18.12.2026): din datele urcate înainte, cât era cu parolă, scoatem ce rămâne intern
         for u in toate:

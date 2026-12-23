@@ -27,7 +27,7 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; MonitorLocal/1.0; +https://monitor
 ZILE, CATE = 120, 40   # cât păstrăm la fiecare localitate
 DIVERS = re.compile(r"accident|\bmort\b|\bmoart|\bmori|\bmurit|deced|deces|\bucis|omor|\bcrim[aei]|\bviol(?!et)|sinuci|spanzur|injungh|batut|bataie|agres|arest|retinut|perchezi|\bfur[at]|\bhot(?:i|ii|ul|ului)?\b|"
                     r"drog|canabis|cocain|tragedi|tragic|cadavr|inmorm|doliu|condoleant|talhar|inselator|inselat|escro|politist|politia (?:rutiera|a )|jandarm|penal|procuror|condamnat|puscari|penitenciar|"
-                    r"dispar|\bbeat\b|alcool la volan|volan|coliziune|impact|ranit|resuscit|victim|incatus|santaj|pedofil|minor[ae]?\b|abuz|scandal|horoscop|decese|comemor|s-a stins|s-a inecat|inecat|contraband|tigari")
+                    r"dispar|\bbeat\b|alcool la volan|volan|coliziune|impact|ranit|resuscit|victim|incatus|santaj|pedofil|minor[ae]?\b|abuz|scandal|horoscop|decese|comemor|s-a stins|s-a inecat|inecat|contraband|tigari|incendi|flacari|luat foc|\bars\b|\barde|hipoterm|ebriet|confisc|lovit|\bprins[ae]?\b|surprins|diagnosticat|bolnav|leucem|garsonier|camere|ce casa|dintr-un apartament|fictiv|evacuat|insolvent|judecat|inchisoare")
 ADMIN = re.compile(r"primar|consili|hotarar|buget|investit|proiect|licitat|finant|fonduri|pnrr|asfalt|modern|reabilit|canaliz|\bapa\b|gaze|scoal|gradinit|spital|dispensar|taxe|impozit|urbanis|transport|deseuri|salubri|iluminat|termoficar|locuint|parc\b|drum")
 INAINTE = r"(?:comun(?:a|ei|ele)|oras(?:ul|ului)?|municipi(?:ul|ului)|localitat(?:ea|ii)|satul(?:ui)?|statiun(?:ea|ii)|primari(?:a|ei|ile)|primarul(?:ui)?|consiliul(?:ui)? local|din|la|in|spre|langa|pentru|catre|intre)"
 STRICT = r"(?:oras(?:ul|ului)?|municipi(?:ul|ului)|primari(?:a|ei)|primarul(?:ui)?|consiliul(?:ui)? local|spitalul(?:ui)? (?:municipal|orasenesc))"
@@ -61,6 +61,8 @@ class Judet:
                 # numele cu majusculă, după un cuvânt de loc; „Baia” nu e „Baia Mare”
                 r = rf"\b(?i:{inainte})\s+(?:(?i:comunei|orasului|municipiului|de\s+la|din)\s+)?{nume}\b(?!\s+(?:(?:de|din|cu|lui)\s+)?[A-Z][a-z])(?!-[A-Z])"
             self.loc.append((u["slug"], re.compile(r)))
+        if slug == "bucuresti":   # Primăria Capitalei și Consiliul General
+            self.loc.append(("bucuresti", re.compile(r"\bPrimari(?:a|ei) (?:Capitalei|Bucuresti|Generala|Municipiului Bucuresti)\b|\bPMB\b|\bCGMB\b|\bConsiliul(?:ui)? General\b|\b(?i:primarul(?:ui)? general|primarul Capitalei)\b")))
 
     def localitati(self, titlu, rezumat):
         t = fara_diacritice(titlu) + " . " + fara_diacritice(rezumat)
@@ -110,7 +112,7 @@ def citeste_publicatia(site):
     baza, ultima = None, "fără flux"
     for b in (f"https://{site}/", f"https://www.{site}/"):
         try:
-            r = s.get(b, timeout=25)
+            r = s.get(b, timeout=60)
         except requests.RequestException as e:
             ultima = type(e).__name__
             continue
@@ -178,13 +180,13 @@ def colecteaza(slug, candidate, arata=False):
 
 def imbina(vechi, noi):
     prag = (datetime.now(timezone.utc) - timedelta(days=ZILE)).strftime("%Y-%m-%d")
-    out, v, tt = [], set(), set()
+    out, v, tt = [], set(), []
     for x in sorted(noi + vechi, key=lambda x: x["d"], reverse=True):
-        c = re.sub(r"\W+", "", fara_diacritice(x["t"]).lower())[:60]
-        if x["u"] in v or c in tt or x["d"] < prag or not potrivit(x["t"], ""):
+        c = {w for w in re.findall(r"\w+", fara_diacritice(x["t"]).lower()) if len(w) > 2}
+        if x["u"] in v or any(len(c & y) >= 0.6 * max(1, min(len(c), len(y))) for y in tt) or x["d"] < prag or not potrivit(x["t"], ""):
             continue
         v.add(x["u"])
-        tt.add(c)
+        tt.append(c)   # același subiect, la altă publicație: rămâne o singură dată
         out.append(x)
     return out[:CATE]
 

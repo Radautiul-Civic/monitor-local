@@ -675,7 +675,7 @@
     var reg = IND.registre_urbanism || {}, c = IND.contracte_site || {}, d = IND.documente || {};
     var scanPct = d.descarcate ? Math.round(100 * d.scanate / d.descarcate) : null;
     var hScan = ani.reduce(function (a, y) { return a + (pe[y].scanate || 0); }, 0);
-    if (!INTERN) return h + ghid() + '<div id="nou-card"></div><div id="an-card"></div><div class="duo"><div id="nou-flux"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div>' +
+    if (!INTERN) return h + ghid() + '<div id="nou-card"></div><div id="an-card"></div><div id="presa-card"></div><div class="duo"><div id="nou-flux"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div>' +
       semnale(ultim && lag[ultim], reg.cu, scanPct, d, total ? Math.round(100 * hScan / total) : null);
     h += '<div id="nou-card"></div>';
     h += '<div class="grid">' +
@@ -746,6 +746,15 @@
   }
   // „Rădăuți în <an>”: cifrele mari ale anului (date/acasa.json)
   var ACASA = null;
+  function presaCard() {   // titluri din presa locală despre oraș (monitor_colector/presa.py); doar la orașele de pe AccessInfo
+    var el = $("presa-card"); if (!el || !B.presa) return;
+    get(BASE + "judete/date/" + B.presa + ".json").then(function (d) {
+      var L = (d.stiri || []).slice(0, 8); if (!$("presa-card") || !L.length) return;
+      $("presa-card").innerHTML = '<section class="card section"><h2>În presa locală</h2><ul class="presa">' + L.map(function (x) {
+        return '<li><a href="' + esc(/^https?:/.test(x.u) ? x.u : "#") + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + "</a><small>" + esc(x.s) + ", " + zi(x.d) + "</small></li>";
+      }).join("") + '</ul><p class="note">Titluri adunate automat; articolul e pe site-ul publicației. Nu preluăm accidente, infracțiuni sau decese.</p></section>';
+    }).catch(function () {});
+  }
   function anCard() {
     var el = $("an-card"); if (!el) return;
     (ACASA ? Promise.resolve(ACASA) : get(DATA + "acasa.json").then(function (d) { ACASA = d; return d; })).then(function (A) {
@@ -6177,7 +6186,7 @@
     else if (id === "declaratii" && INTERN) declaratiiIntern(el);
     else if (id === "arhiva") arhivaIntern(el, r);
     if (id === "acasa") {
-      noutatiCard(); anCard(); arhivaCard(); litNewsCard();
+      noutatiCard(); anCard(); presaCard(); arhivaCard(); litNewsCard();
       $("erou-f").addEventListener("submit", function (e) { e.preventDefault(); var q = $("erou-q").value.trim(); location.hash = "#cauta" + (q ? "?q=" + encodeURIComponent(q) : ""); });
     }
     if ($("cf") && !UAT) { $("cf").innerHTML = cfHtml(r); glosar($("cf")); }

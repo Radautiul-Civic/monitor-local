@@ -29,3 +29,11 @@ def test_flux_rss():
 def test_imbinarea_fara_dubluri():
     n = {"t": "Știre", "u": "https://x.ro/1", "d": p.datetime.now().strftime("%Y-%m-%d"), "s": "X"}
     assert p.imbina([n], [dict(n), dict(n, u="https://x.ro/2")]) and len(p.imbina([n], [dict(n)])) == 1
+
+
+def test_acelasi_subiect_la_doua_publicatii():
+    z = p.datetime.now().strftime("%Y-%m-%d")
+    a = {"t": "Copiii din Corocăieşti au colindat pentru şcoala din sat", "u": "https://x.ro/1", "d": z, "s": "X"}
+    b = {"t": "Copiii din Corocăiești au colindat pentru școala lor din sat", "u": "https://y.ro/2", "d": z, "s": "Y"}
+    assert len(p.imbina([a], [b])) == 1
+    assert p.Judet("bucuresti").localitati("PMB aprobă bugetul", "") == ["bucuresti"]
