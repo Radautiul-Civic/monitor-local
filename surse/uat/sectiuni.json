@@ -404,7 +404,8 @@
     "urmeaza": [
      "consiliu/(procese|minute)/P\\d+$"
     ],
-    "max": 70
+    "max": 70,
+    "doar": "\\bpv\\b|minut|proces"
    },
    {
     "sursa": "dispozitii",
@@ -648,7 +649,12 @@
     "start": [
      "https://www.brasovcity.ro/consiliul-local/proiecte-de-hotarare-dezbatere-publica"
     ],
-    "doar": "proiect"
+    "pagina_act": "proiecte-de-hotarare-dezbatere-publica/proiect",
+    "doar": "proiect",
+    "inlocuieste": [
+     "^click pentru detalii\\W*",
+     ""
+    ]
    },
    {
     "sursa": "dispozitii",
@@ -848,7 +854,9 @@
     ],
     "titlu": "Convocare: ",
     "max": 200,
-    "detaliu": "ordinii-de-zi"
+    "detaliu": "ordinii-de-zi",
+    "doar": "\\bordin\\w+ de zi|convoc",
+    "altele": "proiecte"
    },
    {
     "sursa": "pv",
@@ -973,7 +981,8 @@
     "urmeaza": [
      "hotarari-consiliu-local-in-20\\d\\d(/\\d*)?/?$"
     ],
-    "max": 40
+    "max": 40,
+    "nr_fisier": "^(?:\\d{4}[\\s\\-_]+)?hcl[\\s\\-_.]*(?:nr[\\s.\\-_]*)?(\\d{1,3})(?!\\d)"
    },
    {
     "sursa": "proiecte",
@@ -1050,13 +1059,17 @@
     "start": [
      "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/transparenta-decizionala-0001ba6a?OpenDocument"
     ],
-    "doar": "proiect|modific|aprob|hotar|privind"
+    "doar": "proiect|modific|aprob|hotar|privind",
+    "fara": "concurs|rezultat|afisare|recrutare"
    },
    {
     "sursa": "hcl",
     "national": [
      "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/hotararile-consiliului-local-0001b842?OpenDocument",
      "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/sedinte-ale-consiliului-local-0001b8d6?OpenDocument"
+    ],
+    "doar_surse": [
+     "proiecte"
     ]
    }
   ],
@@ -1132,7 +1145,8 @@
     "urmeaza": [
      "/ro/hotarari\\?page=\\d+$"
     ],
-    "max": 260
+    "max": 260,
+    "din_sectiune": true
    },
    {
     "sursa": "pv",
@@ -1218,10 +1232,25 @@
    },
    {
     "sursa": "hcl",
-    "national": [
-     "https://www.primariapitesti.ro/hotarari-ale-consiliului-local-p448",
+    "start": [
+     "https://www.primariapitesti.ro/hotarari-ale-consiliului-local-p448"
+    ],
+    "urmeaza": [
+     "/20\\d\\d-p\\d+$|/hotar\\w+-.*-p\\d+$"
+    ],
+    "max": 60,
+    "nr_fisier": "^(?:HCL[_\\-\\s]*)?(\\d{1,3})(?=[_\\-\\s])",
+    "doar": "hcl|hotar"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
      "https://www.primariapitesti.ro/proiecte-de-hotarari-ale-consiliului-local-p429"
-    ]
+    ],
+    "urmeaza": [
+     "/20\\d\\d-p\\d+$"
+    ],
+    "max": 30
    }
   ],
   "pauza": 1.0,
@@ -1295,7 +1324,8 @@
      "procese-verbale--20\\d\\d"
     ],
     "max": 20,
-    "doar": "proces|minut|pv"
+    "doar": "proces|minut|pv",
+    "fara": "datori|pdf24_merged|svsu"
    },
    {
     "sursa": "hcl",
@@ -1428,7 +1458,9 @@
     "urmeaza": [
      "hotarari_dispozitii_20\\d\\d-H-pag\\d+\\.html$"
     ],
-    "max": 400
+    "max": 400,
+    "fara": "^registru",
+    "data_fisier": "^h_\\d+_(\\d\\d)(\\d\\d)(\\d\\d)$"
    },
    {
     "sursa": "dispozitii",
@@ -1502,7 +1534,8 @@
      "sedinte"
     ],
     "max": 300,
-    "doar": "convoc|ordin|dispozit|suplimentar"
+    "doar": "\\bordin\\w+ de zi|convoc|suplimentar",
+    "fara": "aprob\\w+ proces"
    },
    {
     "sursa": "proiecte",
@@ -1610,15 +1643,9 @@
   "sectiuni": [
    {
     "sursa": "hcl",
-    "start": [
-     "https://www.primariatm.ro/hcl"
-    ],
-    "urmeaza": [
-     "primariatm\\.ro/hcl\\?page=\\d+$"
-    ],
-    "pagina_act": "/hcl/20\\d\\d/\\d+$",
-    "nr_url": "/hcl/(?=20\\d\\d/(\\d+)$)(20\\d\\d)",
-    "max": 600
+    "numere": "https://www.primariatm.ro/hcl/{an}/{nr}",
+    "de_la_an": 2024,
+    "nr_url": "/hcl/(?=20\\d\\d/(\\d+)$)(20\\d\\d)"
    },
    {
     "sursa": "pv",
@@ -1733,7 +1760,7 @@
      "(?i)AllByUNID/20\\d\\d-0000"
     ],
     "max": 20,
-    "doar": "certific|cu"
+    "doar": "certificat"
    },
    {
     "sursa": "dispozitii",

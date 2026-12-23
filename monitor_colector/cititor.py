@@ -317,6 +317,40 @@ def pagini(ses, sect, comune, stiute=()):
     return out
 
 
+def numere(ses, sect, stiute=()):
+    """Paginile numerotate („/hcl/2026/601”), când lista site-ului nu se poate răsfoi automat: pe ani, de la numărul 1 până la cinci
+    lipsuri la rând. Paginile știute nu se redeschid."""
+    out, n = [], 0
+    if not permis(ses, sect["numere"].format(an=AN, nr=1)):
+        log.info("robots.txt nu permite: %s", sect["numere"])
+        return out
+    for an in range(AN, sect.get("de_la_an", AN - 2) - 1, -1):
+        nr = lipsa = 0
+        while lipsa < 5 and nr < 1500 and n < sect.get("max", 2500):
+            nr += 1
+            url = sect["numere"].format(an=an, nr=nr)
+            if url in stiute:
+                lipsa = 0
+                continue
+            n += 1
+            try:
+                t = ses.html(url)
+            except (requests.RequestException, ValueError):
+                lipsa += 1
+                continue
+            m = re.search(r"<h1[^>]*>(.*?)</h1>", t, re.S | re.I) or re.search(r"<title>(.*?)</title>", t, re.S | re.I)
+            t = fara_rest(re.sub(r"<[^>]+>", " ", H.unescape(m.group(1)))) if m else ""
+            if not re.search(rf"\b{nr}\b", t):   # pagina de eroare sau altă pagină
+                lipsa += 1
+                continue
+            lipsa = 0
+            d = element(sect, url, t, "", "", "", url)
+            if d:
+                out.append(d)
+    log.info("%s (numerotate): %d pagini, %d documente", sect["sursa"], n, len(out))
+    return out
+
+
 def wordpress(ses, sect, baza):
     """Articolele din categoriile WordPress ale secțiunii, prin wp-json."""
     out = []
@@ -369,7 +403,7 @@ def citeste_oras(ses, slug, stiute=()):
         comune = {x for x in comune if DOC.search(x)}
     out, urls, acte = [], set(), set()
     for s in C["sectiuni"]:
-        for d in (din_national(s, slug, C["baza"]) if "national" in s else wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") or s.get("wp_tip") else pagini(ses, s, comune, stiute)):
+        for d in (din_national(s, slug, C["baza"]) if "national" in s else numere(ses, s, stiute) if s.get("numere") else wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") or s.get("wp_tip") else pagini(ses, s, comune, stiute)):
             if "national" in s and (d.get("an"), d.get("nr")) in acte:   # secțiunile scrise de mână au întâietate
                 continue
             if d["url"] not in urls:
