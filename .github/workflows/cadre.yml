@@ -1,0 +1,62 @@
+name: Cadre din înregistrare (momentul votului)
+
+# Scoate imagini dintr-o înregistrare publică a ședinței, la secundele cerute, ca votul să poată fi verificat de un om.
+# Imaginile se criptează cu cheia publică primită și stau pe ramura „cadre-date” până sunt citite; „sterge” o șterge.
+on:
+  workflow_dispatch:
+    inputs:
+      cheie:
+        description: "Cheia publică RSA (PEM, cu \\n); „sterge” șterge ramura"
+        required: true
+      url:
+        description: "Linkul înregistrării"
+        default: ""
+      intervale:
+        description: "Secunde, început-sfârșit, separate prin virgulă (ex. 2976-2996,3001-3024)"
+        default: ""
+      pas:
+        description: "Un cadru la câte secunde"
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  cadre:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ștergerea ramurii
+        if: inputs.cheie == 'sterge'
+        run: git push origin --delete cadre-date || true
+      - name: Cadrele, criptate
+        if: inputs.cheie != 'sterge'
+        env:
+          URL: ${{ inputs.url }}
+          INTERVALE: ${{ inputs.intervale }}
+          PAS: ${{ inputs.pas }}
+          CHEIE: ${{ inputs.cheie }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q yt-dlp
+          yt-dlp -F "$URL" | tail -20
+          yt-dlp -q --no-progress -f "bestvideo/best" -o "/tmp/v.%(ext)s" "$URL"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate -of csv=p=0 /tmp/v.*
+          mkdir -p /tmp/cadre
+          IFS=, read -ra L <<< "$INTERVALE"
+          for i in "${L[@]}"; do
+            [[ "$i" =~ ^([0-9]+)-([0-9]+)$ ]] || continue
+            for ((s=BASH_REMATCH[1]; s<=BASH_REMATCH[2]; s+=PAS)); do
+              ffmpeg -v error -y -ss "$s" -i /tmp/v.* -frames:v 1 -q:v 2 "/tmp/cadre/$(printf '%05d' "$s").jpg"
+            done
+          done
+          ls /tmp/cadre | wc -l
+          tar czf /tmp/r.tgz -C /tmp cadre
+          printf '%s\n' "$CHEIE" | sed 's/\\n/\n/g' > /tmp/pub.pem
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/r.tgz -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey /tmp/pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out k.enc
+          git config user.name "monitor-local"; git config user.email "monitor-local@users.noreply.github.com"
+          git checkout -q --orphan cadre-date && git rm -rfq --cached . && git add -f r.enc k.enc
+          git commit -qm "cadre criptate" && git push -qf origin cadre-date
