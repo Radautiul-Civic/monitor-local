@@ -218,19 +218,23 @@ def ocr_available(lang=config.OCR_LANG):
     return lang in (out.stdout + out.stderr).split()
 
 
-def ocr_pdf(pdf_path, lang=config.OCR_LANG, dpi=300):
-    """OCR pagină cu pagină; întoarce textul, paginile separate prin form feed."""
+def ocr_pdf(pdf_path, lang=config.OCR_LANG, dpi=300, max_pagini=None):
+    """OCR pagină cu pagină; întoarce textul, paginile separate prin form feed. max_pagini: doar primele (la orașele noi,
+    un singur dosar de sute de pagini scanate ținea pe loc toată colectarea)."""
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["pdftoppm", "-r", str(dpi), "-png", pdf_path, os.path.join(tmp, "p")],
-                       check=True, capture_output=True)
+        subprocess.run(["pdftoppm", "-r", str(dpi), *(["-l", str(max_pagini)] if max_pagini else []), "-png", pdf_path, os.path.join(tmp, "p")],
+                       check=True, capture_output=True, timeout=1200 if max_pagini else None)
         pages = sorted(f for f in os.listdir(tmp) if f.endswith(".png"))
         # Un proces tesseract pe nucleu, fiecare cu un singur fir (OMP_THREAD_LIMIT=1):
         # mai rapid decât un singur tesseract multi-fir.
         env = dict(os.environ, OMP_THREAD_LIMIT="1")
 
         def one(png):
-            return subprocess.run(["tesseract", os.path.join(tmp, png), "stdout", "-l", lang, "--psm", "1"],
-                                  check=True, capture_output=True, text=True, env=env).stdout
+            try:
+                return subprocess.run(["tesseract", os.path.join(tmp, png), "stdout", "-l", lang, "--psm", "1"],
+                                      check=True, capture_output=True, text=True, errors="replace", env=env, timeout=240 if max_pagini else None).stdout
+            except subprocess.TimeoutExpired:   # o planșă uriașă: pagina rămâne fără text
+                return ""
 
         with ThreadPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as ex:
             texts = list(ex.map(one, pages))
@@ -317,7 +321,7 @@ def process_ocr(store, lang=config.OCR_LANG, limit=None, minutes=None):
             stats["oprit_la_buget"] = True
             break
         try:
-            text = ocr_pdf(row["local_path"], lang)
+            text = ocr_pdf(row["local_path"], lang, max_pagini=40 if config.ALT_UAT else None)
         except Exception as e:
             log.warning("eșec OCR %s: %s", row["url"], e)
             stats["erori"] += 1
