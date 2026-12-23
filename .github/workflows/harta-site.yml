@@ -1,0 +1,43 @@
+name: Probă - harta unui site (pentru un oraș nou)
+on:
+  workflow_dispatch:
+    inputs:
+      ce:
+        description: "slug=adresa sau +adresa unei pagini, despărțite prin spațiu"
+        required: true
+      grupe:
+        description: "în câte părți paralele"
+        default: "1"
+permissions:
+  contents: read
+jobs:
+  lista:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      g: ${{ steps.l.outputs.g }}
+    steps:
+      - id: l
+        env:
+          C: ${{ inputs.ce }}
+          G: ${{ inputs.grupe }}
+        run: |
+          python3 -c "import json,os;c=os.environ['C'].split();n=max(1,min(int(os.environ['G'] or 1),12));print('g='+json.dumps([' '.join(c[i::n]) for i in range(n) if c[i::n]]))" >> "$GITHUB_OUTPUT"
+  harta:
+    needs: lista
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        g: ${{ fromJSON(needs.lista.outputs.g) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          G: ${{ matrix.g }}
+        run: python tools/harta_site.py $G
