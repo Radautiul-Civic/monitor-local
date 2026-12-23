@@ -126,7 +126,9 @@ def citeste_publicatia(site):
     if site.split(".")[-2] not in urlparse(baza).netloc:
         return None, "adresa duce în altă parte", []
     m = re.search(r"<meta[^>]+og:site_name[^>]+content=[\"']([^\"']+)", r.text) or re.search(r"<title[^>]*>([^<|–-]+)", r.text)
-    nume = curat(m.group(1))[:40] if m else site
+    nume = curat(m.group(1)) if m else site
+    if len(nume) > 34 or re.search(r"(?i)[sșş]tiri|Ã|È|portalul|www\.|^acas", nume):   # titlu de site, nu nume de publicație
+        nume = site
     F = [urljoin(baza, html.unescape(u)) for t in re.findall(r"<link[^>]+>", r.text) if re.search(r"application/(rss|atom)\+xml", t) and "comment" not in t.lower() for u in re.findall(r"href=[\"']([^\"']+)", t)][:2]
     for u in dict.fromkeys(F + [urljoin(baza, "/feed/"), urljoin(baza, "/rss"), urljoin(baza, "/rss.xml")]):
         try:
