@@ -144,6 +144,7 @@ jobs:
       - name: Indicatori
         if: inputs.sonda == ''
         continue-on-error: true
+        timeout-minutes: 45
         run: python -m monitor_colector indicatori
       - name: Pe intern (intern/uat/<oraș>/ și monitor.accessinfo.ro, ambele cu parolă; nimic pe site-ul public)
         if: inputs.sonda == ''

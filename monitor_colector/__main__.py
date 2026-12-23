@@ -58,6 +58,9 @@ def main(argv=None):
     store = Store(config.DB_PATH)
     t0 = collect.started()
     stats = {}
+    if config.ALT_UAT and a.comanda in ("indicatori", "urbanism"):   # unde stă, dacă un document neobișnuit îl ține pe loc (PMB, 23.12.2026)
+        import faulthandler
+        faulthandler.dump_traceback_later(420, repeat=True)
     try:
         if a.comanda in ("colecteaza", "tot"):
             stats["api"] = collect.collect_api(store, sources=a.surse.split(",") if a.surse else None, full=a.tot)
