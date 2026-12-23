@@ -52,3 +52,11 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_hotararea_din_dosarul_anului():
+    assert N.din_dosar("https://www.cjc.ro/dyn_doc/Hotarari/2026/405.pdf", "405/23.12.")[:2] == (405, 2026)
+    assert N.din_dosar("https://www.cjc.ro/dyn_doc/Hotarari/2025/346.pdf", "346/22.12.") == (346, 2025, "2025-12-22")
+    assert N.din_dosar("https://www.cjsibiu.ro/wp-content/uploads/docman/hotarari/2026/H. 223.pdf")[:2] == (223, 2026)
+    assert N.din_dosar("https://www.cjsibiu.ro/wp-content/uploads/docman/hotarari/2026/H. 223 A1, 2.pdf") is None
+    assert N.din_dosar("https://www.cjc.ro/dyn_doc/Hotarari/2026/22_Minuta_23.12.2026.pdf") is None

@@ -190,6 +190,23 @@ def strain(n, cj=False):
     return bool((NU_CJ if cj else NU_CL).search(n[:m.end()] if m else n))
 
 
+R_DOSAR = re.compile(r"/hotarari(?:[_ -]\w+)?/(20\d\d)/(?:h\.?|hc[lj]\.?|hot\.?)?[ _-]*(\d{1,3})\.pdf$", re.I)
+
+
+def din_dosar(url, text=""):
+    """(nr, an, data) la site-urile care pun hotărârea în dosarul anului: „/Hotarari/2026/405.pdf”, cu textul „405/23.12.”."""
+    m = R_DOSAR.search(unquote(url))
+    if not m or not an_valid(int(m.group(1))) or not int(m.group(2)):
+        return None
+    an, nr = int(m.group(1)), int(m.group(2))
+    z = re.match(r"\s*%d\s*/\s*(\d{1,2})\.(\d{1,2})\.?\s*(?:%d)?\s*$" % (nr, an), text or "")
+    try:
+        zi = date(an, int(z.group(2)), int(z.group(1))).isoformat() if z else None
+    except ValueError:
+        zi = None
+    return nr, an, zi if not zi or zi <= AZI else None
+
+
 def hotarare(texte, an_pagina=None, cj=False):
     """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
     for t in texte:
@@ -354,6 +371,13 @@ class Colectare:
             return 0
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
         rand_scurt = rand if len(rand) <= 330 else ""
+        dd = din_dosar(u, t) if doc and not re.search(r"proiect|anexa", tot) else None
+        if dd and dd[1::-1] not in self.hcl:
+            nr, an, zi = dd
+            ti = titlu_bun(t, rand_scurt, fis)
+            self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi, "titlu": ti if ti and len(re.sub(r"[\W\d]+", "", ti)) > 14 and "descarca" not in norm(ti) else f"Hotărârea nr. {nr}/{an}",
+                                  "url": u, "doc": True, "k": re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), "sigur": True}
+            return 1
         if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
             h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag, self.cj)
             if h and (doc or len(t) > 12):

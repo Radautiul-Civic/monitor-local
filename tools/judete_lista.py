@@ -39,7 +39,10 @@ prahova=cjph.ro satu-mare=cjsm.ro sibiu=cjsibiu.ro suceava=cjsuceava.ro salaj=cj
 # „pagini” = paginile cu hotărâri pe care le știm
 CITIRE_CJ = {"suceava": {"prin_server": 1, "pagini": ["https://cjsuceava.ro/hotararile-autoritatii-deliberative/hotarari-adoptate"]
                          + [f"https://cjsuceava.ro/hotarari-adoptate-in-{a}" for a in range(2026, 2011, -1)]},
-             "iasi": {"prin_server": 1}}
+             "iasi": {"prin_server": 1},
+             "constanta": {"pagini": ["https://www.cjc.ro/sectiune.php?s=286", "https://www.cjc.ro/sectiune.php?s=131", "https://www.cjc.ro/sectiune.php?s=16", "https://www.cjc.ro/sectiune.php?s=229", "https://www.cjc.ro/sectiune.php?s=164", "https://www.cjc.ro/sectiune.php?s=144", "https://www.cjc.ro/sectiune.php?s=84", "https://www.cjc.ro/sectiune.php?s=91"]},
+             "covasna": {"pagini": ["https://www.cjcv.ro/ro/hotararile-consiliului-judetean-covasna-monitorul-oficial-local.html", "https://www.cjcv.ro/ro/hotarari-anul-2026-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2025-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2024-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2023-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2022-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2021-hotararile-consiliului-judetean-covasna-monitorul-oficial.html", "https://www.cjcv.ro/ro/hotarari-anul-2020-hotararile-consiliului-judetean-covasna-monitorul-oficial.html"]},
+             "sibiu": {"pagini": ["https://www.cjsibiu.ro/hotararile-consiliului-judetean/"]}}
 # alegeri parțiale după 9 iunie 2024 (7 decembrie 2025)
 ALESI_NOI = {"bucuresti": ("Ciucu Ciprian", "PNL", "7 decembrie 2025"), "buzau": ("Ciolacu Marcel", "PSD", "7 decembrie 2025")}
 
