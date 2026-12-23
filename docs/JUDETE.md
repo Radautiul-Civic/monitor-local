@@ -20,4 +20,28 @@ de promovare, care primeau apoi note mici pe nedrept. De aceea:
 ## Știrile localităților
 `monitor_colector/presa.py` + `surse/presa/publicatii.json` + `presa.yml` (de patru ori pe zi): titlul, data, publicația și legătura,
 din fluxurile RSS ale presei locale. Un articol ajunge la o localitate doar dacă o numește limpede. Accidentele, infracțiunile și
-decesele nu se preiau. O publicație intră doar cu flux activ și cu articole despre județ. Fără publicații citite: Constanța, Mehedinți.
+decesele nu se preiau. O publicație intră doar cu flux activ și cu articole despre județ. „~” în fața adresei: post regional (Radio România), din care intră doar articolele ce numesc și județul. Reclamele („[P]”, „advertorial”) nu intră. Fără publicații citite: Mehedinți (23.12.2026).
+
+## Paginile noi (23.12.2026)
+
+- **Prima pagină** (`site_accessinfo/index.html` + `site/assets/acasa.js`): căutarea în toate localitățile (`judete/localitati.json`, scris la publicare) și „Azi în
+  România” (`judete/azi.json`: `python -m monitor_colector.national azi`, după fiecare rulare a presei și a noutăților).
+- **Județul**: calendarul ședințelor, ultimele decizii, proiecte (`noutati.json`, din fluxul zilnic `judete-noutati.yml` și din `judete.yml`), știrile din lateral
+  (`stiri/judet.json`), harta, toate localitățile.
+- **Localitatea**: „Azi, pe scurt” (vremea, următoarea ședință cu fișier de calendar, ce a apărut de la ultima vizită), știrile ei sau ale zonei, deciziile ei sau ale
+  vecinilor (`vecini.json`, din `surse/locuri-judete.json`), „În zilele acestea, în alți ani”, „E localitatea mea”. Ce ține minte pagina stă doar în browserul
+  cititorului.
+- **Vremea** (`monitor_colector/vreme.py`, `vreme.yml`, de două ori pe zi): MET Norway, CC BY 4.0; se cere din flux, nu din browser.
+- **Ilustrațiile**: `tools/ilustratii_judete.py` (județele și România) și `site/assets/peisaj.js` (peisajul fiecărei localități, desenat în pagină după altitudine, regiune și
+  mărime; cerul, zăpada și ferestrele urmează vremea și ora).
+
+## Orașe noi cu monitor complet
+
+1. `harta-site.yml` arată ce pagini are site-ul; `proba-portal.yml`, ce aduce un registru cu JavaScript.
+2. Secțiunile se scriu în `surse/uat/sectiuni.json` (opțiunile sunt explicate în `monitor_colector/cititor.py`); `proba-cititor.yml` arată ce ar strânge.
+3. Rândul din `surse/uat/uat.json` cu `vizibil: intern` și `usor: true` (rulare seara, 30 de minute de OCR, o singură copie în cache).
+4. După verificare, `vizibil: public`.
+
+Nu se pot citi (refuză sau nu permit; nu ocolim): Oradea, Tulcea, București Sector 1 (403), Sibiu și Iași (robots.txt), Bacău și Buzău (verificare anti-robot), Baia Mare,
+Râmnicu Vâlcea, Târgu Jiu (nu răspund). Fără hotărâri în pagini obișnuite, doar în registre cu JavaScript sau în alte aplicații: Alba Iulia, Reșița, Brașov, Arad,
+Craiova, Galați, Focșani, Brăila, Zalău, Constanța.
