@@ -1,0 +1,102 @@
+{
+ "titlu": "Contractul pentru căldură: prelungirea nu a trecut",
+ "data": "2026-12-23",
+ "pe_scurt": "Proiectul de prelungire a contractului prin care Servicii Comunale administrează termoficarea a avut 8 voturi pentru din 14 prezenți; era nevoie de 10. Contractul actual ține până la mijlocul lui februarie 2027. Celelalte puncte au fost adoptate.",
+ "antet": "Consiliul Local Rădăuți · 23 decembrie 2026",
+ "sursa": "Sursa: ședința Consiliului Local din 23.12.2026 (transmisă live) și hotărârile și proiectele Consiliului Local, publicate pe primariaradauti.ro",
+ "fisier": "Contract caldura 23 decembrie",
+ "de_verificat": "rezultatul votului la contractul pentru căldură (62:42-65:05), pe înregistrare",
+ "resurse": "contract-caldura-23-decembrie-2026",
+ "postari": {
+  "facebook": "🔥 Prelungirea contractului pentru căldură nu a trecut de Consiliul Local\n\nPe 23 decembrie, Consiliul Local Rădăuți a votat dacă Servicii Comunale mai administrează un timp serviciul de încălzire. Proiectul primarului a avut 8 voturi pentru, din 14 consilieri prezenți. Era nevoie de 10.\n\n📄 Ce înseamnă: căldura nu se oprește acum. Contractul în vigoare a fost prelungit în ianuarie 2026, cu 12 luni începând din 15 februarie. Până la mijlocul lui februarie 2027, Consiliul Local trebuie să hotărască ce urmează.\n\n🔁 De ce se repetă: contractul e din 2018 și e prelungit de la an la an. Un consilier a spus în ședință că nu e de acord cu prelungirile repetate și a cerut transparență la Servicii Comunale. Primarul a răspuns că serviciul funcționează și că s-au redus cheltuielile.\n\n📌 Poziția Asociației Rădăuțiul Civic: căldura din oraș nu poate depinde, în mijlocul iernii, de o prelungire votată în ultima clipă. Cerem Primăriei un calendar public pentru alegerea operatorului.\n\nVotul este după transmisiunea live; rezultatul oficial apare în procesul-verbal.\n\nSursa: ședința Consiliului Local din 23.12.2026 (transmisă live) și hotărârile și proiectele Consiliului Local, publicate pe primariaradauti.ro\n\nAsociația Rădăuțiul Civic",
+  "instagram": "Prelungirea contractului pentru căldură nu a trecut: 8 voturi pentru, era nevoie de 10.\n\nCăldura nu se oprește acum. Contractul actual ține până la mijlocul lui februarie 2027.\n\nGlisează pentru detalii.\n\nSursa: ședința Consiliului Local din 23.12.2026 (transmisă live) și hotărârile și proiectele Consiliului Local, publicate pe primariaradauti.ro\nAsociația Rădăuțiul Civic"
+ },
+ "surse": [
+  "Dispoziția primarului nr. 922/21.12.2026 (convocarea și ordinea de zi); proiectul nr. 99655/21.12.2026, al cărui text nu era publicat pe site",
+  "HCL nr. 16/2022, 14/2023, 6/2024, 8/2025 și 17/29.01.2026 privind durata contractului nr. 17021/22.11.2018",
+  "Ședința Consiliului Local din 23.12.2026, transmisă live de Jurnalist Live (facebook.com/61559725245078/videos/1171750162605546)"
+ ],
+ "note": [
+  "Votul: 62:42-62:57; „sunt 8 voturi pentru din 14 prezenți” la 63:35; discuția despre majoritatea absolută (art. 139 din Codul administrativ) 63:45-64:59; „proiectul nu a fost aprobat” la 65:03. Sunetul e slab; de ascultat obligatoriu înainte de publicare.",
+  "Durata actuală: actul adițional anexat la HCL 17/2026 prevede 12 luni începând cu 15.02.2026. Textul proiectului 99655 (durata cerută) nu e publicat.",
+  "Punctele adăugate în ședință: proiectul nr. 99657/22.12.2026, exploatarea a 15,79 mc de lemn din curtea Spitalului Vechi, și repartizarea unei locuințe ANL. Adresa locuinței nu se publică."
+ ],
+ "cartoane": [
+  {
+   "titlu": "Prelungirea contractului pentru căldură nu a trecut",
+   "sub": "După transmisiunea live. Rezultatul oficial apare în procesul-verbal.",
+   "blocuri": [
+    {
+     "tip": "vot",
+     "titlu": "Contractul cu Servicii Comunale",
+     "rezultat": "neadoptat",
+     "sub": "8 voturi pentru, din 14 consilieri prezenți",
+     "necesar": 10,
+     "total": 19,
+     "segmente": [
+      [
+       8,
+       "pentru",
+       "p"
+      ]
+     ]
+    },
+    {
+     "tip": "pas",
+     "titlu": "Ce se vota",
+     "text": "Cât timp mai administrează Servicii Comunale transportul, distribuția și furnizarea căldurii în oraș. Proiectul primarului nr. 99655/21.12.2026."
+    },
+    {
+     "tip": "nota",
+     "culoare": "verde",
+     "text": "<b>Căldura nu se oprește acum.</b> Contractul actual ține până la mijlocul lui februarie 2027."
+    }
+   ]
+  },
+  {
+   "titlu": "Un contract din 2018, prelungit de la an la an",
+   "blocuri": [
+    {
+     "tip": "pas",
+     "titlu": "Noiembrie 2018",
+     "text": "Contractul e încheiat până când orașul alege cum va fi administrat serviciul de termoficare."
+    },
+    {
+     "tip": "pas",
+     "titlu": "2022, 2023, 2024, 2025, 2026",
+     "text": "În fiecare ianuarie, Consiliul Local îi stabilește din nou durata. Ultima dată, pe 29 ianuarie 2026: 12 luni, din 15 februarie."
+    },
+    {
+     "tip": "pas",
+     "titlu": "23 decembrie 2026",
+     "text": "O nouă prelungire nu primește destule voturi.",
+     "culoare": "rosu"
+    },
+    {
+     "tip": "nota",
+     "culoare": "portocaliu",
+     "text": "<b>Poziția Asociației Rădăuțiul Civic:</b> căldura nu poate depinde, în mijlocul iernii, de o prelungire votată în ultima clipă. Cerem un calendar public pentru alegerea operatorului."
+    }
+   ]
+  },
+  {
+   "titlu": "Ce s-a mai votat pe 23 decembrie",
+   "sub": "După transmisiunea live.",
+   "blocuri": [
+    {
+     "tip": "lista",
+     "puncte": [
+      "<b>Taxele și impozitele pe 2027</b>: adoptate cu 10 voturi pentru",
+      "<b>Modificarea listei de posturi</b> din Primărie și din instituțiile Consiliului Local: adoptată",
+      "<b>Tăierea unor arbori din curtea Spitalului Vechi</b> (15,79 metri cubi de lemn): adoptată. În ședință s-a spus că urmează investiții și că există avizul de mediu",
+      "<b>Repartizarea unei locuințe ANL</b>: adoptată"
+     ]
+    },
+    {
+     "tip": "mic",
+     "text": "Ultimele două puncte au fost adăugate pe ordinea de zi în ședință."
+    }
+   ]
+  }
+ ]
+}
