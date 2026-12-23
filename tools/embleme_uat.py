@@ -24,6 +24,8 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 LISTA = os.path.join(RAD, "surse", "uat", "steme.json")
 UA = {"User-Agent": "MonitorLocal/1.0 (https://monitor.accessinfo.ro; contact@radautiulcivic.ro)"}
+# verificate pe planșă la 23.12.2026: fișierul legat de localitate nu e stema ei (hartă, sigiliu, fotografie)
+NU_E_STEMA = {"arad/plescuta", "valcea/tetoiu", "galati/liesti", "vrancea/marasesti"}
 S = requests.Session()
 S.headers.update(UA)
 VECHI = re.compile(r"interbelic|interwar|comunis|communis|\brsr\b|\brpr\b|socialis|istoric|histor|19[2-8]\d|austr|hungar|habsburg|\bold\b|veche|kingdom|regat", re.I)
@@ -179,6 +181,8 @@ def main():
     out, gata, esec = {}, {}, 0
     for k, (f, sursa) in sorted(ales.items(), key=lambda x: (U[x[0]]["j"], U[x[0]]["slug"])):
         u, m = U[k], M.get(f)
+        if f"{u['j']}/{u['slug']}" in NU_E_STEMA:
+            continue
         if not m:   # fișier doar pe Wikipedia (fără licență liberă) sau șters
             continue
         e = m.get("extmetadata") or {}
