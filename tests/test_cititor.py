@@ -13,7 +13,7 @@ def test_configuratia_e_valida():
     for o, C in c.configuratii().items():
         assert C["baza"].startswith("http") and C["sectiuni"], o
         for s in C["sectiuni"]:
-            assert s["sursa"] and (s.get("start") or s.get("wp") or s.get("wp_tip") or "national" in s)
+            assert s["sursa"] and (s.get("start") or s.get("wp") or s.get("wp_tip") or "national" in s or s.get("numere"))
             [re.compile(x) for x in s.get("urmeaza", [])]
 
 
@@ -103,3 +103,22 @@ def test_date_si_numere_din_resedinte():
     assert e({"sursa": "proiecte"}, "Proiect de hotărâre nr. 424", url="https://x.ro/MOL/2026/P_424.pdf")["titlu"].endswith("din 2026")
     assert "Alina" not in fara_persoane("acordarea unui sprijin financiar doamnei Popescu Alina-Maria, pentru centrală")
     assert "Marian" not in fara_persoane("ajutor de urgență d-lui Neagu Marian")
+
+
+def test_numere(monkeypatch):
+    from monitor_colector import cititor as C
+    monkeypatch.setattr(C, "permis", lambda s, u: True)
+
+    class Ses:
+        cerute = []
+
+        def html(self, u):
+            self.cerute.append(u)
+            nr = int(u.split("/")[-1])
+            if nr > 3 or f"/{C.AN}/" not in u:
+                raise ValueError("404")
+            return f"<title>x</title><h1>HCL {nr} / {C.AN} privind aprobarea bugetului</h1>"
+    s = Ses()
+    L = C.numere(s, {"sursa": "hcl", "numere": "https://x.ro/hcl/{an}/{nr}", "de_la_an": C.AN, "nr_url": r"/hcl/(?=20\d\d/(\d+)$)(20\d\d)"}, {f"https://x.ro/hcl/{C.AN}/1"})
+    assert [(d["nr"], d["an"]) for d in L] == [(2, C.AN), (3, C.AN)] and f"https://x.ro/hcl/{C.AN}/1" not in s.cerute
+    assert "aprobarea bugetului" in L[0]["titlu"]
