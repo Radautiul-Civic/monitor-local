@@ -14,7 +14,8 @@ import re
 import time
 from urllib.parse import urljoin
 
-from .national import AN, AZI, VERSIUNE, citeste, data_din, fara_rest, nume_fisier
+from .parse import norm
+from .national import AN, AZI, VERSIUNE, citeste, data_din, data_text, fara_rest, nume_fisier
 
 API = "https://apiv2.pmb.ro/api/menu-page/"
 BAZA = "https://www.pmb.ro/"
@@ -134,6 +135,88 @@ def colecteaza(u, ses=None, arata=False):
             "stare": "ok" if hcl else "Monitorul Oficial al Municipiului nu a răspuns", "pagini_citite": pag, "wp_documente": 0,
             "hcl_pe_ani": dict(sorted(pe.items())), "hcl": hcl, "pv": pv, "proiecte": [],
             "sursa": urljoin(BAZA, "consiliu/menu-page/mof-3-1")}
+
+
+def documente(ses):
+    """Tot ce folosește monitorul complet al Capitalei, în forma din alte_orase.py."""
+    out, urls = [], set()
+
+    def pune(sursa, url, titlu, pagina_, data=None, **k):
+        if url and url not in urls:
+            urls.add(url)
+            out.append(dict({"sursa": sursa, "url": url, "titlu": titlu[:400], "pagina": BAZA + "consiliu/menu-page/" + pagina_, "data": data}, **k))
+    r = colecteaza({"slug": "bucuresti", "nume": "", "tip": "", "judet": "București", "site": BAZA}, ses)
+    for nr, an, zi, t, u in r["hcl"]:
+        pune("hcl", u, t, "mof-3-1" if an == AN else f"mof-3-1-{an}", zi, nr=nr, an=an)
+    for zi, t, u in r["pv"]:
+        pune("pv", u, f"Proces-verbal al ședinței Consiliului General din {zi[8:]}.{zi[5:7]}.{zi[:4]}" if zi else t, "mof-6-6", zi)
+    for u, t, _s, _r in citeste(pagina(ses, "mof-6-4"), BAZA):   # ordinea de zi: din ea se face calendarul ședințelor
+        zi = data_text(norm(t)) or data_din(nume_fisier(u))
+        if zi and u.lower().endswith(".pdf"):
+            pune("dispozitii", u, "Convocare: " + fara_rest(t), "mof-6-4", zi)
+    for u, t, _s, _r in citeste(pagina(ses, "ordinea-de-zi"), BAZA):   # ședința următoare: ora e doar aici
+        m = re.search(r"convocatorul.*?(20\d\d)-(\d\d)-(\d\d)\s+ora\s+(\d{1,2}):(\d\d)", norm(t))
+        if m:
+            a, l, z, h, mi = m.groups()
+            tip = "extraordinare" if "extraordinar" in norm(t) else "ordinare"
+            pune("dispozitii", u, f"Convocare: Consiliul General, ședința {tip} din {z}.{l}.{a} ora {h}:{mi}", "ordinea-de-zi", f"{a}-{l}-{z}")
+        m = re.search(r"/ordinea_de_zi/(\d+)$", u)
+        if m:
+            sedinte_portal(ses, int(m.group(1)), pune)
+    for u, t, _s, _r in citeste(pagina(ses, "mof-4-1"), BAZA):
+        if u.lower().endswith(".pdf"):
+            pune("dispozitii", u, fara_rest(t), "mof-4-1", data_text(norm(t)[:40]))
+    for k in range(1, 9):   # proiectele supuse dezbaterii publice (www3.pmb.ro), cele mai noi 200
+        try:
+            h = ses.html(f"{DEZB}?page={k}")
+        except Exception as e:   # noqa: BLE001
+            print(f"::notice::dezbaterile publice, pagina {k}: {type(e).__name__}")
+            break
+        for u, t, _s, rand in citeste(h, DEZB):
+            m = re.search(r"/proiecte/(\d+)$", u)
+            if m:
+                z = re.search(r"\b(20\d\d-\d\d-\d\d)\b", rand or "")
+                pune("proiecte", u, fara_rest(t), "proiecte-in-consultare", z.group(1) if z else None)
+                out[-1]["pagina"] = u
+    for u, t, s_, rand in citeste(pagina(ses, "anunturi-de-angajare"), BAZA):
+        if re.search(r"\.(pdf|docx?)$", u, re.I) and "formular" not in norm(t + u) and "adeverin" not in norm(t):
+            pune("angajari", u, fara_rest(rand if len(t) < 25 and len(rand) < 300 else t), "anunturi-de-angajare", data_text(norm(rand)) or data_text(norm(nume_fisier(u))))
+    for u, t, s_, rand in citeste(pagina(ses, "declaratiile-de-avere-si-interese-ale-membrilor-cgmb-2024-2028"), BAZA):
+        m = re.search(r"/(avere|interese)/", u)
+        if m and rand:
+            pune("decl_avere_cl" if m.group(1) == "avere" else "decl_interese_cl", u, f"Declarație de {m.group(1)} - {fara_rest(rand)}", "declaratiile-de-avere-si-interese-ale-membrilor-cgmb-2024-2028")
+    return out
+
+
+DEZB = "https://www3.pmb.ro/institutii/cgmb/dezb_publica/proiecte"
+PORTAL = "https://www3.pmb.ro/wwwt/institutii/CGMB/sedinte/ordinea_de_zi/"
+
+
+def sedinte_portal(ses, ultima, pune, cate=30):
+    """Portalul ședințelor: proiectele și amendamentele de pe ordinea de zi, la ultimele ședințe."""
+    for k in range(ultima, max(0, ultima - cate), -1):
+        try:
+            h = ses.html(PORTAL + str(k))
+        except Exception:   # noqa: BLE001 - numere sărite în numerotarea portalului
+            continue
+        simplu = norm(re.sub(r"<[^>]+>", " ", h))
+        m = re.search(r"(20\d\d)-(\d\d)-(\d\d)", simplu)
+        zi = "-".join(m.groups()) if m else data_text(simplu[:3000])
+        for u, t, _s, _r in citeste(h, PORTAL + str(k)):
+            if f"/sedinte/{k}/oz/" in u:
+                pune("proiecte", u, fara_rest(t) + (f" - ședința din {zi[8:]}.{zi[5:7]}.{zi[:4]}" if zi else ""), "ordinea-de-zi", zi)
+
+
+def inregistrari(ses):
+    """Înregistrările video ale ședințelor Consiliului General (fișiere mp4 pe video-stream.pmb.ro)."""
+    r = ses.s.get("https://api.pmb.ro/api/get-video-archive", timeout=90).json()
+    out = []
+    for x in r:
+        t = " ".join((x.get("title") or "").split())
+        m = re.match(r"(20\d\d-\d\d-\d\d)_(\d\d)[.:](\d\d)\s+(.*)", t)
+        if m and x.get("iframe_url"):
+            out.append({"data": m.group(1), "ora": f"{m.group(2)}:{m.group(3)}", "titlu": m.group(4), "url": x["iframe_url"], "consiliu": "comisi" not in norm(m.group(4))})
+    return out
 
 
 if __name__ == "__main__":

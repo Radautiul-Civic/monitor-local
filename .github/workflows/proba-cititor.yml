@@ -1,0 +1,53 @@
+name: Probă - cititorul unui oraș
+
+on:
+  workflow_dispatch:
+    inputs:
+      orase:
+        description: "slug-uri din surse/uat/sectiuni.json sau din alte_orase.py, despărțite prin spațiu"
+        required: true
+      cui:
+        description: "CUI-uri de verificat pe transparenta.eu"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  lista:
+    runs-on: ubuntu-24.04
+    outputs:
+      orase: ${{ steps.l.outputs.o }}
+    steps:
+      - id: l
+        env:
+          O: ${{ inputs.orase }}
+        run: python3 -c "import json,os;print('o='+json.dumps(os.environ['O'].split()))" >> "$GITHUB_OUTPUT"
+  proba:
+    needs: lista
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        oras: ${{ fromJSON(needs.lista.outputs.orase) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          O: ${{ matrix.oras }}
+        run: python -m monitor_colector.cititor "$O"
+  cui:
+    if: inputs.cui != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q requests
+      - env:
+          C: ${{ inputs.cui }}
+        run: python3 tools/verifica_cui.py $C

@@ -503,9 +503,20 @@ ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava,
          "bilca": bilca, "fratautiivechi": fratautiivechi, "fratautiinoi": fratautiinoi}
 
 
+def bucuresti(ses):
+    from .pmb import documente
+    return documente(ses)
+
+
+ORASE["bucuresti"] = bucuresti   # Primăria Capitalei; sectoarele și reședințele de județ: cititor.py + surse/uat/sectiuni.json
+
+
 def colecteaza(store, oras):
-    ses = Sesiune()
-    docs = ORASE[oras](ses)
+    if oras in ORASE:
+        docs = ORASE[oras](Sesiune())
+    else:
+        from .cititor import citeste_oras
+        docs = citeste_oras(Sesiune(delay=0.6), oras)
     stats = {}
     for d in docs:
         sid = _sid(d["url"])
@@ -524,6 +535,8 @@ def colecteaza(store, oras):
             if pv["kind"] == "pv_sedinta" and "minut" not in norm(d["titlu"] or ""):   # minuta e un rezumat; voturile se iau din PV
                 pv["session_date"] = _date.fromisoformat(d["data"])
                 store.upsert_pv(sid, pv, None, d["titlu"])
+        if d["sursa"] in ("cu", "ac") and d.get("perioada"):
+            store.upsert_registry(sid, d["sursa"], {"start": d["perioada"][0], "end": d["perioada"][1]}, None, d["titlu"])
         stats[d["sursa"]] = stats.get(d["sursa"], 0) + 1
     store.db.commit()
     return stats
@@ -531,7 +544,7 @@ def colecteaza(store, oras):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="monitor_colector.alte_orase")
-    ap.add_argument("oras", choices=sorted(ORASE))
+    ap.add_argument("oras", help="slug din ORASE sau din surse/uat/sectiuni.json")
     ap.add_argument("--numere", action="store_true", help="doar numerele hotărârilor din textul documentelor descărcate")
     ap.add_argument("--certificat", metavar="URL", help="doar completează lanțul de certificate al site-ului și scrie "
                     "REQUESTS_CA_BUNDLE în GITHUB_ENV (pentru pașii următori: descărcarea documentelor)")

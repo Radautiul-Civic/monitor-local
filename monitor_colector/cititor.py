@@ -1,0 +1,209 @@
+"""Cititorul general al site-urilor de primării, condus de configurația din surse/uat/sectiuni.json.
+
+Un oraș nou nu mai are nevoie de cod: i se scriu secțiunile (hotărâri, proiecte, procese-verbale, convocări, certificate
+de urbanism, autorizații, concursuri, contracte...), fiecare cu pagina de pornire și ce legături se urmează. Întoarce
+documentele în forma din alte_orase.py, ca restul fluxului să fie cel de la Rădăuți.
+
+O secțiune: {"sursa": "hcl", "start": ["https://..."], "urmeaza": ["regex", ...], "max": 200}
+  sau, pentru site-urile WordPress: {"sursa": "hcl", "wp": ["slug-categorie", ...], "max": 2000}
+  „titlu”: prefix pus titlurilor (de exemplu „Convocare: ”); „doar”: regex pe care îl respectă titlul sau adresa documentului;
+  „pagina_e_document”: articolul însuși e documentul (nu are PDF atașat)
+"""
+import calendar
+import html as H
+import json
+import logging
+import os
+import re
+from collections import deque
+from datetime import date
+
+import requests
+
+from . import config
+from .national import AN, DOC, LUNI_T, R_GENERIC, citeste, data_text, fara_rest, hotarare, nume_fisier
+from .parse import norm
+
+log = logging.getLogger("cititor")
+SURSA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "uat", "sectiuni.json")
+AZI = date.today().isoformat()
+R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r")\w*[\s._-]+(20\d\d)\b")
+R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
+
+
+def configuratii():
+    try:
+        with open(SURSA, encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+    except OSError:
+        return {}
+
+
+def perioada(t):
+    """Luna unui registru („CU 11.2026”, „Listă certificate - NOIEMBRIE 2026”): (prima zi, ultima zi) sau None."""
+    n = norm(t)
+    m = R_LUNA_AN.search(n)
+    if m:
+        l, a = LUNI_T.index(m.group(1)) + 1, int(m.group(2))
+    else:
+        m = R_LUNA_NR.search(n)
+        if not m:
+            return None
+        l, a = int(m.group(1)), int(m.group(2))
+    return date(a, l, 1), date(a, l, calendar.monthrange(a, l)[1])
+
+
+def zi_din(*texte):
+    for t in texte:
+        z = data_text(norm(t or ""))
+        if z and "1995" < z[:4] and z <= f"{AN + 1}-12-31":
+            return z
+    return None
+
+
+def titlu_bun(text, rand, context, fis):
+    """Titlul documentului: textul legăturii, iar dacă e „Descarcă”, rândul sau articolul din care vine."""
+    t = fara_rest(text)
+    if t and not R_GENERIC.match(norm(t).strip()) and len(re.sub(r"[\W\d]+", "", t)) > 3:
+        return t[:400]
+    r = fara_rest(rand)
+    r = re.sub(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", "", r, flags=re.I)
+    if context and (not r or len(r) > 260):
+        return fara_rest(context)[:400]
+    return (r or fara_rest(context or "") or re.sub(r"[_\s]+", " ", fis))[:400]
+
+
+def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
+    sursa, fis = sect["sursa"], nume_fisier(url)
+    t = titlu_bun(text, rand, context, fis)
+    if sect.get("doar") and not re.search(sect["doar"], norm(t + " " + fis)):
+        return None
+    if sect.get("titlu") and not norm(t).startswith(norm(sect["titlu"])[:6]):
+        t = sect["titlu"] + t
+    d = {"sursa": sursa, "url": url, "titlu": t, "pagina": pagina, "data": zi_din(t, fis, context) or (data_pag if sursa != "hcl" else None)}
+    if sursa == "hcl":
+        an = next((int(m.group(1)) for x in (context, titlu_pag, pagina) for m in [re.search(r"(?<!\d)(20[0-2]\d)(?!\d)", x or "")] if m), None)
+        h = hotarare((t, context or "", rand if len(rand or "") < 260 else "", fis), an or (int(data_pag[:4]) if data_pag else None))
+        if not h:
+            d["sursa"] = "hcl_anexe"
+            return d
+        d.update(nr=h[0], an=h[1], data=h[2] or (d["data"] if d["data"] and int(d["data"][:4]) == h[1] else None))
+        if re.search(r"\banex", norm(text + " " + fis)):
+            d["sursa"] = "hcl_anexe"
+    elif sursa in ("cu", "ac"):
+        p = perioada(t) or perioada(fis)
+        if p:
+            d["perioada"], d["data"] = p, p[1].isoformat() if p[1].isoformat() <= AZI else p[0].isoformat()
+    return d
+
+
+def pagini(ses, sect, comune):
+    """Parcurge paginile unei secțiuni HTML."""
+    U = [re.compile(x) for x in sect.get("urmeaza") or []]
+    nu = re.compile(sect["nu"]) if sect.get("nu") else None
+    coada, vazute, out, docs, n = deque((u, "") for u in sect["start"]), set(sect["start"]), [], set(), 0
+    while coada and n < sect.get("max", 60):
+        url, ctx = coada.popleft()
+        n += 1
+        try:
+            L = citeste(ses.html(url), url)
+        except (requests.RequestException, ValueError) as e:
+            log.info("%s: %s", url, str(e)[:160])
+            continue
+        gasit = False
+        for u, t, s, r in L:
+            if DOC.search(u):
+                if u in comune or u in docs:
+                    continue
+                d = element(sect, u, t, r, s, ctx, url)
+                if d:
+                    docs.add(u)
+                    out.append(d)
+                    gasit = True
+            elif u not in vazute and u not in comune and any(x.search(u) for x in U) and not (nu and nu.search(u)):
+                vazute.add(u)
+                coada.append((u, t if not re.fullmatch(r"\W*\d{0,4}\W*|(următoarea|ultima|prima|next|last).*", t, re.I) else ""))
+        if sect.get("pagina_e_document") and not gasit and ctx:
+            d = element(sect, url, ctx, "", "", ctx, url)
+            if d:
+                out.append(d)
+    log.info("%s: %d pagini, %d documente", sect["sursa"], n, len(out))
+    return out
+
+
+def wordpress(ses, sect, baza):
+    """Articolele din categoriile WordPress ale secțiunii, prin wp-json."""
+    out = []
+    for slug in sect["wp"]:
+        try:
+            c = ses.s.get(f"{baza}/wp-json/wp/v2/categories", params={"slug": slug, "_fields": "id"}, timeout=60).json()
+            if not c:
+                log.info("categoria %s nu există", slug)
+                continue
+            for p in range(1, 1 + (sect.get("max", 1000) + 99) // 100):
+                r = ses.s.get(f"{baza}/wp-json/wp/v2/posts", params={"categories": c[0]["id"], "per_page": 100, "page": p, "_fields": "link,title,date,content"}, timeout=90)
+                if r.status_code != 200:
+                    break
+                P = r.json()
+                for x in P:
+                    ctx = fara_rest(re.sub(r"<[^>]+>", " ", H.unescape(x["title"]["rendered"])))
+                    L = [y for y in citeste(x["content"]["rendered"], x["link"]) if DOC.search(y[0])]
+                    v = set()
+                    for u, t, s, rand in L:
+                        if u in v:
+                            continue
+                        v.add(u)
+                        d = element(sect, u, t if len(L) > 1 else "", rand if len(L) > 1 else "", s, ctx, x["link"], (x.get("date") or "")[:10] or None)
+                        if d:
+                            out.append(d)
+                    if not L and sect.get("pagina_e_document"):
+                        d = element(sect, x["link"], ctx, "", "", ctx, x["link"], (x.get("date") or "")[:10] or None)
+                        if d:
+                            out.append(d)
+                if len(P) < 100:
+                    break
+        except (requests.RequestException, ValueError, KeyError) as e:
+            log.info("%s: %s", slug, str(e)[:160])
+    log.info("%s (WordPress): %d documente", sect["sursa"], len(out))
+    return out
+
+
+def citeste_oras(ses, slug):
+    C = configuratii()[slug]
+    comune = set()   # documentele și paginile din meniu, prezente pe toate paginile: nu țin de nicio secțiune
+    try:
+        comune = {x[0] for x in citeste(ses.html(C["baza"]), C["baza"])} - {u for s in C["sectiuni"] for u in s.get("start") or []}
+    except (requests.RequestException, ValueError) as e:
+        log.info("%s: %s", C["baza"], str(e)[:160])
+    if not C.get("exclude_meniul", True):
+        comune = {x for x in comune if DOC.search(x)}
+    out, urls = [], set()
+    for s in C["sectiuni"]:
+        for d in (wordpress(ses, s, C["baza"].rstrip("/")) if s.get("wp") else pagini(ses, s, comune)):
+            if d["url"] not in urls:
+                urls.add(d["url"])
+                out.append(d)
+    return out
+
+
+def proba(slug):
+    """Ce ar strânge configurația, fără să salveze nimic."""
+    from collections import Counter
+
+    from .alte_orase import ORASE, Sesiune
+    ses = Sesiune(delay=0.5)
+    L = ORASE[slug](ses) if slug in ORASE else citeste_oras(ses, slug)
+    print("=====", slug, len(L), dict(Counter(d["sursa"] for d in L)))
+    for s in dict.fromkeys(d["sursa"] for d in L):
+        G = [d for d in L if d["sursa"] == s]
+        print(f"-- {s}: {len(G)}; cu dată {sum(1 for d in G if d.get('data'))}; pe ani {dict(sorted(Counter((d.get('data') or '-')[:4] if s != 'hcl' else str(d['an']) for d in G).items()))}")
+        for d in G[:3] + G[len(G) // 2:len(G) // 2 + 2] + G[-1:]:
+            print("     ", d.get("nr", ""), d.get("data"), "|", d["titlu"][:140], ">", d["url"][-90:])
+
+
+if __name__ == "__main__":
+    import sys
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    for x in sys.argv[1:]:
+        proba(x)
