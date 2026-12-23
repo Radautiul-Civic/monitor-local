@@ -1,0 +1,19 @@
+name: Probă - stemele de pe Commons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - run: python tools/steme_probe.py
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan proba-steme; git rm -rq --cached . ; git add -f plansa.jpg; git commit -qm "Planșa de control a stemelor"; git push -qf origin proba-steme
