@@ -41,3 +41,18 @@ for url in (x for x in sys.argv[2:] if x.startswith("http")):   # o pagină anum
     k = len(L)
     for x in L[k // 2:k // 2 + 6] + L[int(k * .8):int(k * .8) + 4]:
         print("   ", repr(x[1][:110]), "| titlu:", x[2][:50], "| rând:", x[3][:140], ">", x[0][-120:])
+
+CHEIE = n.re.compile(r"sedint|proiect|urbanism|autoriza|certificat|convoc|ordine|dispozi|buget|angaj|concurs|carier|achizi|contract|declarat|minut|proces|dezbat|transparen|monitor|hotar|consilier|comisi|video|live|transmis|inregistr|puz|pud")
+for url in (x[6:] for x in sys.argv[2:] if x.startswith("meniu:")):   # legăturile utile din meniul unei pagini
+    s = n.Sesiune(delay=0.5)
+    try:
+        h = s.html(url)
+    except Exception as e:   # noqa: BLE001
+        print("=====", url, type(e).__name__, str(e)[:150])
+        continue
+    print("===== meniu", url, len(h))
+    v = set()
+    for x in n.citeste(h, url):
+        if x[0] not in v and CHEIE.search(n.norm(x[1] + " " + x[0])):
+            v.add(x[0])
+            print("   ", x[1][:75], ">", x[0][:170])
