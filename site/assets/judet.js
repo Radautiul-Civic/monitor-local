@@ -127,7 +127,7 @@
   function vremeHtml(V, slug) {
     var i = V && (V.zile || []).indexOf(AZI), L = V && V.loc && V.loc[slug]; if (!L || i < 0 || !L[i] || L[i][1] == null) return "";
     var a = L[i], m = L[i + 1], x = vremea(a[0]), y = m && vremea(m[0]);
-    return '<div class="az vr"><svg viewBox="0 0 48 48" aria-hidden="true">' + VIC[x[1]] + '</svg><div><small>Vremea azi</small><b>' + grade(a[2]) + " / " + grade(a[1]) + "</b><span>" + x[0] + (a[3] >= 5 && x[1] === "ploaie" ? ", " + String(a[3]).replace(".", ",") + " mm de apă" : "") + "</span>" + (m && m[1] != null ? "<span>Mâine: " + grade(m[2]) + " / " + grade(m[1]) + ", " + y[0] + "</span>" : "") + "</div></div>";
+    return '<div class="az vr"><svg viewBox="0 0 48 48" aria-hidden="true">' + VIC[x[1]] + '</svg><div><small>Vremea azi</small><b>' + (a[2] === a[1] ? grade(a[1]) : grade(a[2]) + " / " + grade(a[1])) + "</b><span>" + x[0] + (a[3] >= 5 && x[1] === "ploaie" ? ", " + String(a[3]).replace(".", ",") + " mm de apă" : "") + "</span>" + (m && m[1] != null ? "<span>Mâine: " + grade(m[2]) + " / " + grade(m[1]) + ", " + y[0] + "</span>" : "") + "</div></div>";
   }
   // desenul localității: cel făcut de mână (Suceava), reperul reședinței de județ sau peisajul ei
   var DEMANA = { suceava: ["bilca", "campulung", "falticeni", "fratautiinoi", "fratautiivechi", "radauti", "suceava", "vatradornei"] };
@@ -246,7 +246,7 @@
     t = String(t || ""); var m_ = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);   // „Decembrie 2026 18 decembrie 2026 Hotărârea nr. 267/15.12.2026 privind … Hotărârea nr. 267/…”
     if (m_ && +m_[1] === +nr_ && m_.index > 0 && m_.index < 70) t = t.slice(m_.index);
     var d_ = m_ ? t.indexOf(m_[0], 12) : -1; if (d_ > 20) t = t.slice(0, d_);
-    var c = t.replace(/^\W*(\d+\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s+)?/, "").replace(/^(hot[aăâ]r[aâîăe]r?e\w*|h\.?\s?c\.?\s?[lj]\.?(\s?m\.?)?|hcgmb)[\s\-_]*(nr\.?|numărul)?[\s_\-]*\d+\s*([\/\-_]\s*|\s+)?((din|\/)?\s*(data de\s*)?[\d][\d.\/\- ]*(\s*(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s*\d{4})?)?\s*[:;,.\-–]*\s*/i, "").replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();
+    var c = t.replace(/^\W*(\d+\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s+)?/, "").replace(/^(hot[aăâ]r[aâîăe]r?e\w*|h\.?\s?c\.?\s?[lj]\.?(\s?m\.?)?|hcgmb)[\s\-_]*(nr\.?|numărul)?[\s_\-]*\d+\s*([\/\-_]\s*|\s+)?((din|\/)?\s*(data de\s*)?[\d][\d.\/\- ]*(\s*(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s*\d{4})?)?\s*[:;,.\-–]*\s*/i, "").replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/\s*permanent link to.*$/i, "").replace(/^vezi (documentul|hot[aă]r[aâ]r\S*).*(aici|pdf)\W*$/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();
     return c.replace(/[\W\d_]/g, "").length < 10 ? "" : c.charAt(0).toUpperCase() + c.slice(1);
   }
   function deciziiHtml(titlu, nota) { return '<section id="decizii">' + capS("dec", 1, titlu) + (nota ? '<p class="note" style="margin:-4px 0 12px">' + nota + "</p>" : "") + '<div class="fil" role="group" aria-label="Alege tema"></div><div class="dec"></div><button class="alt-l" type="button" hidden></button></section>'; }
@@ -405,7 +405,7 @@
   function cuVecini(R) {
     if (!LOC || CAP || (R.hcl || []).length) return R;
     return Promise.all([get("noutati.json"), get("vecini.json").catch(function () { return {}; })]).then(function (d) {
-      var V = d[1][LOC] || [], D = d[0].decizii || [], a = D.filter(function (x) { return V.indexOf(x[1]) >= 0; }), v = a.concat(D.filter(function (x) { return a.indexOf(x) < 0; })).slice(0, 60);
+      var V = d[1][LOC] || [], D = d[0].decizii || [], a = D.filter(function (x) { return V.indexOf(x[1]) >= 0 && x[0] >= deAcum(120); }), v = a.concat(D.filter(function (x) { return a.indexOf(x) < 0; })).slice(0, 60);
       if (v.length) R.vecini = v; return R;
     }).catch(function () { return R; });
   }

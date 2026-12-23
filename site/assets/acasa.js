@@ -54,7 +54,7 @@
     t = String(t || ""); var m = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);
     if (m && +m[1] === +n && m.index > 0 && m.index < 70) t = t.slice(m.index); var d = m ? t.indexOf(m[0], 12) : -1; if (d > 20) t = t.slice(0, d);
     var i = t.search(/\b(privind|privitoare la|referitoare la|cu privire la|pentru|aprobarea)\b/i); if (i > 0 && i < 90) t = t.slice(i);
-    t = t.replace(/^(privind|privitoare la|referitoare la|cu privire la)\s+/i, "").replace(/\s*\(?pdf\)?\s*$/i, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1);
+    t = t.replace(/^(privind|privitoare la|referitoare la|cu privire la)\s+/i, "").replace(/\s*permanent link to.*$/i, "").replace(/\s*\(?pdf\)?\s*$/i, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1);
   }
   get("judete/azi.json").then(function (A) {
     return pL.then(function () {
