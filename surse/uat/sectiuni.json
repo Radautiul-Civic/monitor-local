@@ -1767,5 +1767,632 @@
   ],
   "pauza": 1.0,
   "exclude_meniul": false
+ },
+ "roman": {
+  "baza": "https://primariaroman.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariaroman.ro/consiliul-local/hotarari-ale-consiliul-local/"
+    ],
+    "urmeaza": [
+     "hotarari-ale-consiliul-local/h-c-l-20\\d\\d/$"
+    ],
+    "max": 20
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariaroman.ro/consiliul-local/procese-verbale-ale-sedintelor-consiliului-local/"
+    ],
+    "urmeaza": [
+     "procese-verbale-ale-sedintelor-consiliului-local/p-v-c-l-r-20\\d\\d/$"
+    ],
+    "max": 25
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariaroman.ro/grup_cons_loc/minute-h-c-l/minute-2026/",
+     "https://primariaroman.ro/grup_cons_loc/minute-h-c-l/minute-2025/"
+    ],
+    "urmeaza": [
+     "minute-h-c-l/minute-20\\d\\d/(page/\\d+/)?$",
+     "consiliu_local/minuta-din-"
+    ],
+    "detaliu": "consiliu_local/minuta-din-",
+    "doar": "minut",
+    "max": 80
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariaroman.ro/consiliul-local/proiecte-de-hotarare-si-ordinea-de-zi/"
+    ],
+    "urmeaza": [
+     "consiliu_local/sedinta-"
+    ],
+    "detaliu": "consiliu_local/sedinta-",
+    "doar": "proiect|hot",
+    "max": 60
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://primariaroman.ro/consiliul-local/proiecte-de-hotarare-si-ordinea-de-zi/"
+    ],
+    "urmeaza": [
+     "consiliu_local/sedinta-"
+    ],
+    "detaliu": "consiliu_local/sedinta-",
+    "doar": "ordin\\w+ de zi|convoc|suplimentar",
+    "max": 60
+   },
+   {
+    "sursa": "proiecte",
+    "wp": [
+     "consultari-dezbateri-publice"
+    ],
+    "max": 150,
+    "pagina_e_document": true
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "onesti": {
+  "baza": "https://onesti.ro/primarie_onesti/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://onesti.ro/primarie_onesti/hotarari-de-consiliu"
+    ],
+    "urmeaza": [
+     "hotarari-de-consiliu\\?page=\\d+"
+    ],
+    "max": 12,
+    "nr_fisier": "HCL[-_ %20]*(\\d{1,3})[-_ %20]*(20\\d\\d)"
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://onesti.ro/primarie_onesti/procese-verbale",
+     "https://onesti.ro/primarie_onesti/minute-consiliul-local"
+    ],
+    "urmeaza": [
+     "(procese-verbale|minute-consiliul-local)\\?page=\\d+"
+    ],
+    "max": 16
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://onesti.ro/primarie_onesti/sedinte-consiliul-local/anunturi"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://onesti.ro/primarie_onesti/primarie/consultare-publica"
+    ],
+    "urmeaza": [
+     "primarie_onesti/node/\\d+$"
+    ],
+    "max": 30,
+    "doar": "proiect"
+   },
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://onesti.ro/primarie_onesti/dispozitiile-autoritatii-executive"
+    ]
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://onesti.ro/primarie_onesti/anunturi/certificate-urbanism"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "pascani": {
+  "baza": "https://primariapascani.ro/",
+  "sectiuni": [
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariapascani.ro/dm_pascani/portal.nsf/AllByUNID/sedinte-0000230a?OpenDocument"
+    ],
+    "urmeaza": [
+     "AllByUNID/sedinta-"
+    ],
+    "detaliu": "AllByUNID/sedinta-",
+    "doar": "proiect|privind|pentru",
+    "max": 60
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariapascani.ro/dm_pascani/portal.nsf/AllByUNID/minute-sedinte-00032efe?OpenDocument"
+    ],
+    "doar": "minut|proces"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariapascani.ro/dm_pascani/portal.nsf/AllByUNID/dezbatere-publica-00032e96?OpenDocument"
+    ],
+    "urmeaza": [
+     "AllByUNID/anunt-.*(dezbatere|hotar)"
+    ],
+    "doar": "proiect",
+    "max": 40
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "ramnicusarat": {
+  "baza": "https://www.primariermsarat.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariermsarat.ro/hotarari-consiliu-local/"
+    ],
+    "urmeaza": [
+     "hotarari-consiliu-local/(page/\\d+/|\\?.*pag)"
+    ],
+    "max": 60
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariermsarat.ro/procese-verbale-sedinte-cl/",
+     "https://www.primariermsarat.ro/minute-consiliu-local/"
+    ],
+    "urmeaza": [
+     "(procese-verbale-sedinte-cl|minute-consiliu-local)/(page/\\d+/|\\?.*pag)"
+    ],
+    "max": 30
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.primariermsarat.ro/categorie/convocare-sedinte-consiliu-local/"
+    ],
+    "urmeaza": [
+     "convocare-sedinte-consiliu-local/page/\\d+/$"
+    ],
+    "max": 20
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariermsarat.ro/proiecte-hotarari/",
+     "https://www.primariermsarat.ro/categorie/transparenta/legea-52-2003/anunturi-transparenta-decizionala/"
+    ],
+    "urmeaza": [
+     "proiecte-hotarari/(page/\\d+/|\\?.*pag)",
+     "anunturi-transparenta-decizionala/page/\\d+/$"
+    ],
+    "max": 30,
+    "doar": "proiect|hotar|hcl"
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://www.primariermsarat.ro/categorie/urbanism/certificate-de-urbanism/"
+    ],
+    "urmeaza": [
+     "certificate-de-urbanism/page/\\d+/$"
+    ],
+    "max": 6
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://www.primariermsarat.ro/categorie/urbanism/autorizatii-de-construire/"
+    ],
+    "urmeaza": [
+     "autorizatii-de-construire/page/\\d+/$"
+    ],
+    "max": 6
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "oltenita": {
+  "baza": "https://primariaoltenita.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://primariaoltenita.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/registrul-pentru-evidenta-hotararilor-autoritatii-deliberative/registrul-hcl-2026/",
+     "https://primariaoltenita.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/registrul-pentru-evidenta-hotararilor-autoritatii-deliberative/registrul-hcl-2025/",
+     "https://primariaoltenita.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/registrul-pentru-evidenta-hotararilor-autoritatii-deliberative/registrul-hcl-2024/"
+    ],
+    "urmeaza": [
+     "registrul-hcl-20\\d\\d/$"
+    ],
+    "max": 12
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://primariaoltenita.ro/consiliul-local/procese-verbale-ale-sedintelor-consiliului-local/",
+     "https://primariaoltenita.ro/consiliul-local/minutele-sedintelor/"
+    ]
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://primariaoltenita.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/dispozitii-cu-caracter-normativ/"
+    ],
+    "doar": "convoc"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://primariaoltenita.ro/transparenta-decizionala/anunturi-privind-proiecte-de-acte-normative/"
+    ],
+    "urmeaza": [
+     "/20\\d\\d/\\d\\d/\\d\\d/transparenta-decizionala"
+    ],
+    "detaliu": "/20\\d\\d/\\d\\d/\\d\\d/",
+    "max": 90,
+    "doar": "proiect"
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "lugoj": {
+  "baza": "https://www.primarialugoj.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2025&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2024&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2023&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2022&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2021&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2020&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2019&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2018&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1",
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-hotarari.php?an_hotarari=2017&numar_hotarari=&q_hotarari=&ordine_hotarari=DESC&pagina_hotarari=1"
+    ],
+    "urmeaza": [
+     "consiliu-local-hotarari\\.php\\?an_hotarari=20\\d\\d&.*pagina_hotarari=\\d+$"
+    ],
+    "max": 160
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-procese-verbale.php"
+    ],
+    "urmeaza": [
+     "consiliu-local-procese-verbale\\.php\\?.*"
+    ],
+    "max": 30
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-convocari.php"
+    ],
+    "urmeaza": [
+     "consiliu-local-convocari\\.php\\?an=202\\d.*"
+    ],
+    "max": 16
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primarialugoj.ro/continut_site/CLM/consiliu-local-proiecte.php"
+    ],
+    "urmeaza": [
+     "consiliu-local-proiecte\\.php\\?.*"
+    ],
+    "max": 30,
+    "doar": "proiect|hotar"
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "dej": {
+  "baza": "https://www.primariadej.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2026",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2025",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2024",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2023",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2022",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2021",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2020",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2019",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2018",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2017",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2016",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2015",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2014",
+     "http://www.primariadej.ro/Monitorul-Oficial-Local/Hot%C4%83r%C3%A2ri-CL/HCL/2013"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "http://www.primariadej.ro/Transparen%C8%9B%C4%83-decizional%C4%83/Consiliul-Local"
+    ],
+    "doar": "proiect"
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "http://www.primariadej.ro/Transparen%C8%9B%C4%83-decizional%C4%83/Dezbateri-publice"
+    ],
+    "doar": "proiect"
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "sighisoara": {
+  "baza": "https://primariasighisoara.ro/",
+  "sectiuni": [
+   {
+    "sursa": "dispozitii",
+    "start": [
+     "https://primariasighisoara.ro/portal/mures/sighisoara/portal.nsf/pagini/dispoziiile+autoritaii+executive-0000447A"
+    ]
+   },
+   {
+    "sursa": "cu",
+    "start": [
+     "https://primariasighisoara.ro/portal/mures/sighisoara/portal.nsf/pagini/certificate+de+urbanism+i+autorizatii+de+construire+2026-000420E2"
+    ],
+    "urmeaza": [
+     "certificate\\+de\\+urbanism\\+i\\+autorizatii"
+    ],
+    "max": 8,
+    "doar": "certificat"
+   },
+   {
+    "sursa": "ac",
+    "start": [
+     "https://primariasighisoara.ro/portal/mures/sighisoara/portal.nsf/pagini/certificate+de+urbanism+i+autorizatii+de+construire+2026-000420E2"
+    ],
+    "urmeaza": [
+     "certificate\\+de\\+urbanism\\+i\\+autorizatii"
+    ],
+    "max": 8,
+    "doar": "autoriza"
+   },
+   {
+    "sursa": "hcl",
+    "national": [
+     "https://primariasighisoara.ro/portal/mures/sighisoara/portal.nsf/pagini/anexe+hotarari+2026-0003DD46"
+    ]
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "turnumagurele": {
+  "baza": "https://www.municipiulturnumagurele.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.municipiulturnumagurele.ro/hcl/"
+    ]
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.municipiulturnumagurele.ro/pv-sedinte/"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.municipiulturnumagurele.ro/proiecte-de-hotarari/"
+    ],
+    "urmeaza": [
+     "/proiect-de-hotarare-"
+    ],
+    "max": 60
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "campulung": {
+  "baza": "https://www.primariacampulung.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.primariacampulung.ro/consiliul-local/registrul-de-hotarari"
+    ]
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariacampulung.ro/consiliul-local/procese-verbale-sedinte"
+    ]
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.primariacampulung.ro/consiliul-local/convocari-sedinte"
+    ]
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.primariacampulung.ro/proiecte-hotarare-dezbatere-publica"
+    ],
+    "doar": "proiect"
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "husi": {
+  "baza": "https://www.primariahusi.ro/",
+  "sectiuni": [
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.primariahusi.ro/procese-verbale-sedinte-c-l/"
+    ],
+    "urmeaza": [
+     "procese-verbale-anul-20\\d\\d/$"
+    ],
+    "max": 12
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.primariahusi.ro/anunturi-desfasurare-sedinte-consiliul-local-al-municipiului-husi/"
+    ],
+    "urmeaza": [
+     "municipiului-husi-anul-20\\d\\d/$"
+    ],
+    "max": 12
+   },
+   {
+    "sursa": "hcl",
+    "national": []
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "aiud": {
+  "baza": "https://www.aiud.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.aiud.ro/index.php/consiliul_local/hotarari"
+    ],
+    "urmeaza": [
+     "consiliul_local/hotarari\\d+/C\\d+$",
+     "consiliul_local/hotarari/P?\\d+$",
+     "consiliul_local/detaliu_hotarari/\\d+$"
+    ],
+    "detaliu": "detaliu_hotarari/",
+    "max": 330
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.aiud.ro/index.php/informatii_publice/comunicate/C9"
+    ],
+    "urmeaza": [
+     "informatii_publice/anunt/\\d+$",
+     "comunicate/C9/P\\d+$"
+    ],
+    "detaliu": "informatii_publice/anunt/",
+    "doar": "dispozi|convoc|ordin",
+    "max": 60
+   },
+   {
+    "sursa": "pv",
+    "start": [
+     "https://www.aiud.ro/index.php/informatii_publice/comunicate/C9"
+    ],
+    "urmeaza": [
+     "informatii_publice/anunt/\\d+$",
+     "comunicate/C9/P\\d+$"
+    ],
+    "detaliu": "informatii_publice/anunt/",
+    "doar": "minut|proces",
+    "max": 60
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.aiud.ro/index.php/informatii_publice/dezbateri"
+    ],
+    "urmeaza": [
+     "informatii_publice/detaliu_dezbateri/\\d+$",
+     "dezbateri/P\\d+$"
+    ],
+    "detaliu": "detaliu_dezbateri/",
+    "doar": "proiect",
+    "max": 60
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
+ },
+ "codlea": {
+  "baza": "https://www.municipiulcodlea.ro/",
+  "sectiuni": [
+   {
+    "sursa": "hcl",
+    "start": [
+     "https://www.municipiulcodlea.ro/index.php/monitorul-oficial-local/hotararile-autoritatii-deliberative"
+    ],
+    "urmeaza": [
+     "monitorul-oficial-local/hotararile-autoritatii-deliberative/.+"
+    ],
+    "max": 80
+   },
+   {
+    "sursa": "dispozitii",
+    "titlu": "Convocare: ",
+    "start": [
+     "https://www.municipiulcodlea.ro/index.php/transparenta-decizionala/sedinte-ale-consiliului-local/ordinea-de-zi"
+    ],
+    "urmeaza": [
+     "sedinte-ale-consiliului-local/ordinea-de-zi/.+"
+    ],
+    "max": 20
+   },
+   {
+    "sursa": "proiecte",
+    "start": [
+     "https://www.municipiulcodlea.ro/index.php/transparenta-decizionala/proiecte-de-hotarari/proiecte-in-dezbatere-publica"
+    ],
+    "urmeaza": [
+     "proiecte-in-dezbatere-publica/.+"
+    ],
+    "max": 30
+   }
+  ],
+  "pauza": 1.0,
+  "exclude_meniul": false
  }
 }
