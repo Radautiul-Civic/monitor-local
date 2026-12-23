@@ -59,3 +59,8 @@ def test_convocarea_primeste_data_si_punctele_devin_proiecte():
     assert d["sursa"] == "dispozitii" and d["titlu"].endswith("17.12.2026")
     assert el("sector5", 3, "https://x/Punctul-1.pdf", "Punctul 1", "", "", "Ședința ordinară din 17.12.2026", "https://x")["sursa"] == "proiecte"
     assert c.perioada("LISTA_AUTORIZATII_CONSTRUIRE_NOV 2026")[0].month == 11 and c.perioada("LISTA_CERTIFICATE_URBANISM_IUN_2024")[0].month == 6
+
+
+def test_obiectul_din_titlul_paginii():
+    d = el("sector5", 0, "https://sector5.ro/x/HCL-150.pdf", "HCL nr. 150-17.12.2026", "", "", "Hotărârea nr. 150/17.12.2026 privind aprobarea Planului de acțiuni pentru anul 2027", "https://sector5.ro/x")
+    assert (d["nr"], d["an"], d["data"]) == (150, 2026, "2026-12-17") and "Planului de acțiuni" in d["titlu"]

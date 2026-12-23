@@ -1,0 +1,22 @@
+name: Probă - registrele de urbanism (forma tabelelor)
+on:
+  workflow_dispatch:
+    inputs:
+      orase:
+        description: "slug-uri din surse/uat/sectiuni.json"
+        required: true
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - env:
+          ORASE: ${{ inputs.orase }}
+        run: python tools/proba_registre.py $ORASE

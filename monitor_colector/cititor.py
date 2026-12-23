@@ -36,6 +36,7 @@ R_LUNA_AN = re.compile(r"\b(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|au
 # „... 217 22 Decembrie 2026”: numărul și data actului, în capătul rândului (ps4.ro)
 R_COADA = re.compile(r"\s(?:(?<!sector )(?<!sectorului )(\d{1,4})\s+)?(\d{1,2}\s+(?:" + "|".join(LUNI_T) + r")\s+20\d\d|\d{1,2}\.\d{1,2}\.20\d\d)\s*$", re.I)
 R_COMPACT = re.compile(r"(?<!\d)(20[0-2]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)")
+R_OBIECT = re.compile(r"\b(privi|pentru|aprob|modific|referito|cu privire)")
 R_NUMARATOARE = re.compile(r"\(\s*\d+\s+documente\s*\)", re.I)
 R_DESCARCA = re.compile(r"\s*(descarc[ăa]\w*|vizualizeaz[ăa]|view|detalii|open document.*|download)\s*$", re.I)
 R_LUNA_NR = re.compile(r"(?<![\d.])(0?[1-9]|1[0-2])[._/-](20\d\d)(?![\d.])")
@@ -92,6 +93,8 @@ def titlu_bun(text, rand, context, fis):
 def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     sursa, fis = sect["sursa"], nume_fisier(url)
     t = titlu_bun(text, rand, context, fis)
+    if sursa in ("hcl", "proiecte") and not R_OBIECT.search(norm(t)) and R_OBIECT.search(norm(context or "")) and not R_NUMARATOARE.search(context):
+        t = " ".join(context.split())[:420]   # „HCL nr. 150-17.12.2026”: obiectul e doar în titlul paginii
     tf = norm(t + " " + fis).replace("_", " ")
     if sect.get("fara") and re.search(sect["fara"], tf):
         return None
