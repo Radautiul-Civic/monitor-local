@@ -62,7 +62,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 8   # rămân mașini libere și pentru celelalte fluxuri
       matrix:
         x: ${{ fromJSON(needs.alege.outputs.scanari) }}
     steps:
