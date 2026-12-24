@@ -14,7 +14,7 @@
     {"slug": "sector3", "nume": "Sectorul 3", "tip": "sector", "judet": "București", "site": "https://www.primarie3.ro", "vizibil": "public", "cui": "4420465", "litigii": false},
     {"slug": "sector4", "nume": "Sectorul 4", "tip": "sector", "judet": "București", "site": "https://www.ps4.ro", "vizibil": "public", "cui": "4316422", "litigii": false},
     {"slug": "sector5", "nume": "Sectorul 5", "tip": "sector", "judet": "București", "site": "https://sector5.ro", "vizibil": "public", "cui": "4433953", "litigii": false},
-    {"slug": "sector6", "nume": "Sectorul 6", "tip": "sector", "judet": "București", "site": "https://www.primarie6.ro", "vizibil": "intern", "cui": "4340730", "litigii": false},
+    {"slug": "sector6", "nume": "Sectorul 6", "tip": "sector", "judet": "București", "site": "https://www.primarie6.ro", "vizibil": "public", "cui": "4340730", "litigii": false},
     {"slug": "deva", "nume": "Deva", "tip": "municipiu", "judet": "Hunedoara", "site": "https://www.primariadeva.ro", "vizibil": "intern", "cui": "4374393", "litigii": false, "usor": true},
     {"slug": "slobozia", "nume": "Slobozia", "tip": "municipiu", "judet": "Ialomița", "site": "https://municipiulslobozia.ro", "vizibil": "intern", "cui": "4365352", "litigii": false, "usor": true},
     {"slug": "miercureaciuc", "nume": "Miercurea Ciuc", "tip": "municipiu", "judet": "Harghita", "site": "https://miercureaciuc.ro/ro", "vizibil": "intern", "cui": "4245747", "litigii": false, "usor": true},
