@@ -7,7 +7,7 @@ import sys
 import requests
 
 with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "judete", "index.json"), encoding="utf-8") as f:
-    S = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")] + [f"sector{i}" for i in range(1, 7)]
+    S = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")] + [f"sector{i}" for i in range(1, 7)] + ["radauti"]
 rele = []
 for s in S:
     try:
