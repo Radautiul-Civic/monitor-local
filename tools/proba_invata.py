@@ -18,6 +18,7 @@ require(A+"titlu.js");require(A+"civic.js");const C=window.Civic,R=JSON.parse(re
 if(R.liste){const L=R.liste,S=R.sed||{};if((L.hcl||[]).length)R.hcl=L.hcl.map(h=>[h.nr,h.an,h.data,h.titlu,h.pagina||h.pdf]);if((L.pv||[]).length)R.pv=L.pv.map(p=>[p.data,p.titlu,p.pagina||p.pdf]);
  if((L.proiecte||[]).length)R.proiecte=L.proiecte.map(p=>[p.postat,p.titlu,p.pagina||p.pdf]);if((S.urmatoare||[]).length)R.sedinte=S.urmatoare.map(x=>[x.data,x.ora,"",x.pagina]);}
 const D=C.date(R),t=s=>s.replace(/<[^>]+>/g,"");console.log("##",R.nume,"| hotărâri",(R.hcl||[]).length,"| bune de exemplu",D.H.length,"| consilieri",D.cons);
+if(!D.H.length)(R.hcl||[]).slice(0,4).forEach(h=>console.log("   titluri |",JSON.stringify(h).slice(0,260)));
 C.S.forEach(s=>{const x=t(s.l(D));if(x&&s.k!=="cine")console.log("  ",s.k,"|",x)});
 (C.lectie(D,"").match(/<ol>.*?<\\/ol>/)||[""])[0].split("</li>").forEach(x=>{if(t(x))console.log("   lecția |",t(x))});
 """
