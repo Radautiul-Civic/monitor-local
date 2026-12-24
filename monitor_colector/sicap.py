@@ -273,8 +273,11 @@ def colecteaza(store, cl=None, tot=False, azi=None, cui_extra=(), termeni_extra=
         complet = tot or not ca["istoric"]
         stats["istoric_nou"] += int(complet and not tot)
         d0 = START if complet else azi - timedelta(days=90)
-        # an cu an: ferestre mici, ușor de reluat
-        y = d0.year
+        # an cu an: ferestre mici, ușor de reluat; istoricul întrerupt (rularea oprită la timp) continuă de la anul neterminat
+        y, cheie = d0.year, f"istoric_an:{ca_id}"
+        if complet and not tot:
+            r = db.execute("SELECT v FROM sicap_meta WHERE k=?", (cheie,)).fetchone()
+            y = max(y, int(r["v"])) if r else y
         while y <= azi.year:
             a, b = max(d0, date(y, 1, 1)), min(azi, date(y, 12, 31))
             for it in _ferestre(cl, "/api-pub/DirectAcquisitionCommon/GetDirectAcquisitionList/",
@@ -294,8 +297,10 @@ def colecteaza(store, cl=None, tot=False, azi=None, cui_extra=(), termeni_extra=
                                 "startPublicationDate", "endPublicationDate", a, b, stats):
                 _salveaza_can(db, ca_id, it)
                 stats["can"] += 1
-            db.commit()
             y += 1
+            if complet:
+                db.execute("INSERT OR REPLACE INTO sicap_meta VALUES (?,?)", (cheie, str(min(y, azi.year))))
+            db.commit()
         if complet:
             db.execute("UPDATE sicap_ca SET istoric=? WHERE id=?", (azi.isoformat(), ca_id))
             db.commit()

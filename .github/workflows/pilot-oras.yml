@@ -112,7 +112,8 @@ jobs:
           export MC_CUI_UAT="$cui"
           echo "MC_CUI_UAT=$cui" >> "$GITHUB_ENV"
           python -m monitor_colector buget
-          python -m monitor_colector sicap
+          # oprit din interior: dacă îl oprește GitHub la limita pasului, procesul rămâne cu baza blocată și cad toți pașii următori
+          timeout -k 60 40m python -m monitor_colector sicap || echo "::notice::achizițiile - oprite după 40 de minute, continuă data viitoare"
       - name: Litigii (portalul instanțelor, după numele municipiului)
         if: inputs.sonda == '' && matrix.litigii
         continue-on-error: true
