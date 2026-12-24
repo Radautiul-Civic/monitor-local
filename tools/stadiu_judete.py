@@ -1,0 +1,59 @@
+"""Stadiul colectării pe județe, din datele publicate: când s-a trecut ultima dată, câte localități au site, hotărâri și notă, și de ce lipsesc restul."""
+import collections
+import json
+import os
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAD)
+from monitor_colector.intern_ftp import Intern  # noqa: E402
+
+
+def motiv(s, http):
+    s = s or ""
+    for k, m in (("fără site", "fără site oficial găsit"), ("anti-robot", "verificare anti-robot"), ("robots", "robots.txt"), ("nu a răspuns", "site-ul nu a răspuns"), ("necitit", "necitit încă")):
+        if k in s:
+            return m
+    return "citit, dar fără hotărâri de găsit" if s == "ok" else "altele: " + re.sub(r"\d+", "#", s)[:60]
+
+
+def judet(j):
+    with Intern() as I:
+        d, c = I.json(f"accessinfo/judete/date/{j['slug']}/judet.json", None), I.json(f"accessinfo/clasament/{j['slug']}.json", None)
+        if not d:
+            return j["slug"], None, c, {}
+        M = collections.Counter()
+        for u in d["uat"]:
+            if not u.get("hcl") and not u.get("inrolat"):
+                r = I.json(f"accessinfo/judete/date/{j['slug']}/loc/{u['slug']}.json", None) or {}
+                M[motiv(r.get("stare"), None)] += 1
+        return j["slug"], d, c, M
+
+
+def main():
+    with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
+        L = [j for j in json.load(f)["judete"]]
+    an, T, E, tot = date.today().year, collections.Counter(), collections.Counter(), collections.Counter()
+    print("județ | trecut la | localități | cu site | cu hotărâri | cu hotărâri din", an, "| cu notă | clasament din")
+    with ThreadPoolExecutor(3) as ex:
+        for s, d, c, M in ex.map(judet, L):
+            U = (d or {}).get("uat") or []
+            a = [len(U), sum(1 for u in U if u.get("site")), sum(1 for u in U if u.get("hcl")), sum(1 for u in U if (u.get("ani") or {}).get(str(an))), sum(1 for u in U if u.get("scor") is not None)]
+            print(s, "|", (d or {}).get("actualizat"), "|", " | ".join(map(str, a)), "|", (c or {}).get("data"), flush=True)
+            if s != "consilii-judetene":
+                for k, v in zip(("localități", "cu site", "cu hotărâri", "an", "cu notă"), a):
+                    tot[k] += v
+                T += M
+                for x in (c or {}).get("uat") or []:
+                    if "scor" not in x:
+                        E[re.sub(r"\d+", "#", str(x.get("eroare")))[:70]] += 1
+    print("total:", dict(tot))
+    print("fără hotărâri, de ce:", T.most_common())
+    print("fără notă, de ce:", E.most_common(15))
+
+
+if __name__ == "__main__":
+    main()
