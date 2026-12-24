@@ -3,6 +3,7 @@
      https://ilfov.accessinfo.ro/            (subdomeniul județului; folderul lui e chiar acesta)
      https://monitor.accessinfo.ro/judete/ilfov/
      https://sector3.accessinfo.ro/          fișa unui sector al Capitalei
+     https://radauti.accessinfo.ro/          monitorul complet al unui oraș înrolat (dacă numele nu e și al unui județ: atunci e la <județ>/<oraș>/)
    După rădăcina județului:  /                pagina județului (judet.html)
                              /<localitate>/   monitorul complet, dacă localitatea e înrolată; altfel fișa ei (tot judet.html)
                              /consiliul-judetean/   fișa consiliului județean (la București, a primăriei generale, e chiar pagina de start)
@@ -36,17 +37,23 @@ function trimite($baza, $rel, $max = 600) {
 $index = json_decode((string)@file_get_contents($AICI . '/judete.json'), true);
 $JUDETE = array(); foreach (isset($index['judete']) ? $index['judete'] : array() as $j) $JUDETE[$j['slug']] = $j['nume'];
 
-$radacina = '/'; $sector = ''; $CONS = 'consilii-judetene'; $sub = false;
+$radacina = '/'; $sector = ''; $CONS = 'consilii-judetene'; $sub = false; $ORAS = null;
 if (preg_match('/^(?:www\.)?sector(?:ul)?-?([1-6])\.accessinfo\.ro$/', $gazda, $m)) {
     $judet = 'bucuresti'; $sector = 'sectorul-' . $m[1]; $rel = ltrim($cale, '/'); $sub = true;
 } elseif (preg_match('/^(?:www\.)?([a-z-]+)\.accessinfo\.ro$/', $gazda, $m) && $m[1] !== 'monitor' && $m[1] !== 'www') {
     $judet = $m[1]; $rel = ltrim($cale, '/'); $sub = true;
+    if (!isset($JUDETE[$judet])) {   // subdomeniul unui oraș cu monitor complet, public (uat/index.json)
+        $reg = json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true);
+        foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $judet) $ORAS = $u;
+        if ($ORAS) $judet = (string)array_search($ORAS['judet'], $JUDETE, true);
+    }
 } else {
     $pre = rtrim(str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/judete/index.php')), '/');
     $rest = ltrim($pre !== '' && strpos($cale, $pre . '/') === 0 ? substr($cale, strlen($pre)) : ($cale === $pre ? '' : $cale), '/');
     if ($rest === 'index.json') trimite($AICI . '/date', 'index.json');
     if ($rest === 'azi.json' || $rest === 'localitati.json' || $rest === 'teme.json') trimite($AICI, $rest);   // prima pagină națională
     if ($rest === 'cauta.json') { require $AICI . '/cauta.php'; exit; }   // căutarea în hotărârile din toată țara
+    if ($rest === 'misiuni.json') { require $AICI . '/misiuni.php'; exit; }   // contorul comun al misiunilor
     if ($rest === '') { header('Location: https://monitor.accessinfo.ro/#judete', true, 302); exit; }
     $p = explode('/', $rest, 2); $judet = strtolower($p[0]); $radacina = $pre . '/' . $judet . '/';
     if (!isset($p[1])) { header('Location: ' . $radacina, true, 301); exit; }
@@ -98,6 +105,14 @@ function monitor_complet($SUS, $slug) {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
 }
 
+if ($ORAS) {
+    $f = $SUS . '/' . $ORAS['slug'] . '/index.html';
+    if ($rel !== '' || !is_file($f)) lipsa();
+    $t = (string)file_get_contents($f);   // legăturile către celelalte monitoare rămân pe monitor.accessinfo.ro
+    $t = str_replace(array('href="../"', 'value="../"'), array('href="https://monitor.accessinfo.ro/"', 'value="https://monitor.accessinfo.ro/"'), $t);
+    $t = preg_replace('~value="\.\./([a-z0-9-]+)/"~', 'value="https://monitor.accessinfo.ro/$1/"', $t);
+    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
+}
 $loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
 if ($sector !== '') {
     if ($rel !== '') lipsa();

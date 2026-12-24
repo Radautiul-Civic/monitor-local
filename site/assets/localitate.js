@@ -85,7 +85,7 @@
   /* pașaportul: doar în browserul omului */
   function toate() { try { return JSON.parse(localStorage.getItem("pasaport") || "{}") || {}; } catch (e) { return X && X.mem || {}; } }
   function facute() { return toate()[X.j + "/" + X.l] || {}; }
-  function bifeaza(k) { var P = toate(), c = X.j + "/" + X.l; P[c] = P[c] || {}; if (P[c][k]) return false; P[c][k] = iso(new Date()); X.mem = P; try { localStorage.setItem("pasaport", JSON.stringify(P)); } catch (e) { /* fără stocare: rămâne cât e pagina deschisă */ } return true; }
+  function bifeaza(k) { var P = toate(), c = X.j + "/" + X.l; P[c] = P[c] || {}; if (P[c][k]) return false; P[c][k] = iso(new Date()); X.mem = P; try { localStorage.setItem("pasaport", JSON.stringify(P)); } catch (e) { /* fără stocare: rămâne cât e pagina deschisă */ } contor(true); return true; }
   var TR = [[5, "Implicat", "Le-ai făcut pe toate."], [3, "Informat", "Încă puțin până la Implicat."], [1, "Curios", "La trei misiuni devii Informat."], [0, "La început", "Prima misiune te face Curios."]];
   function pasaport() {
     var F = facute(), A = X.A, n = A.filter(function (k) { return F[k]; }).length, t = TR.filter(function (x) { return n >= x[0]; })[0];
@@ -114,6 +114,17 @@
     if (navigator.share) navigator.share({ text: text }).then(function () { dupa("Trimis."); }, function () { /* a închis fereastra */ });
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { dupa("Textul e copiat. Lipește-l într-un mesaj."); }, function () { window.prompt("Copiază textul:", text); });
     else window.prompt("Copiază textul:", text);
+  }
+
+  /* contorul comun (judete/misiuni.php): se trimite doar localitatea, o dată pentru fiecare misiune făcută; oprit, nu se trimite nimic */
+  function contor(pune) {
+    var x = X, u = "../judete/misiuni.json", q = "judet=" + x.j + "&loc=" + x.l;
+    if (pune && !x.contor) return;
+    fetch(pune ? u : u + "?" + q, pune ? { method: "POST", credentials: "omit", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: q } : { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (x !== X || !d.pornit) return; x.contor = true;
+      $("ram").textContent = "Nu ai nevoie de cont. Ce bifezi rămâne pe dispozitivul tău; nouă ne ajunge doar că s-a mai făcut o misiune " + x.Z.D.la + ".";
+      if (d.n) { $("cont").textContent = mare(x.Z.D.la) + " s-au făcut până acum " + C.cate(d.n, "misiuni") + "."; $("cont").hidden = false; }
+    }).catch(function () { /* fără contor */ });
   }
 
   /* ---------- imaginea de trimis și diploma ---------- */
@@ -162,7 +173,7 @@
     $("h").textContent = Z.D.nume + (Z.incheiat ? " în " + Z.an : ", anul " + Z.an); $("sh").innerHTML = "Ce am găsit în documentele publicate de primărie și ce poți face tu. " + '<a href="' + X.pag + '">Pagina localității</a>';
     document.title = Z.D.nume + ", anul " + Z.an + " | AccessInfo"; $("dupa").hidden = false; $("inainte").hidden = true;
     function pune() { $("cart").innerHTML = cartonase(); }
-    pune(); misiuni(); $("af").innerHTML = afis();
+    pune(); misiuni(); $("af").innerHTML = afis(); $("cont").hidden = true; contor(false);
     window.Alege.get(j + "/date/judet.json").then(function (J) { if (X.l !== l) return; var U = J.uat || []; X.V = [U.filter(function (u) { return u.slug === l ? Z.n : u.inrolat || (u.ani || {})[Z.an]; }).length, U.length]; if (X.V[0]) pune(); else X.V = null; }).catch(function () {});
   }
   document.addEventListener("click", function (e) {

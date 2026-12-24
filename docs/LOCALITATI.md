@@ -19,7 +19,7 @@ Pagina: `monitor.accessinfo.ro/localitatea-mea/?judet=<judet>&loc=<localitate>` 
 
 1. „Nu am găsit” nu înseamnă „primăria ascunde”. Nu se scrie altfel.
 2. Fără clasamente între oameni și fără puncte. Pașaportul are trei trepte: Curios (1), Informat (3), Implicat (5).
-3. Nimic din ce face omul nu pleacă de pe dispozitivul lui (localStorage „pasaport”). Un contor comun pe localitate cere hotărârea lui Luca.
+3. Nimic din ce face omul nu pleacă de pe dispozitivul lui (localStorage „pasaport”). Singura excepție e contorul comun (judete/misiuni.php), aprobat de Luca pe 24.12.2026: trimite doar localitatea, fără IP, cont sau misiunea făcută; cifra apare de la 10 în sus. E OPRIT (`CONTOR_PORNIT` = false) până la lansare, care o hotărăște Luca.
 4. Cartonașele și afișul folosesc doar hotărâri cu subiect clar, fără nume de persoane (`Civic.date`, `cuNume`).
 5. Comparațiile (teme, luna cea mai plină) apar doar unde avem cel puțin 70% din numerele anului. Sub 40%, cartonașul spune numărul ultimei hotărâri și câte am găsit.
 6. Diploma arată misiunile făcute, nu note.

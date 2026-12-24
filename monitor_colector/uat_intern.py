@@ -321,7 +321,7 @@ def pagina(copiaza=False):
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "invata", "index.html"), "accessinfo/invata/index.html")   # educație civică pe datele localității
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
-        for n in ("index.php", "cauta.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
+        for n in ("index.php", "cauta.php", "misiuni.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
         Z.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
         Z.urca(os.path.join(RADACINA, "surse", "judete", "consilii-judetene.json"), "accessinfo/judete/consilii.json")

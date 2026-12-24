@@ -60,7 +60,7 @@ nav.sus a[aria-current]{color:var(--accent)}
 .col{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:auto}.col i{flex:1;min-height:3px;border-radius:4px 4px 0 0;background:var(--i);opacity:.35}.col i.v{opacity:1}.col2{display:flex;justify-content:space-between;font-size:.85rem;color:var(--ink-2);margin-top:4px}
 .sc2{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.sc2 i{width:20px;height:20px;border-radius:50%;border:2px solid var(--i)}.sc2 i.v{background:var(--i)}
 .ac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.ac span{color:var(--ink-2)}
-.pas{display:flex;flex-wrap:wrap;align-items:center;gap:16px 36px;padding:20px 24px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}.pas p{margin:0}.pas .mic{font-weight:700;color:var(--muted)}.pas .tr{font:800 1.9rem/1.2 "Nunito",sans-serif}
+.cont{margin:0 0 14px;font:800 1.25rem/1.3 "Nunito",sans-serif;color:var(--i3)}.pas{display:flex;flex-wrap:wrap;align-items:center;gap:16px 36px;padding:20px 24px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}.pas p{margin:0}.pas .mic{font-weight:700;color:var(--muted)}.pas .tr{font:800 1.9rem/1.2 "Nunito",sans-serif}
 .stamp{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:10px}.stamp i{width:54px;height:54px;border-radius:50%;border:2px dashed var(--line);color:var(--muted);display:grid;place-items:center}.stamp .da i{border:2px solid var(--i3);background:var(--t3);color:var(--i3);transform:rotate(-8deg)}
 .ms summary small{display:block;font:400 .93rem/1.4 "Nunito Sans",sans-serif;color:var(--muted)}.ms.da summary small{color:var(--i3);font-weight:700}
 .ms .cit{background:var(--t);border-radius:14px;padding:12px 14px;font-weight:700}.ms .cv-c>*{max-width:68ch}.ms textarea{display:block;width:100%;margin:0 0 10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;resize:vertical}
@@ -86,7 +86,7 @@ nav.sus a[aria-current]{color:var(--accent)}
   <div id="dupa" hidden>
     <section id="anul" aria-labelledby="an-h"><div class="cap2"><h2 id="an-h">Anul, pe scurt</h2><button type="button" class="sag" id="poi" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="sag" id="ina" aria-label="Înainte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <ol id="cart" tabindex="0" aria-label="Cartonașele anului"></ol><div class="ac"><button type="button" class="bt" id="tri">Trimite-l cuiva</button><button type="button" class="bt al2" id="desc">Descarcă imaginea</button><span id="tris" role="status"></span></div></section>
-    <section id="misiuni" aria-labelledby="mi-h"><h2 id="mi-h">Cinci misiuni</h2><p class="sub">Alese după ce se vede și ce nu se vede din localitatea ta. Nu ai nevoie de cont, iar ce bifezi rămâne doar pe dispozitivul tău.</p><div class="pas" id="pas"></div><div class="cvs" id="lm"></div></section>
+    <section id="misiuni" aria-labelledby="mi-h"><h2 id="mi-h">Cinci misiuni</h2><p class="sub">Alese după ce se vede și ce nu se vede din localitatea ta. <span id="ram">Nu ai nevoie de cont, iar ce bifezi rămâne doar pe dispozitivul tău.</span></p><p class="cont" id="cont" role="status" hidden></p><div class="pas" id="pas"></div><div class="cvs" id="lm"></div></section>
     <section id="afis" aria-labelledby="af-h"><h2 id="af-h">Fă-o împreună cu alții</h2><p class="sub">E mai ușor să mergi la o ședință când nu mergi singur.</p><div class="imp"><div><h3>Provocarea în cinci</h3><p>Familia, clasa, blocul: cinci oameni, cinci misiuni, câte una de fiecare. Vă vedeți după o săptămână și povestiți ce ați aflat.</p><button type="button" class="bt" id="cinci">Cheamă încă patru</button><p id="cincis" role="status"></p><h3>Afișul localității</h3><p>Pentru avizierul blocului, școală, bibliotecă sau magazin. Cere voie înainte să îl pui.</p><button type="button" class="bt al2" id="tip">Tipărește afișul</button></div><div id="af"></div></div></section>
   </div>
   <p class="not">Cifrele arată ce am putut citi automat de pe site-ul primăriei, nu tot ce a hotărât consiliul. Hotărârile care numesc o persoană nu sunt date ca exemplu. Pagina nu susține și nu critică niciun partid sau ales. Ai găsit o greșeală? <a href="https://radautiulcivic.ro" rel="noopener">Scrie-ne</a>.</p>
@@ -98,6 +98,6 @@ nav.sus a[aria-current]{color:var(--accent)}
 <script src="../assets/peisaj.js?v=1"></script>
 <script src="../assets/qrcode.js?v=1"></script>
 <script src="../assets/alege.js?v=1"></script>
-<script src="../assets/localitate.js?v=2"></script>
+<script src="../assets/localitate.js?v=3"></script>
 </body>
 </html>
