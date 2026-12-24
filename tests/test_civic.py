@@ -50,3 +50,13 @@ def test_numele_de_persoane():
     assert not f("rectificarea bugetului local al Municipiului Turda pe anul 2026")
     with open(os.path.join(RAD, "site", "assets", "civic.js"), encoding="utf-8") as g:
         assert set(re.search(r'PRENUME = "([^"]+)"', g.read())[1].split()) == PRENUME
+
+
+def test_intregeste():
+    from monitor_colector.national import intregeste as f
+    assert f([100, 2026, None, "HCL 100 Ședință Ordinară din 22.09.2026", "https://x.ro/a.pdf"], "2026-12-24")[2] == "2026-09-22"
+    assert f([5, 2026, None, "Hotărârea nr. 5 privind modificarea HCL adoptate în ședința din 12.01.2025", "https://x.ro/a.pdf"], "2026-12-24")[2] is None
+    a = "https://x.ro/984-hcl-nr86-privind-aprobare-rectificare-buget/viewdocument/984"
+    assert f([86, 2026, None, "Click to view content of document", a])[3] == "Hotărârea nr. 86/2026 privind aprobare rectificare buget"
+    assert "adrian" not in f([87, 2026, None, "Click to view content", "https://x.ro/hcl-87-privind-atribuire-teren-popescu-adrian"])[3]
+    assert f(f([86, 2026, None, "HCL 86", a])) == f([86, 2026, None, "HCL 86", a])

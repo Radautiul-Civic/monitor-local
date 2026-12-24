@@ -11,7 +11,7 @@
     t = t.replace(/^(\W*hot[aă]r[aâ]re[a]?)\s+(a\s+)?consiliului\s+(local|jude[tț]ean)(\s+al\s+\S+\s+\S+)?\s+(?=nr)/i, "$1 ");
     var c = t.replace(/^\W*(\d+\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s+)?/, "").replace(/^[A-ZĂÂÎȘȚ][\wăâîșț]+,\s+(?=hcl)/i, "")
       .replace(/^(hot[aăâ]r[aâîăe]r?e\w*|h\.?\s?c\.?\s?[lj]\.?(\s?m\.?)?|hcgmb)[\s\-_]*(nr\.?|numărul)?[\s_\-]*\d+\s*([\/\-_]\s*|\s+)?((din|\/)?\s*(data de\s*)?[\d][\d.\/\- ]*(\s*(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s*\d{4})?)?\s*[:;,.\-–]*\s*/i, "")
-      .replace(/^hot[aă]r[aâ]re[a]?\s+(?=privind|pentru|referitoare|cu privire)/i, "").replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/^vezi (documentul|hot[aă]r[aâ]r\S*).*(aici|pdf)\W*$/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();
+      .replace(/^a\s+consiliului\s+(local|jude[tț]ean)[^:]{0,60}?\s+(?=privind|pentru|referitoare|cu privire)/i, "").replace(/^hot[aă]r[aâ]re[a]?\s+(?=privind|pentru|referitoare|cu privire)/i, "").replace(/^privind:?\s*["„”]?\s*/i, "").replace(/^([^"„”]*)["”]$/, "$1").replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/^vezi (documentul|hot[aă]r[aâ]r\S*).*(aici|pdf)\W*$/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();
     if (t.length > 235 && /[a-zăâîșț,]$/i.test(c)) c = c.replace(/[\s,]*\S*$/, "") + "…";   // titlu tăiat la strângere
     if (c.replace(/[\W\d_]/g, "").length < 10) return "";
     var L = c.replace(/[^A-Za-zĂÂÎȘȚăâîșțŞŢşţ]/g, ""); if (L.length > 14 && L.replace(/[a-zăâîșțşţ]/g, "").length > L.length * 0.8) c = c.toLocaleLowerCase("ro");   // SCRIS TOT CU MAJUSCULE

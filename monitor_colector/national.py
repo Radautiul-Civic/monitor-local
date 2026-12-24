@@ -295,6 +295,29 @@ def titlu_bun(t, rand, fis):
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
 
+R_OBIECT_ADR = re.compile(r"(?:^|-)(privind|pentru|referitoare|cu-privire|aprob\w*|rectificare\w*|modificare\w*|stabilire\w*)-[a-z0-9-]{8,}")
+
+
+def intregeste(rand, azi=None):
+    """Rândul unei hotărâri [nr, an, data, titlu, url], completat din ce scrie deja în el: data ședinței din titlu („HCL 100 Ședință Ordinară
+    din 22.09.2026”) și obiectul din adresa documentului, când titlul e doar numărul sau textul butonului („Click to view content”)."""
+    nr, an, zi, t, u = rand
+    n = norm(t)
+    if not zi:
+        m = re.search(r"\bsedint\w*\b[^\d]{0,60}(\d{1,2}[.\-/]\d{1,2}[.\-/]20\d\d|\d{1,2} [a-z]+ 20\d\d)", n)
+        d = data_din(m.group(1)) if m else None
+        if d and d[:4] == str(an) and d <= (azi or AZI):
+            zi = d
+    if "click to view" in n or len(re.sub(r"[\W\d]+|hotarare\w*|\bhcl\b|\bnr\b", "", n)) < 10:
+        for p in reversed([x for x in unquote(urlparse(u or "").path).lower().split("/") if x]):
+            p = re.sub(r"\.(pdf|docx?|html?|php)$", "", re.sub(r"[_\s+]+", "-", p))
+            m = R_OBIECT_ADR.search(p)
+            if m and not PRENUME & set(p.split("-")):   # adresele n-au majuscule: un prenume e destul ca să o lăsăm
+                t = f"Hotărârea nr. {nr}/{an} " + p[m.start():].strip("-").replace("-", " ")[:200]
+                break
+    return [nr, an, zi, fara_persoane(t), u]
+
+
 DE_LA_SED = (date.today() - timedelta(days=45)).isoformat()
 PANA_SED = (date.today() + timedelta(days=75)).isoformat()
 R_CONV = re.compile(r"\bconvoc|\bordin\w+ de zi|\bsedint\w+ (ordinar|extraordinar|publica|de indata|a consiliului|consiliului|c\.?l)|consiliul\w* local\w* .*sedint")
@@ -534,7 +557,7 @@ class Colectare:
         ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
         return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
                 "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, "hcl_pe_ani": dict(sorted(pe_ani.items())),
-                "hcl": [[x["nr"], x["an"], x["data"], x["titlu"], x["url"]] for x in hcl],
+                "hcl": [intregeste([x["nr"], x["an"], x["data"], x["titlu"], x["url"]]) for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
                 "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],
                 "sedinte": [[d, x["ora"], x["titlu"], x["url"]] for d, x in sorted(self.sedinte.items(), reverse=True)[:30]]}
@@ -686,7 +709,14 @@ def reface_noutati(cerute):
         with Intern() as I:
             J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
             if J:
-                scrie_noutati(I, J, {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")})
+                D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
+                for s, r in D.items():   # datele strânse înainte de „intregeste”
+                    if r and r.get("hcl"):
+                        h = [intregeste(x) for x in r["hcl"]]
+                        if h != r["hcl"]:
+                            r["hcl"] = h
+                            I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", r)
+                scrie_noutati(I, J, D)
 
 
 # ---------- căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/) ----------

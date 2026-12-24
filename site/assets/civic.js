@@ -25,8 +25,8 @@
   /* ce știm despre localitate, în forma de care au nevoie exemplele */
   function date(R) {
     var A = azi(), n = (R.consiliu_2024 || []).reduce(function (s, p) { return s + (+p[1] || 0); }, 0); if (n % 2 === 0) n = 0;   // consiliile au număr impar de locuri: un total par înseamnă că lipsește cineva din datele alegerilor
-    var H = (R.hcl || []).filter(function (x) { return x[2] && x[2] <= A; }).map(function (x) { return { nr: x[0], an: x[1], d: x[2], t: curat(x[3], x[0]).replace(/[.\s]+$/, ""), u: x[4] }; })
-      .filter(function (x) { return x.t && x.t.replace(/[^A-Za-zĂÂÎȘȚăâîșț]/g, "").length > 25 && x.d >= inainte(550) && OB.test(norm(x.t)) && !cuNume(x.t); }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.nr - a.nr; });
+    var H = (R.hcl || []).filter(function (x) { return x[2] ? x[2] <= A : x[1] >= +A.slice(0, 4) - (A.slice(5, 7) < "07" ? 1 : 0); }).map(function (x) { return { nr: x[0], an: x[1], d: x[2] || "", t: curat(x[3], x[0]).replace(/[.\s]+$/, ""), u: x[4] }; })
+      .filter(function (x) { return x.t && x.t.replace(/[^A-Za-zĂÂÎȘȚăâîșț]/g, "").length > 25 && (!x.d || x.d >= inainte(550)) && OB.test(norm(x.t)) && !cuNume(x.t); }).sort(function (a, b) { return a.d && b.d && a.d !== b.d ? (a.d < b.d ? 1 : -1) : b.an - a.an || b.nr - a.nr; });
     var S = (R.sedinte || []).filter(function (x) { return x[0]; }), viit = S.filter(function (x) { return x[0] >= A; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; })[0];
     var ult = (R.hcl || []).map(function (x) { return x[2]; }).concat((R.pv || []).map(function (x) { return x[0]; })).filter(function (d) { return d && d <= A; }).sort().pop();
     var pv = (R.pv || []).filter(function (x) { return x[0] && x[0] <= A; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
@@ -36,7 +36,7 @@
   function cauta(D, rx, nu) { return D.H.filter(function (x) { var t = norm(x.t); return rx.test(t) && !(nu && nu.test(t)); })[0]; }
   function La(D) { return esc(D.la.charAt(0).toUpperCase() + D.la.slice(1)); }
   function leg(t, u) { var h = url(u); return h ? '<a href="' + h + '" rel="noopener nofollow" target="_blank">' + esc(t) + "</a>" : esc(t); }
-  function ex(x) { return x ? "Pe " + zi(x.d) + ", consiliul a adoptat hotărârea " + (x.nr ? "nr. " + x.nr : "") + ": " + leg(x.t, x.u) + "." : ""; }
+  function ex(x) { return x ? (x.d ? "Pe " + zi(x.d) : "În " + x.an) + ", consiliul a adoptat hotărârea " + (x.nr ? "nr. " + x.nr : "") + ": " + leg(x.t, x.u) + "." : ""; }
 
   var S = [
     { k: "cine", i: 1, q: "Cine hotărăște la noi: primarul sau consiliul local?",
@@ -159,7 +159,7 @@
     function scurt(t) { return t.length > 170 ? t.slice(0, 167).replace(/\s\S*$/, "") + "…" : t; }
     [true, false].forEach(function (divers) { D.H.slice(0, 60).forEach(function (x) { var k = norm(x.t).slice(0, 18); if (L.length < 3 && !/organigram|stat\w* de functii|\bh\.?c\.?l\b/.test(norm(x.t)) && L.indexOf(x) < 0 && !(divers && vaz[k])) { vaz[k] = 1; L.push(x); } }); });
     return '<div class="lec"><header><p>Educație socială, clasa a VII-a: administrația locală · 45 de minute</p><h1>Ce se hotărăște la ' + esc(D.nume) + '?</h1><p>Elev: ................................................ Data: ....................</p></header>' +
-      "<h2>1. Citește (10 minute)</h2>" + (L.length ? "<p>Hotărâri adoptate de consiliul local din " + esc(D.nume) + ":</p><ol>" + L.map(function (x) { return "<li>" + esc(scurt(x.t)) + " <span>(" + (x.nr ? "nr. " + x.nr + " din " : "") + zi(x.d) + ")</span></li>"; }).join("") + "</ol>" : "<p>Hotărârile consiliului local din " + esc(D.nume) + " nu au putut fi citite automat. Cereți-le la primărie sau căutați-le pe site-ul ei și scrieți aici trei dintre ele:</p><p class=\"rl\"></p><p class=\"rl\"></p><p class=\"rl\"></p>") +
+      "<h2>1. Citește (10 minute)</h2>" + (L.length ? "<p>Hotărâri adoptate de consiliul local din " + esc(D.nume) + ":</p><ol>" + L.map(function (x) { return "<li>" + esc(scurt(x.t)) + " <span>(" + (x.nr ? "nr. " + x.nr + (x.d ? " din " : "/") : "") + (x.d ? zi(x.d) : x.an) + ")</span></li>"; }).join("") + "</ol>" : "<p>Hotărârile consiliului local din " + esc(D.nume) + " nu au putut fi citite automat. Cereți-le la primărie sau căutați-le pe site-ul ei și scrieți aici trei dintre ele:</p><p class=\"rl\"></p><p class=\"rl\"></p><p class=\"rl\"></p>") +
       "<p>Alege una. Pe cine ajută? Cine plătește? Ce ai vrea să știi în plus?</p><p class=\"rl\"></p><p class=\"rl\"></p>" +
       "<h2>2. Calculează (5 minute)</h2><p>" + (v ? "Consiliul local are " + cate(v, "locuri") + ". Bugetul cere votul a mai mult de jumătate dintre consilierii în funcție, iar vânzarea unui teren, votul a două treimi. Câte voturi înseamnă fiecare?" : "Aflați câți consilieri are consiliul vostru local. Bugetul cere votul a mai mult de jumătate dintre ei, iar vânzarea unui teren, votul a două treimi. Câte voturi înseamnă fiecare?") + '</p><p>Buget: .......... voturi &nbsp;&nbsp; Vânzarea unui teren: .......... voturi</p>' +
       "<h2>3. Consiliul clasei (20 de minute)</h2><p>Aveți 100.000 de lei pentru localitate. Proiectele: <b>A.</b> un teren de sport; <b>B.</b> iluminat pe străzile fără lumină; <b>C.</b> un centru pentru vârstnici. Alegeți un primar, care propune, un secretar, care scrie procesul-verbal, și consilierii, care votează. Fiecare grup are două minute să își susțină proiectul.</p><table><tr><th>Proiect</th><th>Pentru</th><th>Împotrivă</th><th>Abțineri</th></tr><tr><td>A</td><td></td><td></td><td></td></tr><tr><td>B</td><td></td><td></td><td></td></tr><tr><td>C</td><td></td><td></td><td></td></tr></table>" +
