@@ -250,6 +250,7 @@ def pagina_uat(u, toate, v, intern=False):
         t = t.replace("<footer>", '<footer>\n    <p><a href="../">Toate UAT-urile</a></p>', 1)
     if intern:
         t = t.replace('<a href="../">Toate UAT-urile</a>', '<a href="../">Toate orașele (intern)</a>')
+    t = re.sub(r'<link rel="alternate" type="application/rss\+xml"[^>]*>\n?', "", t)   # fluxul RSS se publică doar la Rădăuți
     if u.get("tip") == "capitala":
         t = text_capitala(t).replace("assets/app.js?", "assets/app-capitala.js?")
     return t

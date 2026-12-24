@@ -545,6 +545,13 @@ elif fel == "calitate":   # un oraș nou, înainte de „vizibil: public”: ce 
                 t = fh.read()
             n = [m.start() for m in re.finditer(r"r[aă]d[aă]u[tțţ]i", t, re.I)]
             print(f"   {f}: {len(t) // 1024} KB" + (f"; RĂDĂUȚI de {len(n)} ori: {_a(t[max(0, n[0] - 60):n[0] + 60])!r}" if n else ""))
+    if os.path.exists("data/sedinte.json"):
+        with open("data/sedinte.json", encoding="utf-8") as fh:
+            S = json.load(fh)
+        C = S.get("consultare") or []
+        print("consultare:", len(C), "proiecte în listă,", sum(1 for p in C if p["deschis"]), "deschise; generat la", S.get("generat_la"))
+        for p in [p for p in C if p["deschis"]][:8]:
+            print("   deschis |", p["postat"], "| până la", p["termen"], "|", p["termen_din"], "|", _a(p["titlu"])[:150])
     if os.path.exists("data/voturi.json"):
         with open("data/voturi.json", encoding="utf-8") as fh:
             print("voturi:", fh.read()[:300])

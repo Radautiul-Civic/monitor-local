@@ -1057,8 +1057,8 @@
     var U = SED.urmatoare || [], des = (SED.consultare || []).filter(function (p) { return p.deschis; });
     el.innerHTML = cap + '<div id="sp-cal-w"></div><section class="card section" id="sp-urm"><h2>' + (U.length ? (U.length > 1 ? "Ședințele convocate" : "Ședința următoare") : "Nicio ședință convocată deocamdată") + "</h2>" +
       (U.length ? U.slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; }).map(function (c) { return sedCard(c, true); }).join("") : '<p>Primăria n-a publicat încă o dispoziție de convocare pentru o ședință viitoare. Ședințele ordinare au loc de regulă o dată pe lună; convocarea apare cu câteva zile înainte.</p>') +
-      '<p class="cal-ab"><a class="btn" href="' + esc(calendarUrl("webcal")) + '">📅 Adaugă ședințele în calendarul tău</a> <a class="lk" href="' + esc(calendarUrl("https")) + '" download="consiliul-local-radauti.ics">descarcă fișierul</a>' +
-        '<br><small class="muted">Ședințele convocate și termenele de propuneri apar singure în calendarul telefonului (Google, Apple, Outlook) și se actualizează de câteva ori pe zi.</small></p>' +
+      (UAT ? "" : '<p class="cal-ab"><a class="btn" href="' + esc(calendarUrl("webcal")) + '">📅 Adaugă ședințele în calendarul tău</a> <a class="lk" href="' + esc(calendarUrl("https")) + '" download="consiliul-local-radauti.ics">descarcă fișierul</a>' +
+        '<br><small class="muted">Ședințele convocate și termenele de propuneri apar singure în calendarul telefonului (Google, Apple, Outlook) și se actualizează de câteva ori pe zi.</small></p>') +
       '<p class="note">Ședințele sunt publice: poți veni să asculți. ' + (des.length ? 'Acum sunt <a href="#consiliu/proiecte">' + des.length + (des.length === 1 ? " proiect" : " proiecte") + " în consultare publică</a>, la care poți trimite propuneri." : "") + "</p></section>" +
       '<div id="sp-ist-w"></div>';
     calendar($("sp-cal-w"), r);
@@ -5188,7 +5188,7 @@
       else if (RZ.length) hf += '<section class="card section"><h2>Rezumatele noastre ale ședințelor</h2><p class="note">Scrise de Rădăuțiul Civic din înregistrările ședințelor, nu publicate de primărie.</p><ul class="sapt-l">' +
         RZ.slice(0, 4).map(function (x) { return '<li><a href="#consiliu/sedinte/' + esc(x.data) + '"><b>Ședința din ' + esc(zi(x.data)) + "</b> " + esc(((x.rezumat || {}).rezumat || "").slice(0, 200)) + "</a></li>"; }).join("") + "</ul></section>";
       if (side && !ALT) hs += alerteHtml("", "Află primul ce se schimbă");
-      if (E.length) hf += '<section class="card section"><div class="h-row"><h2>' + (side ? "Ce a publicat primăria de curând" : "Ce a mai publicat primăria") + '</h2><a class="rss" href="' + FTDATA + 'noutati.xml" title="Abonează-te prin RSS">RSS</a></div>' +
+      if (E.length) hf += '<section class="card section"><div class="h-row"><h2>' + (side ? "Ce a publicat primăria de curând" : "Ce a mai publicat primăria") + '</h2>' + (UAT ? "" : '<a class="rss" href="' + FTDATA + 'noutati.xml" title="Abonează-te prin RSS">RSS</a>') + '</div>' +
         '<div class="seg nt-seg" role="group" aria-label="Ce noutăți">' + NT_GRUP.map(function (g, i) { return '<button type="button" data-g="' + g[0] + '" aria-pressed="' + (i === 0) + '">' + esc(g[1]) + "</button>"; }).join("") + "</div>" +
         '<div id="nou-l"></div><button class="more" id="nou-m" hidden>Arată mai multe</button></section>' + (side || ALT ? "" : alerteHtml("", "Primește noutățile pe e-mail, pe strada sau subiectul tău"));
       if (side) side.innerHTML = hs;
