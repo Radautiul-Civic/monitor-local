@@ -11,15 +11,29 @@
     $("lista").innerHTML = A.map(function (x, i) { return C.fisa(x, D, H && C.S.some(function (y) { return y.k === H; }) ? x.k === H : D ? i === 0 : x === s); }).join("");
     C.pornesteTest($("ts"), D);
   }
+  /* localitățile cu monitor complet: hotărârile, procesele-verbale și ședințele de acolo, mai noi decât fișa națională */
+  function complet(R) {
+    if (!R.inrolat) return R;
+    var b = R.inrolat === "radauti" ? "../date.php?f=" : "../uat/" + R.inrolat + "/date/";
+    function ia(f) { return fetch(b + f, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
+    return Promise.all([ia("liste.json"), ia("sedinte.json")]).then(function (d) {
+      var L = d[0] || {}, S = d[1] || {};
+      if ((L.hcl || []).length) R.hcl = L.hcl.map(function (h) { return [h.nr, h.an, h.data, h.titlu, h.pagina || h.pdf]; });
+      if ((L.pv || []).length) R.pv = L.pv.map(function (p) { return [p.data, p.titlu, p.pagina || p.pdf]; });
+      if ((L.proiecte || []).length) R.proiecte = L.proiecte.map(function (p) { return [p.postat, p.titlu, p.pagina || p.pdf]; });
+      if ((S.urmatoare || []).length) R.sedinte = S.urmatoare.map(function (x) { return [x.data, x.ora, "", x.pagina]; });
+      return R;
+    });
+  }
   function incarca(j, l, nume) {
     $("st").textContent = "Se încarcă..."; $("foaie").hidden = true;
-    get(j + "/date/loc/" + l + ".json").then(function (R) {
+    get(j + "/date/loc/" + l + ".json").then(complet).then(function (R) {
       D = C.date(R); ADR = "monitor.accessinfo.ro/judete/" + j + "/" + l + "/"; q.value = D.nume;
       try { localStorage.setItem("invata", JSON.stringify([j, l])); } catch (e) { /* fără stocare */ }
       history.replaceState(null, "", "?judet=" + j + "&loc=" + l + location.hash);
-      $("st").innerHTML = (D.H.length ? "Exemplele de mai jos sunt din " + esc(D.nume) + "." : "De la " + esc(D.nume) + " nu am putut citi încă hotărâri, așa că vezi doar regulile.") + ' <a href="../judete/' + j + "/" + l + '/">Deschide pagina localității</a>';
+      $("st").innerHTML = (D.H.length ? "Exemplele de mai jos sunt din " + esc(D.nume) + "." : "Pentru " + esc(D.nume) + " nu avem încă hotărâri recente cu subiectul clar, așa că vezi mai mult regulile.") + ' <a href="../judete/' + j + "/" + l + '/">Deschide pagina localității</a>';
       $("te-h").textContent = "Cât știi despre consiliul local din " + D.nume + "?"; $("fb").disabled = false; $("fb").textContent = "Deschide fișa pentru " + D.nume;
-      document.title = "Cum se hotărăște la " + D.nume + "? | AccessInfo"; arata();
+      document.title = "Cum se hotărăște " + D.la + "? | AccessInfo"; arata();
       if (location.hash) { var e = document.querySelector(location.hash.replace(/[^#\w-]/g, "")); if (e) e.scrollIntoView(); }
     }, function () { $("st").textContent = "Nu am găsit datele pentru " + (nume || "această localitate") + ". Încearcă alta."; });
   }

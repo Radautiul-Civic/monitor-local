@@ -711,6 +711,22 @@ TEME = [
 TEME = [(k, re.compile(r)) for k, r in TEME]
 R_PROCEDURA = re.compile(r"presedinte\w* de sedinta|alegerea\w* (unui )?presedinte|ordin\w+ de zi|proces\w*[- ]verbal\w* (al|a|de)|validarea|incetarea\w* (de drept|mandat)|comisi\w+ de specialitate")
 R_ANI_CAUTARE = 3
+# prenumele lângă alt cuvânt scris cu majusculă („lui Bojan Adrian”); numele de străzi, școli sau stadioane nu sunt persoane vizate de act
+PRENUME = frozenset("""adela adelina adina adrian adriana agata alex alexandra alexandru alin alina ana anca andra andreea andrei anton antonia aurel aurelia aurelian aurica avram beatrice bianca bogdan calin camelia carmen catalin catalina cecilia cezar ciprian claudia claudiu constantin corina cornel cornelia cosmin costel costica cristi cristian cristina cristinel dan daniel daniela danut darius david delia denisa diana dinu doina dorel dorin dorina doru dragos dumitra dumitru ecaterina eduard elena eleonora elisabeta elvira emanuel emil emilia emilian eugen eugenia eva felicia felix filip flavius florentina florica florin florina gabi gabriel gabriela gavril george georgeta georgian georgiana gheorghe gheorghita grigore horatiu horia iacob ileana ilie ilinca ioan ioana ion ionel ionela ionica ionut irina istvan iulia iulian iuliana iuliu ivan janos jozsef lacramioara larisa laszlo laura laurentiu lavinia lenuta leontina lidia ligia liliana livia liviu loredana lorena lucia lucian luciana lucica ludovic luminita madalin madalina magda manuela marcel marcela maria marian mariana maricica marilena marin marinela marius marta matei mihaela mihai mihail mihaita mircea mirela miron miruna monica nadia narcisa natalia neculai nelu nicolae nicoleta nicu niculina nicusor oana octavian olga olimpia otilia ovidiu paraschiva patricia paul paula pavel petre petrica petronela petru radu raluca ramona rares raul razvan rebeca remus robert rodica romeo romulus roxana sabin sabina sanda sandor sandu sebastian septimiu serban sergiu silvia silviana silviu simina simion simona sofia sorin sorina stefan stefania stefanita stela stelian steliana tatiana teodor teodora teofil tiberiu titu toader toma traian tudor valentin valentina valer valeria valeriu vasile vasilica veronica veta victor vioara violeta viorel viorica virgil virginia vlad vladimir zamfir zoltan""".split())
+R_LOC_NUMIT = re.compile(r"\b(str(ada|azii|azile)?|bd|bulevard\w*|calea|aleea|piata|parc\w*|cartier\w*|scoal\w*|scolii|liceu\w*|colegiu\w*|gradini\w*|spital\w*|stadion\w*|teatr\w*|muzeu\w*|biblioteci\w*|casa|centru\w*|sala|salii|fundati\w*|monument\w*|bust\w*|satul\w*|localitat\w*|biseric\w*|parohi\w*|manastir\w*|premi\w*|festival\w*|concurs\w*|sf|sfant\w*|nr|nationale?)\b[^,;]{0,45}$")
+
+
+def numeste_persoana(t):
+    """Titlul numește o persoană: după „numitul”, „dl.”, „minorul” sau un prenume lipit de alt nume, când nu e numele unei străzi sau al unei instituții."""
+    if R_NUME.search(t):
+        return True
+    for m in re.finditer(r"(?=\b([A-ZĂÂÎȘȚŞŢ][\w-]+)\s+([A-ZĂÂÎȘȚŞŢ][\w-]+)\b)", t):
+        a, b = norm(m.group(1)), norm(m.group(2))
+        if (a.split("-")[0] in PRENUME or b.split("-")[0] in PRENUME) and not R_LOC_NUMIT.search(norm(t[max(0, m.start() - 60):m.start()])):
+            return True
+    return False
+
+
 R_CU_OBIECT = re.compile(r"\bprivind|\bpentru|\baprob|\breferito|\bcu privire|\bmodific|\bstabil|\bacord|\binsus|\brectific|\bactualiz")
 
 
@@ -728,7 +744,7 @@ def randuri_cautare(J, rezultate, azi=AZI):
     for u in J["uat"]:
         for nr, an, zi, t, adr in (rezultate.get(u["slug"]) or {}).get("hcl") or []:
             t = " ".join((t or "").split())
-            if not zi or not de_la <= zi <= azi or len(re.sub(r"[\W\d]+", "", t)) < 30 or not R_CU_OBIECT.search(norm(t)) or R_NUME.search(t):
+            if not zi or not de_la <= zi <= azi or len(re.sub(r"[\W\d]+", "", t)) < 30 or not R_CU_OBIECT.search(norm(t)) or numeste_persoana(t):
                 continue
             c = (u["slug"], nr, an, zi)
             if c not in vazut:
