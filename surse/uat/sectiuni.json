@@ -2231,208 +2231,6 @@
   "pauza": 1.0,
   "exclude_meniul": false
  },
- "urziceni": {
-  "baza": "https://primaria-urziceni.ro/primarie_urziceni/",
-  "sectiuni": [
-   {
-    "sursa": "hcl",
-    "start": [
-     "https://primaria-urziceni.ro/primarie_urziceni/monitorul-oficial/hotararile-autoritatii-deliberative"
-    ],
-    "urmeaza": [
-     "hotararile-autoritatii-deliberative\\?.*page=\\d+"
-    ],
-    "max": 60,
-    "nr_fisier": "HCL[ _-]*(\\d{1,3})\\b"
-   },
-   {
-    "sursa": "pv",
-    "start": [
-     "https://primaria-urziceni.ro/primarie_urziceni/consiliul-local/minute-consiliul-local"
-    ],
-    "urmeaza": [
-     "minute-consiliul-local\\?.*page=\\d+"
-    ],
-    "max": 40
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://primaria-urziceni.ro/primarie_urziceni/transparenta-decizionala"
-    ],
-    "doar": "proiect|hot"
-   },
-   {
-    "sursa": "ac",
-    "start": [
-     "https://primaria-urziceni.ro/primarie_urziceni/urbanism/autorizatii"
-    ],
-    "urmeaza": [
-     "urbanism/autorizatii\\?.*page=\\d+"
-    ],
-    "max": 12
-   }
-  ],
-  "pauza": 1.0,
-  "exclude_meniul": false
- },
- "motru": {
-  "baza": "https://primariamotru.ro/",
-  "sectiuni": [
-   {
-    "sursa": "hcl",
-    "start": [
-     "https://primariamotru.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotarari-ale-consiliului-local/",
-     "https://primariamotru.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/"
-    ],
-    "urmeaza": [
-     "/documente/hotarar"
-    ],
-    "detaliu": "/documente/",
-    "max": 200
-   },
-   {
-    "sursa": "pv",
-    "start": [
-     "https://primariamotru.ro/monitorul-oficial-local/alte-documente/procese-verbale/"
-    ],
-    "urmeaza": [
-     "/documente/proces-verbal"
-    ],
-    "detaliu": "/documente/",
-    "max": 120
-   },
-   {
-    "sursa": "dispozitii",
-    "titlu": "Convocare: ",
-    "start": [
-     "https://primariamotru.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/"
-    ],
-    "urmeaza": [
-     "/documente/dispozitie-.*convocarea-consiliului"
-    ],
-    "detaliu": "/documente/",
-    "max": 120
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://primariamotru.ro/informatii-de-interes-public/transparenta-decizionala/"
-    ],
-    "urmeaza": [
-     "/documente/anunt-nr.*transparenta-decizionala"
-    ],
-    "detaliu": "/documente/",
-    "max": 40
-   },
-   {
-    "sursa": "cu",
-    "start": [
-     "https://primariamotru.ro/primaria/compartimente/urbanism/"
-    ],
-    "urmeaza": [
-     "/documente/lista-certificatelor-de-urbanism"
-    ],
-    "detaliu": "/documente/",
-    "max": 30
-   }
-  ],
-  "pauza": 1.0,
-  "exclude_meniul": false
- },
- "marghita": {
-  "baza": "https://marghita.ro/",
-  "sectiuni": [
-   {
-    "sursa": "hcl",
-    "start": [
-     "https://marghita.ro/administatie/consiliul-local/hotararile-c-l"
-    ],
-    "urmeaza": [
-     "/hotararile-c-l/20\\d\\d/"
-    ],
-    "max": 20,
-    "nr_fisier": "^Hot\\w*[-_ ]*(\\d{1,3})\\b"
-   },
-   {
-    "sursa": "pv",
-    "start": [
-     "https://marghita.ro/administatie/consiliul-local/procese-verbale"
-    ],
-    "urmeaza": [
-     "procese-verbale-din-anul-20\\d\\d"
-    ],
-    "max": 20
-   },
-   {
-    "sursa": "dispozitii",
-    "titlu": "Convocare: ",
-    "start": [
-     "https://marghita.ro/ordinea-de-zi-sedinte-clm/"
-    ],
-    "urmeaza": [
-     "proiectul-ordinii-de-zi"
-    ],
-    "detaliu": "proiectul-ordinii-de-zi",
-    "doar": "ordin|convoc|proiect",
-    "max": 40
-   }
-  ],
-  "pauza": 1.0,
-  "exclude_meniul": false
- },
- "salonta": {
-  "baza": "https://salonta.net/",
-  "sectiuni": [
-   {
-    "sursa": "hcl",
-    "start": [
-     "https://salonta.net/ro/hotarari/"
-    ],
-    "urmeaza": [
-     "/ro/hotarari/\\d+-\\w+-20\\d\\d",
-     "/ro/hotarari/page/\\d+/",
-     "/ro/hotarari/20\\d\\d"
-    ],
-    "detaliu": "/ro/hotarari/\\d+-",
-    "max": 120
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://salonta.net/ro/sedinte/"
-    ],
-    "urmeaza": [
-     "/ro/sedinte/\\d+-\\w+-20\\d\\d"
-    ],
-    "detaliu": "/ro/sedinte/\\d",
-    "max": 40,
-    "doar": "proiect|hot"
-   },
-   {
-    "sursa": "dispozitii",
-    "titlu": "Convocare: ",
-    "start": [
-     "https://salonta.net/ro/sedinte/"
-    ],
-    "urmeaza": [
-     "/ro/sedinte/\\d+-\\w+-20\\d\\d"
-    ],
-    "detaliu": "/ro/sedinte/\\d",
-    "max": 40,
-    "doar": "convoc|ordin"
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://salonta.net/ro/transparenta-decizionala-3/anunturi/"
-    ],
-    "doar": "proiect"
-   }
-  ],
-  "pauza": 1.0,
-  "exclude_meniul": false
- },
  "toplita": {
   "baza": "https://primariatoplita.ro/",
   "sectiuni": [
@@ -2465,43 +2263,247 @@
   "pauza": 1.0,
   "exclude_meniul": false
  },
- "calafat": {
-  "baza": "https://municipiulcalafat.ro/",
-  "sectiuni": [
-   {
-    "sursa": "hcl",
-    "start": [
-     "https://municipiulcalafat.ro/hotarari-consiliul-local/"
-    ]
-   },
-   {
-    "sursa": "pv",
-    "start": [
-     "https://municipiulcalafat.ro/procese-verbale-c-l/"
-    ]
-   },
-   {
-    "sursa": "dispozitii",
-    "titlu": "Convocare: ",
-    "start": [
-     "https://municipiulcalafat.ro/dispozitii-de-convocare/"
-    ]
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://municipiulcalafat.ro/proiect-de-hotarare/"
-    ]
-   },
-   {
-    "sursa": "proiecte",
-    "start": [
-     "https://municipiulcalafat.ro/transparenta-decizionala/"
-    ],
-    "doar": "proiect"
-   }
-  ],
-  "pauza": 1.0,
-  "exclude_meniul": false
+ "_de_reincercat": {
+  "motru": {
+   "baza": "https://primariamotru.ro/",
+   "sectiuni": [
+    {
+     "sursa": "hcl",
+     "start": [
+      "https://primariamotru.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/hotarari-ale-consiliului-local/",
+      "https://primariamotru.ro/monitorul-oficial-local/hotararile-autoritatii-deliberative/"
+     ],
+     "urmeaza": [
+      "/documente/hotarar"
+     ],
+     "detaliu": "/documente/",
+     "max": 200
+    },
+    {
+     "sursa": "pv",
+     "start": [
+      "https://primariamotru.ro/monitorul-oficial-local/alte-documente/procese-verbale/"
+     ],
+     "urmeaza": [
+      "/documente/proces-verbal"
+     ],
+     "detaliu": "/documente/",
+     "max": 120
+    },
+    {
+     "sursa": "dispozitii",
+     "titlu": "Convocare: ",
+     "start": [
+      "https://primariamotru.ro/monitorul-oficial-local/dispozitiile-autoritatii-executive/"
+     ],
+     "urmeaza": [
+      "/documente/dispozitie-.*convocarea-consiliului"
+     ],
+     "detaliu": "/documente/",
+     "max": 120
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://primariamotru.ro/informatii-de-interes-public/transparenta-decizionala/"
+     ],
+     "urmeaza": [
+      "/documente/anunt-nr.*transparenta-decizionala"
+     ],
+     "detaliu": "/documente/",
+     "max": 40
+    },
+    {
+     "sursa": "cu",
+     "start": [
+      "https://primariamotru.ro/primaria/compartimente/urbanism/"
+     ],
+     "urmeaza": [
+      "/documente/lista-certificatelor-de-urbanism"
+     ],
+     "detaliu": "/documente/",
+     "max": 30
+    }
+   ],
+   "pauza": 1.0,
+   "exclude_meniul": false
+  },
+  "urziceni": {
+   "baza": "https://primaria-urziceni.ro/primarie_urziceni/",
+   "sectiuni": [
+    {
+     "sursa": "hcl",
+     "start": [
+      "https://primaria-urziceni.ro/primarie_urziceni/monitorul-oficial/hotararile-autoritatii-deliberative"
+     ],
+     "urmeaza": [
+      "hotararile-autoritatii-deliberative\\?.*page=\\d+"
+     ],
+     "max": 60,
+     "nr_fisier": "HCL[ _-]*(\\d{1,3})\\b"
+    },
+    {
+     "sursa": "pv",
+     "start": [
+      "https://primaria-urziceni.ro/primarie_urziceni/consiliul-local/minute-consiliul-local"
+     ],
+     "urmeaza": [
+      "minute-consiliul-local\\?.*page=\\d+"
+     ],
+     "max": 40
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://primaria-urziceni.ro/primarie_urziceni/transparenta-decizionala"
+     ],
+     "doar": "proiect|hot"
+    },
+    {
+     "sursa": "ac",
+     "start": [
+      "https://primaria-urziceni.ro/primarie_urziceni/urbanism/autorizatii"
+     ],
+     "urmeaza": [
+      "urbanism/autorizatii\\?.*page=\\d+"
+     ],
+     "max": 12
+    }
+   ],
+   "pauza": 1.0,
+   "exclude_meniul": false
+  },
+  "salonta": {
+   "baza": "https://salonta.net/",
+   "sectiuni": [
+    {
+     "sursa": "hcl",
+     "start": [
+      "https://salonta.net/ro/hotarari/"
+     ],
+     "urmeaza": [
+      "/ro/hotarari/\\d+-\\w+-20\\d\\d",
+      "/ro/hotarari/page/\\d+/",
+      "/ro/hotarari/20\\d\\d"
+     ],
+     "detaliu": "/ro/hotarari/\\d+-",
+     "max": 120
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://salonta.net/ro/sedinte/"
+     ],
+     "urmeaza": [
+      "/ro/sedinte/\\d+-\\w+-20\\d\\d"
+     ],
+     "detaliu": "/ro/sedinte/\\d",
+     "max": 40,
+     "doar": "proiect|hot"
+    },
+    {
+     "sursa": "dispozitii",
+     "titlu": "Convocare: ",
+     "start": [
+      "https://salonta.net/ro/sedinte/"
+     ],
+     "urmeaza": [
+      "/ro/sedinte/\\d+-\\w+-20\\d\\d"
+     ],
+     "detaliu": "/ro/sedinte/\\d",
+     "max": 40,
+     "doar": "convoc|ordin"
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://salonta.net/ro/transparenta-decizionala-3/anunturi/"
+     ],
+     "doar": "proiect"
+    }
+   ],
+   "pauza": 1.0,
+   "exclude_meniul": false
+  },
+  "calafat": {
+   "baza": "https://municipiulcalafat.ro/",
+   "sectiuni": [
+    {
+     "sursa": "hcl",
+     "start": [
+      "https://municipiulcalafat.ro/hotarari-consiliul-local/"
+     ]
+    },
+    {
+     "sursa": "pv",
+     "start": [
+      "https://municipiulcalafat.ro/procese-verbale-c-l/"
+     ]
+    },
+    {
+     "sursa": "dispozitii",
+     "titlu": "Convocare: ",
+     "start": [
+      "https://municipiulcalafat.ro/dispozitii-de-convocare/"
+     ]
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://municipiulcalafat.ro/proiect-de-hotarare/"
+     ]
+    },
+    {
+     "sursa": "proiecte",
+     "start": [
+      "https://municipiulcalafat.ro/transparenta-decizionala/"
+     ],
+     "doar": "proiect"
+    }
+   ],
+   "pauza": 1.0,
+   "exclude_meniul": false
+  },
+  "marghita": {
+   "baza": "https://marghita.ro/",
+   "sectiuni": [
+    {
+     "sursa": "hcl",
+     "start": [
+      "https://marghita.ro/administatie/consiliul-local/hotararile-c-l"
+     ],
+     "urmeaza": [
+      "/hotararile-c-l/20\\d\\d/"
+     ],
+     "max": 20,
+     "nr_fisier": "^Hot\\w*[-_ ]*(\\d{1,3})\\b"
+    },
+    {
+     "sursa": "pv",
+     "start": [
+      "https://marghita.ro/administatie/consiliul-local/procese-verbale"
+     ],
+     "urmeaza": [
+      "procese-verbale-din-anul-20\\d\\d"
+     ],
+     "max": 20
+    },
+    {
+     "sursa": "dispozitii",
+     "titlu": "Convocare: ",
+     "start": [
+      "https://marghita.ro/ordinea-de-zi-sedinte-clm/"
+     ],
+     "urmeaza": [
+      "proiectul-ordinii-de-zi"
+     ],
+     "detaliu": "proiectul-ordinii-de-zi",
+     "doar": "ordin|convoc|proiect",
+     "max": 40
+    }
+   ],
+   "pauza": 1.0,
+   "exclude_meniul": false
+  }
  }
 }
