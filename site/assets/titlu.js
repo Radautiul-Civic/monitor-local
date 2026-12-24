@@ -7,6 +7,8 @@
     var m_ = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);   // „Decembrie 2026 18 decembrie 2026 Hotărârea nr. 267/15.12.2026 privind … Hotărârea nr. 267/…”
     if (m_ && +m_[1] === +nr_ && m_.index > 0 && m_.index < 70) t = t.slice(m_.index);
     var d_ = m_ ? t.indexOf(m_[0], 12) : -1; if (d_ > 20) t = t.slice(0, d_);
+    if (/^\W*anex[aeă]\S*\s[^a-z]{0,30}(la|si|și|1|2)?.{0,20}\b(hcl|h\.c\.l|hot[aă]r[aâ]re)/i.test(t) && !/privind|pentru|aprob/i.test(t)) return "";   // „Anexa la HCL nr. 312”: anexa, nu obiectul
+    t = t.replace(/^(\W*hot[aă]r[aâ]re[a]?)\s+(a\s+)?consiliului\s+(local|jude[tț]ean)(\s+al\s+\S+\s+\S+)?\s+(?=nr)/i, "$1 ");
     var c = t.replace(/^\W*(\d+\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s+)?/, "").replace(/^[A-ZĂÂÎȘȚ][\wăâîșț]+,\s+(?=hcl)/i, "")
       .replace(/^(hot[aăâ]r[aâîăe]r?e\w*|h\.?\s?c\.?\s?[lj]\.?(\s?m\.?)?|hcgmb)[\s\-_]*(nr\.?|numărul)?[\s_\-]*\d+\s*([\/\-_]\s*|\s+)?((din|\/)?\s*(data de\s*)?[\d][\d.\/\- ]*(\s*(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s*\d{4})?)?\s*[:;,.\-–]*\s*/i, "")
       .replace(/^hot[aă]r[aâ]re[a]?\s+(?=privind|pentru|referitoare|cu privire)/i, "").replace(/^(privind|privitoare la|referitoare la|referitor la|cu privire la)\s+/i, "").replace(/^vezi (documentul|hot[aă]r[aâ]r\S*).*(aici|pdf)\W*$/i, "").replace(/^[„"']+|\s*\(?pdf\)?\s*$/gi, "").trim();

@@ -25,7 +25,7 @@ import requests
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; MonitorLocal/1.0; +https://monitor.accessinfo.ro)", "Accept": "application/rss+xml, application/xml, text/html;q=0.8"}
 ZILE, CATE = 120, 40   # cât păstrăm la fiecare localitate
-DIVERS = re.compile(r"accident|\bmort\b|\bmoart|\bmori|\bmurit|deced|deces|\bucis|omor|\bcrim[aei]|\bviol(?!et)|sinuci|spanzur|injungh|batut|bataie|agres|arest|retinut|perchezi|\bfur[at]|\bhot(?:i|ii|ul|ului)?\b|"
+DIVERS = re.compile(r"accident|acros|carambol|izbit|spulber|rasturnat|\bmort\b|\bmoart|\bmori|\bmurit|deced|deces|\bucis|omor|\bcrim[aei]|\bviol(?!et)|sinuci|spanzur|injungh|batut|bataie|agres|arest|retinut|perchezi|\bfur[at]|\bhot(?:i|ii|ul|ului)?\b|"
                     r"drog|canabis|cocain|tragedi|tragic|cadavr|inmorm|doliu|condoleant|talhar|inselator|inselat|escro|politi[aes]|jandarm|penal|procuror|condamnat|puscari|penitenciar|"
                     r"dispar|\bbeat\b|alcool la volan|volan|coliziune|impact|ranit|resuscit|victim|incatus|santaj|pedofil|minor[ae]?\b|abuz|scandal|horoscop|decese|comemor|s-a stins|s-a inecat|inecat|contraband|tigari|incendi|flacari|luat foc|\bars\b|\barde|hipoterm|ebriet|confisc|lovit|\bprins[ae]?\b|surprins|diagnosticat|bolnav|leucem|garsonier|camere|ce casa|dintr-un apartament|fictiv|evacuat|insolvent|judecat|inchisoare")
 ADMIN = re.compile(r"primar|consili|hotarar|buget|investit|proiect|licitat|finant|fonduri|pnrr|asfalt|modern|reabilit|canaliz|\bapa\b|gaze|scoal|gradinit|spital|dispensar|taxe|impozit|urbanis|transport|deseuri|salubri|iluminat|termoficar|locuint|parc\b|drum")
