@@ -337,6 +337,12 @@
     var C = window.Civic; if (!C) return ""; var D = C.date(R), A = "https://monitor.accessinfo.ro/invata/?judet=" + encodeURIComponent(JUD) + "&amp;loc=" + encodeURIComponent(LOC);
     return '<section class="cvsc" id="invata"><h2>Întrebarea săptămânii</h2><p>Cum se hotărăște, pas cu pas, la ' + esc(R.nume) + '.</p><div class="cvs">' + C.fisa(C.aSaptamanii(D), D, true) + '</div><p class="cv-n"><a href="' + A + '">Toate întrebările</a><a href="' + A + '#test">Fă testul despre consiliul tău</a><a href="' + A + '#scoala">Fișă pentru clasă</a></p></section>';
   }
+  // anul localității și cele cinci misiuni (monitor.accessinfo.ro/localitatea-mea/)
+  function anulHtml(R) {
+    var d = new Date(), an = d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(), F = {}; try { F = (JSON.parse(localStorage.getItem("pasaport") || "{}") || {})[JUD + "/" + LOC] || {}; } catch (e) { /* fără stocare */ }
+    var n = Object.keys(F).length;
+    return '<a class="anl" href="https://monitor.accessinfo.ro/localitatea-mea/?judet=' + encodeURIComponent(JUD) + "&amp;loc=" + encodeURIComponent(LOC) + '"><span><b>' + esc(R.nume) + ", anul " + an + "</b><span>" + (n ? "Ai făcut " + (n > 4 ? "toate cele cinci misiuni." : pl(n, "misiune", "misiuni") + " din cinci. Continuă.") : "Anul în câteva cartonașe și cinci misiuni de câteva minute.") + '</span></span><i aria-hidden="true">→</i></a>';
+  }
   // ---------- fișa unei localități ----------
   function localitate(R, J, JC, V) {
     if (CONS) VER = "https://monitor.accessinfo.ro/verifica/?judet=consilii-judetene";
@@ -353,7 +359,7 @@
     var lat = (R.zona || []).length ? stiriHtml((R.stiri || []).map(function (x) { return { t: x.t, d: x.d, s: x.s, u: x.u, l: [LOC] }; }).concat(R.zona), NJ, "Știri din zonă") : stiriHtml(R.stiri, null, "Știri locale"), PR = (R.proiecte || []).filter(function (x) { return x[0] && x[0] >= iso(new Date(Date.now() - 60 * 864e5)); }).map(function (x) { return [x[0], "", x[1], x[2]]; });
     app.innerHTML = '' + (CONS && CAP ? "" : '<p class="fir"><a href="' + esc(SUS) + '">← ' + (CAP ? "Primăria Capitalei și sectoarele" : TARA ? "Toate consiliile" : "Tot județul " + esc(NUME)) + "</a></p>") +
       panou(R.nume, (CONS ? (CAP ? "Consiliul General și primarul general" : "administrația " + esc(JN).replace("județul", "județului")) : esc(R.tip) + ", " + esc(JN)) + (R.site ? ' · <a href="' + url(R.site) + '" rel="noopener nofollow">' + esc(gazda) + "</a>" : ""), CONS ? stema("ste") : stemaLoc(LOC, "ste", R.nume), CONS ? null : desenLoc(R, J, V)) +
-      (CONS ? "" : trimite()) + aziHtml(R, EV, V, !CONS) +
+      (CONS ? "" : trimite()) + aziHtml(R, EV, V, !CONS) + (CONS ? "" : anulHtml(R)) +
       (EV.length || DL.length || lat || R.vecini ? '<div class="doua"' + (lat ? "" : ' style="grid-template-columns:minmax(0,1fr)"') + '><div class="st1">' + sedinteHtml(EV, null) + (DL.length ? deciziiHtml("Ultimele decizii") : "") + (R.vecini ? deciziiHtml("Ce s-a hotărât prin vecini", "De la primăria " + prim + " încă nu avem hotărâri. Între timp, iată ce au decis consiliile din apropiere.") : "") + proiecteHtml(PR, null) + altadata(H) + (CONS ? "" : civicHtml(R) + altiiHtml()) + (EV.length || DL.length || R.vecini ? "" : '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">Încă nu avem hotărâri de aici</h2><p style="margin:0">Le căutăm pe site-ul primăriei în fiecare săptămână. Mai jos vezi ce știm despre localitate.</p></div>') + "</div>" + lat + "</div>" : "") + '<div class="lat">' +
       (SECT.length ? '<section style="margin:0 0 28px"><h2 style="margin-bottom:12px">Sectoarele</h2><div class="grid">' + SECT.map(function (s) {
         return '<a class="uat" href="' + "https://sector" + esc(s.slug.slice(-1)) + ".accessinfo.ro/" + '"><div class="corp"><div class="cap">' + stemaLoc(s.slug, "stc") + '<span class="nm"><b>' + esc(s.nume) + "</b></span>" + scor(s) + "</div>" + (s.hcl ? '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" + ani(s.ani) : "<p>" + (s.refuz ? "Site-ul nu ne-a lăsat să-l citim automat." : "Nu am găsit hotărâri pe site.") + "</p>") + "</div></a>";

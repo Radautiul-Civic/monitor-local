@@ -179,6 +179,8 @@ def consultari(db, azi, hcl, zile=60):
         intrunit = config.ALT_UAT and any(postat <= (h["data"] or "")[:10] <= azi.isoformat() for h in hcl)
         if cum != "din anunț" and (intrunit or de_pe_ordinea_de_zi(titlu, r["link"])):
             termen, cum = None, None   # fără termen de propuneri: nu e un anunț de consultare deschis
+        if postat > azi.isoformat() and cum != "din anunț":
+            termen, cum = None, None   # „publicat” în viitor: data vine din titlu („taxe 2027”), nu de la publicare
         email, email_din = email_propuneri(text)
         adoptat = None
         for h in hcl:   # hotărârea adoptată din proiect: după publicare, titlu asemănător

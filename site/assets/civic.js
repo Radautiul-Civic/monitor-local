@@ -103,8 +103,8 @@
   function saptamana() { var d = new Date(), u = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; return Math.floor((u + 3) / 7); }
   function aSaptamanii(D) { var n = S.length, k = saptamana(), i; for (i = 0; i < n; i++) if (!D || S[(k + i) % n].l(D)) return S[(k + i) % n]; return S[k % n]; }
 
-  function model(D) {
-    var ce = D && !D.pv && D.ult ? "procesul-verbal al ședinței consiliului local din " + zi(D.ult) : "[documentul: numărul, data și subiectul lui]";
+  function model(D, doc) {
+    var ce = doc || D && !D.pv && D.ult ? "procesul-verbal al ședinței consiliului local din " + zi(D.ult) : "[documentul: numărul, data și subiectul lui]";
     return "Către: Primăria " + (D ? D.nume : "[localitatea]") + "\n\nSubsemnatul/Subsemnata [nume și prenume], în temeiul Legii nr. 544/2001 privind liberul acces la informațiile de interes public, vă rog să îmi comunicați o copie a următorului document:\n\n- " + ce + ".\n\nDoresc să primesc răspunsul în format electronic, la adresa de e-mail [adresa ta].\n\nVă mulțumesc,\n[nume, dată, semnătură]";
   }
   function fisa(s, D, deschis) {
@@ -171,5 +171,5 @@
     var gata = function () { b.textContent = "Copiat"; setTimeout(function () { b.textContent = "Copiază textul"; }, 2500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(gata, function () { document.execCommand("copy"); gata(); }); else { document.execCommand("copy"); gata(); }
   });
-  window.Civic = { S: S, date: date, fisa: fisa, test: test, pornesteTest: pornesteTest, lectie: lectie, aSaptamanii: aSaptamanii, desen: desen, zi: zi };
+  window.Civic = { S: S, date: date, fisa: fisa, test: test, pornesteTest: pornesteTest, lectie: lectie, aSaptamanii: aSaptamanii, desen: desen, zi: zi, LUNI: LUNI, cuNume: cuNume, model: model, cate: cate };
 })();
