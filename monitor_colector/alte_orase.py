@@ -612,7 +612,12 @@ def colecteaza(store, oras):
     if not docs:   # site-ul nu a răspuns: rămân datele de data trecută, iar pașii următori merg mai departe
         print(f"::warning::{oras}: site-ul nu a răspuns sau nu a dat niciun document")
     stats = {}
+    from .national import AZI
+    # o hotărâre nu poate fi din viitor: „… în perioada 1 ianuarie - 31 decembrie 2026” e o dată din obiectul ei, nu data adoptării
+    store.db.execute("UPDATE posts SET date=NULL WHERE source IN ('hcl','hcl_anexe') AND substr(date,1,10) > ?", (AZI,))
     for d in docs:
+        if d["sursa"] in ("hcl", "hcl_anexe") and (d.get("data") or "") > AZI:
+            d["data"] = None
         sid = _sid(d["url"])
         _pseudo_post(store, sid, d["sursa"], d["pagina"], d["titlu"])
         store.db.execute("UPDATE posts SET source=? WHERE wp_id=? AND source<>?", (d["sursa"], sid, d["sursa"]))   # secțiunea corectată în configurare
