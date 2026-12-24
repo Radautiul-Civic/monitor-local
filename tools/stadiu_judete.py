@@ -2,6 +2,7 @@
 import collections
 import json
 import os
+import random
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -20,6 +21,9 @@ def motiv(s, http):
     return "citit, dar fără hotărâri de găsit" if s == "ok" else "altele: " + re.sub(r"\d+", "#", s)[:60]
 
 
+PAG = []   # citite fără nicio hotărâre: câte pagini s-au deschis și unde
+
+
 def judet(j):
     with Intern() as I:
         d, c = I.json(f"accessinfo/judete/date/{j['slug']}/judet.json", None), I.json(f"accessinfo/clasament/{j['slug']}.json", None)
@@ -29,7 +33,10 @@ def judet(j):
         for u in d["uat"]:
             if not u.get("hcl") and not u.get("inrolat"):
                 r = I.json(f"accessinfo/judete/date/{j['slug']}/loc/{u['slug']}.json", None) or {}
-                M[motiv(r.get("stare"), None)] += 1
+                m = motiv(r.get("stare"), None)
+                M[m] += 1
+                if m.startswith("citit"):
+                    PAG.append((r.get("pagini_citite") or 0, r.get("wp_documente"), j["slug"] + "/" + u["slug"], u.get("site")))
         return j["slug"], d, c, M
 
 
@@ -52,6 +59,9 @@ def main():
                         E[re.sub(r"\d+", "#", str(x.get("eroare")))[:70]] += 1
     print("total:", dict(tot))
     print("fără hotărâri, de ce:", T.most_common())
+    print("citite fără hotărâri, după numărul paginilor deschise:", sorted(collections.Counter("0-2" if p[0] < 3 else "3-9" if p[0] < 10 else "10-29" if p[0] < 30 else "30+" for p in PAG).items()))
+    for p in random.Random(7).sample(PAG, min(30, len(PAG))):
+        print("  exemplu |", *p)
     print("fără notă, de ce:", E.most_common(15))
 
 

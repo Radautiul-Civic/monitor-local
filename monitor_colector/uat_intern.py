@@ -352,6 +352,13 @@ def pagina(copiaza=False):
                 m = I.json(f"intern/uat/{sl}/date/fisiere.json", {}) or {}
                 I.scrie(f"{b}/fisiere.json", {f: n for f, n in m.items() if f in PUBLIC})
                 print("date publice puse pentru", sl, len(F), "fișiere")
+        for u in publice:   # stadiul colectării (hotărârile pe ani, de pe cardul orașului): la trecerea pe public nu era copiat
+            c = f"uat/{u['slug']}/stare.json"
+            if not u.get("principal") and not I.json("accessinfo/" + c, None):
+                x = I.json("intern/" + c, None)
+                if x:
+                    I.scrie("accessinfo/" + c, x)
+                    print("stadiul pus pentru", u["slug"])
         publice = [u for u in publice if u.get("principal") or I.lista(f"accessinfo/uat/{u['slug']}/date")]   # doar orașele care au deja date
         I.scrie("accessinfo/uat/index.json", {"uat": publice})
         # monitor.accessinfo.ro e public (18.12.2026): din datele urcate înainte, cât era cu parolă, scoatem ce rămâne intern

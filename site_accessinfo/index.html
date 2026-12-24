@@ -238,7 +238,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
     <ol><li>Un scor de la 0 la 100 și locul în clasamentul județului</li><li>Lista a ce lipsește, cu articolul de lege pentru fiecare</li><li>O cerere către primărie, gata de trimis, în Word sau pe e-mail</li></ol>
   </form></div>
   <section class="cl" id="cl" aria-labelledby="cl-h" style="display:none">
-    <div class="h-row"><div><h2 id="cl-h">Cât de transparente sunt primăriile din județul Suceava</h2><p class="note" id="cl-p"></p></div><a class="btn2" href="verifica/#clasament">Tot clasamentul →</a></div>
+    <div class="h-row"><div><h2 id="cl-h">Cât de transparente sunt primăriile din județul Suceava</h2><p class="note" id="cl-p"></p></div><a class="btn2" href="verifica/#clasament">Tot clasamentul, orice județ →</a></div>
     <div class="kpi" id="cl-kpi"></div>
     <div><p style="margin:0 0 8px;font-weight:700;font-size:.95rem" id="cl-dt"></p><div class="dist" id="cl-dist" role="img"></div><div class="dist-ax" id="cl-ax"></div></div>
     <div class="cap2"><div class="sus"><h3>Cele mai deschise</h3><ol id="cl-sus"></ol></div><div class="jos"><h3>Cele mai închise</h3><ol id="cl-jos"></ol></div></div>
@@ -388,12 +388,17 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
   function fd(d) { return String(d || "").split("-").reverse().join("."); }
   function transparenta(U) {
     var istoric = Promise.all(U.map(function (u) { return get("uat/" + encodeURIComponent(u.slug) + "/date/transparenta-istoric.json").catch(function () { return null; }); }));
-    Promise.all([get("clasament/suceava.json").catch(function () { return null; }), istoric]).then(function (d) {
+    var slugJ = function (j) { return String(j || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
+    var JJ = U.map(function (u) { return slugJ(u.judet); }).filter(function (j, i, a) { return j && j !== "suceava" && a.indexOf(j) === i; });   // județele celorlalte orașe cu monitor
+    var altele = Promise.all(JJ.map(function (j) { return get("clasament/" + j + ".json").catch(function () { return null; }); }));
+    Promise.all([get("clasament/suceava.json").catch(function () { return null; }), istoric, altele]).then(function (d) {
       var C = d[0], I = d[1], dupa = {};
       if (C && C.uat) C.uat.forEach(function (x) { dupa[cheie(x.nume)] = x; });
+      var alt = {};   // aceeași denumire în județe diferite (Slatina, Satu Mare): se caută în județul ei
+      d[2].forEach(function (c, i) { if (c && c.uat) c.uat.forEach(function (x) { if (x.tip !== "comună") alt[JJ[i] + "/" + cheie(x.nume)] = x; }); });
       // scorul pe carduri: raportul de noapte al monitorului, altfel rândul din clasament
       U.forEach(function (u, i) {
-        var ist = Array.isArray(I[i]) && I[i].length ? I[i][I[i].length - 1] : null, x = dupa[cheie(u.nume)];
+        var ist = Array.isArray(I[i]) && I[i].length ? I[i][I[i].length - 1] : null, x = u.judet === "Suceava" ? dupa[cheie(u.nume)] : alt[slugJ(u.judet) + "/" + cheie(u.nume)];
         if (ist && !ist.gasit && !ist.scor) ist = null;   // nimic găsit: site-ul nu s-a putut citi (de ex. pagini făcute doar din JavaScript), nu nota E
         var sc = ist ? ist.scor : x && x.scor, nt = ist ? ist.nota : x && x.nota;
         Array.prototype.forEach.call(document.querySelectorAll('.tsc[data-n="' + u.nume.replace(/"/g, "") + '"]'), function (el) {
@@ -425,7 +430,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
       document.getElementById("cl").style.display = "";
       document.getElementById("vf-lista").innerHTML = C.uat.map(function (x) { return '<option value="' + esc(x.nume) + '">' + esc(x.tip) + "</option>"; }).join("");
       // exemplul: monitorul înrolat cu scorul cel mai apropiat de mediana județului
-      var mediana = dupaScor[Math.floor(n / 2)].scor, ex = U.map(function (u) { return dupa[cheie(u.nume)]; }).filter(function (x) { return x && x.scor != null; })
+      var mediana = dupaScor[Math.floor(n / 2)].scor, ex = U.filter(function (u) { return u.judet === "Suceava"; }).map(function (u) { return dupa[cheie(u.nume)]; }).filter(function (x) { return x && x.scor != null; })
         .sort(function (a, b) { return Math.abs(a.scor - mediana) - Math.abs(b.scor - mediana); })[0];
       if (!ex) return;
       var loc = dupaScor.indexOf(ex) + 1, dash = (339.3 * ex.scor / 100).toFixed(1);
@@ -446,7 +451,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
   }
 })();
 </script>
-<script src="assets/titlu.js?v=8"></script>
+<script src="assets/titlu.js?v=9"></script>
 <script src="assets/teme.js?v=1"></script>
 <script src="assets/acasa.js?v=3"></script>
 </body>

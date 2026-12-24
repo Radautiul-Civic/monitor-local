@@ -227,6 +227,7 @@ footer a{color:#fff}
   </section>
   <section id="clasament" hidden>
     <h2 id="clasH">Clasamentul transparenței</h2>
+    <p style="margin:0 0 10px"><label for="judSel" style="font-weight:700">Alt județ: </label><select id="judSel" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%"></select></p>
     <p style="margin-top:-4px;color:var(--ink-2)" id="clasP"></p>
     <div class="filtre" id="filtre"><button type="button" data-tip="" aria-pressed="true">Toate</button><button type="button" data-tip="municipiu" aria-pressed="false">Municipii</button><button type="button" data-tip="oraș" aria-pressed="false">Orașe</button><button type="button" data-tip="comună" aria-pressed="false">Comune</button>
       <input type="search" id="cauta" placeholder="Caută o comună sau un oraș"><button type="button" id="cardClas">Cardul clasamentului</button></div>
@@ -479,6 +480,7 @@ footer a{color:#fff}
     $("clasH").textContent = CJ ? "Clasamentul consiliilor județene" : "Clasamentul transparenței, " + (C.judet === "București" ? "București" : "județul " + C.judet);
     $("clasP").textContent = "Verificare automată din " + fd(C.data) + ": " + cu.length + " din " + C.numar + (CJ ? " de consilii au putut fi verificate." : " primării au putut fi verificate.");
     $("clasament").hidden = false;
+    if (location.hash === "#clasament") $("clasament").scrollIntoView();
     if (CJ) {
       $("filtre").style.display = "none"; document.title = "Verifică site-ul consiliului județean - AccessInfo";
       document.querySelector("h1").innerHTML = "Cât de <span>transparent</span> e consiliul județean?";
@@ -491,6 +493,13 @@ footer a{color:#fff}
     if (!m && h && h[1] !== "clasament") deschide(h[1]);
     dinQ();
   }).catch(function () { dinQ(); });
+  // alegerea județului: toate au clasament (judete/index.json, cu nota medie)
+  fetch("../judete/index.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.judete) return;
+    $("judSel").innerHTML = Object.keys(d.judete).filter(function (j) { return d.judete[j].verificate; }).sort(function (a, b) { return (a === "consilii-judetene") - (b === "consilii-judetene") || d.judete[a].nume.localeCompare(d.judete[b].nume, "ro"); })
+      .map(function (j) { var x = d.judete[j]; return '<option value="' + esc(j) + '"' + (j === JUDET ? " selected" : "") + ">" + esc(j === "consilii-judetene" ? "Consiliile județene" : x.nume) + " (media " + esc(x.scor) + ", " + esc(x.verificate) + " din " + esc(x.numar) + " verificate)</option>"; }).join("");
+    $("judSel").addEventListener("change", function () { location.href = "?judet=" + encodeURIComponent($("judSel").value) + "#clasament"; });
+  }).catch(function () { $("judSel").parentNode.hidden = true; });
   // venit din formularul de pe prima pagină (verifica/?q=Bilca): pornim verificarea direct
   function dinQ() {
     var q = /[?&]q=([^&]*)/.exec(location.search);
