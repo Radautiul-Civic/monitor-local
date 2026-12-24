@@ -13,6 +13,7 @@ celorlalte UAT-uri nu se păstrează pe hosting (decizie 15.12.2026: spațiul r�
   python -m monitor_colector.uat_intern <slug>
   python -m monitor_colector.uat_intern --pagina [--copiaza]   # pagina accessinfo; --copiaza: intern/uat -> accessinfo/intern/uat (doar dacă cere parola)
 """
+import glob
 import hashlib
 import html
 import json
@@ -210,6 +211,23 @@ def text_capitala(t):
     return t
 
 
+def _fara(s):
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower()).strip()
+
+
+def adresa_invata(u):
+    """„Învață pe viu” pentru orașul ăsta (site_accessinfo/invata/): județul și localitatea din lista națională."""
+    if u.get("tip") != "capitala":
+        for f in sorted(glob.glob(os.path.join(RADACINA, "surse", "judete", "*.json"))):
+            with open(f, encoding="utf-8") as g:
+                d = json.load(g)
+            if isinstance(d, dict) and d.get("judet") == u.get("judet") and d.get("uat"):
+                for x in d["uat"]:
+                    if _fara(x["nume"]) == _fara(u["nume"]):
+                        return f"https://monitor.accessinfo.ro/invata/?judet={os.path.basename(f)[:-5]}&amp;loc={x['slug']}"
+    return "https://monitor.accessinfo.ro/invata/"
+
+
 def pagina_uat(u, toate, v, intern=False):
     """index.html al monitorului unui UAT: public pe accessinfo/<slug>/, sau intern (cu parolă) pe
     monitor.radautiulcivic.ro/intern/uat/<slug>/, cu toate datele, litigiile incluse. Aplicația e cea de la Rădăuți."""
@@ -225,7 +243,7 @@ def pagina_uat(u, toate, v, intern=False):
     t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
     t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="{rad}assets/app.js?v={v}"')
     t = t.replace('"assets/', f'"{rad}assets/')
-    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if u.get("judet") == "București" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-presa="{"" if u.get("principal") else _slug(u.get("judet") or "") + "/stiri/" + _slug(nume)}" data-judet="{_slug(u.get("judet") or "")}" data-date="{html.escape(date)}">', t)
+    t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-invata="{adresa_invata(u)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if u.get("judet") == "București" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-presa="{"" if u.get("principal") else _slug(u.get("judet") or "") + "/stiri/" + _slug(nume)}" data-judet="{_slug(u.get("judet") or "")}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")
     def adresa(x):   # Rădăuți are monitorul lui, pe monitor.radautiulcivic.ro (intern: /intern/)
         if x.get("principal") and intern:
@@ -299,6 +317,7 @@ def pagina(copiaza=False):
         for n in PAGINA:
             Z.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "hotarari", "index.html"), "accessinfo/hotarari/index.html")   # căutarea în hotărârile din toată țara
+        Z.urca(os.path.join(RADACINA, "site_accessinfo", "invata", "index.html"), "accessinfo/invata/index.html")   # educație civică pe datele localității
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
         for n in ("index.php", "cauta.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
@@ -364,7 +383,7 @@ def pagina(copiaza=False):
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
-            t = t.replace('"hotarari/', '"../hotarari/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
+            t = t.replace('"hotarari/', '"../hotarari/').replace('"invata/', '"../invata/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
             t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
                           'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
             I.scrie(f"{INTERN_AI}/index.html", t)

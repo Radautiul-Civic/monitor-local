@@ -1,0 +1,25 @@
+/* „Învață pe viu” (civic.js): pagina localității și monitor.accessinfo.ro/invata/ */
+.cvs{display:grid;gap:10px}
+.cv{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:16px}
+.cv>details>summary{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;list-style:none;min-height:64px}
+.cv>details>summary::-webkit-details-marker{display:none}
+.cv>details>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.cv>details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.cv summary:focus-visible,.cvt button:focus-visible,.cv button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.cv i{flex:none;width:46px;height:46px;border-radius:14px;background:var(--t);color:var(--i);display:grid;place-items:center}
+.cv summary b{font-family:"Nunito",sans-serif;font-size:1.13rem;line-height:1.25;font-weight:800}
+.cv-c{padding:0 18px 18px 76px}.cv-c p{margin:0 0 12px;max-width:68ch;overflow-wrap:anywhere}
+.cv-c h4{margin:14px 0 4px;font-family:"Nunito",sans-serif;font-size:1rem}.cv-c ul{margin:0 0 12px;padding-left:20px;max-width:66ch}.cv-c li{margin:3px 0}
+.cv-l{background:var(--t);border-radius:14px;padding:12px 14px}.cv-l strong{color:var(--i);margin-right:4px}.cv-l a{color:inherit}
+.cv-t{color:var(--muted);font-size:.87rem;margin-bottom:0!important}
+.cv-m{margin:0 0 14px}.cv-m summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.cv-m textarea{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;resize:vertical}
+.cv-cp,.cvt-b{font:inherit;font-weight:800;min-height:46px;padding:0 20px;border:0;border-radius:13px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.cvt{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.cvt-n{margin:0;color:var(--muted);font-weight:700;font-size:.92rem}.cvt-q{margin:4px 0 16px;font-family:"Nunito",sans-serif;font-size:1.3rem;line-height:1.3;font-weight:800;max-width:34em;outline:none}
+.cvt-v{display:grid;gap:8px}.cvt-v button{font:inherit;text-align:left;min-height:50px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.cvt-v button:hover:enabled{border-color:var(--accent)}.cvt-v button:disabled{cursor:default}.cvt-v .ok{border-color:var(--i3);background:var(--t3);font-weight:700}.cvt-v .nu{border-color:var(--i2);background:var(--t2)}
+.cvt-e p{margin:16px 0 14px;max-width:62ch}.cvt-s{margin:6px 0;font-size:1.3rem}.cvt-s b{font-family:"Nunito",sans-serif;font-size:3rem;line-height:1}
+.cvsc h2{margin-bottom:4px}.cvsc>p{margin:0 0 14px;color:var(--ink-2)}.cvsc .cv-n{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}.cvsc .cv-n a{font-weight:700;padding:6px 0}
+@media (max-width:640px){.cv-c{padding:0 16px 16px}.cvt{padding:18px 16px}.cvt-q{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){.cv>details>summary::after{transition:none}}
