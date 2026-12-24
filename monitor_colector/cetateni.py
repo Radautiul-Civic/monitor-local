@@ -175,8 +175,10 @@ def consultari(db, azi, hcl, zile=60):
         postat = (r["date"] or "")[:10]
         text = _text(db, r["wp_id"])
         termen, cum = termen_propuneri(text, postat)
-        if cum != "din anunț" and de_pe_ordinea_de_zi(titlu, r["link"]):
-            termen, cum = None, None   # material de ședință, nu anunț de consultare: nu are termen de propuneri
+        # la alte orașe: material de ședință, sau proiect după publicarea căruia consiliul s-a întrunit deja (probabil votat)
+        intrunit = config.ALT_UAT and any(postat <= (h["data"] or "")[:10] <= azi.isoformat() for h in hcl)
+        if cum != "din anunț" and (intrunit or de_pe_ordinea_de_zi(titlu, r["link"])):
+            termen, cum = None, None   # fără termen de propuneri: nu e un anunț de consultare deschis
         email, email_din = email_propuneri(text)
         adoptat = None
         for h in hcl:   # hotărârea adoptată din proiect: după publicare, titlu asemănător
