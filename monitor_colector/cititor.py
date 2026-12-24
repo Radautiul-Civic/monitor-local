@@ -197,6 +197,9 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     if sursa == "hcl":
         c = cap_rand(fara_rest(rand), t)
         if c:
+            m = re.match(r"\W*(?:hcl|hot[aă]r[aâ]rea)\s*(?:nr\W*)?(\d{1,4})\b(?!\s*/)", c[2], re.I)
+            if m and int(m.group(1)) != c[0]:   # „3 26.11.2026 HCL 312 PENTRU …”: primul număr e al rândului din tabel (Lugoj)
+                c = (int(m.group(1)), c[1], c[2][m.end():])
             rest = re.sub(r"\b((?:[A-ZĂÂÎȘȚ]\s){4,}[A-ZĂÂÎȘȚ])\b", lambda m: m.group(1).replace(" ", ""), c[2])   # „H O T Ă R Â R E”
             rest = re.sub(r"^\W*((extra)?ordinar\w*|de îndată|convocat\w* de îndată)?\W*(hot[aă]r[aâ]re\w*)?\W*", "", R_DESCARCA.sub("", rest), flags=re.I).strip()
             d.update(nr=c[0], an=int(c[1][:4]), data=c[1], titlu=(f"Hotărârea nr. {c[0]} din {c[1][8:]}.{c[1][5:7]}.{c[1][:4]}" + (f": {rest}" if len(re.sub(r"\bhcl\b|\bnr\b|[\W\d_]+", "", rest, flags=re.I)) > 5 else ""))[:420])
