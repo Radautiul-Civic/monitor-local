@@ -13,11 +13,12 @@ from monitor_colector.intern_ftp import Intern  # noqa: E402
 from monitor_colector.uat_intern import _slug as fara  # noqa: E402
 
 JS = """
-global.window={};global.document={addEventListener(){}};const A=process.argv[1]+"/site/assets/";
-require(A+"titlu.js");require(A+"civic.js");const C=window.Civic,R=JSON.parse(require("fs").readFileSync(0));
+global.window={};global.document={addEventListener(){},getElementById(){return null}};const A=process.argv[1]+"/site/assets/";
+require(A+"titlu.js");require(A+"teme.js");require(A+"civic.js");require(A+"localitate.js");const C=window.Civic,R=JSON.parse(require("fs").readFileSync(0));
 if(R.liste){const L=R.liste,S=R.sed||{};if((L.hcl||[]).length)R.hcl=L.hcl.map(h=>[h.nr,h.an,h.data,h.titlu,h.pagina||h.pdf]);if((L.pv||[]).length)R.pv=L.pv.map(p=>[p.data,p.titlu,p.pagina||p.pdf]);
  if((L.proiecte||[]).length)R.proiecte=L.proiecte.map(p=>[p.postat,p.titlu,p.pagina||p.pdf]);if((S.urmatoare||[]).length)R.sedinte=S.urmatoare.map(x=>[x.data,x.ora,"",x.pagina]);}
 const D=C.date(R),t=s=>s.replace(/<[^>]+>/g,"");console.log("##",R.nume,"| hotărâri",(R.hcl||[]).length,"| bune de exemplu",D.H.length,"| consilieri",D.cons);
+const Z=window.Localitate.cifre(R),u=window.Localitate.surpriza(Z);console.log("   anul |",Z.an,"profil",Z.profil,"| hotărâri",Z.n,"ultima nr.",Z.max,"cu dată",Z.cuD,"| teme",JSON.stringify(Z.teme),"| luni",Z.luni.join(","),"| pv",Z.pv,"| știai |",u&&u[1]+": "+u[0].t);
 if(!D.H.length)(R.hcl||[]).slice(0,4).forEach(h=>console.log("   titluri |",JSON.stringify(h).slice(0,260)));
 C.S.forEach(s=>{const x=t(s.l(D));if(x&&s.k!=="cine")console.log("  ",s.k,"|",x)});
 (C.lectie(D,"").match(/<ol>.*?<\\/ol>/)||[""])[0].split("</li>").forEach(x=>{if(t(x))console.log("   lecția |",t(x))});
