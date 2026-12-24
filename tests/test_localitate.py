@@ -32,7 +32,8 @@ const L=window.Localitate,z=n=>new Date(Date.now()-n*864e5).toISOString().slice(
 const H=(n,f)=>Array.from({length:n},(_,i)=>f(i+1)),R=h=>({nume:"Proba",consiliu_2024:[["A",9,60],["B",6,40]],hcl:h});
 const p=h=>L.cifre(R(h)).profil,cu=i=>[i,an,z(30+i),"privind rectificarea bugetului local pe anul "+an+", etapa "+i,"https://x.ro/"+i];
 const c=L.cifre(R(H(10,cu).concat([cu(3)])));
-console.log(JSON.stringify({p:[p(H(10,cu)),p(H(3,cu)),p(H(9,i=>[i,an,null,"HCL "+i,"https://x.ro"])),p([])],ian:[L.anul(new Date(2027,0,5)),L.anul(new Date(2027,5,5))],n:c.n}));"""
+console.log(JSON.stringify({p:[p(H(10,cu)),p(H(3,cu)),p(H(9,i=>[i,an,null,"HCL "+i,"https://x.ro"])),p([])],put:[c.tot,L.cifre(R([cu(3)].concat([[267,an,z(5),"HCL 267","https://x.ro"]]))).putine],ian:[L.anul(new Date(2027,0,5)),L.anul(new Date(2027,5,5))],n:c.n}));"""
     d = node(js)
     assert d["p"] == ["vedere", "jumatate", "numere", "nevazuta"]
+    assert d["put"] == [True, True]
     assert d["ian"] == [2026, 2027] and d["n"] == 10

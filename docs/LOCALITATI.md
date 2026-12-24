@@ -21,5 +21,6 @@ Pagina: `monitor.accessinfo.ro/localitatea-mea/?judet=<judet>&loc=<localitate>` 
 2. Fără clasamente între oameni și fără puncte. Pașaportul are trei trepte: Curios (1), Informat (3), Implicat (5).
 3. Nimic din ce face omul nu pleacă de pe dispozitivul lui (localStorage „pasaport”). Un contor comun pe localitate cere hotărârea lui Luca.
 4. Cartonașele și afișul folosesc doar hotărâri cu subiect clar, fără nume de persoane (`Civic.date`, `cuNume`).
-5. Diploma arată misiunile făcute, nu note.
-6. În ianuarie și februarie se povestește anul încheiat; din martie, anul în curs.
+5. Comparațiile (teme, luna cea mai plină) apar doar unde avem cel puțin 70% din numerele anului. Sub 40%, cartonașul spune numărul ultimei hotărâri și câte am găsit.
+6. Diploma arată misiunile făcute, nu note.
+7. În ianuarie și februarie se povestește anul încheiat; din martie, anul în curs.

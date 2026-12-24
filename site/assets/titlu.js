@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   function curat(t, nr_) {
-    t = String(t || "").replace(/\s*(permanent link|permalink) to.*$/i, "").replace(/\s+(postat pe \d|cite[sș]te mai (mult|departe)|prev articolul|articole similare).*$/i, "").replace(/\s+[|\u2013-]\s*(prim[aă]ria|comuna|consiliul local)\s[^|]{2,60}(\|.*)?$/i, "").replace(/^\W*(individual|normativ)\w*\s+\d{1,2}\.\d{1,2}\.\d{4}\s+((extra)?ordinar\S*\s+)?/i, "").replace(/\s*(document\s+pdf|deschide|descarc[aă]|vizualizeaz[aă]|\(site\))(\s+(document\s+pdf|deschide|descarc[aă]))*\s*$/i, "");
+    t = String(t || "").replace(/\s*(permanent link|permalink) to.*$/i, "").replace(/\s*\(?(publicat|postat) (pe |la |în )?\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}\)?/i, "").replace(/\s+(postat pe \d|cite[sș]te mai (mult|departe)|prev articolul|articole similare).*$/i, "").replace(/\s+[|\u2013-]\s*(prim[aă]ria|comuna|consiliul local)\s[^|]{2,60}(\|.*)?$/i, "").replace(/^\W*(individual|normativ)\w*\s+\d{1,2}\.\d{1,2}\.\d{4}\s+((extra)?ordinar\S*\s+)?/i, "").replace(/\s*(document\s+pdf|deschide|descarc[aă]|vizualizeaz[aă]|\(site\))(\s+(document\s+pdf|deschide|descarc[aă]))*\s*$/i, "");
     if ((t.match(/\bh\.?c\.?l\.?\b/gi) || []).length > 3) return "";   // lista mai multor hotărâri, nu obiectul uneia
     var m_ = t.match(/hot[aă]r[aâ]re\w*\s+(?:nr\.?\s*)?(\d+)\s*[\/\-]?\s*(?:din\s+)?[\d.\/]*\s*(?=privind|pentru|referitoare|cu privire)/i);   // „Decembrie 2026 18 decembrie 2026 Hotărârea nr. 267/15.12.2026 privind … Hotărârea nr. 267/…”
     if (m_ && +m_[1] === +nr_ && m_.index > 0 && m_.index < 70) t = t.slice(m_.index);

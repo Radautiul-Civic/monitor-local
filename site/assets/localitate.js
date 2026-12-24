@@ -22,14 +22,15 @@
     });
     (R.pv || []).forEach(function (x) { if (x[0] && x[0].slice(0, 4) === String(an) && x[0] <= A) zile[x[0]] = 1; });
     recente = (R.hcl || []).filter(function (x) { return x[1] >= an - 1; }).length;
-    var D = C.date(R), bune = D.H.filter(function (x) { return x.d; }).length;
-    return { D: D, an: an, n: H.length, max: max, luni: luni, cuD: cuD, cuT: cuT, teme: Object.keys(teme).map(function (k) { return [k, teme[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4),
+    var D = C.date(R), bune = D.H.length, tot = H.length >= .7 * max;   // „tot”: avem aproape tot anul, deci se pot face comparații între luni și între teme
+    return { D: D, an: an, n: H.length, max: max, tot: tot, putine: H.length < .4 * max && max < 1500, luni: luni, cuD: cuD, cuT: cuT, teme: Object.keys(teme).map(function (k) { return [k, teme[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4),
       zile: Object.keys(zile).length, pv: (R.pv || []).filter(function (x) { return x[0] && x[0].slice(0, 4) === String(an); }).length, incheiat: an < azi.getFullYear(),
       profil: bune >= 8 ? "vedere" : bune ? "jumatate" : recente ? "numere" : "nevazuta" };
   }
   var PREF = ["cultura", "scoli", "drumuri", "sanatate", "social", "energie", "apa", "taxe", "salubritate", "investitii"];
+  var RUTINA = /^(pentru |privind )?(modific|complet|rectific|actualiz|indrept|revoc|abrog|stabilire tarif|prelung)|organigram|stat\w* de functii|retel\w* scolar|buget|indicator|regulament/;
   function surpriza(Z) {   // o hotărâre despre viața de zi cu zi, nu una de procedură
-    var i, H = Z.D.H.filter(function (x) { return x.an === Z.an && x.t.length < 190; });
+    var i, H = Z.D.H.filter(function (x) { return x.an === Z.an && x.t.length < 190 && !RUTINA.test(x.t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()); });
     for (i = 0; i < PREF.length; i++) { var g = H.filter(function (x) { return T.din(x.t)[0] === PREF[i]; })[0]; if (g) return [g, PREF[i]]; }
     return null;
   }
@@ -39,13 +40,14 @@
   function cartonase() {
     var Z = X.Z, D = Z.D, R = X.R, h = "", s, m, mm, pz = window.Peisaj ? window.Peisaj.desen({ judet: X.j, loc: X.l, tip: R.tip, alt: null, cod: null, ora: 12 }) : null;
     h += '<li class="ct cop"' + (pz ? ' style="background:' + pz.cer + '"' : "") + '><p class="mic">' + (Z.incheiat ? "Anul " + Z.an : Z.an + ", până azi") + '</p><p class="nume">' + esc(D.nume) + "</p><p>" + esc(mare(R.tip || "localitate")) + (X.jn && X.jn !== "București" ? ", " + (/^județ/i.test(X.jn) ? esc(X.jn) : "județul " + esc(X.jn)) : ", București") + "</p>" + (pz ? pz.svg : "") + "</li>";
-    if (Z.n) h += cart(1, '<p class="mic">Am găsit</p><p class="cif">' + Z.n + "</p><p><b>" + (Z.n % 100 > 19 || Z.n % 100 === 0 ? "de " : "") + (Z.n === 1 ? "hotărâre" : "hotărâri") + "</b> ale consiliului local din " + Z.an + ".</p>" + (Z.max > Z.n && Z.max < Z.n * 4 + 20 ? '<p class="jos">Ultima are numărul ' + Z.max + ", deci unele ne lipsesc.</p>" : ""));
-    if (Z.cuT >= 6 && Z.teme.length > 1) { mm = Z.teme[0][1]; h += cart(3, '<p class="mic">Despre ce s-a hotărât cel mai des</p><ol class="bare">' + Z.teme.map(function (t) { return '<li><span>' + esc(T.nume(t[0])) + "<b>" + t[1] + '</b></span><i style="width:' + Math.max(6, Math.round(100 * t[1] / mm)) + '%"></i></li>'; }).join("") + "</ol>"); }
-    if (Z.cuD >= 8 && Z.cuD > Z.n * .5) { m = Z.luni.indexOf(Math.max.apply(null, Z.luni)); mm = Z.luni[m]; h += cart(2, '<p class="mic">Luna cea mai plină</p><p class="cuv">' + mare(C.LUNI[m]) + "</p><p>" + C.cate(mm, "hotărâri") + '.</p><div class="col" aria-hidden="true">' + Z.luni.map(function (n, i) { return '<i' + (i === m ? ' class="v"' : "") + ' style="height:' + Math.round(100 * n / mm) + '%"></i>'; }).join("") + '</div><div class="col2" aria-hidden="true"><span>ian.</span><span>dec.</span></div>'); }
+    if (Z.n && Z.putine) h += cart(1, '<p class="mic">Ultima hotărâre găsită din ' + Z.an + ' are numărul</p><p class="cif">' + Z.max + "</p><p>Noi am găsit doar <b>" + C.cate(Z.n, "hotărâri") + '</b>. Restul nu apar acolo unde știm să citim.</p><p class="jos">Hotărârile se numără de la 1, în fiecare an.</p>');
+    else if (Z.n) h += cart(1, '<p class="mic">Am găsit</p><p class="cif">' + Z.n + "</p><p><b>" + (Z.n % 100 > 19 || Z.n % 100 === 0 ? "de " : "") + (Z.n === 1 ? "hotărâre" : "hotărâri") + "</b> ale consiliului local din " + Z.an + ".</p>" + (Z.max > Z.n && Z.max < Z.n * 4 + 20 ? '<p class="jos">Ultima are numărul ' + Z.max + ", deci unele ne lipsesc.</p>" : ""));
+    if (Z.tot && Z.cuT >= 6 && Z.cuT > Z.n * .4 && Z.teme.length > 1) { mm = Z.teme[0][1]; h += cart(3, '<p class="mic">Despre ce s-a hotărât cel mai des</p><ol class="bare">' + Z.teme.map(function (t) { return '<li><span>' + esc(T.nume(t[0])) + "<b>" + t[1] + '</b></span><i style="width:' + Math.max(6, Math.round(100 * t[1] / mm)) + '%"></i></li>'; }).join("") + "</ol>"); }
+    if (Z.tot && Z.cuD >= 12 && Z.cuD > Z.n * .8) { m = Z.luni.indexOf(Math.max.apply(null, Z.luni)); mm = Z.luni[m]; h += cart(2, '<p class="mic">Luna cea mai plină</p><p class="cuv">' + mare(C.LUNI[m]) + "</p><p>" + C.cate(mm, "hotărâri") + '.</p><div class="col" aria-hidden="true">' + Z.luni.map(function (n, i) { return '<i' + (i === m ? ' class="v"' : "") + ' style="height:' + Math.round(100 * n / mm) + '%"></i>'; }).join("") + '</div><div class="col2" aria-hidden="true"><span>ian.</span><span>dec.</span></div>'); }
     s = surpriza(Z); if (s) h += cart(4, '<p class="mic">Știai de asta?</p><p class="hot">' + esc(scurt(s[0].t, 170)) + "</p><p>" + (s[0].d ? "Hotărâtă pe " + ziLuna(s[0].d) + ". " : "") + (url(s[0].u) ? '<a href="' + url(s[0].u) + '" rel="noopener nofollow" target="_blank">Deschide documentul</a>' : "") + "</p>");
     if (D.cons) h += cart(5, '<p class="mic">Cine votează pentru tine</p><p class="cif">' + D.cons + "</p><p><b>" + (D.cons > 19 ? "de " : "") + "consilieri locali</b>. Bugetul trece cu cel puțin " + C.cate(D.abs, "voturi") + ', dacă toți sunt în funcție.</p><div class="sc2" aria-hidden="true">' + new Array(D.cons + 1).join("0").split("").map(function (_, i) { return "<i" + (i < D.abs ? ' class="v"' : "") + "></i>"; }).join("") + "</div>");
     if (X.V) h += cart(Z.n ? 6 : 1, Z.n ? '<p class="mic">Cât se vede din județ</p><p class="cif">' + X.V[0] + "</p><p>din " + C.cate(X.V[1], "localități") + ": la atâtea am găsit hotărâri din " + Z.an + ". <b>" + esc(D.nume) + " e una dintre ele.</b></p>" : '<p class="mic">Ce nu se vede</p><p class="cuv">Nicio hotărâre</p><p>din ' + Z.an + " nu am găsit pentru " + esc(D.nume) + ". În județ, le putem citi pe cele din <b>" + X.V[0] + " din " + C.cate(X.V[1], "localități") + '</b>.</p><p class="jos">Poate că sunt publicate altfel decât știm noi să citim. Primele două misiuni te ajută să afli.</p>');
-    if (Z.n && !Z.cuT) h += cart(6, '<p class="mic">Ce nu se vede</p><p class="cuv">Doar numere</p><p>Hotărârile apar pe site cu număr, dar fără să spună despre ce sunt. Prima misiune: deschide una.</p>');
+    if (Z.n && Z.profil === "numere") h += cart(6, '<p class="mic">Ce nu se vede</p><p class="cuv">Doar numere</p><p>Hotărârile apar pe site cu număr, dar fără să spună despre ce sunt. Prima misiune: deschide una.</p>');
     h += cart(1, '<p class="mic">Acum e rândul tău</p><p class="cuv">Cinci misiuni</p><p>Câteva minute fiecare. La final știi mai multe despre ' + esc(D.nume) + ' decât cei mai mulți vecini.</p><p><a class="bt" href="#misiuni">Începe cu prima</a></p>', "plin");
     return h;
   }
@@ -55,7 +57,7 @@
   function gata(t) { return '<button type="button" class="pl" data-gata>' + t + "</button>"; }
   var M = {
     cauta: { i: "vot", n: "Găsește o hotărâre", d: "3 minute", ce: function () {
-      var x = X.tinta; return "<p>Pe " + C.zi(x.d) + ", consiliul local din " + esc(X.Z.D.nume) + " a hotărât:</p><p class=\"cit\">" + esc(scurt(x.t, 200)) + '</p><p>Ce număr are hotărârea? O găsești pe <a href="' + X.pag + '#localitati" target="_blank">pagina localității</a>, la „Hotărâri”.</p><div class="rasp"><label>Numărul <input type="text" inputmode="numeric" maxlength="5" data-nr></label><button type="button" class="pl" data-ver>Verifică</button></div><p class="ras" role="status"></p>'; } },
+      var x = X.tinta; return "<p>" + (x.d ? "Pe " + C.zi(x.d) : "În " + x.an) + ", consiliul local din " + esc(X.Z.D.nume) + " a hotărât:</p><p class=\"cit\">" + esc(scurt(x.t, 200)) + '</p><p>Ce număr are hotărârea? O găsești pe <a href="' + X.pag + '#localitati" target="_blank">pagina localității</a>, la „Hotărâri”.</p><div class="rasp"><label>Numărul <input type="text" inputmode="numeric" maxlength="5" data-nr></label><button type="button" class="pl" data-ver>Verifică</button></div><p class="ras" role="status"></p>'; } },
     consiliu: { i: "cine", n: "Află cine te reprezintă", d: "2 minute", ce: function () {
       var D = X.Z.D, P = (X.R.consiliu_2024 || []).length, V = [D.cons, D.cons - 6 > 6 ? D.cons - 6 : D.cons + 8, D.cons + 4].sort(function (a, b) { return a - b; });
       return "<p>Câți consilieri locali sunt " + esc(D.la) + '?</p><div class="var">' + V.map(function (v) { return '<button type="button" data-v="' + v + '">' + v + "</button>"; }).join("") + '</div><p class="ras" role="status"></p><div data-dupa hidden><p>' + (P > 1 ? "Vin de pe " + C.cate(P, "liste") + " de la alegerile din 2024. " : "") + 'Pasul următor: caută pe site-ul primăriei numele unuia dintre ei și cum îl poți contacta.' + (url(X.R.site) ? ' <a href="' + url(X.R.site) + '" rel="noopener nofollow" target="_blank">Deschide site-ul</a>' : "") + "</p>" + gata("Am găsit un consilier") + "</div>"; } },
@@ -77,7 +79,7 @@
   }
   function mesaj() {
     var Z = X.Z, s = surpriza(Z); if (s) return "Știai că la noi, " + Z.D.la + ", consiliul local a hotărât asta? „" + scurt(s[0].t, 150) + "” Vezi tot anul: " + X.adr;
-    return Z.n ? "Consiliul local din " + Z.D.nume + " a dat cel puțin " + C.cate(Z.n, "hotărâri") + " în " + Z.an + ". Vezi ce știm despre ele: " + X.adr : "Știi când e următoarea ședință a consiliului local din " + Z.D.nume + "? Nici eu nu știam. Aflăm împreună: " + X.adr;
+    return Z.n ? "Consiliul local din " + Z.D.nume + " a dat cel puțin " + C.cate(Z.putine ? Z.max : Z.n, "hotărâri") + " în " + Z.an + ". Vezi ce știm despre ele: " + X.adr : "Știi când e următoarea ședință a consiliului local din " + Z.D.nume + "? Nici eu nu știam. Aflăm împreună: " + X.adr;
   }
 
   /* pașaportul: doar în browserul omului */
@@ -129,8 +131,8 @@
       } else {
         g.font = f(46, 700, "Nunito Sans"); g.fillText(Z.incheiat ? "Anul " + Z.an + " la noi" : Z.an + " la noi, până azi", 80, 170); g.font = f(p); g.fillText(Z.D.nume, 80, 300);
         if (Z.n) {
-          g.fillStyle = "#f4c14f"; g.font = f(230); g.fillText(String(Z.n), 72, 560); g.fillStyle = "#fff"; g.font = f(48); g.fillText("hotărâri găsite ale consiliului local", 80, 640); y = 770;
-          if (Z.cuT >= 6) Z.teme.slice(0, 3).forEach(function (t) { g.fillStyle = "#fff"; g.font = f(42, 700, "Nunito Sans"); g.fillText(T.nume(t[0]), 80, y); g.textAlign = "right"; g.fillText(String(t[1]), W - 80, y); g.textAlign = "left"; g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(80, y + 20, W - 160, 16); g.fillStyle = "#f4c14f"; g.fillRect(80, y + 20, (W - 160) * t[1] / Z.teme[0][1], 16); y += 118; });
+          g.fillStyle = "#f4c14f"; g.font = f(230); g.fillText(String(Z.putine ? Z.max : Z.n), 72, 560); g.fillStyle = "#fff"; g.font = f(48); g.fillText(Z.putine ? "e numărul ultimei hotărâri găsite" : "hotărâri găsite ale consiliului local", 80, 640); y = 770;
+          if (Z.tot && Z.cuT >= 6 && Z.cuT > Z.n * .4) Z.teme.slice(0, 3).forEach(function (t) { g.fillStyle = "#fff"; g.font = f(42, 700, "Nunito Sans"); g.fillText(T.nume(t[0]), 80, y); g.textAlign = "right"; g.fillText(String(t[1]), W - 80, y); g.textAlign = "left"; g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(80, y + 20, W - 160, 16); g.fillStyle = "#f4c14f"; g.fillRect(80, y + 20, (W - 160) * t[1] / Z.teme[0][1], 16); y += 118; });
           else { g.font = f(52); rand("Știi ce scrie în ele? Aflăm împreună.", 80, y, W - 160, 68); }
         } else { g.fillStyle = "#f4c14f"; g.font = f(84); y = rand("Ce s-a hotărât la noi anul ăsta?", 80, 520, W - 160, 100); g.fillStyle = "#fff"; g.font = f(48, 400, "Nunito Sans"); rand("Nu am găsit pe internet nicio hotărâre. Întrebăm împreună.", 80, y + 30, W - 160, 64); }
       }
@@ -153,7 +155,7 @@
   function arata(R, j, l, jn) {
     var Z = cifre(R), baza = "https://monitor.accessinfo.ro/localitatea-mea/?judet=" + j + "&loc=" + l;
     X = { R: R, j: j, l: l, jn: jn, Z: Z, adr: baza, pag: "../judete/" + j + "/" + l + "/", V: null, mem: X && X.mem };
-    var B = Z.D.H.filter(function (x) { return x.nr && x.d && x.an === Z.an && Z.D.H.filter(function (y) { return y.d === x.d && y.t === x.t; }).length === 1; });
+    var B = Z.D.H.filter(function (x) { return x.nr && x.an === Z.an && Z.D.H.filter(function (y) { return (y.d === x.d || !x.d) && y.t === x.t; }).length === 1; });
     X.tinta = B.length ? B[Math.floor(Date.now() / 6048e5) % Math.min(B.length, 12)] : null;   // alta în fiecare săptămână
     X.deschis = (R.hcl || []).filter(function (x) { return x[1] >= Z.an - 1 && url(x[4]) && !C.cuNume(x[3]); })[0] || null;
     X.A = alese();
