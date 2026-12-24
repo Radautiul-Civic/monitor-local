@@ -116,6 +116,9 @@ class Store:
             "ON CONFLICT(url) DO UPDATE SET link_text=COALESCE(NULLIF(excluded.link_text,''), link_text)",
             (url, wp_id, origin, link_text))
 
+    # cele noi întâi; hotărârile publicate fără dată se pun la capătul anului lor (data se ia apoi din text)
+    NOI = "COALESCE(p.date, (SELECT h.year || '-12-31' FROM hcl h WHERE h.wp_id = p.wp_id), '')"
+
     def documents_to_fetch(self, limit=None):
         from . import config
         # întâi convocările și proiectele (ședința următoare trebuie să apară la timp), apoi în ordinea adăugării
@@ -123,16 +126,18 @@ class Store:
         q = ("SELECT d.* FROM documents d LEFT JOIN posts p ON p.wp_id = d.wp_id WHERE d.fetched_at IS NULL "
              "AND COALESCE(p.source, '') != 'dispozitii_arhiva' "
              "ORDER BY " + ("(p.source IN ('cu','ac') AND p.date >= date('now','-2 years')) DESC, (p.source = 'dispozitii' AND lower(p.title) LIKE '%convoc%' AND p.date >= date('now','-60 days')) DESC, "
-              "(p.source = 'pv') DESC, (p.source LIKE 'decl_%') DESC, (p.source = 'hcl') DESC, COALESCE(p.date, '') DESC, " if config.ALT_UAT else "")
+              "(p.source = 'pv') DESC, (p.source LIKE 'decl_%') DESC, (p.source = 'hcl') DESC, " + self.NOI + " DESC, " if config.ALT_UAT else "")
              + "(p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'rapoarte') DESC, d.rowid")
         # la orașele noi, întâi procesele-verbale (voturile), declarațiile și hotărârile; proiectele sunt mii și vin după
         return self.db.execute(q + (f" LIMIT {int(limit)}" if limit else "")).fetchall()
 
     def documents_to_ocr(self, limit=None):
+        from . import config
         # Întâi procesele-verbale (din ele extragem voturile), apoi rapoartele de activitate (anul lor e adesea doar în text), apoi restul.
         q = ("SELECT d.* FROM documents d LEFT JOIN posts p ON p.wp_id = d.wp_id "
              "WHERE d.text_layer=0 AND d.ocr_at IS NULL AND d.local_path IS NOT NULL "
-             "ORDER BY (p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'pv') DESC, (p.source = 'rapoarte') DESC, d.rowid")
+             "ORDER BY " + ("(p.source = 'pv') DESC, (p.source = 'hcl') DESC, " + self.NOI + " DESC, " if config.ALT_UAT else "") +
+             "(p.source IN ('dispozitii','proiecte')) DESC, (p.source = 'comunale') DESC, (p.source = 'pv') DESC, (p.source = 'rapoarte') DESC, d.rowid")
         return self.db.execute(q + (f" LIMIT {int(limit)}" if limit else "")).fetchall()
 
     def update_document(self, url, **fields):

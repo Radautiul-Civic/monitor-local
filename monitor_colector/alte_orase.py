@@ -551,6 +551,45 @@ def titluri_din_text(store):
     return n
 
 
+_ZI = r"(\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?20\d\d|\d{1,2}\s+(?:ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s+20\d\d)"
+
+
+def data_hotararii(text, nr, an):
+    """Data unei hotărâri publicate fără dată, din textul ei: lângă numărul ei („NR. 246 din 17.12.2026”, „Onești, 17.12.2026 Nr. 246”) sau
+    din „adoptată în ședința ... din 17 decembrie 2026”. Anul trebuie să fie al hotărârii; altfel, None."""
+    from .national import AZI, data_text
+    t = norm(text or "")
+    cap, coada = t[:900], t[-2200:]
+    cauta = [(rf"\bnr\.?\s*:?\s*0*{nr}\s*(?:/|-|,|din)?\s*(?:data\s*(?:de)?\s*:?)?\s*" + _ZI, (cap, coada)),
+             (_ZI + rf"\s*,?\s*(?:nr\.?\s*:?\s*)0*{nr}\b", (coada, cap)),
+             (r"\badoptat\w*\b.{0,160}?\b(?:din|de|la)\s+(?:data\s*(?:de)?\s*:?\s*)?" + _ZI, (coada, cap)),
+             (r"\bsedint\w+\b.{0,60}?\b(?:din|de)\s+(?:data\s*(?:de)?\s*:?\s*)?" + _ZI, (cap[:500],))]
+    for rx, locuri in cauta:
+        for loc in locuri:
+            for m in re.finditer(rx, loc):
+                z = data_text(re.sub(r"\s*([./-])\s*", ".", m.group(1)))
+                if z and z[:4] == str(an) and z <= AZI:
+                    return z
+    return None
+
+
+def date_din_text(store):
+    n = 0
+    for r in store.db.execute("SELECT h.wp_id, h.number, h.year, d.text_path FROM hcl h JOIN documents d ON d.wp_id = h.wp_id "
+                              "WHERE h.adoption_date IS NULL AND h.number IS NOT NULL AND d.text_path IS NOT NULL").fetchall():
+        try:
+            with open(r["text_path"], encoding="utf-8", errors="replace") as f:
+                z = data_hotararii(f.read(), r["number"], r["year"])
+        except OSError:
+            continue
+        if z:
+            store.db.execute("UPDATE hcl SET adoption_date=? WHERE wp_id=? AND adoption_date IS NULL", (z, r["wp_id"]))
+            store.db.execute("UPDATE posts SET date=? WHERE wp_id=? AND (date IS NULL OR date='')", (z, r["wp_id"]))
+            n += 1
+    store.db.commit()
+    return n
+
+
 ORASE = {"vatradornei": vatradornei, "campulung": campulung, "suceava": suceava,
          "bilca": bilca, "fratautiivechi": fratautiivechi, "fratautiinoi": fratautiinoi}
 
@@ -633,6 +672,7 @@ def main(argv=None):
         return 0
     if a.titluri:
         print("titluri completate din text:", titluri_din_text(Store(config.DB_PATH)))
+        print("date completate din text:", date_din_text(Store(config.DB_PATH)))
         return 0
     print(json.dumps(colecteaza(Store(config.DB_PATH), a.oras), ensure_ascii=False))
     return 0

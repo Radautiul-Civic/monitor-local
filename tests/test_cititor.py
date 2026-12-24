@@ -176,3 +176,11 @@ def test_fara_fisier():
     from monitor_colector.alte_orase import fara_fisier
     assert fara_fisier("1. Proiect de h. majoare.blurat_10.pdf HCL nr. 275/22.12.2026") == "HCL nr. 275/22.12.2026"
     assert fara_fisier("Hotărârea nr. 12 privind bugetul.pdf") == "Hotărârea nr. 12 privind bugetul.pdf"
+
+
+def test_data_hotararii_din_text():
+    from monitor_colector.alte_orase import data_hotararii as f
+    assert f("ROMÂNIA\nMunicipiul Onești\nHOTĂRÂREA NR. 246 din 17.12.2026\nprivind bugetul", 246, 2026) == "2026-12-17"
+    assert f("HOTĂRÂRE privind X\nAvând în vedere HCL nr. 12/10.01.2026\n" + "x " * 600 + "Sighișoara, 26 noiembrie 2026, Nr. 130", 130, 2026) == "2026-11-26"
+    assert f("Hotărâre\n" + "y " * 900 + "Această hotărâre a fost adoptată în ședința ordinară a C.G.M.B. din data de 22.12.2026.", 570, 2026) == "2026-12-22"
+    assert f("Hotărârea nr. 5 privind modificarea HCL nr. 77/10.02.2025", 5, 2026) is None
