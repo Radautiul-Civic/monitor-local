@@ -10,6 +10,7 @@ import sys
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 from monitor_colector.intern_ftp import Intern  # noqa: E402
+from monitor_colector.uat_intern import _slug as fara  # noqa: E402
 
 JS = """
 global.window={};global.document={addEventListener(){}};const A=process.argv[1]+"/site/assets/";
@@ -31,13 +32,15 @@ def main(cer):
             with open(os.path.join(RAD, "surse", "judete", j + ".json"), encoding="utf-8") as f:
                 cer.append(j + "/" + random.choice([u for u in json.load(f)["uat"] if (u.get("alegatori") or 0) > 4000 or j == "bucuresti"])["slug"])
     with Intern() as I:
+        M = {(fara(u["judet"]), fara(u["nume"])): u["slug"] for u in (I.json("accessinfo/uat/index.json", None) or {}).get("uat") or []}
         for c in cer:
             j, s = c.split("/")
             r = I.json(f"accessinfo/judete/date/{j}/loc/{s}.json", None)
             if not r:
                 print("##", c, "fără date")
                 continue
-            if r.get("inrolat"):
+            r["inrolat"] = r.get("inrolat") or M.get((j, fara(r["nume"])))
+            if r["inrolat"]:
                 b = "date" if r["inrolat"] == "radauti" else f"accessinfo/uat/{r['inrolat']}/date"
                 r["liste"], r["sed"] = I.json(f"{b}/liste.json", None), I.json(f"{b}/sedinte.json", None)
             print(subprocess.run(["node", "-e", JS, RAD], input=json.dumps(r), capture_output=True, text=True, check=True).stdout, flush=True)

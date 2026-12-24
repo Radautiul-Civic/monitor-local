@@ -1,7 +1,7 @@
 /* monitor.accessinfo.ro/invata/: alegerea localității, întrebările, testul și fișa de lecție (conținutul e în civic.js). */
 (function () {
   "use strict";
-  var C = window.Civic, $ = function (i) { return document.getElementById(i); }, q = $("q"), sug = $("sug"), L = [], SEL = -1, GAS = [], D = null, ADR = "";
+  var JUD = "", C = window.Civic, $ = function (i) { return document.getElementById(i); }, q = $("q"), sug = $("sug"), L = [], SEL = -1, GAS = [], D = null, ADR = "";
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function get(f) { return fetch("../judete/" + f + "?v=" + Math.floor(Date.now() / 6e5), { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -13,6 +13,9 @@
   }
   /* localitățile cu monitor complet: hotărârile, procesele-verbale și ședințele de acolo, mai noi decât fișa națională */
   function complet(R) {
+    if (R.inrolat === undefined) return fetch("../uat/index.json", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {   // înrolat de curând: lista monitoarelor publice
+      R.inrolat = ((d.uat || []).filter(function (u) { return norm(u.nume) === norm(R.nume) && norm(u.judet).replace(/ /g, "-") === JUD; })[0] || {}).slug || ""; return complet(R);
+    }).catch(function () { return R; });
     if (!R.inrolat) return R;
     var b = R.inrolat === "radauti" ? "../date.php?f=" : "../uat/" + R.inrolat + "/date/";
     function ia(f) { return fetch(b + f, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
@@ -26,7 +29,7 @@
     });
   }
   function incarca(j, l, nume) {
-    $("st").textContent = "Se încarcă..."; $("foaie").hidden = true;
+    JUD = j; $("st").textContent = "Se încarcă..."; $("foaie").hidden = true;
     get(j + "/date/loc/" + l + ".json").then(complet).then(function (R) {
       D = C.date(R); ADR = "monitor.accessinfo.ro/judete/" + j + "/" + l + "/"; q.value = D.nume;
       try { localStorage.setItem("invata", JSON.stringify([j, l])); } catch (e) { /* fără stocare */ }
