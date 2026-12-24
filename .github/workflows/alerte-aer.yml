@@ -1,0 +1,68 @@
+name: Alerte de aer (story)
+
+# Aplică regula aprobată pe măsurătorile stațiilor din Rădăuți și, dacă e cazul, publică un story pe Facebook și Instagram
+# (monitor_colector/alerte_aer.py). O dată pe oră, între 10 și 22, îl pornește cron-ul din cPanel (site_intern/programate.php);
+# programarea GitHub e doar de rezervă, fiindcă întârzie des cu ore. Oprirea alertelor: „Disable workflow” sau gh workflow disable alerte-aer.yml.
+on:
+  schedule:
+    - cron: "25 7-20 * * *"
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "Doar probă: arată decizia și desenează imaginea, fără să publice"
+        type: boolean
+        default: false
+      incercare:
+        description: "A câta încercare (o pune fluxul)"
+        default: "1"
+
+concurrency:
+  group: alerte-aer
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write    # reluarea pe alt server, când hostingul nu răspunde
+
+jobs:
+  alerta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      MC_FTP_INCERCARI: "2"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests Pillow playwright
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-v1
+      - run: python -m playwright install --with-deps chromium >/dev/null
+      - name: Regula și publicarea
+        id: a
+        env:
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+        run: python -m monitor_colector.alerte_aer ${{ github.event.inputs.proba == 'true' && '--proba' || '' }}
+      - name: Imaginea de probă
+        if: github.event.inputs.proba == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proba-aer
+          path: proba-aer/
+          retention-days: 1
+      - name: Hostingul nu răspunde - reluare pe alt server
+        if: steps.a.outputs.rezultat == 'retea'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(jq -r '.inputs.incercare // "1"' "$GITHUB_EVENT_PATH"); [[ "$N" =~ ^[0-9]+$ ]] || N=1
+          [ "$N" -ge 5 ] && { echo "::warning::hostingul n-a răspuns de $N ori; se reia ora următoare"; exit 0; }
+          gh workflow run alerte-aer.yml --ref main -R "$GITHUB_REPOSITORY" -f incercare="$((N + 1))"
