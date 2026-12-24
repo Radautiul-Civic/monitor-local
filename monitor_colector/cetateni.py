@@ -437,7 +437,7 @@ def scrie(store, data_dir=config.DATA_DIR, concursuri=None):
     with open(os.path.join(data_dir, "sedinte.json"), "w", encoding="utf-8") as f:
         json.dump(sed, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(data_dir, "noutati.json"), "w", encoding="utf-8") as f:
-        json.dump({"generat_la": azi.isoformat(), "tipuri": NUME_TIP, "evenimente": ev}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"generat_la": azi.isoformat(), "tipuri": {**NUME_TIP, "consultare": "Proiect de hotărâre"} if config.ALT_UAT else NUME_TIP, "evenimente": ev}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(data_dir, "noutati.xml"), "w", encoding="utf-8") as f:
         f.write(rss(ev, azi))
     with open(os.path.join(data_dir, "calendar.ics"), "w", encoding="utf-8", newline="") as f:

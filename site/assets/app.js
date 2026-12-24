@@ -794,7 +794,7 @@
       if (A.hotarari) C.push(["#consiliu/hcl", "hcl", nr(A.hotarari), "hotărâri ale consiliului local" + (A.sedinte ? ", în " + A.sedinte + " ședințe" : "")]);
       if (A.autorizatii) C.push(["#primarie/urbanism", "casa", nr(A.autorizatii), "autorizații de construire" + (A.certificate ? " și " + nr(A.certificate) + " certificate de urbanism" : "")]);
       if (A.concursuri) C.push(["#primarie/angajari/concursuri", "munca", nr(A.concursuri), "concursuri de angajare sau promovare" + (A.posturi_scoase ? ", pentru " + nr(A.posturi_scoase) + " posturi" : "")]);
-      if (A.proiecte_consultare) C.push(["#consiliu/urmatoare", "vorba", nr(A.proiecte_consultare), "proiecte de hotărâre puse în consultare publică"]);
+      if (A.proiecte_consultare) C.push(["#consiliu/urmatoare", "vorba", nr(A.proiecte_consultare), UAT ? "proiecte de hotărâre publicate" : "proiecte de hotărâre puse în consultare publică"]);
       if (!C.length) return;
       var M = A.cel_mai_mare;
       el.innerHTML = '<section class="section an"><h2>' + esc(ORAS) + " în " + esc(A.an) + ', în cifre</h2><p class="note">Apasă pe o cifră ca să vezi de unde vine.</p><div class="an-g">' + C.map(function (c) {
@@ -5071,7 +5071,7 @@
       }).join("") + '</div><p class="cm-f"><a href="#consiliu/proiecte">Toate proiectele de hotărâre →</a></p></details>';
   }
   function consCard(p) {
-    var st = p.adoptat ? '<span class="rz c">adoptat ca HCL ' + p.adoptat.nr + "/" + p.adoptat.an + "</span>" : p.deschis ? '<span class="rz ic">propuneri până pe ' + esc(zi(p.termen)) + "</span>" : '<span class="rz n">termen încheiat</span>';
+    var st = p.adoptat ? '<span class="rz c">adoptat ca HCL ' + p.adoptat.nr + "/" + p.adoptat.an + "</span>" : p.deschis ? '<span class="rz ic">propuneri până pe ' + esc(zi(p.termen)) + "</span>" : UAT && !p.termen ? '<span class="rz n">fără termen de propuneri</span>' : '<span class="rz n">termen încheiat</span>';
     return '<div class="doc"><div class="h"><span class="id">' + (p.nr ? "Proiect nr. " + esc(p.nr) : "Proiect de hotărâre") + "</span>" + st + '<span class="muted">publicat ' + esc(zi(p.postat)) + "</span>" +
       (p.nr && !p.adoptat ? shareBtn("proiect-" + p.nr, "Proiect în consultare: " + p.obiect) : "") + "</div>" +
       '<div class="t">' + esc(p.obiect) + '</div><div class="m">' + (safeUrl(p.pagina) ? '<a href="' + esc(p.pagina) + '" rel="noopener">anunțul și proiectul</a>' : "") +
@@ -5126,7 +5126,7 @@
     var lst = [];
     if (sedT.length) lst.push(rand(sedT.length === 1 ? "1 ședință" : sedT.length + " ședințe", "ale consiliului local (" + sedT.map(function (d) { return zi(d).replace(/ \d{4}$/, ""); }).join(", ") + ")", "#consiliu/sedinte"));
     if (nHcl) lst.push(rand(nHcl + (nHcl === 1 ? " hotărâre" : nHcl < 20 ? " hotărâri" : " de hotărâri"), "publicate de primărie", "#consiliu/hcl"));
-    if (cons.length) lst.push(rand(cons.length + (cons.length === 1 ? " proiect nou" : " proiecte noi"), "în consultare publică: " + cons.slice(0, 3).map(function (e) { return esc(e.titlu.replace(/^Privind\s+/i, "").slice(0, 90)); }).join("; "), "#consiliu/proiecte"));
+    if (cons.length) lst.push(rand(cons.length + (cons.length === 1 ? " proiect nou" : " proiecte noi"), (UAT ? "de hotărâre: " : "în consultare publică: ") + cons.slice(0, 3).map(function (e) { return esc(e.titlu.replace(/^Privind\s+/i, "").slice(0, 90)); }).join("; "), "#consiliu/proiecte"));
     if (pvE.length) lst.push(rand(pvE.length + (pvE.length === 1 ? " proces-verbal" : " procese-verbale"), "de ședință publicate", "#consiliu/sedinte"));
     if (ach.length) lst.push(rand(ach.length + (ach.length === 1 ? " achiziție directă" : " achiziții directe"), vAch ? "în valoare de " + lei(vAch) : "", "#bani/achizitii"));
     if (atr.length) lst.push(rand(atr.length + (atr.length === 1 ? " contract atribuit" : " contracte atribuite"), vAtr ? "după licitație, " + lei(vAtr) : "după licitație", "#bani/achizitii"));
@@ -5144,7 +5144,7 @@
       .sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).map(function (x) { return x[1]; });
     var txt = "Săptămâna în " + ORAS + " (" + per + "), din documentele publice ale primăriei:\n" +
       (sedT.length ? "• " + pl(sedT.length, "o ședință a consiliului local", "ședințe ale consiliului local") + "\n" : "") + (nHcl ? "• " + pl(nHcl, "o hotărâre publicată", "hotărâri publicate") + "\n" : "") +
-      (cons.length ? "• " + pl(cons.length, "un proiect nou", "proiecte noi") + " în consultare publică" + (cons[0] ? ", printre care: " + cons[0].titlu.replace(/^Privind\s+/i, "").slice(0, 100) : "") + "\n" : "") +
+      (cons.length ? "• " + pl(cons.length, "un proiect nou", "proiecte noi") + (UAT ? " de hotărâre" : " în consultare publică") + (cons[0] ? ", printre care: " + cons[0].titlu.replace(/^Privind\s+/i, "").slice(0, 100) : "") + "\n" : "") +
       (ach.length ? "• " + pl(ach.length, "o achiziție directă", "achiziții directe") + (vAch ? ", " + lei(vAch) : "") + "\n" : "") + (atr.length ? "• " + pl(atr.length, "un contract atribuit", "contracte atribuite") + " după licitație" + (vAtr ? ", " + lei(vAtr) : "") + "\n" : "") +
       (top[0] ? "• cea mai mare cheltuială: " + curat(top[0].e.titlu).slice(0, 110) + " (" + lei(top[0].v) + ")\n" : "") + (con.length ? "• " + pl(con.length, "un anunț", "anunțuri") + " de angajare sau examen\n" : "") +
       (viiT.length ? "\nCe urmează:\n" + viiT.join("") : "");
