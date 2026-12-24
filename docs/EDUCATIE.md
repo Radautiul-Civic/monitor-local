@@ -12,6 +12,10 @@ Pagini: `monitor.accessinfo.ro/invata/` (site_accessinfo/invata/, site/assets/in
 6. Răspunsurile la test nu se trimit și nu se păstrează.
 7. Un temei nou se verifică în forma consolidată înainte de publicare și se trece în tabelul de mai jos.
 
+## Verificarea exemplelor
+
+Fluxul „Învață pe viu - proba exemplelor” (proba-invata.yml; `localitati`: „cluj/turda ilfov/otopeni” sau un număr) calculează exemplele pe datele publicate, fără să deschidă site-ul. Se citesc cu ochiul: nume de persoane, subiect nepotrivit, titluri stricate. Un exemplu e cel mult de 550 de zile, iar un proiect, de 60. Dacă protecția găzduirii cere verificare („One moment, please...”) în capturi.yml, nu se ocolește și nu se insistă.
+
 ## Temeiuri, verificate la 24.12.2026
 
 | Regula | Temeiul | Sursa |
