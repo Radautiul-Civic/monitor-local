@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, sau un număr (atâtea, la întâmplare)"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare) sau „profil”"
         default: "10"
 
 permissions:
@@ -27,4 +27,4 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
-        run: python tools/proba_invata.py $LOCALITATI
+        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; else python tools/proba_invata.py $LOCALITATI; fi
