@@ -14,5 +14,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(9000)
             rupte = pg.evaluate("[...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src).slice(0, 5)")
             print(u, nume, "|", pg.title(), "| imagini:", pg.evaluate("document.images.length"), "rupte:", rupte, "| depășire:", pg.evaluate("document.documentElement.scrollWidth - innerWidth"), "| erori:", er)
+            if w > 500 and "/invata/" in u:   # exemplele locale din „Învață pe viu”, pentru verificarea lor săptămânală
+                for t in pg.evaluate("[...document.querySelectorAll('.cv')].map(c => c.id + ' | ' + ((c.querySelector('.cv-l') || {}).textContent || '-'))"):
+                    print("   ", t)
             pg.screenshot(path=f"captura{i}-{nume}.jpg", type="jpeg", quality=70)
             pg.close()
