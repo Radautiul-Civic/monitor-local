@@ -202,6 +202,14 @@ def are_transcrieri(slug):
         return slug in json.load(f)
 
 
+def text_capitala(t):
+    """La Primăria Capitalei hotărăște Consiliul General, nu un consiliu local: aceeași aplicație, cu numele lui."""
+    for a, b in (("Consiliului Local", "Consiliului General"), ("consiliului local", "Consiliului General"), ("Consiliul Local", "Consiliul General"),
+                 ("Consiliul local", "Consiliul General"), ("consiliul local", "Consiliul General")):
+        t = t.replace(a, b)
+    return t
+
+
 def pagina_uat(u, toate, v, intern=False):
     """index.html al monitorului unui UAT: public pe accessinfo/<slug>/, sau intern (cu parolă) pe
     monitor.radautiulcivic.ro/intern/uat/<slug>/, cu toate datele, litigiile incluse. Aplicația e cea de la Rădăuți."""
@@ -242,6 +250,8 @@ def pagina_uat(u, toate, v, intern=False):
         t = t.replace("<footer>", '<footer>\n    <p><a href="../">Toate UAT-urile</a></p>', 1)
     if intern:
         t = t.replace('<a href="../">Toate UAT-urile</a>', '<a href="../">Toate orașele (intern)</a>')
+    if u.get("tip") == "capitala":
+        t = text_capitala(t).replace("assets/app.js?", "assets/app-capitala.js?")
     return t
 
 
@@ -342,6 +352,8 @@ def pagina(copiaza=False):
                 x = I.json(f"{b}/{f}", None)
                 if isinstance(x, dict):
                     I.scrie(f"{b}/{f}", public_json(f, x))
+        with open(os.path.join(assets, "app.js"), encoding="utf-8") as f:
+            Z.scrie("accessinfo/assets/app-capitala.js", text_capitala(f.read()))
         for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
             rel = os.path.relpath(dirpath, assets)
             for n in names:
@@ -351,7 +363,7 @@ def pagina(copiaza=False):
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
-            t = t.replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
+            t = t.replace('"hotarari/', '"../hotarari/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
             t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
                           'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
             I.scrie(f"{INTERN_AI}/index.html", t)

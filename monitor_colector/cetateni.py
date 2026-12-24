@@ -160,6 +160,12 @@ def email_propuneri(text):
     return (adrese[0], "din anunț") if adrese else (EMAIL_PROPUNERI, "adresa generală a primăriei")
 
 
+def de_pe_ordinea_de_zi(titlu, pagina):
+    """La alte orașe, „proiecte” cuprinde și materialele ședințelor („… - ședința din 22.12.2026”, „Punctul 14 din 16.12.2026”)."""
+    return bool(config.ALT_UAT and (re.search(r"\bsedint\w+ .{0,40}\d{1,2}[ .]|^\W*(punct\w*|pct\.?)\s*\d|^\W*(raport|referat|anex|aviz|formular)", norm(titlu))
+                                    or re.search(r"sedint|ordine", norm(pagina or "")) and "dezbat" not in norm(pagina or "")))
+
+
 def consultari(db, azi, hcl, zile=60):
     out = []
     lim = (azi - timedelta(days=zile)).isoformat()
@@ -169,6 +175,8 @@ def consultari(db, azi, hcl, zile=60):
         postat = (r["date"] or "")[:10]
         text = _text(db, r["wp_id"])
         termen, cum = termen_propuneri(text, postat)
+        if cum != "din anunț" and de_pe_ordinea_de_zi(titlu, r["link"]):
+            termen, cum = None, None   # material de ședință, nu anunț de consultare: nu are termen de propuneri
         email, email_din = email_propuneri(text)
         adoptat = None
         for h in hcl:   # hotărârea adoptată din proiect: după publicare, titlu asemănător

@@ -170,3 +170,9 @@ def test_titluri_sector6_si_registre():
     assert d["titlu"].startswith("Convocare: DISPOZIŢIE privind") and d["data"] == "2026-12-07"
     d = e({"sursa": "ac"}, "documentul.", url="https://x.ro/AC_11.2026.pdf")
     assert d["titlu"] == "Autorizații de construire, noiembrie 2026"
+
+
+def test_fara_fisier():
+    from monitor_colector.alte_orase import fara_fisier
+    assert fara_fisier("1. Proiect de h. majoare.blurat_10.pdf HCL nr. 275/22.12.2026") == "HCL nr. 275/22.12.2026"
+    assert fara_fisier("Hotărârea nr. 12 privind bugetul.pdf") == "Hotărârea nr. 12 privind bugetul.pdf"

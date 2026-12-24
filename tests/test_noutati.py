@@ -51,3 +51,13 @@ def test_azi_in_tara():
     T = N.azi_in_tara(N_, {"alba": {"stiri": [{"d": "2026-12-19", "t": "Titlu", "s": "P", "u": "https://p", "l": ["a"]}, {"d": "2026-10-01", "t": "vechi", "s": "P", "u": "x", "l": ["a"]}]}}, azi)
     assert [d[4] for d in T["decizii"]] == [1, 4] and T["total"] == {"hotarari7": 2, "sedinte": 1, "stiri": 1}
     assert T["sedinte"] == [["2026-12-22", "10:00", "alba", "b", "Beta"]] and T["stiri"][0][3] == "Alfa"
+
+
+def test_materialele_de_sedinta_nu_sunt_consultare(monkeypatch):
+    from monitor_colector import cetateni, config
+    monkeypatch.setattr(config, "ALT_UAT", True)
+    assert cetateni.de_pe_ordinea_de_zi("Proiect de hotărâre privind X - ședința din 22.12.2026", "https://x.ro/a")
+    assert cetateni.de_pe_ordinea_de_zi("Punctul 14 din 16.12.2026", "")
+    assert not cetateni.de_pe_ordinea_de_zi("Anunț: proiect de hotărâre privind taxele locale pe 2027", "https://x.ro/dezbateri-publice/")
+    monkeypatch.setattr(config, "ALT_UAT", False)
+    assert not cetateni.de_pe_ordinea_de_zi("Punctul 14 din 16.12.2026", "")

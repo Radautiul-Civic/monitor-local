@@ -176,9 +176,8 @@ def element(sect, url, text, rand, titlu_pag, context, pagina, data_pag=None):
     if coada and len(set(re.findall(r"\d{1,2}[./-]\d{1,2}[./-]20\d\d", rand))) > 2:   # rândul cuprinde mai multe documente
         coada = None
     zi_coada = zi_din(coada.group(2)) if coada else None
-    m = re.match(r".{3,160}?\.(?:pdf|docx?)\s+(?=\S)(.+)$", t, re.I)   # „1. Proiect de h. majoare_1.pdf HCL nr. 267/22.12.2026”: numele fișierului, apoi titlul
-    if m and len(re.sub(r"[\W\d_]+", "", m.group(1))) >= 3 and not re.fullmatch(r"\W*(pdf|docx?|desc\w*)\W*", m.group(1), re.I):
-        t = m.group(1)
+    from .alte_orase import fara_fisier
+    t = fara_fisier(t)   # „1. Proiect de h. majoare_1.pdf HCL nr. 267/22.12.2026”: numele fișierului, apoi titlul
     cu_data = t
     if sursa in ("pv", "dispozitii"):   # „07/12/2026 DISPOZIŢIE privind convocarea …”: data e și în coloana ei
         t = re.sub(r"^\W*\d{1,2}[./]\d{1,2}[./]20\d\d\s+(?=\D{12})", "", t)

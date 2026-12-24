@@ -517,11 +517,22 @@ def obiect_din_text(text):
     return t[0].lower() + t[1:]
 
 
+def fara_fisier(t):
+    """„1. Proiect de h. majoare_1.pdf HCL nr. 267/22.12.2026” -> „HCL nr. 267/22.12.2026”."""
+    m = re.match(r".{3,160}?\.(?:pdf|docx?)\s+(?=\S)(.+)$", t or "", re.I)
+    return m.group(1) if m and len(re.sub(r"[\W\d_]+", "", m.group(1))) >= 3 and not re.fullmatch(r"\W*(pdf|docx?|desc\w*)\W*", m.group(1), re.I) else t
+
+
 def titluri_din_text(store):
     """Hotărârile și proiectele publicate doar cu număr („HCL nr. 506 din 16.12.2026”, „Punctul 4 din 12.11.2025”):
     obiectul se ia din textul documentului."""
     from .national import fara_persoane
     n = 0
+    for r in store.db.execute("SELECT wp_id, title FROM posts WHERE source IN ('hcl','hcl_anexe','proiecte') AND (title LIKE '%.pdf %' OR title LIKE '%.doc%')").fetchall():
+        t = fara_fisier(r["title"])   # titluri strânse înainte ca numele fișierului să fie scos la citire
+        if t != r["title"]:
+            store.db.execute("UPDATE posts SET title=? WHERE wp_id=?", (t, r["wp_id"]))
+            store.db.execute("UPDATE hcl SET title=? WHERE wp_id=?", (t, r["wp_id"]))
     for r in store.db.execute("SELECT p.wp_id, p.title, p.source, d.text_path FROM posts p JOIN documents d ON d.wp_id = p.wp_id "
                               "WHERE p.source IN ('hcl','proiecte') AND d.text_path IS NOT NULL AND length(p.title) < 60").fetchall():
         if re.search(r"\b(privi|pentru|aprob|modific|referito|anex)", norm(r["title"] or "")):
