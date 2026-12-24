@@ -9,7 +9,7 @@
     {"slug": "bilca", "nume": "Bilca", "tip": "comună", "judet": "Suceava", "site": "https://primaria-bilca.ro", "vizibil": "public", "cui": "4327006"},
     {"slug": "fratautiinoi", "nume": "Frătăuții Noi", "tip": "comună", "judet": "Suceava", "site": "https://www.primaria-fratautii-noi.ro", "vizibil": "public", "cui": "4326990"},
     {"slug": "fratautiivechi", "nume": "Frătăuții Vechi", "tip": "comună", "judet": "Suceava", "site": "https://www.primariafratautiivechi.ro", "vizibil": "public", "cui": "4244342"},
-    {"slug": "bucuresti", "nume": "București", "tip": "capitala", "judet": "București", "site": "https://www.pmb.ro", "vizibil": "intern", "cui": "4267117", "litigii": false},
+    {"slug": "bucuresti", "nume": "București", "tip": "capitala", "judet": "București", "site": "https://www.pmb.ro", "vizibil": "public", "cui": "4267117", "litigii": false},
     {"slug": "sector2", "nume": "Sectorul 2", "tip": "sector", "judet": "București", "site": "https://www.ps2.ro", "vizibil": "public", "cui": "4204038", "litigii": false},
     {"slug": "sector3", "nume": "Sectorul 3", "tip": "sector", "judet": "București", "site": "https://www.primarie3.ro", "vizibil": "intern", "cui": "4420465", "litigii": false},
     {"slug": "sector4", "nume": "Sectorul 4", "tip": "sector", "judet": "București", "site": "https://www.ps4.ro", "vizibil": "public", "cui": "4316422", "litigii": false},
