@@ -1777,9 +1777,13 @@
      "https://primariaroman.ro/consiliul-local/hotarari-ale-consiliul-local/"
     ],
     "urmeaza": [
-     "hotarari-ale-consiliul-local/h-c-l-20\\d\\d/$"
+     "hotarari-ale-consiliul-local/(h-c-l-20\\d\\d|hotarari-consiliului-loc[^/]*)/(page/\\d+/)?$",
+     "grup_cons_loc/[^?]*(hotarar|h-c-l|hcl)[^?]*$",
+     "consiliu_local/(hotarar|h-c-l|hcl)[^?]*$"
     ],
-    "max": 20
+    "max": 400,
+    "nu": "minut",
+    "detaliu": "consiliu_local/(hotarar|h-c-l|hcl)"
    },
    {
     "sursa": "pv",
