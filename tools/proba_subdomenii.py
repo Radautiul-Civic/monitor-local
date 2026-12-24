@@ -15,7 +15,7 @@ for s in S:
         t = re.search(r"<title>(.*?)</title>", r.content.decode("utf-8", "replace"), re.S)
         if t and "One moment" in t[1]:   # certificatul e valid; pagina o ține protecția găzduirii, pe care nu o ocolim
             verif.append(s)
-        elif r.status_code != 200 or not t or "AccessInfo" not in t[1]:
+        elif r.status_code != 200 or not t or not re.search("AccessInfo|Monitor local", t[1]):
             rele.append(f"{s}: {r.status_code} {t and t[1][:60]}")
     except requests.RequestException as e:
         rele.append(f"{s}: {type(e).__name__} {str(e)[-90:]}")
