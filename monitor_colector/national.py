@@ -255,7 +255,7 @@ def an_din(*texte):
 
 
 R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
-R_REST2 = re.compile(r"\s*permanent link to\b.*$|\b(?:move_to_inbox|insert_drive_file|picture_as_pdf|file_download|get_app|chevron_(?:right|left|down|up)|arrow_\w+|keyboard_arrow_\w+)(?=\b|[A-Z])|\(\s*pdf\s*,?.*$|(<?!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
+R_REST2 = re.compile(r"\s*(?:permanent ?link|permalink) to\b.*$|\b(?:move_to_inbox|insert_drive_file|picture_as_pdf|file_download|get_app|chevron_(?:right|left|down|up)|arrow_\w+|keyboard_arrow_\w+)(?=\b|[A-Z])|\(\s*pdf\s*,?.*$|(<?!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
                      r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?", re.I)
 R_SOCIAL = re.compile(r"ajutor|sprijin\w* financiar|\bburs[aeă]\b|\bbursei\b|handicap|dizabilit|insotitor|asistent\w* personal|indemnizati|caz\w* social|locuint\w* social|deces|inmormant|bolnav|tratament|anchet", re.I)
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui|d-?lor|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
@@ -692,7 +692,7 @@ def reface_noutati(cerute):
 # ---------- căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/) ----------
 # o hotărâre poate avea cel mult două teme; ordinea contează (prima găsită e cea principală)
 TEME = [
-    ("taxe", r"impozit|\btax[ae]\w*(?! de participare)"),
+    ("taxe", r"impozit\w*\b(?! pe venit)|\btax[ae]\w*\b(?! de participare| pe valoare)"),
     ("scoli", r"\bscol|\bscoal|gradinit|\bliceu|\belev[iu]|\bcres[ae]\b|\bcrese|invatamant|\bburse"),
     ("sanatate", r"\bspital|dispensar|cabinet\w* medical|\bmedic|sanat[ao]"),
     ("salubritate", r"salubri|deseu|gunoi|depozit\w* ecolog"),

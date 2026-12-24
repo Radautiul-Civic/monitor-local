@@ -24,7 +24,7 @@
   }
   function rand(x) {
     var c = (x[1].length * 5 + x[1].charCodeAt(1)) % 6 + 1, t = curat(x[6], x[4]) || x[6];
-    return '<article class="dz"><span class="cn"><a class="lo" style="background:var(--t' + c + ");color:var(--i" + c + ')" href="' + adresa(x[1], x[2]) + '">' + (x[1] === "consilii-judetene" ? "CJ " : "") + esc(x[3]) + "</a><span>" + esc(NJ[x[1]] || x[1]) + "</span><span>" + (x[4] ? "nr. " + x[4] + " din " : "") + zi(x[0]) + '</span></span><a class="ti" href="' + url(x[7]) + '" rel="noopener nofollow" target="_blank">' + marcheaza(t) + "</a></article>";
+    return '<article class="dz"><span class="cn"><a class="lo" style="background:var(--t' + c + ");color:var(--i" + c + ')" href="' + adresa(x[1], x[2]) + '">' + esc(x[3]) + "</a>" + (x[1] === "consilii-judetene" ? "" : "<span>" + esc(NJ[x[1]] || x[1]) + "</span>") + "<span>" + (x[4] ? "nr. " + x[4] + " din " : "") + zi(x[0]) + '</span></span><a class="ti" href="' + url(x[7]) + '" rel="noopener nofollow" target="_blank">' + marcheaza(t) + "</a></article>";
   }
   function titlu(n, l) {
     var ce = [S.tema ? Te.nume(S.tema) : "", S.q ? "„" + S.q + "”" : ""].filter(Boolean).join(", ") || "Toate hotărârile";
