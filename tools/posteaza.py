@@ -102,7 +102,10 @@ def impacheteaza(cerere, poze, cheie):
 
 def despacheteaza(date_, cheie, dest):
     """(cererea verificată, {nume: fișier}); din arhivă se iau doar numele așteptate."""
-    with zipfile.ZipFile(io.BytesIO(_openssl(date_, cheie, "-d"))) as z:
+    b = _openssl(date_, cheie, "-d")
+    if not zipfile.is_zipfile(io.BytesIO(b)):   # cu o cheie greșită, decriptarea „reușește” uneori (1 din 256), dar iese altceva
+        raise RuntimeError("pachetul nu s-a putut decripta")
+    with zipfile.ZipFile(io.BytesIO(b)) as z:
         c = valideaza(json.loads(z.read("cerere.json").decode("utf-8")))
         f = {}
         for n in c["cartoane"]:
