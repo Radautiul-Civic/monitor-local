@@ -11,6 +11,7 @@
                              /assets /uat /clasament /verifica, /date.php   fișierele comune de pe monitor.accessinfo.ro
    Nimic în afara acestor foldere publice nu se servește (niciodată intern/). */
 $AICI = __DIR__; $SUS = dirname(__DIR__);
+require $AICI . '/lansare.php';
 $gazda = strtolower(preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : ''));
 $cale = rawurldecode((string)parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH));
 
@@ -92,7 +93,17 @@ if ($sec === 'verifica') {
     $q = isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '&' . $_SERVER['QUERY_STRING'] : '';
     header('Location: https://monitor.accessinfo.ro/verifica/?judet=' . $judet . $q, true, 302); exit;
 }
-if ($sec === 'favicon.ico' || $sec === 'robots.txt') { if ($sec === 'robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow:\n"; exit; } trimite($SUS . '/assets', 'img/favicon.png', 86400); }
+$HARTA = $sub && !$ORAS && $sector === '' && judet_lansat($judet);   // harta site-ului: doar pe subdomeniul unui județ lansat
+if ($rel === 'sitemap.xml' && $HARTA) {
+    $J = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/judet.json'), true);
+    header('Content-Type: application/xml; charset=utf-8'); header('Cache-Control: public, max-age=3600');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    $A = array("https://$gazda/", "https://$gazda/consiliul-judetean/");
+    foreach (isset($J['uat']) ? $J['uat'] : array() as $u) $A[] = adresa_principala($judet, $u['slug'], !empty($u['inrolat']) ? $u['inrolat'] : '', $JUDETE);
+    foreach ($A as $a) if (strpos($a, "https://$gazda/") === 0) echo '<url><loc>' . htmlspecialchars($a, ENT_QUOTES, 'UTF-8') . '</loc></url>';
+    echo '</urlset>'; exit;
+}
+if ($sec === 'favicon.ico' || $sec === 'robots.txt') { if ($sec === 'robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow:\n" . ($HARTA ? "Sitemap: https://$gazda/sitemap.xml\n" : ''); exit; } trimite($SUS . '/assets', 'img/favicon.png', 86400); }
 
 /* Monitorul complet al Capitalei sau al unui sector, dacă e publicat (altfel rămâne fișa din colectarea națională). */
 function monitor_complet($SUS, $slug) {
@@ -111,6 +122,7 @@ if ($ORAS) {
     $t = (string)file_get_contents($f);   // legăturile către celelalte monitoare rămân pe monitor.accessinfo.ro
     $t = str_replace(array('href="../"', 'value="../"'), array('href="https://monitor.accessinfo.ro/"', 'value="https://monitor.accessinfo.ro/"'), $t);
     $t = preg_replace('~value="\.\./([a-z0-9-]+)/"~', 'value="https://monitor.accessinfo.ro/$1/"', $t);
+    $t = pagina_lansata($t, $judet, adresa_principala($judet, '', $ORAS['slug'], $JUDETE));
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
 }
 $loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
@@ -137,12 +149,12 @@ if ($sector !== '') {
     foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $loc && $u['judet'] === $JUDETE[$judet]) $inr = $loc;
     if ($inr !== '' && is_file($SUS . '/' . $inr . '/index.html')) {
         header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
-        readfile($SUS . '/' . $inr . '/index.html'); exit;
+        echo pagina_lansata((string)file_get_contents($SUS . '/' . $inr . '/index.html'), $judet, adresa_principala($judet, $loc, $inr, $JUDETE)); exit;
     }
     if (!is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) lipsa();
 }
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
-$t = (string)file_get_contents($AICI . '/judet.html');
+$t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, adresa_principala($judet, $loc !== '' ? $loc : ($cons ? 'consiliul-judetean' : ''), '', $JUDETE));
 $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 $jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
 $sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : $radacina;

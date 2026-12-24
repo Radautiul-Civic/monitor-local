@@ -3,8 +3,8 @@
      GET  ?judet=cluj&loc=turda     {"pornit":true,"n":43}   (n apare doar de la PRAG în sus)
      POST judet=cluj&loc=turda      încă una
    Nu se citește și nu se păstrează nimic despre om: nici adresa IP, nici ce misiune a făcut. Împotriva umflării e doar o limită pe oră pentru fiecare localitate.
-   Oprit până la lansare: PORNIT se schimbă doar cu acordul lui Luca (docs/LOCALITATI.md). */
-if (!defined('CONTOR_PORNIT')) define('CONTOR_PORNIT', false);
+   Pornit doar în județele lansate (lansare.php); în rest răspunde „pornit: false” și nu scrie nimic. */
+require_once __DIR__ . '/lansare.php';
 const CONTOR_PRAG = 10, CONTOR_PE_ORA = 60;
 
 function contor_raspuns($d, $cod = 200) {
@@ -14,8 +14,8 @@ function contor_raspuns($d, $cod = 200) {
 function contor_citeste($f) { $d = json_decode((string)@file_get_contents($f), true); return is_array($d) ? $d : array(); }
 
 $post = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST';
-if (!CONTOR_PORNIT) contor_raspuns(array('pornit' => false));
 $q = $post ? $_POST : $_GET; $j = isset($q['judet']) ? $q['judet'] : ''; $l = isset($q['loc']) ? $q['loc'] : '';
+if (!is_string($j) || !judet_lansat($j)) contor_raspuns(array('pornit' => false));
 if (!is_string($j) || !is_string($l) || !preg_match('/^[a-z-]{2,40}$/', $j) || !preg_match('/^[a-z0-9-]{2,60}$/', $l) || !is_file(__DIR__ . "/date/$j/loc/$l.json")) contor_raspuns(array('eroare' => 'localitate necunoscută'), 404);
 $dir = __DIR__ . '/contor'; $f = $dir . '/misiuni.json'; $k = $j . '/' . $l;
 if ($post) {
