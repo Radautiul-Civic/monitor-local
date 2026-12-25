@@ -22,11 +22,16 @@
   function inainte(z) { var d = new Date(Date.now() - z * 864e5); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   var OB = /^(pentru |privind )?(aprob|rectific|stabil|modific|complet|actualiz|trecere|conces|inchiri|vanzare|dare|preluar|transmit|atribui|prelung|insusi|infiint|reorganiz|index|moderniz|reabilit|declar|constat|solicit|utiliz|asocier|particip|revoc|abrog|instit|organiz|schimb|dezmembr|alipir|cumpar|dobandi|bugetul|taxe|impozit)/;   // titlul spune ce s-a hotărât
 
+  function cuNumeLoc(t, n) {   // titlul scris tot cu majuscule ajunge cu litere mici: „municipiului lugoj” își primește numele înapoi
+    if (!n || /[A-ZĂÂÎȘȚŞŢ]/.test(t.slice(1))) return t;
+    var c = { a: "[aăâ]", i: "[iî]", s: "[sșş]", t: "[tțţ]" }, r = norm(n).replace(/[^a-z0-9]/g, "\\W").replace(/[aist]/g, function (x) { return c[x]; });
+    return t.replace(new RegExp("(^|[^a-zăâîșț])" + r + "(?![a-zăâîșț])", "g"), function (x, i) { return i + n; });
+  }
   function anVechi(x) { var a = x.t.match(/\b20[0-3]\d\b/g); return a && Math.max.apply(null, a) < x.an - 1; }   // fără dată și despre un an demult trecut: anul hotărârii e nesigur
   /* ce știm despre localitate, în forma de care au nevoie exemplele */
   function date(R) {
     var A = azi(), n = (R.consiliu_2024 || []).reduce(function (s, p) { return s + (+p[1] || 0); }, 0); if (n % 2 === 0) n = 0;   // consiliile au număr impar de locuri: un total par înseamnă că lipsește cineva din datele alegerilor
-    var H = (R.hcl || []).filter(function (x) { return x[2] ? x[2] <= A : x[1] >= +A.slice(0, 4) - (A.slice(5, 7) < "07" ? 1 : 0); }).map(function (x) { return { nr: x[0], an: x[1], d: x[2] || "", t: curat(x[3], x[0]).replace(/[.\s]+$/, ""), u: x[4] }; })
+    var H = (R.hcl || []).filter(function (x) { return x[2] ? x[2] <= A : x[1] >= +A.slice(0, 4) - (A.slice(5, 7) < "07" ? 1 : 0); }).map(function (x) { return { nr: x[0], an: x[1], d: x[2] || "", t: cuNumeLoc(curat(x[3], x[0]).replace(/[.\s]+$/, ""), R.nume), u: x[4] }; })
       .filter(function (x) { return x.t && x.t.replace(/[^A-Za-zĂÂÎȘȚăâîșț]/g, "").length > 25 && (!x.d || x.d >= inainte(550)) && OB.test(norm(x.t)) && !cuNume(x.t) && (x.d || !anVechi(x)); }).sort(function (a, b) { return a.d && b.d && a.d !== b.d ? (a.d < b.d ? 1 : -1) : b.an - a.an || b.nr - a.nr; });
     var S = (R.sedinte || []).filter(function (x) { return x[0]; }), viit = S.filter(function (x) { return x[0] >= A; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; })[0];
     var ult = (R.hcl || []).map(function (x) { return x[2]; }).concat((R.pv || []).map(function (x) { return x[0]; })).filter(function (d) { return d && d <= A; }).sort().pop();

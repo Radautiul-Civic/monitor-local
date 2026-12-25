@@ -69,3 +69,9 @@ def test_modelul_de_cerere():
     js = "global.window={};global.document={addEventListener(){}};require(%s);const C=window.Civic,G=C.date({nume:'G'});console.log(JSON.stringify([C.model(G,'lista hotărârilor din 2026'),C.model(G)]))" % json.dumps(os.path.join(RAD, "site", "assets", "civic.js"))
     cu, fara = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert "comunicați:\n\n- lista hotărârilor din 2026." in cu and "o copie a următorului document:" in fara and "undefined" not in cu + fara
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="fără node")
+def test_numele_localitatii_in_titlu():
+    js = "global.window={};global.document={addEventListener(){}};require(%s+'titlu.js');require(%s+'civic.js');const f=(n,t)=>(window.Civic.date({nume:n,hcl:[[5,new Date().getFullYear(),null,t,'']]}).H[0]||{}).t;console.log(JSON.stringify([f('Lugoj','APROBAREA PRELUĂRII UNOR TERENURI ÎN PROPRIETATEA MUNICIPIULUI LUGOJ'),f('Târgu Mureș','APROBAREA BUGETULUI MUNICIPIULUI TARGU MURES ȘI A STAȚIEI')]))" % ((json.dumps(os.path.join(RAD, "site", "assets", "")),) * 2)
+    assert json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout) == ["Aprobarea preluării unor terenuri în proprietatea municipiului Lugoj", "Aprobarea bugetului municipiului Târgu Mureș și a stației"]
