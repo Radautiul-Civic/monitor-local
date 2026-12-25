@@ -45,6 +45,8 @@ console.log(JSON.stringify({H:D.H.map(x=>x.nr),abs:D.abs,doua:D.doua,html:C.S.ma
 def test_numele_de_persoane():
     from monitor_colector.national import PRENUME, numeste_persoana as f
     assert f("prelungirea contractului de concesionare nr. 130/16.09.2003, în favoarea lui Bojan Adrian")
+    assert f("aprobarea Raportului întocmit de către Expert Evaluator Robu Doruț") and f("contract cu avocatul Xulescu Zamfirel")
+    assert not f("reabilitarea Liceului Arhitect Duiliu Marcu") and not f("contracte ale Primarului Comunei Gârbou")
     assert f("atribuirea unui teren către POPESCU ION") and f("privind acordarea unui ajutor numitului Ionescu V.")
     assert not f("modernizarea străzii Mihai Eminescu din municipiul Turda") and not f("reabilitarea Școlii Gimnaziale Ion Creangă")
     assert not f("rectificarea bugetului local al Municipiului Turda pe anul 2026")

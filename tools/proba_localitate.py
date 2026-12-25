@@ -23,7 +23,8 @@ PROFIL = {"la-vedere": "vedere", "pe-jumatate": "jumatate", "doar-numere": "nume
 TIP = {"html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json", "png": "image/png", "jpg": "image/jpeg", "svg": "image/svg+xml", "woff": "font/woff", "woff2": "font/woff2"}
 MISIUNI = {"vedere": {"cauta", "consiliu", "test", "pv", "document", "sedinta", "vecin"}, "numere": {"deschide", "site", "consiliu", "test", "sedinta", "document", "vecin"},
            "nevazuta": {"avizier", "site", "consiliu", "test", "document", "vecin"}}
-MISIUNI["jumatate"] = MISIUNI["vedere"] | {"site"}
+MISIUNI["vedere"].add("site")
+MISIUNI["jumatate"] = MISIUNI["vedere"]
 STRICAT = re.compile(r"undefined|\bNaN\b|\bnull\b|\[object|Invalid Date|nume omis|<\w+|&\w+;|\ufffd|Ã|Äƒ|È™", re.I)
 
 

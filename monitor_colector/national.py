@@ -170,7 +170,7 @@ def data_text(t):
         return None
 
 
-NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|\bcnsu\b|\bcjsu\b|comitetul\w* (?:national|judetean|municipal|local)\w* (?:pentru|privind) situat|\b525\W{1,3}1996\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
+NU_CL = re.compile(r"\bh\.?\s?g\.?\s*(nr|\d)|\bguvern|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b|asociatului unic|adunarii generale|\baga\b|\bcnsu\b|\bcjsu\b|\bc\.?\s?l\.?\s?s\.?\s?u\b|comitetul\w* (?:national|judetean|municipal|local)\w* (?:pentru|privind) situat|\b525\W{1,3}1996\b|proces\w*[\s\-_]*verbal|\berata\b|consiliului judetean")
 
 
 NU_CJ = re.compile(NU_CL.pattern.replace("|consiliului judetean", "|consiliului local"))
@@ -316,6 +316,47 @@ def intregeste(rand, azi=None):
                 t = f"Hotărârea nr. {nr}/{an} " + p[m.start():].strip("-").replace("-", " ")[:200]
                 break
     return [nr, an, zi, fara_persoane(t), u]
+
+
+R_AN_OBIECT = re.compile(r"\b(?:taxe\w*|impozit\w*)\b.*\b20\d\d|\b(?:anul|anului|pentru|pe|scolar)\W{1,3}20\d\d")
+R_URCAT = re.compile(r"/uploads/(20\d\d)/(\d\d)/")
+R_CLSU = re.compile(r"\d\W*c\.?\s?l\.?\s?s\.?\s?u\b")   # „Hotărârea nr. 2 C.L.S.U.”: a comitetului pentru situații de urgență
+
+
+def an_scris(nr, an, *texte):
+    """Anul e lipit de numărul hotărârii („nr. 53 din 29 octombrie 2026”, „h36_2026”), deci e chiar anul adoptării."""
+    rx = re.compile(r"(?<!\d)0*%d(?:\W|_|din|(?<!\d)\d{1,2}(?!\d)|%s)*%d(?!\d)" % (nr, "|".join(LUNI_T), an))
+    return any(rx.search(norm(t or "")) for t in texte)
+
+
+def indreapta(r):
+    """Hotărârile din decembrie despre anul următor („HCL 244, stabilire taxe și impozite 2026”, urcată în 2025/12) primeau anul despre care vorbesc. Se mută
+    în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul sau după număr, mult peste cele sigur din anul acela."""
+    H0 = r.get("hcl") or []
+    H_ = [x for x in H0 if not R_CLSU.search(norm(x[3])) and not R_CLSU.search(norm(nume_fisier(x[4] or "")))]
+    sigur, are = {}, {(x[1], x[0]) for x in H_}
+    scris = [bool(x[2]) or an_scris(x[0], x[1], x[3], nume_fisier(x[4] or "")) for x in H_]
+    for x, s in zip(H_, scris):
+        if s:
+            sigur.setdefault(x[1], []).append(x[0])
+    out = []
+    for x, s in zip(H_, scris):
+        nr, an, zi, t, u = x
+        if not s and R_AN_OBIECT.search(re.sub(r"[_\-+]+", " ", norm(t + " " + nume_fisier(u or "")))):
+            m, S = R_URCAT.search(u or ""), sigur.get(an) or []
+            if m and int(m.group(1)) == an - 1 and int(m.group(2)) >= 10 or len(S) >= 3 and nr > 1.5 * max(S) + 5:
+                if (an - 1, nr) in are:
+                    continue
+                are.add((an - 1, nr))
+                x = [nr, an - 1, zi, t, u]
+        out.append(x)
+    if out == H0:
+        return r
+    out.sort(key=lambda x: (-x[1], -x[0]))
+    pe = {}
+    for x in out:
+        pe[str(x[1])] = pe.get(str(x[1]), 0) + 1
+    return dict(r, hcl=out, hcl_pe_ani=dict(sorted(pe.items())))
 
 
 DE_LA_SED = (date.today() - timedelta(days=45)).isoformat()
@@ -710,12 +751,22 @@ def reface_noutati(cerute):
             J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
             if J:
                 D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
-                for s, r in D.items():   # datele strânse înainte de „intregeste”
+                ani = {}
+                for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
                     if r and r.get("hcl"):
-                        h = [intregeste(x) for x in r["hcl"]]
-                        if h != r["hcl"]:
-                            r["hcl"] = h
-                            I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", r)
+                        n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]))
+                        if n["hcl"] != r["hcl"]:
+                            D[s] = n
+                            I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
+                            if n["hcl_pe_ani"] != r.get("hcl_pe_ani"):
+                                ani[s] = n["hcl_pe_ani"]
+                if ani:   # lista județului se citește din nou chiar înainte de scriere: între timp o poate schimba colectarea
+                    J = I.json(f"accessinfo/judete/date/{j}/judet.json", None) or J
+                    for u in J["uat"]:
+                        if u["slug"] in ani and not u.get("inrolat"):
+                            u["ani"], u["hcl"] = ani[u["slug"]], sum(ani[u["slug"]].values())
+                    I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
+                    print(j, "anul adoptării, îndreptat la", len(ani), "localități")
                 scrie_noutati(I, J, D)
 
 
@@ -742,13 +793,19 @@ TEME = [(k, re.compile(r)) for k, r in TEME]
 R_PROCEDURA = re.compile(r"presedinte\w* de sedinta|alegerea\w* (unui )?presedinte|ordin\w+ de zi|proces\w*[- ]verbal\w* (al|a|de)|validarea|incetarea\w* (de drept|mandat)|comisi\w+ de specialitate")
 R_ANI_CAUTARE = 3
 # prenumele lângă alt cuvânt scris cu majusculă („lui Bojan Adrian”); numele de străzi, școli sau stadioane nu sunt persoane vizate de act
-PRENUME = frozenset("""adela adelina adina adrian adriana agata alex alexandra alexandru alin alina ana anca andra andreea andrei anton antonia aurel aurelia aurelian aurica avram beatrice bianca bogdan calin camelia carmen catalin catalina cecilia cezar ciprian claudia claudiu constantin corina cornel cornelia cosmin costel costica cristi cristian cristina cristinel dan daniel daniela danut darius david delia denisa diana dinu doina dorel dorin dorina doru dragos dumitra dumitru ecaterina eduard elena eleonora elisabeta elvira emanuel emil emilia emilian eugen eugenia eva felicia felix filip flavius florentina florica florin florina gabi gabriel gabriela gavril george georgeta georgian georgiana gheorghe gheorghita grigore horatiu horia iacob ileana ilie ilinca ioan ioana ion ionel ionela ionica ionut irina istvan iulia iulian iuliana iuliu ivan janos jozsef lacramioara larisa laszlo laura laurentiu lavinia lenuta leontina lidia ligia liliana livia liviu loredana lorena lucia lucian luciana lucica ludovic luminita madalin madalina magda manuela marcel marcela maria marian mariana maricica marilena marin marinela marius marta matei mihaela mihai mihail mihaita mircea mirela miron miruna monica nadia narcisa natalia neculai nelu nicolae nicoleta nicu niculina nicusor oana octavian olga olimpia otilia ovidiu paraschiva patricia paul paula pavel petre petrica petronela petru radu raluca ramona rares raul razvan rebeca remus robert rodica romeo romulus roxana sabin sabina sanda sandor sandu sebastian septimiu serban sergiu silvia silviana silviu simina simion simona sofia sorin sorina stefan stefania stefanita stela stelian steliana tatiana teodor teodora teofil tiberiu titu toader toma traian tudor valentin valentina valer valeria valeriu vasile vasilica veronica veta victor vioara violeta viorel viorica virgil virginia vlad vladimir zamfir zoltan""".split())
+PRENUME = frozenset("""adela adelina adina adrian adriana agata alex alexandra alexandru alin alina ana anca andra andreea andrei anton antonia aurel aurelia aurelian aurica avram beatrice bianca bogdan calin camelia carmen catalin catalina cecilia cezar ciprian claudia claudiu constantin corina cornel cornelia cosmin costel costica cristi cristian cristina cristinel dan daniel daniela danut darius david delia denisa diana dinu doina dorel dorin dorina doru dorut dragos dumitra dumitru ecaterina eduard elena eleonora elisabeta elvira emanuel emil emilia emilian eugen eugenia eva felicia felix filip flavius florentina florica florin florina gabi gabriel gabriela gavril george georgeta georgian georgiana gheorghe gheorghita grigore horatiu horia iacob ileana ilie ilinca ioan ioana ion ionel ionela ionica ionut irina istvan iulia iulian iuliana iuliu ivan janos jozsef lacramioara larisa laszlo laura laurentiu lavinia lenuta leontina lidia ligia liliana livia liviu loredana lorena lucia lucian luciana lucica ludovic luminita madalin madalina magda manuela marcel marcela maria marian mariana maricica marilena marin marinela marius marta matei mihaela mihai mihail mihaita mircea mirela miron miruna monica nadia narcisa natalia neculai nelu nicolae nicoleta nicu niculina nicusor oana octavian olga olimpia otilia ovidiu paraschiva patricia paul paula pavel petre petrica petronela petru radu raluca ramona rares raul razvan rebeca remus robert rodica romeo romulus roxana sabin sabina sanda sandor sandu sebastian septimiu serban sergiu silvia silviana silviu simina simion simona sofia sorin sorina stefan stefania stefanita stela stelian steliana tatiana teodor teodora teofil tiberiu titu toader toma traian tudor valentin valentina valer valeria valeriu vasile vasilica veronica veta victor vioara violeta viorel viorica virgil virginia vlad vladimir zamfir zoltan""".split())
 R_LOC_NUMIT = re.compile(r"\b(str(ada|azii|azile)?|bd|bulevard\w*|calea|aleea|piata|parc\w*|cartier\w*|scoal\w*|scolii|liceu\w*|colegiu\w*|gradini\w*|spital\w*|stadion\w*|teatr\w*|muzeu\w*|biblioteci\w*|casa|centru\w*|sala|salii|fundati\w*|monument\w*|bust\w*|satul\w*|localitat\w*|biseric\w*|parohi\w*|manastir\w*|premi\w*|festival\w*|concurs\w*|sf|sfant\w*|nr|nationale?)\b[^,;]{0,45}$")
+
+
+R_ROL = re.compile(r"\b(?:[Ee]valuator(?:ul|ului)?(?:\s+[Aa]utorizat)?|[Aa]rhitect(?:ul|ului)?|[Aa]vocat(?:ul|ului|a|ei)?|[Dd]octor(?:ul|ului)?|[Ii]ng\.|[Aa]rh\.|[Aa]v\.)\s+[A-ZĂÂÎȘȚŞŢ][\w-]+\s+[A-ZĂÂÎȘȚŞŢ]")
 
 
 def numeste_persoana(t):
     """Titlul numește o persoană: după „numitul”, „dl.”, „minorul” sau un prenume lipit de alt nume, când nu e numele unei străzi sau al unei instituții."""
     if R_NUME.search(t):
+        return True
+    m = R_ROL.search(t)   # „Expert Evaluator Robu Doruț”
+    if m and not R_LOC_NUMIT.search(norm(t[max(0, m.start() - 60):m.start()])):
         return True
     for m in re.finditer(r"(?=\b([A-ZĂÂÎȘȚŞŢ][\w-]+)\s+([A-ZĂÂÎȘȚŞŢ][\w-]+)\b)", t):
         a, b = norm(m.group(1)), norm(m.group(2))
@@ -910,6 +967,7 @@ def urca(judet, dosar):
                 vechi = None
             r = imbina(vechi, r) if r else vechi
             if r:
+                r = indreapta(r)
                 r.update({k: u.get(k) for k in CAMPURI if u.get(k)})
             else:
                 r = {"slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "judet": u["judet"], "site": u.get("site"), "stare": "fără site oficial găsit" if not u.get("site") else "necitit",

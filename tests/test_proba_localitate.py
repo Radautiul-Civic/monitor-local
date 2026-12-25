@@ -26,9 +26,10 @@ def test_cele_patru_profiluri(tmp_path):
     z = lambda n: (azi - timedelta(days=n)).isoformat()
     T = ["privind rectificarea bugetului local pe anul %d, etapa %d", "privind modernizarea drumului comunal DC %d, tronsonul %d", "privind aprobarea Festivalului toamnei, ediția %d, ziua %d"]
     vechi = max(1, (azi - date(an, 1, 1)).days // 12) if azi.year == an else 0
-    hcl = lambda k: [[i, an, z((k - i) * vechi) if vechi else f"{an}-{1 + i % 12:02d}-15", T[i % 3] % (an, i), f"https://x.ro/{i}.pdf"] for i in range(1, k + 1)]
+    hcl = lambda k: [[i, an, z((k - i) * vechi) if vechi else f"{an}-{1 + i % 12:02d}-15", T[i % 3] % (an, i + 100), f"https://x.ro/{i}.pdf"] for i in range(1, k + 1)]
     L = {"plina": {"hcl": hcl(11), "pv": [[z(20), "Proces-verbal", "https://x.ro/pv.pdf"]], "sedinte": [[(azi + timedelta(days=5)).isoformat(), "10:00", "", "https://x.ro/c"]]},
-         "putina": {"hcl": hcl(3)}, "numere": {"hcl": [[i, an, None, f"HCL {i}", f"https://x.ro/{i}.pdf"] for i in range(1, 9)]}, "goala": {}}
+         "putina": {"hcl": [[i, an, z(20 + i) if vechi else f"{an}-06-1{i}", ("privind aprobarea %s în localitățile componente ale municipiului și în satele apropiate, " % x) + "împreună cu toate celelalte lucrări necesare " * 3, "https://x.ro/1.pdf"]
+                                 for i, x in enumerate(("extinderii rețelei de canalizare", "bugetului local rectificat", "modernizării străzilor", "impozitelor locale"), 1)]}, "numere": {"hcl": [[i, an, None, f"HCL {i}", f"https://x.ro/{i}.pdf"] for i in range(1, 9)]}, "goala": {}}
     d = tmp_path / "accessinfo" / "judete" / "date" / "cluj"
     (d / "loc").mkdir(parents=True)
     for s, x in L.items():

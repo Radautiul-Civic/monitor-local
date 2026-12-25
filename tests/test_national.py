@@ -60,3 +60,33 @@ def test_hotararea_din_dosarul_anului():
     assert N.din_dosar("https://www.cjsibiu.ro/wp-content/uploads/docman/hotarari/2026/H. 223.pdf")[:2] == (223, 2026)
     assert N.din_dosar("https://www.cjsibiu.ro/wp-content/uploads/docman/hotarari/2026/H. 223 A1, 2.pdf") is None
     assert N.din_dosar("https://www.cjc.ro/dyn_doc/Hotarari/2026/22_Minuta_23.12.2026.pdf") is None
+
+
+def test_anul_adoptarii():
+    from monitor_colector.national import an_scris, indreapta
+    A = 2026
+    assert an_scris(53, A, "Hotărârea nr. 53 din 29 octombrie 2026 privind aprobarea") and an_scris(36, A, "h36_2026") and an_scris(81, A, "Hcl-81-din-2026")
+    assert not an_scris(244, A, "HCL-244-stabilire-taxe-si-impozite-2026") and not an_scris(4, A, "HCL 14 din 2026")
+    b = "https://x.ro/wp-content/uploads/"
+    H = [[244, A, None, "HCL 244 stabilire taxe si impozite 2026", b + "2025/12/HCL-244-stabilire-taxe-si-impozite-2026.pdf"],   # decembrie 2025
+         [188, A, None, "Hotărârea nr. 188 privind masa lemnoasă care se poate recolta în anul 2026", "https://x.ro/188/"],   # mult peste ultima sigură
+         [81, A, None, "Hcl 81 din 2026", b + "2020/07/Hcl-81-din-2026.pdf"],   # dosar fix, dar anul e scris
+         [40, A, None, "HCL 40 privind rectificarea bugetului pe anul 2026", b + "2026/09/hcl-40.pdf"], [41, A, "2026-09-12", "HCL 41", "u"], [30, A, "2026-08-12", "HCL 30", "u"],
+         [2, A, None, "Hotărârea nr. 2 C.L.S.U", "u"]]
+    r = indreapta({"nume": "X", "hcl": H, "hcl_pe_ani": {"2026": 7}})
+    assert [(x[1], x[0]) for x in r["hcl"]] == [(2026, 81), (2026, 41), (2026, 40), (2026, 30), (2025, 244), (2025, 188)]
+    assert r["hcl_pe_ani"] == {"2025": 2, "2026": 4} and indreapta(r) is r
+
+
+def test_titlul_fara_resturi():
+    import json, os, shutil, subprocess
+    if not shutil.which("node"):
+        return
+    T = [["Aprobarea Metodologiei de calcul al pretului masei lemnoase HCL 14", 14], ["privind aprobarea documentației „branșamente la rețeaua de apă” hotărârea nr. 302 ↗anexele nr. 1-3 la hcl nr. 302 (26.11.2026) ↗ 11.12.2026", 302],
+         ["Rectificarea bugetului local pe anul 2026. Publicat in data de: 30, 07, 2026 Categorie: Hotărâri 2026", 33], ["Aprobarea execuției bugetului la data de 30.06.2026 Anul 2026 · Publicat august 2026", 37],
+         ["Bugetul local detaliat pe anul 2026 – Rectificare – Anexa la HCL nr. 39 din 20.10.2026", 39], ["Aprobarea modificării anexei la HCL nr. 53/2025 privind taxele locale", 60], ["Aprobarea contului de execuție – actualizare PAAP_compressed", 36]]
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "titlu.js")
+    js = "global.window={};require(%s);console.log(JSON.stringify(%s.map(x=>window.Titlu.curat(x[0],x[1]))))" % (json.dumps(p), json.dumps(T))
+    R = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert R == ["Aprobarea Metodologiei de calcul al pretului masei lemnoase", "Aprobarea documentației „branșamente la rețeaua de apă”", "Rectificarea bugetului local pe anul 2026.",
+                 "Aprobarea execuției bugetului la data de 30.06.2026", "Bugetul local detaliat pe anul 2026 – Rectificare", "Aprobarea modificării anexei la HCL nr. 53/2025 privind taxele locale", "Aprobarea contului de execuție – actualizare PAAP"]
