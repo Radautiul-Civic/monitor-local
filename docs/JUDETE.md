@@ -5,6 +5,7 @@
 - **Pe hosting**: `accessinfo/judete/date/<județ>/judet.json` și `loc/<localitate>.json`, `accessinfo/clasament/<județ>.json`; `accessinfo/judete/date/index.json` alimentează lista județelor de pe prima pagină.
 - **Paginile**: `site_accessinfo/judete/` (index.php + judet.html) și `site/assets/judet.js`. Merg la `monitor.accessinfo.ro/judete/<județ>/`; un subdomeniu `<județ>.accessinfo.ro` are nevoie doar de document root = folderul `accessinfo/judete` de pe hosting. La fel subdomeniul unui oraș cu monitor complet, public (`radauti.accessinfo.ro`): index.php îl recunoaște din uat/index.json, dacă numele nu e și al unui județ. DNS-ul e acoperit de `*.accessinfo.ro`; subdomeniul și certificatul se fac în cPanel.
 - **Reguli schimbate la extragere**: se mărește `VERSIUNE` în national.py; listele strânse cu regulile vechi se recitesc singure la pasul `index`.
+- **Anul adoptării** (25.12.2026): hotărârile de la sfârșitul anului despre anul următor (taxe, rețea școlară, masă lemnoasă) primeau anul despre care vorbesc. `indreapta` din national.py le mută în anul lor doar când se vede limpede, la colectare și la noutățile zilnice; ce a mutat scrie în jurnalul rulării.
 - **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot). Nu ocolim refuzul: rămân datele strânse înainte și se reîncearcă la rândul următor.
 
 ## Site-ul e chiar al primăriei? (22.12.2026)
