@@ -192,6 +192,6 @@
     else if (b.hasAttribute("data-trimite")) trimite(mesaj(), function (t) { facuta(k, t); });
     else if (b.hasAttribute("data-ics")) { var z = b.getAttribute("data-zi") || (a.querySelector("[data-z]") || {}).value, o = b.hasAttribute("data-zi") ? b.getAttribute("data-ora") : (a.querySelector("[data-o]") || {}).value; if (!z) { a.querySelector(".ras").textContent = "Alege întâi ziua."; return; } calendar(b.getAttribute("data-ics"), z, o); if (k === "sedinta") facuta(k, "E în calendar. Ne vedem acolo."); else a.querySelector(".ras").innerHTML = "<b>E în calendar.</b> Bifează misiunea după ce ai fost."; }
   });
-  window.Localitate = { cifre: cifre, anul: anul, surpriza: surpriza };
+  window.Localitate = { cifre: cifre, anul: anul, surpriza: surpriza, stare: function () { return X; } };   // „stare”: pentru tools/proba_localitate.py
   if ($("cart")) window.Alege.porneste(arata);
 })();

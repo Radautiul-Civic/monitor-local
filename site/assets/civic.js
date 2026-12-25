@@ -104,8 +104,8 @@
   function aSaptamanii(D) { var n = S.length, k = saptamana(), i; for (i = 0; i < n; i++) if (!D || S[(k + i) % n].l(D)) return S[(k + i) % n]; return S[k % n]; }
 
   function model(D, doc) {
-    var ce = doc || D && !D.pv && D.ult ? "procesul-verbal al ședinței consiliului local din " + zi(D.ult) : "[documentul: numărul, data și subiectul lui]";
-    return "Către: Primăria " + (D ? D.nume : "[localitatea]") + "\n\nSubsemnatul/Subsemnata [nume și prenume], în temeiul Legii nr. 544/2001 privind liberul acces la informațiile de interes public, vă rog să îmi comunicați o copie a următorului document:\n\n- " + ce + ".\n\nDoresc să primesc răspunsul în format electronic, la adresa de e-mail [adresa ta].\n\nVă mulțumesc,\n[nume, dată, semnătură]";
+    var ce = doc ? doc : D && !D.pv && D.ult ? "procesul-verbal al ședinței consiliului local din " + zi(D.ult) : "[documentul: numărul, data și subiectul lui]";
+    return "Către: Primăria " + (D ? D.nume : "[localitatea]") + "\n\nSubsemnatul/Subsemnata [nume și prenume], în temeiul Legii nr. 544/2001 privind liberul acces la informațiile de interes public, vă rog să îmi comunicați" + (doc ? "" : " o copie a următorului document") + ":\n\n- " + ce + ".\n\nDoresc să primesc răspunsul în format electronic, la adresa de e-mail [adresa ta].\n\nVă mulțumesc,\n[nume, dată, semnătură]";
   }
   function fisa(s, D, deschis) {
     var l = D ? s.l(D) : "";
