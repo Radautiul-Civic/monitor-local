@@ -24,3 +24,9 @@ Pagina: `monitor.accessinfo.ro/localitatea-mea/?judet=<judet>&loc=<localitate>` 
 5. Comparațiile (teme, luna cea mai plină) apar doar unde avem cel puțin 70% din numerele anului. Sub 40%, cartonașul spune numărul ultimei hotărâri și câte am găsit.
 6. Diploma arată misiunile făcute, nu note.
 7. În ianuarie și februarie se povestește anul încheiat; din martie, anul în curs.
+8. Anul unei hotărâri e anul adoptării. „HCL 244, taxe și impozite 2026”, urcată în decembrie 2025, e din 2025 (`indreapta` din national.py). Unde nu se vede limpede, rândul rămâne cum l-am citit.
+9. Afișul încape pe o singură pagină A4: titlurile se scurtează la 125 de semne.
+
+## Verificarea
+
+Fluxul „Localitatea mea - proba pe localități reale” (proba-localitate.yml, tools/proba_localitate.py): paginile din depozit cu datele publicate, într-un browser, fără să treacă prin site. `localitati`: un număr (atâtea din fiecare profil) sau „cluj/turda arad/lipova”; `poze`: capturi pe ramura „capturi”. Socotește cifrele încă o dată, face cele cinci misiuni, numără paginile afișului și caută texte stricate; exemplele se citesc cu ochiul. Contorul comun nu se atinge. Se rulează după orice schimbare în localitate.js, civic.js sau titlu.js.

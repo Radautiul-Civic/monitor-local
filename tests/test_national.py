@@ -69,13 +69,17 @@ def test_anul_adoptarii():
     assert not an_scris(244, A, "HCL-244-stabilire-taxe-si-impozite-2026") and not an_scris(4, A, "HCL 14 din 2026")
     b = "https://x.ro/wp-content/uploads/"
     H = [[244, A, None, "HCL 244 stabilire taxe si impozite 2026", b + "2025/12/HCL-244-stabilire-taxe-si-impozite-2026.pdf"],   # decembrie 2025
-         [188, A, None, "Hotărârea nr. 188 privind masa lemnoasă care se poate recolta în anul 2026", "https://x.ro/188/"],   # mult peste ultima sigură
+         [188, A, None, "Hotărârea nr. 188 privind volumul de masă lemnoasă care se poate recolta în anul 2026", "https://x.ro/188/"],   # mult peste ultima sigură
          [81, A, None, "Hcl 81 din 2026", b + "2020/07/Hcl-81-din-2026.pdf"],   # dosar fix, dar anul e scris
          [40, A, None, "HCL 40 privind rectificarea bugetului pe anul 2026", b + "2026/09/hcl-40.pdf"], [41, A, "2026-09-12", "HCL 41", "u"], [30, A, "2026-08-12", "HCL 30", "u"],
          [2, A, None, "Hotărârea nr. 2 C.L.S.U", "u"]]
     r = indreapta({"nume": "X", "hcl": H, "hcl_pe_ani": {"2026": 7}})
     assert [(x[1], x[0]) for x in r["hcl"]] == [(2026, 81), (2026, 41), (2026, 40), (2026, 30), (2025, 244), (2025, 188)]
     assert r["hcl_pe_ani"] == {"2025": 2, "2026": 4} and indreapta(r) is r
+    # o rectificare de buget rămâne în anul ei, oricât de mare ar fi numărul; una mutată greșit înainte se întoarce
+    B = [[60, A, None, "HCL 60 privind rectificarea bugetului local pe anul 2026", "https://x.ro/60.pdf"]] + [[n, A, f"2026-01-{n + 10}", f"HCL {n}", "u"] for n in (3, 2, 1)]
+    assert indreapta({"hcl": B})["hcl"] == B
+    assert [x[:2] for x in indreapta({"hcl": [[60, A - 1] + B[0][2:]] + B[1:]})["hcl"]] == [[60, A], [3, A], [2, A], [1, A]]
 
 
 def test_titlul_fara_resturi():

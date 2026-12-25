@@ -329,30 +329,52 @@ def an_scris(nr, an, *texte):
     return any(rx.search(norm(t or "")) for t in texte)
 
 
-def indreapta(r):
+R_DINAINTE = re.compile(r"\btaxe\w*|\bimpozit|retel\w* (?:de invatamant|scolar)|retel\w* unitatilor|\blemnoas|material\w* lemnos")   # ce se hotărăște de obicei la sfârșitul anului, pentru anul următor
+
+
+def indreapta(r, spune=None):
     """Hotărârile din decembrie despre anul următor („HCL 244, stabilire taxe și impozite 2026”, urcată în 2025/12) primeau anul despre care vorbesc. Se mută
-    în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul sau după număr, mult peste cele sigur din anul acela."""
+    în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul (dacă dosarul nu ține și hotărâri sigur din anul acela) sau, la taxe,
+    rețeaua școlară și masa lemnoasă, după număr, mult peste toate celelalte din an. Se poate rula de oricâte ori: pornește mereu de la anul citit din titlu."""
     H0 = r.get("hcl") or []
-    H_ = [x for x in H0 if not R_CLSU.search(norm(x[3])) and not R_CLSU.search(norm(nume_fisier(x[4] or "")))]
-    sigur, are = {}, {(x[1], x[0]) for x in H_}
-    scris = [bool(x[2]) or an_scris(x[0], x[1], x[3], nume_fisier(x[4] or "")) for x in H_]
-    for x, s in zip(H_, scris):
-        if s:
-            sigur.setdefault(x[1], []).append(x[0])
-    out = []
-    for x, s in zip(H_, scris):
+    H_, sigur, dosare, vagi = [], {}, set(), []
+    for x in H0:
         nr, an, zi, t, u = x
-        if not s and R_AN_OBIECT.search(re.sub(r"[_\-+]+", " ", norm(t + " " + nume_fisier(u or "")))):
-            m, S = R_URCAT.search(u or ""), sigur.get(an) or []
-            if m and int(m.group(1)) == an - 1 and int(m.group(2)) >= 10 or len(S) >= 3 and nr > 1.5 * max(S) + 5:
+        fis = nume_fisier(u or "")
+        if R_CLSU.search(norm(t)) or R_CLSU.search(norm(fis)):
+            continue
+        n = re.sub(r"[_\-+]+", " ", norm(t + " " + fis))
+        if not zi and not an_scris(nr, an, t, fis):
+            a = {int(y) for y in R_AN.findall(norm(t))} or {int(y) for y in R_AN.findall(norm(fis))}
+            if a == {an + 1} and an_valid(an + 1) and R_AN_OBIECT.search(n):   # mutată la o rulare de dinainte
+                an += 1
+        x = [nr, an, zi, t, u]
+        m = R_URCAT.search(u or "")
+        if zi or an_scris(nr, an, t, fis):
+            dosare.add((an, m.group(0)) if m else None)
+        vag = not zi and not an_scris(nr, an, t, fis) and R_AN_OBIECT.search(n) and str(an) in n
+        if not (vag and R_DINAINTE.search(n)):
+            sigur.setdefault(an, []).append(nr)
+        vagi.append((m, n) if vag else None)
+        H_.append(x)
+    are, out = {(x[1], x[0]) for x in H_}, []
+    for x, v in zip(H_, vagi):
+        nr, an = x[:2]
+        if v:
+            m, S = v[0], sigur.get(an) or []
+            urcat = m and int(m.group(1)) == an - 1 and int(m.group(2)) >= 10 and (an, m.group(0)) not in dosare
+            if urcat or R_DINAINTE.search(v[1]) and len(S) >= 3 and nr > 1.5 * max(S) + 5:
                 if (an - 1, nr) in are:
                     continue
                 are.add((an - 1, nr))
-                x = [nr, an - 1, zi, t, u]
+                x = [nr, an - 1] + x[2:]
+                if spune:
+                    spune(f"nr. {nr}: {an} -> {an - 1} ({'urcată în ' + m.group(1) + '/' + m.group(2) if urcat else 'celelalte din an: cel mult ' + str(max(S))}) {x[3][:110]}")
         out.append(x)
+    out = list({(x[1], x[0]): x for x in out}.values())
+    out.sort(key=lambda x: (-x[1], -x[0]))
     if out == H0:
         return r
-    out.sort(key=lambda x: (-x[1], -x[0]))
     pe = {}
     for x in out:
         pe[str(x[1])] = pe.get(str(x[1]), 0) + 1
@@ -754,7 +776,7 @@ def reface_noutati(cerute):
                 ani = {}
                 for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
                     if r and r.get("hcl"):
-                        n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]))
+                        n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]), lambda t, s=s: print("  ", s, t))
                         if n["hcl"] != r["hcl"]:
                             D[s] = n
                             I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
