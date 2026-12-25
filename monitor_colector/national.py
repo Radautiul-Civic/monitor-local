@@ -329,7 +329,9 @@ def an_scris(nr, an, *texte):
     return any(rx.search(norm(t or "")) for t in texte)
 
 
-R_DINAINTE = re.compile(r"\btaxe\w*|\bimpozit|retel\w* (?:de invatamant|scolar)|retel\w* unitatilor|\blemnoas|material\w* lemnos")   # ce se hotărăște de obicei la sfârșitul anului, pentru anul următor
+R_DINAINTE = re.compile(r"\btaxe\w*|\bimpozit|retel\w* (?:de )?(?:invatamant|scolar)|retel\w* unitatilor|\blemnoas|material\w* lemnos|\bsilvic|forestier")   # ce se hotărăște de obicei la sfârșitul anului, pentru anul următor
+
+R_IN_AN = re.compile(r"\brectific|\bexecuti\w* (?:a )?buget|cont\w* de executi")   # se face doar în cursul anului: un dosar care are așa ceva e un dosar fix
 
 
 def indreapta(r, spune=None):
@@ -350,7 +352,7 @@ def indreapta(r, spune=None):
                 an += 1
         x = [nr, an, zi, t, u]
         m = R_URCAT.search(u or "")
-        if zi or an_scris(nr, an, t, fis):
+        if zi or an_scris(nr, an, t, fis) or R_IN_AN.search(n):
             dosare.add((an, m.group(0)) if m else None)
         vag = not zi and not an_scris(nr, an, t, fis) and R_AN_OBIECT.search(n) and str(an) in n
         if not (vag and R_DINAINTE.search(n)):

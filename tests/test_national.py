@@ -79,6 +79,9 @@ def test_anul_adoptarii():
     # o rectificare de buget rămâne în anul ei, oricât de mare ar fi numărul; una mutată greșit înainte se întoarce
     B = [[60, A, None, "HCL 60 privind rectificarea bugetului local pe anul 2026", "https://x.ro/60.pdf"]] + [[n, A, f"2026-01-{n + 10}", f"HCL {n}", "u"] for n in (3, 2, 1)]
     assert indreapta({"hcl": B})["hcl"] == B
+    # dosar fix: ține și o rectificare din anul curent, deci luna din adresă nu spune când s-a adoptat
+    F = [[n, A, None, f"Hotarare nr. {n} privind {t} pentru anul 2026", b + f"2025/12/{n}.pdf"] for n, t in ((90, "rectificarea bugetului local"), (48, "aprobarea tarifelor"))]
+    assert indreapta({"hcl": F})["hcl"] == F
     assert [x[:2] for x in indreapta({"hcl": [[60, A - 1] + B[0][2:]] + B[1:]})["hcl"]] == [[60, A], [3, A], [2, A], [1, A]]
 
 
