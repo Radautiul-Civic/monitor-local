@@ -64,11 +64,11 @@ def test_o_localitate(date):
 def test_verdictele(date):
     J, T = date
     js = "global.window={Civic:{}};global.document={addEventListener(){},getElementById(){return null}};require(%s);const B=window.Bani,x=%s;" % (json.dumps(os.path.join(RAD, "site", "assets", "bani.js")), json.dumps([J["suceava"]["bilca"], J["suceava"]["suceava"], T]))
-    js += "const v=d=>Object.fromEntries(B.verdicte(d,x[2]).map(r=>[r.r.k,[r.s,r.pot]]));console.log(JSON.stringify([v(x[0]),v(x[1]),[1e6,23.9e6,184e6,999,5400,350000,1.5e9,12e6].map(B.bani)]))"
+    js += "const v=d=>Object.fromEntries(B.verdicte(d,x[2]).map(r=>[r.r.k,[r.s,r.pot]]));console.log(JSON.stringify([v(x[0]),v(x[1]),[1e6,23.9e6,184e6,999,5400,350000,1.5e9,12e6,47e9].map(B.bani)]))"
     a, b, s = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert a["saligny"] == ["primit", "da"] and a["a-statii"] == ["respins", "da"] and a["a-piste"] == ["lipsa", "da"] and a["ue"] == ["lipsa", "depinde"]
     assert b["p-cladiri"] == ["nu", "nu"]   # municipiile nu puteau cere renovarea clădirilor din Fondul Local
-    assert s == ["1 milion de lei", "23,9 milioane de lei", "184 de milioane de lei", "o mie de lei", "5 mii de lei", "350 de mii de lei", "1,5 miliarde de lei", "12 milioane de lei"]
+    assert s == ["1 milion de lei", "23,9 milioane de lei", "184 de milioane de lei", "o mie de lei", "5 mii de lei", "350 de mii de lei", "1,5 miliarde de lei", "12 milioane de lei", "47 de miliarde de lei"]
     with open(os.path.join(RAD, "site", "assets", "bani.js"), encoding="utf-8") as f:
         t = f.read()
     assert "nu a vrut" not in t and "Nu știm dacă a cerut." in t

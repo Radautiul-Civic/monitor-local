@@ -18,9 +18,10 @@
   function nr(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
   function cate(n, unu, multe) { return n === 1 ? unu : nr(n) + (n % 100 > 19 || n && n % 100 === 0 ? " de " : " ") + multe; }
   function zec(x) { return x >= 100 ? nr(x) : String(Math.round(x * 10) / 10).replace(".", ","); }
+  function deLa(m) { var n = +m.replace(/\./g, ""); return /^[\d.]+$/.test(m) && (n % 100 > 19 || n % 100 === 0) ? " de " : " "; }
   function bani(v) {
-    if (v >= 999.5e6) { var m = zec(v / 1e9); return m === "1" ? "1 miliard de lei" : m + " miliarde de lei"; }
-    if (v >= 999500) { m = zec(v / 1e6); return m === "1" ? "1 milion de lei" : m + (/^\d+$/.test(m.replace(/\./g, "")) && +m.replace(/\./g, "") % 100 > 19 | +m.replace(/\./g, "") % 100 === 0 ? " de" : "") + " milioane de lei"; }
+    var m, x = v >= 999.5e6 ? [1e9, "miliard", "miliarde"] : v >= 999500 ? [1e6, "milion", "milioane"] : null;
+    if (x) { m = zec(v / x[0]); return m === "1" ? "1 " + x[1] + " de lei" : m + deLa(m) + x[2] + " de lei"; }
     m = Math.round(v / 1000); return m ? (m === 1 ? "o mie" : cate(m, "", "mii")) + " de lei" : "sub o mie de lei";
   }
   function procente(x) { return Math.round(100 * x) + "%"; }
