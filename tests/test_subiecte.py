@@ -40,9 +40,17 @@ def test_antetul_nu_ia_acte_citate():
     assert S.antet("HOTARAREA nr. 5\nprivind apr0b@re@ bug3t| | |ui l0c@l §§ al c0mun3i ~~ 2o26\nAvând în vedere", 5)[1] in ("stricat", "fara")
 
 
+def test_sfarsitul_obiectului():
+    o = S.antet("HOTĂRÂRE nr. 3\nprivind: stabilirea impozitelor și taxelor locale pentru anul 2026, raportul de specialitate al Serviciului Taxe\nAvând în vedere", 3)[0]
+    assert o == "privind stabilirea impozitelor și taxelor locale pentru anul 2026"
+    assert S.antet("HOTĂRÂREA nr. 3\nprivind alegerea președintelui de ședință din data de\n\nCONSILIUL LOCAL ALFA, JUDEȚUL OLT\n\nAvând în vedere", 3)[0] is None
+
+
 def test_data():
     assert S.data_actului("HOTĂRÂREA nr. 12 din 28.02.2026 privind", 12, 2026) == ("2026-02-28", 2026)
     assert S.data_actului("Hotărârea nr. 244 din 18.12.2025 privind taxele pentru 2026", 244, 2026) == ("2025-12-18", 2025)
+    assert S.data_actului("Hotărârea nr. 86 din 30.06.2022 privind rectificarea bugetului pe anul 2022", 86, 2026) == ("2022-06-30", 2022)
+    assert S.data_actului("Hotărârea nr. 86 din 30.06.2022, ședința din 2026, 2022", 86, 2026) == (None, None)
     assert S.data_actului("Hotărârea nr. 9. Pentru aprobarea procesului-verbal al ședinței ordinare din 30.01.2026", 9, 2026) == (None, None)
     assert S.data_actului("HOTĂRÂREA NR. 9 din 30.01.2099", 9, 2099) == (None, None)
 

@@ -40,7 +40,7 @@ VERSIUNE = 1   # se mărește când se schimbă citirea antetului: documentele n
 AZI = date.today().isoformat()
 CATE, INTAI = 30, 12   # hotărâri de localitate; întâi primele 12 ale tuturor, apoi restul
 ZILE = 550   # cât de vechi poate fi un exemplu în „Învață pe viu”
-MAX_OCTETI = 15_000_000
+MAX_OCTETI = 30_000_000
 OCR = threading.BoundedSemaphore(max(1, os.cpu_count() or 1))
 R_ROBOT = re.compile(rb"captcha|imunify|one moment, please|just a moment|checking your browser|bot protection", re.I)
 
@@ -57,7 +57,7 @@ def plat(t):
 R_RASFIRAT = re.compile(r"\bH[ \t]?O[ \t]?T[ \t]?[ĂAÃ][ \t]?R[ \t]?[ÂAÎI][ \t]?R[ \t]?E(?:[ \t]?A)?\b")
 R_CAP = re.compile(r"^[^\w\n]{0,12}(proiect(?:ul)?\s+(?:de\s+)?)?hotar[ai]rea?\b", re.M)
 R_START = re.compile(r"\b(?:privind|privitoa?re?\s+la|pentru|referitoa?re?\s+la|cu\s+privire\s+la|prin\s+care|de\s+(?:aprobare|modificare|rectificare|stabilire)|(?:aprobarea|modificarea|rectificarea|stabilirea|completarea|actualizarea|insusirea|acordarea)\b)")
-STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|se\s+aproba\b"
+STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|(?:precum\s+si\s+)?raportul\w*\s+(?:de\s+specialitate|compartiment)|referatul\w*\s+de\s+(?:aprobare|specialitate)|expunerea\s+de\s+motive|se\s+aproba\b"
 R_STOP = re.compile(r"\b(?:" + STOP + r")|\n\s*(?:consiliul\s+(?:local|judetean|general)\b|art(?:icolul|\.)|potrivit\b|ca\s+urmare\b|urmare\s+a?\b|in\s+baza\b|expunerea\b|referatul\b|raportul\b|presedinte)"
                     r"|\n\s*\n\s*(?:primarul?\b|judetul\b|comuna\b|orasul\b|municipiul\b|nr\b|roman)")
 R_LOCUINTA = re.compile(r"\bap(?:art(?:ament\w*)?)?\.?\s*(?:nr\.?\s*)?\d|\b[1-9]\d{12}\b|\bc\.?n\.?p\b|\bserie\w*\s+[a-z]{2}\b")
@@ -101,31 +101,34 @@ CUVINTE = {}   # cuvintele din titlurile bune ale tuturor localităților (câte
 
 
 def invata_cuvinte(P):
-    """P: rândurile de căutare ale județelor. Un cuvânt contează dacă apare la cel puțin patru localități."""
+    """P: rândurile de căutare ale județelor. Un cuvânt contează dacă apare la cel puțin trei localități."""
     C = {}
     for j, R in P.items():
         for x in R:
             for w in set(re.findall(r"[a-z]{4,}", norm(x[4]))):
                 C.setdefault(w, set()).add((j, x[1]))
     CUVINTE.clear()
-    CUVINTE.update({w: len(v) for w, v in C.items() if len(v) >= 4})
-    DESE[:] = [w for w, n in CUVINTE.items() if n >= 25]
+    CUVINTE.update({w: len(v) for w, v in C.items() if len(v) >= 3})
+    DESE[:] = [w for w, n in CUVINTE.items() if n >= 12]
 
 
 DESE = []
 
 
 def stricate(o):
-    """Câte cuvinte seamănă cu unul obișnuit, dar nu sunt scrise ca el („rectiticarii”, „priviiid”): semn de recunoaștere greșită."""
+    """Cât de greșit pare recunoscut textul: 1 pentru un cuvânt care seamănă cu unul obișnuit, dar nu e scris ca el („rectiticarii”) și pentru
+    un semn rătăcit ($, |), 1/2 pentru un cuvânt neîntâlnit la nicio altă localitate."""
     if not CUVINTE:
         return 0
-    n = 0
-    for w in re.findall(r"[^\W\d_]*\w*[^\W\d_]", o):
+    n = len(re.findall(r"[$§|!^~{}<>=\\]|\d'|'\w\b|\w'\d|\b[gq]i\b", o))
+    for w in re.findall(r"\w+", o):
         p = norm(w)
-        if len(p) < 5 or p in CUVINTE or w[:1].isupper() and not o.isupper():
+        if len(p) < 5 or not p[0].isalpha() or p in CUVINTE or w[:1].isupper() and not o.isupper():
             continue
-        if re.search(r"\d", p) or difflib.get_close_matches(p, [x for x in DESE if abs(len(x) - len(p)) < 3 and (x[0] == p[0] or x[1:4] == p[1:4])], 1, 0.8):
+        if re.search(r"\d", p) or difflib.get_close_matches(p, [x for x in DESE if abs(len(x) - len(p)) < 3 and (x[0] == p[0] or x[1:4] == p[1:4])], 1, 0.75):
             n += 1
+        else:
+            n += 0.5
     return n
 
 
@@ -164,9 +167,13 @@ def antet(text, nr, nume=""):
         if R_LEGAT.search(plat(o)) or litere < 25 or len(cuv) < 4 or litere < 0.65 * len(o.replace(" ", "")) or ciudate > 0.12 * len(cuv):
             stare = "stricat"
             continue
+        o = re.sub(r"^(\w+(?:\s+\w+){0,2})\s*:\s*", r"\1 ", o)   # „privind: aprobarea ...”
+        if re.search(r"\b(?:data\s+de|luna|anul|nr\.?)\s+consiliul", plat(o)):
+            stare = "stricat"
+            continue
         if persoana(o):
             return None, "persoana"
-        if stricate(o) > max(0 if len(cuv) < 14 else 1, 0.07 * len(cuv)):
+        if stricate(o) > max(0.5 if len(cuv) < 14 else 1, 0.07 * len(cuv)):
             stare = "stricat"
             continue
         o = fara_majuscule(o, nume)
@@ -178,8 +185,8 @@ _ZI = r"(\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?20\d\d|\d{1,2}\s+(?:" + "|".join(N.
 
 
 def data_actului(text, nr, an):
-    """(data, anul din antet). Data: lângă numărul hotărârii sau a ședinței în care s-a adoptat. Dacă lângă număr scrie o zi de la sfârșitul
-    anului dinainte (taxele pentru 2026, votate în decembrie 2025), acela e anul adoptării."""
+    """(data, anul din antet). Data: lângă numărul hotărârii sau a ședinței în care s-a adoptat. Anul din document e cel bun când lângă număr scrie o
+    zi de la sfârșitul anului dinainte (taxele pentru 2026, votate în decembrie 2025) sau un an mai vechi, iar anul știut nu apare deloc în antet."""
     t = " ".join(norm(text).split())
     cap = t[:1800]
 
@@ -198,8 +205,8 @@ def data_actului(text, nr, an):
             d = z(m)
             if d and d[:4] == str(an):
                 return d, an
-            if d and "nr" in rx and str(nr) in rx and int(d[:4]) == an - 1 and d[5:7] >= "10":
-                return d, an - 1
+            if d and "nr" in rx and str(nr) in rx and (int(d[:4]) == an - 1 and d[5:7] >= "10" or 2008 <= int(d[:4]) < an and str(an) not in cap and t.count(d[:4]) > 1):
+                return d, int(d[:4])
     return None, None
 
 
@@ -242,11 +249,11 @@ def aplica(r, sub):
         nr, an, zi, t, u = x
         e = sub.get(u)
         if e and e.get("nr") == nr:
-            if e.get("an") == an - 1 and e.get("z"):   # documentul spune că s-a adoptat la sfârșitul anului dinainte
-                if are.get((an - 1, nr)) == u:
+            if e.get("an") and e["an"] != an and e.get("z"):   # documentul spune că s-a adoptat în alt an decât cel luat de pe site
+                if are.get((e["an"], nr)) == u:
                     continue   # rândul e deja la anul lui
-                if (an - 1, nr) not in are:
-                    an, zi = an - 1, None
+                if (e["an"], nr) not in are:
+                    an, zi = e["an"], None
                     are[(an, nr)] = u
             if e.get("z") and (not zi or zi == e["z"]) and e["z"][:4] == str(an):
                 noi.setdefault(an, set()).add(nr)
@@ -324,7 +331,7 @@ class Cititor:
             b, t0 = bytearray(), time.time()
             for c in r.iter_content(65536):
                 b += c
-                if len(b) > MAX_OCTETI or time.time() - t0 > 120:
+                if len(b) > MAX_OCTETI or time.time() - t0 > 150:
                     raise ValueError("document prea mare")
         return bytes(b)
 
@@ -352,7 +359,7 @@ class Cititor:
                 for pag in ("1", "2"):
                     yield self.ocr(f, pag, d)
             elif f.endswith(".html"):
-                if R_ROBOT.search(b[:20000]):
+                if R_ROBOT.search(b[:20000]) or len(b) < 40000 and not re.search(rb"<a\s[^>]*href", b, re.I):   # o pagină scurtă, fără nicio legătură, nu e a primăriei
                     raise Refuz("verificare anti-robot")
                 doc, t = din_pagina(f, url)
                 if doc and adanc:
