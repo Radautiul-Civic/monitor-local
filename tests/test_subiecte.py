@@ -130,3 +130,10 @@ def test_se_poate_retrage():
     assert "Ionescu" in x["hcl"][0][3]
     assert S.revizuieste(L) == 1 and "o" not in L["u7"] and "Ionescu" not in str(L)
     assert S.aplica(x, {"a": L})["hcl"][0][3] == "Hotărârea nr. 7/2026"
+
+
+def test_an_nesigur():
+    r = {"slug": "a", "hcl": [[86, 2026, None, "Hotărârea nr. 86/2026 privind aprobare rectificare buget venituri si cheltuieli", "u"]]}
+    x = S.aplica(r, {"a": {"u": {"nr": 86, "s": "ok", "o": "privind rectificarea bugetului local pentru anul 2022"}}})
+    assert x["hcl"][0][3].endswith("pentru anul 2022")   # „Învață pe viu” lasă deoparte hotărârile fără dată despre ani trecuți
+    assert S.aplica(x, {"a": {"u": {"nr": 86, "s": "ok", "o": "privind rectificarea bugetului local pentru anul 2022"}}}) is x

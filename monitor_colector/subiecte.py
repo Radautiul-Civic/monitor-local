@@ -259,6 +259,13 @@ def fara_subiect(t):
     return not N.R_CU_OBIECT.search(n) and lit < 60 or lit < 30
 
 
+def an_vechi(o, an):
+    """Documentul vorbește doar despre ani demult trecuți („bugetul pe anul 2022”, la o hotărâre trecută în 2026): anul luat de pe site e nesigur, iar titlul
+    trebuie să o arate, ca să nu ajungă exemplu."""
+    a = [int(x) for x in re.findall(r"\b20[0-3]\d\b", o)]
+    return bool(a) and max(a) < an - 1
+
+
 def de_citit(r, stiute, azi=AZI):
     """Rândurile care au nevoie de document: cele mai noi 30 ale localității, din ultimele 18 luni, fără subiect sau fără dată."""
     de_la = (date.fromisoformat(azi) - timedelta(days=ZILE)).isoformat()
@@ -301,7 +308,7 @@ def aplica(r, sub):
             m = re.match(r"Hotărârea nr\. \d+(?:/\d{4})? ", t) if e.get("scos") else None
             if m and amprenta(t[m.end():]) == e["scos"]:
                 t = f"Hotărârea nr. {nr}/{an}" if zi else f"Hotărârea nr. {nr}"
-            if e.get("o") and fara_subiect(t):
+            if e.get("o") and (fara_subiect(t) or not zi and an_vechi(e["o"], an)):
                 t = (f"Hotărârea nr. {nr}/{an} " if zi else f"Hotărârea nr. {nr} ") + e["o"]
                 t = t[:260]
         H_.append([nr, an, zi, t, u])
