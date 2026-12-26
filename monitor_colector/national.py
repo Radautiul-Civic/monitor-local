@@ -295,6 +295,7 @@ def titlu_bun(t, rand, fis):
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
 
+R_SECTIUNE = re.compile(r"\bevidenta[\s\-]+(?:proiectelor|hotararilor)|\btotal hotarari\b")   # numele unei secțiuni a site-ului, nu obiectul hotărârii
 R_OBIECT_ADR = re.compile(r"(?:^|-)(privind|pentru|referitoare|cu-privire|aprob\w*|rectificare\w*|modificare\w*|stabilire\w*)-[a-z0-9-]{8,}")
 
 
@@ -303,6 +304,14 @@ def intregeste(rand, azi=None):
     din 22.09.2026”) și obiectul din adresa documentului, când titlul e doar numărul sau textul butonului („Click to view content”)."""
     nr, an, zi, t, u = rand
     n = norm(t)
+    if R_SECTIUNE.search(n):
+        t = f"Hotărârea nr. {nr}/{an}"
+        n = norm(t)
+    if not zi:   # rândul din registru: „1554 53 30.06.2026 Privind ...”, „15 28/01/2026 Hotărâre privind ...”
+        m = re.match(rf"\W*(?:\d{{1,5}}\s+)?0*{nr}\s+(\d{{1,2}}[./]\d{{1,2}}[./]20\d\d)\b", n)
+        d = data_din(m.group(1)) if m else None
+        if d and d[:4] == str(an) and d <= (azi or AZI) and data_text(m.group(1)):
+            zi = d
     if not zi:
         m = re.search(r"\bsedint\w*\b[^\d]{0,60}(\d{1,2}[.\-/]\d{1,2}[.\-/]20\d\d|\d{1,2} [a-z]+ 20\d\d)", n)
         d = data_din(m.group(1)) if m else None
@@ -312,7 +321,7 @@ def intregeste(rand, azi=None):
         for p in reversed([x for x in unquote(urlparse(u or "").path).lower().split("/") if x]):
             p = re.sub(r"\.(pdf|docx?|html?|php)$", "", re.sub(r"[_\s+]+", "-", p))
             m = R_OBIECT_ADR.search(p)
-            if m and not PRENUME & set(p.split("-")):   # adresele n-au majuscule: un prenume e destul ca să o lăsăm
+            if m and not R_SECTIUNE.search(p) and not PRENUME & set(p.split("-")):   # adresele n-au majuscule: un prenume e destul ca să o lăsăm
                 t = f"Hotărârea nr. {nr}/{an} " + p[m.start():].strip("-").replace("-", " ")[:200]
                 break
     return [nr, an, zi, fara_persoane(t), u]

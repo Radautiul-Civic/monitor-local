@@ -11,6 +11,7 @@ Prudent: dacă numărul din document e altul, dacă textul recunoscut e stricat 
 rămâne cu numărul. Se respectă robots.txt; un site care refuză (403, 429, verificare anti-robot) e lăsat în pace două săptămâni.
 """
 import argparse
+import difflib
 import html as H
 import json
 import os
@@ -56,14 +57,14 @@ def plat(t):
 R_RASFIRAT = re.compile(r"\bH[ \t]?O[ \t]?T[ \t]?[ĂAÃ][ \t]?R[ \t]?[ÂAÎI][ \t]?R[ \t]?E(?:[ \t]?A)?\b")
 R_CAP = re.compile(r"^[^\w\n]{0,12}(proiect(?:ul)?\s+(?:de\s+)?)?hotar[ai]rea?\b", re.M)
 R_START = re.compile(r"\b(?:privind|privitoa?re?\s+la|pentru|referitoa?re?\s+la|cu\s+privire\s+la|prin\s+care|de\s+(?:aprobare|modificare|rectificare|stabilire)|(?:aprobarea|modificarea|rectificarea|stabilirea|completarea|actualizarea|insusirea|acordarea)\b)")
-STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|se\s+aproba\b"
+STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|se\s+aproba\b"
 R_STOP = re.compile(r"\b(?:" + STOP + r")|\n\s*(?:consiliul\s+(?:local|judetean|general)\b|art(?:icolul|\.)|potrivit\b|ca\s+urmare\b|urmare\s+a?\b|in\s+baza\b|expunerea\b|referatul\b|raportul\b|presedinte)"
                     r"|\n\s*\n\s*(?:primarul?\b|judetul\b|comuna\b|orasul\b|municipiul\b|nr\b|roman)")
 R_LOCUINTA = re.compile(r"\bap(?:art(?:ament\w*)?)?\.?\s*(?:nr\.?\s*)?\d|\b[1-9]\d{12}\b|\bc\.?n\.?p\b|\bserie\w*\s+[a-z]{2}\b")
 R_OM = re.compile(r"\b(?:[Cc]onsilier\w*(?:\s+local\w*)?|[Vv]iceprimar\w*|[Ss]ecretar\w*(?:\s+general\w*)?|[Dd]omni\w*|[Dd]oamn\w*|[Dd]omnul\w*|[Dd]lui|lui|[Mm]oștenitor\w*|[Ss]oți\w*|[Pp]ersoan\w*|[Tt]itular\w*|[Pp]roprietar\w*|[Cc]hiriaș\w*|[Bb]eneficiar\w*|[Cc]oncesionar\w*|[Nn]umit\w*)[\s,:]+"
                   r"[A-ZĂÂÎȘȚ][\w-]+\s+[A-ZĂÂÎȘȚ][\w-]+")
 # acte despre un singur om (ajutor, însoțitor, mandat): rămân cu numărul, oricum ar fi scris numele
-R_UN_OM = re.compile(r"\b(?:numit(?:ul|ei|a|ului)|d-?n(?:ul|ei|a|ului)|d-?lui|doamn(?:a|ei)|domnul(?:ui)?|minor(?:ul|ei|ului|a)|insotitor\w*|handicap|dizabilitat\w*|deced|deces|validarea\s+mandat|incetarea\b.{0,40}\bmandat|vacantarea|loc\w*\s+de\s+consilier)")
+R_UN_OM = re.compile(r"\b(?:locuint\w*\s+situat|titular\w*\s+(?:de\s+)?contract|contract\w*\s+de\s+inchiriere\s+(?:nr|al)|numit(?:ul|ei|a|ului)|d-?n(?:ul|ei|a|ului)|d-?lui|doamn(?:a|ei)|domnul(?:ui)?|minor(?:ul|ei|ului|a)|insotitor\w*|handicap|dizabilitat\w*|deced|deces|validarea\s+mandat|incetarea\b.{0,40}\bmandat|vacantarea|loc\w*\s+de\s+consilier)")
 ACRONIME = frozenset("pnrr puz pud pug uat srl sa hcl adi tva dn dj dc sf pnl psd usr aur cni afir afm anl isu suv sts sms cfr ocpi gal dali sf uvat spclep svsu".split()) - {"sa", "sf", "aur", "gal", "dali"}
 
 
@@ -92,7 +93,40 @@ def persoana(t):
 
 def _curat(t):
     t = re.sub(r"(\w)[-\u00ad]\s*\n\s*(?=[a-zăâîșț])", r"\1", t)   # cuvânt rupt la capăt de rând
-    return " ".join(t.split()).strip(" .,;:-–_*|\"'„”«»")
+    t = " ".join(t.split()).strip(" .,;:-–_*|\"'„”«»")
+    return re.sub(r"[\s,]+(?:jud|str|com|loc)$", "", t)
+
+
+CUVINTE = {}   # cuvintele din titlurile bune ale tuturor localităților (câte localități le folosesc), ca să se vadă textul recunoscut greșit
+
+
+def invata_cuvinte(P):
+    """P: rândurile de căutare ale județelor. Un cuvânt contează dacă apare la cel puțin patru localități."""
+    C = {}
+    for j, R in P.items():
+        for x in R:
+            for w in set(re.findall(r"[a-z]{4,}", norm(x[4]))):
+                C.setdefault(w, set()).add((j, x[1]))
+    CUVINTE.clear()
+    CUVINTE.update({w: len(v) for w, v in C.items() if len(v) >= 4})
+    DESE[:] = [w for w, n in CUVINTE.items() if n >= 25]
+
+
+DESE = []
+
+
+def stricate(o):
+    """Câte cuvinte seamănă cu unul obișnuit, dar nu sunt scrise ca el („rectiticarii”, „priviiid”): semn de recunoaștere greșită."""
+    if not CUVINTE:
+        return 0
+    n = 0
+    for w in re.findall(r"[^\W\d_]*\w*[^\W\d_]", o):
+        p = norm(w)
+        if len(p) < 5 or p in CUVINTE or w[:1].isupper() and not o.isupper():
+            continue
+        if re.search(r"\d", p) or difflib.get_close_matches(p, [x for x in DESE if abs(len(x) - len(p)) < 3 and (x[0] == p[0] or x[1:4] == p[1:4])], 1, 0.8):
+            n += 1
+    return n
 
 
 def antet(text, nr, nume=""):
@@ -132,6 +166,9 @@ def antet(text, nr, nume=""):
             continue
         if persoana(o):
             return None, "persoana"
+        if stricate(o) > max(0 if len(cuv) < 14 else 1, 0.07 * len(cuv)):
+            stare = "stricat"
+            continue
         o = fara_majuscule(o, nume)
         return o[0].lower() + o[1:], "ok"
     return None, stare
@@ -141,8 +178,8 @@ _ZI = r"(\d{1,2}\s?[./-]\s?\d{1,2}\s?[./-]\s?20\d\d|\d{1,2}\s+(?:" + "|".join(N.
 
 
 def data_actului(text, nr, an):
-    """(data, anul din antet). Data: lângă numărul hotărârii sau a ședinței în care s-a adoptat; doar dacă e din anul hotărârii.
-    Al doilea e anul scris lângă număr, chiar dacă nu se potrivește cu cel știut."""
+    """(data, anul din antet). Data: lângă numărul hotărârii sau a ședinței în care s-a adoptat. Dacă lângă număr scrie o zi de la sfârșitul
+    anului dinainte (taxele pentru 2026, votate în decembrie 2025), acela e anul adoptării."""
     t = " ".join(norm(text).split())
     cap = t[:1800]
 
@@ -161,14 +198,16 @@ def data_actului(text, nr, an):
             d = z(m)
             if d and d[:4] == str(an):
                 return d, an
-            if d and "nr" in rx and str(nr) in rx and int(d[:4]) == an - 1:
-                return None, an - 1
+            if d and "nr" in rx and str(nr) in rx and int(d[:4]) == an - 1 and d[5:7] >= "10":
+                return d, an - 1
     return None, None
 
 
 def fara_subiect(t):
     """Din titlu nu se înțelege despre ce e hotărârea (aceeași măsură ca la căutarea națională)."""
     n = norm(t or "")
+    if N.R_SECTIUNE.search(n) or "click to view" in n:
+        return True
     lit = len(re.sub(r"[\W\d_]+", "", n))
     return not N.R_CU_OBIECT.search(n) and lit < 60 or lit < 30
 
@@ -198,11 +237,17 @@ def aplica(r, sub):
     sub = (sub or {}).get(r.get("slug")) or {}
     if not sub or not r.get("hcl"):
         return r
-    H_, noi = [], {}
+    H_, noi, are = [], {}, {(x[1], x[0]): x[4] for x in r["hcl"]}
     for x in r["hcl"]:
         nr, an, zi, t, u = x
         e = sub.get(u)
         if e and e.get("nr") == nr:
+            if e.get("an") == an - 1 and e.get("z"):   # documentul spune că s-a adoptat la sfârșitul anului dinainte
+                if are.get((an - 1, nr)) == u:
+                    continue   # rândul e deja la anul lui
+                if (an - 1, nr) not in are:
+                    an, zi = an - 1, None
+                    are[(an, nr)] = u
             if e.get("z") and (not zi or zi == e["z"]) and e["z"][:4] == str(an):
                 noi.setdefault(an, set()).add(nr)
                 zi = e["z"]
@@ -216,7 +261,13 @@ def aplica(r, sub):
         for x in H_:
             if x[1] == an and x[0] in S and x[0] not in bune:
                 x[2] = None
-    return dict(r, hcl=H_) if H_ != r["hcl"] else r
+    H_.sort(key=lambda x: (-x[1], -x[0]))
+    if H_ == r["hcl"]:
+        return r
+    pe = {}
+    for x in H_:
+        pe[str(x[1])] = pe.get(str(x[1]), 0) + 1
+    return dict(r, hcl=H_, hcl_pe_ani=dict(sorted(pe.items())))
 
 
 def sir(L, noi):
@@ -324,7 +375,7 @@ class Cititor:
         """{"nr", "z", "o", "s", "d", "v"}: ce spune documentul despre hotărârea x = [nr, an, data, titlu, url]."""
         nr, an, zi, t, u = x
         e = {"nr": nr, "d": AZI, "v": VERSIUNE}
-        o, s, z, an_doc = None, "fara", None, None
+        o, s, z, an_doc = None, "fara", None, an
         for txt in self.texte(u):
             if not txt.strip():
                 continue
@@ -333,12 +384,12 @@ class Cititor:
                 s = s2 if s2 != "fara" or s == "fara" else s
             if not z and s != "alt":
                 z, a = data_actului(txt, nr, an)
-                an_doc = an_doc or a
+                an_doc = a or an_doc
             if s in ("persoana", "alt") or o and (z or zi):
                 break
-        if an_doc and an_doc != an:   # adoptată la sfârșitul anului dinainte: rândul are anul despre care vorbește hotărârea
-            return dict(e, s="alt an")
         e["s"] = s
+        if an_doc != an and not zi and s != "alt":
+            e["an"] = an_doc
         if o:
             e["o"] = o[:330]
         if z and not zi and s != "alt":
@@ -373,11 +424,17 @@ def _judetele():
         return [j["slug"] for j in json.load(f)["judete"]]
 
 
+def _cuvinte(I):
+    P = {j: (I.json(f"accessinfo/judete/date/{j}/cautare.json", None) or {}).get("r") or [] for j in _judetele()}
+    invata_cuvinte(P)
+    print(sum(len(R) for R in P.values()), "titluri bune,", len(CUVINTE), "cuvinte cunoscute", flush=True)
+
+
 def _uite(j, slug, r, noi):
     for x in r["hcl"]:
         e = noi.get(x[4])
         if e:
-            print(f"   {j}/{slug} nr. {x[0]}/{x[1]} | {x[2] or '-'} | {'[titlu cu nume]' if persoana(x[3]) else x[3][:60]!r} -> {e['s']} | {e.get('z', '-')} | {e.get('o', '')[:200]}", flush=True)
+            print(f"   {j}/{slug} nr. {x[0]}/{x[1]} | {x[2] or '-'} | {'[titlu cu nume]' if persoana(x[3]) else x[3][:60]!r} -> {e['s']} | {e.get('z', '-')} | {e.get('o', '')[:200]}{e.get('e', '')}{' ' + x[4] if e['s'] in ('fara', 'eroare', 'alt', 'stricat') else ''}{' anul ' + str(e['an']) if e.get('an') else ''}", flush=True)
 
 
 def aduna(parte, minute, cerute=(), arata=False):
@@ -387,6 +444,7 @@ def aduna(parte, minute, cerute=(), arata=False):
     pana, F, T = time.time() + minute * 60, {}, {}
     vechi = (date.today() - timedelta(days=14)).isoformat()
     with Intern() as I:
+        _cuvinte(I)
         for j in J:
             d = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
             if not d:
@@ -452,6 +510,7 @@ def proba(L):
                     r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None)
                     if r and len(de_citit(r, {})) >= 5 and sum(x.startswith(j + "/") for x in L) < 3 and len(L) < n:
                         L.append(f"{j}/{u['slug']}")
+        _cuvinte(I)
         F = [(x.split("/")[0], x.split("/")[1], I.json(f"accessinfo/judete/date/{x.split('/')[0]}/loc/{x.split('/')[1]}.json", None)) for x in L]
     with ThreadPoolExecutor(6) as ex:
         for (j, s, r), y in zip(F, ex.map(lambda x: localitatea(x[2], {}, time.time() + 600, INTAI) if x[2] else ({}, "fără date"), F)):

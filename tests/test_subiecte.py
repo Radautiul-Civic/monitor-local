@@ -42,7 +42,7 @@ def test_antetul_nu_ia_acte_citate():
 
 def test_data():
     assert S.data_actului("HOTĂRÂREA nr. 12 din 28.02.2026 privind", 12, 2026) == ("2026-02-28", 2026)
-    assert S.data_actului("Hotărârea nr. 244 din 18.12.2025 privind taxele pentru 2026", 244, 2026) == (None, 2025)
+    assert S.data_actului("Hotărârea nr. 244 din 18.12.2025 privind taxele pentru 2026", 244, 2026) == ("2025-12-18", 2025)
     assert S.data_actului("Hotărârea nr. 9. Pentru aprobarea procesului-verbal al ședinței ordinare din 30.01.2026", 9, 2026) == (None, None)
     assert S.data_actului("HOTĂRÂREA NR. 9 din 30.01.2099", 9, 2099) == (None, None)
 
@@ -68,3 +68,33 @@ def test_aplica():
     assert x["hcl"][2:] == r["hcl"][2:]
     assert S.aplica(x, sub)["hcl"] == x["hcl"]   # de oricâte ori
     assert S.aplica(r, None) is r and S.aplica(r, {"b": {}}) is r
+
+
+def test_anul_din_document():
+    r = {"slug": "a", "hcl": [[79, 2026, None, "HCL nr. 79 privind modificarea taxelor locale pentru anul 2026", "u"], [78, 2026, None, "HCL 78", "v"]]}
+    sub = {"a": {"u": {"nr": 79, "s": "ok", "an": 2025, "z": "2025-12-17"}}}
+    x = S.aplica(r, sub)
+    assert [y[:3] for y in x["hcl"]] == [[78, 2026, None], [79, 2025, "2025-12-17"]] and x["hcl_pe_ani"] == {"2025": 1, "2026": 1}
+    assert S.aplica(x, sub) is x
+    assert S.aplica(dict(x, hcl=r["hcl"][:1] + x["hcl"]), sub)["hcl"] == x["hcl"]   # la recolectare rândul vechi nu se dublează
+
+
+def test_recunoastere_gresita():
+    bune = ["privind aprobarea rectificarii bugetului local de venituri si cheltuieli", "privind modificarea si completarea organigramei"]
+    S.invata_cuvinte({"x": [[0, f"loc{i}", 0, 0, t] for i in range(30) for t in bune]})
+    try:
+        assert S.stricate("privind aprobarea rectificării bugetului local") == 0
+        assert S.stricate("privind aprobarea rectiticarii bugetului loaal") >= 1
+        assert S.antet("HOTĂRÂREA nr. 5\nprivind aprobarea rectiticarii bugetului local\nAvând în vedere", 5) == (None, "stricat")
+        assert S.antet("HOTĂRÂREA nr. 5\nprivind aprobarea rectificării bugetului local\nAvând în vedere", 5)[1] == "ok"
+    finally:
+        S.CUVINTE.clear()
+        S.DESE.clear()
+
+
+def test_randul_din_registru():
+    from monitor_colector.national import intregeste
+    assert intregeste([53, 2026, None, "1554 53 30.06.2026 Privind modificarea organigramei", "https://a.ro/f"], "2026-12-26")[2] == "2026-06-30"
+    assert intregeste([15, 2026, None, "15 28/01/2026 Hotarare privind acordarea unui drept", "https://a.ro/f"], "2026-12-26")[2] == "2026-01-28"
+    x = intregeste([28, 2026, None, "Hotărârea nr. 28/2026 pentru evidenta proiectelor de hotarari", "https://a.ro/registrul-pentru-evidenta-proiectelor-de-hotarari/28"], "2026-12-26")
+    assert x[3] == "Hotărârea nr. 28/2026"
