@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: finantari
@@ -27,8 +27,9 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python -m monitor_colector.finantari brut finantari-brut
-      - uses: actions/upload-artifact@v5
-        with:
-          name: finantari-brut
-          path: finantari-brut
-          retention-days: 7
+      - name: Datele publice, curățate, pe ramura finantari-date (o singură versiune)
+        run: |
+          mv finantari-brut "$RUNNER_TEMP/fb"
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan finantari-date; git rm -rq --cached .; git clean -fdxq
+          cp "$RUNNER_TEMP"/fb/*.gz .; git add *.gz; git commit -qm "Listele oficiale de finanțări"; git push -qf origin finantari-date
