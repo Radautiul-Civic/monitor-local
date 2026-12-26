@@ -1,0 +1,55 @@
+name: Județe - subiectul hotărârilor
+
+# La localitățile care publică hotărârile doar cu număr: obiectul și data, din antetul celor mai noi documente (monitor_colector/subiecte.py).
+# Documentele se citesc o singură dată și nu se păstrează. Rezultatul ajunge în pagini la „Județe - noutăți”.
+on:
+  schedule:
+    - cron: "41 1 * * *"   # înainte de noutățile de dimineață
+  workflow_dispatch:
+    inputs:
+      ce:
+        description: "proba (doar arată) sau aduna"
+        default: proba
+      anume:
+        description: "proba: județ/localitate, separate prin spațiu; aduna: județe (gol = toate)"
+        default: ""
+      minute:
+        description: "cât lucrează fiecare din cele 8 părți"
+        default: "90"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: subiecte
+
+jobs:
+  citeste:
+    name: ${{ inputs.ce || 'aduna' }} ${{ matrix.parte }}/8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON((inputs.ce || 'aduna') == 'proba' && '[1]' || '[1,2,3,4,5,6,7,8]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null
+          pip install -q -r requirements.txt
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          CE: ${{ inputs.ce || 'aduna' }}
+          ANUME: ${{ inputs.anume }}
+          MINUTE: ${{ inputs.minute || '90' }}
+        run: |
+          if [ "$CE" = proba ]; then python -m monitor_colector.subiecte proba "$ANUME"
+          else python -m monitor_colector.subiecte aduna "$ANUME" --parte ${{ matrix.parte }}/8 --minute "$MINUTE"; fi | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}

@@ -768,6 +768,7 @@ def scrie_noutati(I, J, rezultate):
 def reface_noutati(cerute):
     """Noutățile județelor din datele deja urcate (fără să citească vreun site)."""
     from .intern_ftp import Intern
+    from .subiecte import aplica
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         L = [j["slug"] for j in json.load(f)["judete"]]
     for j in [x for x in L if not cerute or x in cerute]:
@@ -775,10 +776,11 @@ def reface_noutati(cerute):
             J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
             if J:
                 D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
-                ani = {}
+                ani, sub = {}, I.json(f"accessinfo/judete/date/{j}/subiecte.json", None)   # obiectul și data citite din documente (subiecte.py)
                 for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
                     if r and r.get("hcl"):
                         n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]), lambda t, s=s: print("  ", s, t))
+                        n = aplica(n, sub)
                         if n["hcl"] != r["hcl"]:
                             D[s] = n
                             I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
@@ -965,6 +967,7 @@ CAMPURI = ("alegatori", "primar_2024", "partid_primar", "ales_la", "consiliu_202
 def urca(judet, dosar):
     from .clasament import construieste, din_anterior
     from .intern_ftp import Intern
+    from .subiecte import aplica
     D = lista(judet)
     try:
         din_anterior(dosar, os.path.join(JUDETE, judet + ".json"))
@@ -977,6 +980,7 @@ def urca(judet, dosar):
         INR = {(u["judet"], norm(u["nume"])): u["slug"] for u in json.load(f)["uat"] if u.get("vizibil") == "public"}
     randuri, toate = [], {}
     with Intern() as I:
+        sub = I.json(f"{b}/subiecte.json", None)
         for u in D["uat"]:
             u = dict(u)
             s = INR.get((D["judet"], norm(u["nume"])))
@@ -991,7 +995,7 @@ def urca(judet, dosar):
                 vechi = None
             r = imbina(vechi, r) if r else vechi
             if r:
-                r = indreapta(r)
+                r = aplica(indreapta(r), sub)
                 r.update({k: u.get(k) for k in CAMPURI if u.get(k)})
             else:
                 r = {"slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "judet": u["judet"], "site": u.get("site"), "stare": "fără site oficial găsit" if not u.get("site") else "necitit",
