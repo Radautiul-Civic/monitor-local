@@ -13,6 +13,9 @@ on:
       anume:
         description: "proba: județ/localitate, separate prin spațiu; aduna: județe (gol = toate)"
         default: ""
+      doar:
+        description: "proba: doar cele cu starea asta (fara, stricat, alt)"
+        default: ""
       minute:
         description: "cât lucrează fiecare din cele 8 părți"
         default: "90"
@@ -48,8 +51,9 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           CE: ${{ inputs.ce || 'aduna' }}
           ANUME: ${{ inputs.anume }}
+          DOAR: ${{ inputs.doar }}
           MINUTE: ${{ inputs.minute || '90' }}
         run: |
-          if [ "$CE" = proba ]; then python -m monitor_colector.subiecte proba "$ANUME"
+          if [ "$CE" = proba ]; then python -m monitor_colector.subiecte proba "$ANUME" ${DOAR:+--doar "$DOAR"}
           else python -m monitor_colector.subiecte aduna "$ANUME" --parte ${{ matrix.parte }}/8 --minute "$MINUTE"; fi | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}

@@ -113,6 +113,14 @@ def invata_cuvinte(P):
 
 
 DESE = []
+VAZUTE = None   # doar la probă: începutul documentelor nelămurite, cu cuvintele rare ascunse (jurnalele rulărilor sunt publice)
+
+
+def mascat(t):
+    f = lambda m: m.group(0) if norm(m.group(0)) in CUVINTE and norm(m.group(0)) not in N.PRENUME or len(m.group(0)) < 4 else "#"   # noqa: E731
+    return re.sub(r"\n\s*", " / ", re.sub(r"\w+", f, t).strip())[:420]
+
+
 
 
 def stricate(o):
@@ -386,6 +394,8 @@ class Cititor:
         for txt in self.texte(u):
             if not txt.strip():
                 continue
+            if VAZUTE is not None:
+                VAZUTE.setdefault(u, []).append(mascat(txt[:900]))
             if not o:
                 o, s2 = antet(txt, nr, nume)
                 s = s2 if s2 != "fara" or s == "fara" else s
@@ -442,6 +452,8 @@ def _uite(j, slug, r, noi):
         e = noi.get(x[4])
         if e:
             print(f"   {j}/{slug} nr. {x[0]}/{x[1]} | {x[2] or '-'} | {'[titlu cu nume]' if persoana(x[3]) else x[3][:60]!r} -> {e['s']} | {e.get('z', '-')} | {e.get('o', '')[:200]}{e.get('e', '')}{' ' + x[4] if e['s'] in ('fara', 'eroare', 'alt', 'stricat') else ''}{' anul ' + str(e['an']) if e.get('an') else ''}", flush=True)
+            for t in (VAZUTE or {}).get(x[4]) or [] if e["s"] == "fara" else []:
+                print("        :", t, flush=True)
 
 
 def aduna(parte, minute, cerute=(), arata=False):
@@ -506,8 +518,10 @@ def aduna(parte, minute, cerute=(), arata=False):
         sys.exit("rezultatele nu s-au putut scrie pe hosting")
 
 
-def proba(L):
+def proba(L, doar=None):
     from .intern_ftp import Intern
+    global VAZUTE
+    VAZUTE = {}
     with Intern() as I:
         if len(L) == 1 and L[0].isdigit():   # atâtea, la întâmplare, dintre cele care au ceva de lămurit
             n, L, J = int(L[0]), [], random.sample(_judetele(), 14)
@@ -523,7 +537,7 @@ def proba(L):
         for (j, s, r), y in zip(F, ex.map(lambda x: localitatea(x[2], {}, time.time() + 600, INTAI) if x[2] else ({}, "fără date"), F)):
             print("##", j, s, "| refuz:" if y[1] else "|", y[1] or f"{len(y[0])} citite", flush=True)
             if r:
-                _uite(j, s, r, y[0])
+                _uite(j, s, r, {u: e for u, e in y[0].items() if not doar or e["s"] == doar})
 
 
 if __name__ == "__main__":
@@ -532,9 +546,10 @@ if __name__ == "__main__":
     ap.add_argument("ce_anume", nargs="*")
     ap.add_argument("--parte", default="1/1")
     ap.add_argument("--minute", type=float, default=90)
+    ap.add_argument("--doar", help="la probă: doar cele cu starea asta (fara, stricat, alt, persoana)")
     ap.add_argument("--arata", action="store_true", help="doar arată, fără să scrie")
     a = ap.parse_args()
     if a.ce == "proba":
-        proba([x for y in a.ce_anume for x in y.split()])
+        proba([x for y in a.ce_anume for x in y.split()], a.doar)
     else:
         aduna(a.parte, a.minute, [x for y in a.ce_anume for x in y.split()], a.arata)
