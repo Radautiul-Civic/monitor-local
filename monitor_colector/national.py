@@ -801,6 +801,7 @@ def reface_judet(j):
         if J:
             D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
             ani, sub = {}, I.json(f"accessinfo/judete/date/{j}/subiecte.json", None)   # obiectul și data citite din documente (subiecte.py)
+            din_lista = {u["slug"]: u.get("ultima") for u in J["uat"] if not u.get("inrolat")}
             for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
                 if r and r.get("hcl"):
                     n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]), lambda t, s=s: print("  ", s, t))
@@ -808,9 +809,9 @@ def reface_judet(j):
                     if n["hcl"] != r["hcl"]:
                         D[s] = n
                         I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
-                        zile = [max((x[2] for x in y["hcl"] if x[2]), default=None) for y in (n, r)]
-                        if n["hcl_pe_ani"] != r.get("hcl_pe_ani") or zile[0] != zile[1]:
-                            ani[s] = (n["hcl_pe_ani"], zile[0])
+                    ultima = max((x[2] for x in n["hcl"] if x[2]), default=None)
+                    if s in din_lista and n.get("hcl_pe_ani") and (n["hcl_pe_ani"] != r.get("hcl_pe_ani") or ultima and ultima != din_lista[s]):
+                        ani[s] = (n["hcl_pe_ani"], ultima)
             if ani:   # lista județului se citește din nou chiar înainte de scriere: între timp o poate schimba colectarea
                 J = I.json(f"accessinfo/judete/date/{j}/judet.json", None) or J
                 for u in J["uat"]:
