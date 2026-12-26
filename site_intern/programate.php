@@ -6,6 +6,9 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 date_default_timezone_set('Europe/Bucharest');
 $INTERN = __DIR__ . '/date/';
 @file_put_contents($INTERN . 'programate-rulat.json', json_encode(['la' => date('c')]));   // semn că rulează cron-ul
+// la sfârșit, după ce restul e gata: listele oficiale de proiecte finanțate cerute de colector (accessinfo/verifica/descarca.php)
+$desc = dirname(__DIR__) . '/accessinfo/verifica/descarca.php';
+if (is_file($desc)) register_shutdown_function(function () use ($desc) { require $desc; });
 function citeste($f) { if (!is_file($f)) return []; $d = json_decode(file_get_contents($f), true); return is_array($d) ? $d : []; }
 function porneste($flux) {   // codul de răspuns GitHub (204 = pornit); 0 fără token
   $h = getenv('HOME') ?: '';

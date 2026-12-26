@@ -11,16 +11,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: finantari
+  cancel-in-progress: false
+
 jobs:
   sonda:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q requests openpyxl
+      - run: pip install -q openpyxl xlrd pdfplumber
       - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           ADRESE: ${{ inputs.adrese }}
         run: python tools/sonda_finantari.py $ADRESE

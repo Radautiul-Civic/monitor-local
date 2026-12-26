@@ -31,7 +31,7 @@ from . import config
 ACCESSINFO_URL = os.environ.get("ACCESSINFO_URL", "https://monitor.accessinfo.ro/")
 RADACINA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = ("index.html", "date.php")   # niciodată .htaccess: acolo stă parola pusă din cPanel
-VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php", "fisier.php", "corectii.php")
+VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php", "descarca.php", "corectii.php")
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}
@@ -321,6 +321,7 @@ def pagina(copiaza=False):
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "invata", "index.html"), "accessinfo/invata/index.html")   # educație civică pe datele localității
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
+        I.sterge("accessinfo/verifica/fisier.php")   # o oră, la 26.12.2026; locul lui l-a luat descarca.php, care nu răspunde pe web
         for n in ("lansare.php", "index.php", "cauta.php", "misiuni.php", "judet.html", ".htaccess"):   # paginile județelor (accessinfo/judete/, și <județ>.accessinfo.ro)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "judete", n), f"accessinfo/judete/{n}")
         Z.urca(os.path.join(RADACINA, "surse", "judete", "index.json"), "accessinfo/judete/judete.json")
