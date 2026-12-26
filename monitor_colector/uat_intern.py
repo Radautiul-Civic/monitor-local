@@ -31,7 +31,7 @@ from . import config
 ACCESSINFO_URL = os.environ.get("ACCESSINFO_URL", "https://monitor.accessinfo.ro/")
 RADACINA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = ("index.html", "date.php")   # niciodată .htaccess: acolo stă parola pusă din cPanel
-VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php", "corectii.php")
+VERIFICA = ("index.html", "motor.js", "obligatii.json", "scanare.php", "scanare_lib.php", "fisier.php", "corectii.php")
 
 MAX = 40 * 1024 * 1024
 NU = {"monitor.sqlite"}

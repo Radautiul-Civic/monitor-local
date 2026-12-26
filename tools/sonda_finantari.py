@@ -15,6 +15,30 @@ S = requests.Session()
 S.headers["User-Agent"] = UA
 CUV = re.compile(r"saligny|pnrr|pndl|afm|iluminat|contract|proiect|beneficiar|finant|finanț|lista|list[ăe]|stadiu|date deschise|raport", re.I)
 RB = {}
+NOI = "https://monitor.accessinfo.ro/verifica/"
+
+
+class Raspuns:
+    def __init__(self, stare, tip, b, url):
+        self.status_code, self.headers, self.content, self.url = stare, {"content-type": tip}, b, url
+        self.text = b.decode("utf-8", "replace")
+
+    def json(self):
+        import json
+        return json.loads(self.text)
+
+
+def ia(u, timeout=90):
+    """Site-urile instituțiilor care răspund doar cererilor din România: prin serverul nostru (verifica/scanare.php pentru pagini, fisier.php pentru fișiere)."""
+    if not re.search(r"//([\w-]+\.)*(mdlpa|afm|gov|fonduri-ue|cni\.com|mmediu|edu)\.ro(/|$)", u):
+        return S.get(u, timeout=timeout)
+    if re.search(r"\.(xlsx?|csv|zip|ods|pdf)(\?|$)", u, re.I):
+        r = S.get(NOI + "fisier.php", params={"u": u}, timeout=260)
+        return Raspuns(r.status_code, r.headers.get("x-tip-sursa") or r.headers.get("content-type", ""), r.content, u)
+    j = S.get(NOI + "scanare.php", params={"u": u}, timeout=60).json()
+    if j.get("eroare"):
+        raise requests.ConnectionError(j["eroare"])
+    return Raspuns(j.get("status"), j.get("tip") or "", (j.get("corp") or "").encode(), j.get("url") or u)
 
 
 def permis(u):
@@ -23,7 +47,7 @@ def permis(u):
     if b not in RB:
         r = urllib.robotparser.RobotFileParser()
         try:
-            x = S.get(b + "/robots.txt", timeout=20)
+            x = ia(b + "/robots.txt", 20)
             r.parse(x.text.splitlines() if x.status_code == 200 and "<html" not in x.text[:300].lower() else [])
         except requests.RequestException:
             r.parse([])
@@ -52,7 +76,7 @@ def main():
         print("\n##", u)
         try:
             if u.startswith("ckan:"):
-                d = S.get("https://data.gov.ro/api/3/action/package_search?rows=25&sort=metadata_modified+desc&q=" + quote(u[5:]), timeout=60).json()["result"]
+                d = ia("https://data.gov.ro/api/3/action/package_search?rows=25&sort=metadata_modified+desc&q=" + quote(u[5:]), timeout=60).json()["result"]
                 print("  seturi:", d["count"])
                 for p in d["results"]:
                     print("  -", p["title"][:110], "|", (p.get("organization") or {}).get("title", "")[:50], "|", p["metadata_modified"][:10])
@@ -62,7 +86,7 @@ def main():
             if not permis(u):
                 print("  robots.txt nu permite")
                 continue
-            r = S.get(u, timeout=90)
+            r = ia(u)
             t = r.headers.get("content-type", "")
             print("  ", r.status_code, t, len(r.content), r.url if r.url != u else "")
             b = r.content
