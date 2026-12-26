@@ -7,6 +7,9 @@ on:
       adrese:
         description: "adresele, despărțite prin spațiu; ckan:cuvânt = căutare pe data.gov.ro"
         required: true
+      cauta:
+        description: "în PDF-uri: doar textul din jurul acestei expresii"
+        default: ""
 
 permissions:
   contents: read
@@ -30,4 +33,5 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           ADRESE: ${{ inputs.adrese }}
+          CAUTA: ${{ inputs.cauta }}
         run: python tools/sonda_finantari.py $ADRESE

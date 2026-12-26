@@ -74,6 +74,11 @@ def main():
                 import pdfplumber
                 with pdfplumber.open(io.BytesIO(b)) as P:
                     print("   pagini:", len(P.pages))
+                    if os.environ.get("CAUTA"):   # locurile dintr-un ghid unde scrie cine poate cere banii
+                        tot = re.sub(r"\s+", " ", " ".join((pg.extract_text() or "") for pg in P.pages))
+                        for m in list(re.finditer(os.environ["CAUTA"], tot, re.I))[:9]:
+                            print("     >", tot[max(0, m.start() - 160):m.end() + 420])
+                        continue
                     for pg in P.pages[:2]:
                         print("\n".join("     | " + x[:230] for x in (pg.extract_text() or "(fără text)").splitlines()[:28]))
             elif b[:4] == b"\xd0\xcf\x11\xe0":

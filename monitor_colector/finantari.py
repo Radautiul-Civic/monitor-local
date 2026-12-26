@@ -173,6 +173,110 @@ def brut(dosar):
     pune("afm", out)
 
 
+# ---------- legarea de localități ----------
+def curat(s):
+    import re
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(s or "").replace("\u00a0", " ")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\bc0muna", "comuna", s)
+    s = re.sub(r"\btg\b", "targu", re.sub(r"[^a-z0-9]+", " ", s))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
+TIPURI = {"comuna": "comună", "comunei": "comună", "comune": "comună", "com": "comună", "oras": "oraș", "orasul": "oraș", "orasului": "oraș", "municipiu": "municipiu", "municipiul": "municipiu", "municipiului": "municipiu", "municipul": "municipiu"}
+
+
+class Localitati:
+    """Localitatea unui beneficiar: după SIRUTA, după codul fiscal (învățat din potrivirile sigure) sau după tip, nume și județ."""
+
+    def __init__(self):
+        rad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "judete")
+        with open(os.path.join(rad, "index.json"), encoding="utf-8") as f:
+            J = [j for j in json.load(f)["judete"] if not j.get("consilii")]
+        self.siruta, self.nume, self.cui, self.info, self.jud = {}, {}, {}, {}, {curat(j["nume"]): j["slug"] for j in J}
+        self.jud["municipiul bucuresti"] = "bucuresti"
+        for j in J:
+            with open(os.path.join(rad, j["slug"] + ".json"), encoding="utf-8") as f:
+                for u in json.load(f)["uat"]:
+                    k = (j["slug"], u["slug"])
+                    self.info[k] = u
+                    if u.get("siruta"):
+                        self.siruta[str(u["siruta"])] = k
+                    self.nume.setdefault((j["slug"], curat(u["nume"])), []).append((u["tip"], k))
+
+    def judet(self, s):
+        s = curat(s)
+        s = s[7:] if s.startswith("judetul ") else s
+        return self.jud.get(s) or self.jud.get(s.replace(" ", "")) or next((v for k, v in self.jud.items() if k.replace(" ", "") == s.replace(" ", "")), None)
+
+    def dupa_nume(self, s, judet):
+        import re
+        j = self.judet(judet) if judet else None
+        n = curat(s)
+        n = re.sub(r"^(unitatea? administrativ teritoriala?|u a t|uat|primaria|consiliul local( al)?)\s+", "", n)
+        n = re.sub(r"^(unitatea? administrativ teritoriala?|u a t|uat|primaria)\s+", "", n)
+        m = re.search(r"\bsector\w* (?:nr )?([1-6])\b", n)
+        if m and (j in (None, "bucuresti") or "bucuresti" in n):
+            return ("bucuresti", "sectorul-" + m.group(1))
+        if re.match(r"(judetul|consiliul? judetean|judet) ", n):
+            x = re.sub(r"^(judetul|consiliul? judetean(?: al judetului)?|judet) ", "", n)
+            x = re.split(r" (?:prin|consiliul|cj) ?", x)[0]
+            return ("consilii-judetene", self.judet(x) or j) if self.judet(x) or j else None
+        if n in ("municipiul bucuresti", "bucuresti", "primaria municipiului bucuresti", "municipiul bucuresti primaria municipiului bucuresti"):
+            return ("consilii-judetene", "bucuresti")
+        tip = None
+        c = n.split()
+        if c and c[0] in TIPURI and len(c) > 1:
+            tip, n = TIPURI[c[0]], " ".join(c[1:])
+        n = re.split(r" (?:judetul|jud|prin|judet) ", n + " ")[0].strip()
+        if not j:
+            return None
+        L = self.nume.get((j, n)) or [x for (jj, k), v in self.nume.items() if jj == j and k.replace(" ", "") == n.replace(" ", "") for x in v]
+        if not L:   # î/â scrise altfel: „Sîngeorz”, „Tîrgu”
+            f = re.sub(r"\btirgu\b", "targu", n)
+            L = [x for (jj, k), v in self.nume.items() if jj == j and k.translate(str.maketrans("a", "i")) == f.translate(str.maketrans("a", "i")) for x in v]
+        if not L:   # „Călmățuiul de Sus”, „Valea Râmniculuii”
+            f = re.sub(r"(u|i)[li]\b", r"\1", n)
+            L = [x for (jj, k), v in self.nume.items() if jj == j and re.sub(r"(u|i)[li]\b", r"\1", k) == f for x in v]
+        if len({k for _, k in L}) > 1:
+            L = [x for x in L if x[0] == tip]
+        return L[0][1] if len({k for _, k in L}) == 1 else None
+
+    def gaseste(self, nume, judet, cui=None, siruta=None):
+        import re
+        cui = re.sub(r"\D", "", str(cui or "")).lstrip("0")
+        k = self.siruta.get(str(siruta)) if siruta else None
+        k = k or self.cui.get(cui) or self.dupa_nume(nume, judet)
+        return k
+
+    def invata(self, randuri):
+        """Codul fiscal al fiecărei primării, din rândurile unde numele și județul spun limpede care e."""
+        import collections
+        import re
+        V = collections.defaultdict(collections.Counter)
+        for nume, judet, cui in randuri:
+            c, k = re.sub(r"\D", "", str(cui or "")).lstrip("0"), self.dupa_nume(nume, judet)
+            if c and k:
+                V[c][k] += 1
+        for c, x in V.items():
+            (k, n), rest = x.most_common(1)[0], sum(x.values())
+            if n >= 0.8 * rest:
+                self.cui[c] = k
+
+
+def lei(s):
+    """„10.586.586,59”, „19 999 393.26”, „731,084.71” -> 10586586.59 ..."""
+    import re
+    if isinstance(s, (int, float)):
+        return float(s)
+    s = re.sub(r"[^\d.,]", "", str(s or ""))
+    m = re.search(r"[.,](\d{1,2})$", s)
+    try:
+        return float(re.sub(r"[.,]", "", s[:m.start()] if m else s) + "." + (m.group(1) if m else "0"))
+    except ValueError:
+        return 0.0
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["brut"]:
         brut(sys.argv[2] if len(sys.argv) > 2 else "finantari-brut")
