@@ -6,6 +6,11 @@
 - **Paginile**: `site_accessinfo/judete/` (index.php + judet.html) și `site/assets/judet.js`. Merg la `monitor.accessinfo.ro/judete/<județ>/`; un subdomeniu `<județ>.accessinfo.ro` are nevoie doar de document root = folderul `accessinfo/judete` de pe hosting. La fel subdomeniul unui oraș cu monitor complet, public (`radauti.accessinfo.ro`): index.php îl recunoaște din uat/index.json, dacă numele nu e și al unui județ. DNS-ul e acoperit de `*.accessinfo.ro`; subdomeniul și certificatul se fac în cPanel.
 - **Reguli schimbate la extragere**: se mărește `VERSIUNE` în national.py; listele strânse cu regulile vechi se recitesc singure la pasul `index`.
 - **Anul adoptării** (25.12.2026): hotărârile de la sfârșitul anului despre anul următor (taxe, rețea școlară, masă lemnoasă) primeau anul despre care vorbesc. `indreapta` din national.py le mută în anul lor doar când se vede limpede, la colectare și la noutățile zilnice; ce a mutat scrie în jurnalul rulării.
+- **Subiectul hotărârilor** (26.12.2026): multe primării publică doar „HCL 124 / 2026”. `monitor_colector/subiecte.py` (fluxul „Județe - subiectul hotărârilor”, zilnic,
+  înainte de noutăți) deschide o singură dată documentele celor mai noi 30 de hotărâri fără subiect sau fără dată ale fiecărei localități, citește antetul (textul PDF-ului
+  ori recunoașterea primei pagini) și păstrează în `date/<județ>/subiecte.json` doar obiectul și data. Documentul și textul lui nu se păstrează. `aplica` completează
+  rândurile la colectare și la noutățile zilnice. Rămân doar cu numărul: actele care numesc o persoană sau o locuință, textul recunoscut greșit, documentele cu alt număr
+  decât pe site. O regulă mai strictă se aplică și la ce s-a citit înainte (`revizuieste`), iar titlul se retrage singur. Probă: `ce: proba`, cu localități sau un număr.
 - **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot). Nu ocolim refuzul: rămân datele strânse înainte și se reîncearcă la rândul următor.
 
 ## Site-ul e chiar al primăriei? (22.12.2026)
