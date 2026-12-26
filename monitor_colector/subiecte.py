@@ -14,6 +14,7 @@ import argparse
 import html as H
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -443,6 +444,14 @@ def aduna(parte, minute, cerute=(), arata=False):
 def proba(L):
     from .intern_ftp import Intern
     with Intern() as I:
+        if len(L) == 1 and L[0].isdigit():   # atâtea, la întâmplare, dintre cele care au ceva de lămurit
+            n, L, J = int(L[0]), [], random.sample(_judetele(), 14)
+            for j in J:
+                U = [u for u in (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("uat") or [] if u.get("hcl") and not u.get("inrolat") and (u.get("ani") or {}).get(AZI[:4])]
+                for u in random.sample(U, min(len(U), 12)):
+                    r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None)
+                    if r and len(de_citit(r, {})) >= 5 and sum(x.startswith(j + "/") for x in L) < 3 and len(L) < n:
+                        L.append(f"{j}/{u['slug']}")
         F = [(x.split("/")[0], x.split("/")[1], I.json(f"accessinfo/judete/date/{x.split('/')[0]}/loc/{x.split('/')[1]}.json", None)) for x in L]
     with ThreadPoolExecutor(6) as ex:
         for (j, s, r), y in zip(F, ex.map(lambda x: localitatea(x[2], {}, time.time() + 600, INTAI) if x[2] else ({}, "fără date"), F)):
