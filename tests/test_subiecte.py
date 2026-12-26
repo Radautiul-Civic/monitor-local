@@ -46,6 +46,11 @@ def test_sfarsitul_obiectului():
     assert S.antet("HOTĂRÂREA nr. 3\nprivind alegerea președintelui de ședință din data de\n\nCONSILIUL LOCAL ALFA, JUDEȚUL OLT\n\nAvând în vedere", 3)[0] is None
 
 
+def test_resturi_la_coada():
+    assert S._curat("privind majorarea capitalului social, prin aport în numerar .p rim ar ia co va sn a .ro") == "privind majorarea capitalului social, prin aport în numerar"
+    assert S._curat("privind alegerea președintelui de ședință al Consiliului local Alfa, județul") == "privind alegerea președintelui de ședință al Consiliului local Alfa"
+
+
 def test_antetul_pe_randuri():
     t = "ROMÂNIA\nCOMUNA ALFA\nCONSILIUL LOCAL\n\nHOTĂRÂREA\n\nnr. 21 din 16.12.2026\nprivind privind rectificarea bugetului de venituri și cheltuieli\nConsiliul local al comunei Alfa,\nAvând în vedere:"
     assert S.antet(t, 21) == ("privind rectificarea bugetului de venituri și cheltuieli", "ok")

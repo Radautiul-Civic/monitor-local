@@ -60,7 +60,7 @@ R_CAP = re.compile(r"^[^\w\n]{0,12}(proiect(?:ul)?\s+(?:de\s+)?)?hotar[ai]rea?\b
 R_CAP2 = re.compile(r"^[^\n]{0,60}\bconsiliul\s+local\b", re.M)   # la scanări, titlul „HOTĂRÂRE” scris mare nu se citește mereu: rămâne „CONSILIUL LOCAL ... privind”
 R_INTRE = re.compile(r"\b(?:avand\s+in|in\s+temeiul|vazand|luand|intrunit|analizand|hotaraste|adopta)\b|guvern|judecator|tribunal|\blege")
 R_START = re.compile(r"\b(?:privind|privitoa?re?\s+la|pentru|referitoa?re?\s+la|cu\s+privire\s+la|prin\s+care|de\s+(?:aprobare|modificare|rectificare|stabilire)|(?:aprobarea|modificarea|rectificarea|stabilirea|completarea|actualizarea|insusirea|acordarea)\b)")
-STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|(?:precum\s+si\s+)?raportul\w*\s+(?:de\s+specialitate|compartiment)|referatul\w*\s+de\s+(?:aprobare|specialitate)|expunerea\s+de\s+motive|se\s+aproba\b"
+STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|(?:precum\s+si\s+)?raportul\w*\s+(?:de\s+specialitate|compartiment)|referatul\w*\s+de\s+(?:aprobare|specialitate)|expunerea\s+de\s+motive|documente?\s*:|continutul\s+hotararii|se\s+aproba\b"
 R_STOP = re.compile(r"\b(?:" + STOP + r")|\n\s*(?:consiliul\s+(?:local|judetean|general)\b|art(?:icolul|\.)|potrivit\b|ca\s+urmare\b|urmare\s+a?\b|in\s+baza\b|expunerea\b|referatul\b|raportul\b|presedinte)"
                     r"|\n\s*\n\s*(?:primarul?\b|judetul\b|comuna\b|orasul\b|municipiul\b|nr\b|roman)")
 R_LOCUINTA = re.compile(r"\bap(?:art(?:ament\w*)?)?\.?\s*(?:nr\.?\s*)?\d|\b[1-9]\d{12}\b|\bc\.?n\.?p\b|\bserie\w*\s+[a-z]{2}\b")
@@ -98,7 +98,8 @@ def _curat(t):
     t = re.sub(r"(\w)[-\u00ad]\s*\n\s*(?=[a-zăâîșț])", r"\1", t)   # cuvânt rupt la capăt de rând
     t = " ".join(t.split()).strip(" .,;:-–_*|\"'„”«»")
     t = re.sub(r"^(\w+)(\s+\1\b)+", r"\1", t, flags=re.I)   # „privind privind aprobarea”
-    return re.sub(r"[\s,]+(?:jud|str|com|loc)$", "", t)
+    t = re.sub(r"\s\.?\s?p\s?r\s?i\s?m\s?a\s?r\s?i\s?a\s?[\w\s-]*\.\s?ro$", "", t)   # adresa site-ului, din subsolul foii
+    return re.sub(r"[\s,]+(?:jud|str|com|loc|jude[tț]ul)$", "", t)
 
 
 CUVINTE = {}   # cuvintele din titlurile bune ale tuturor localităților (câte localități le folosesc), ca să se vadă textul recunoscut greșit
@@ -516,7 +517,7 @@ def aduna(parte, minute, cerute=(), arata=False):
                         F[(j, u["slug"])] = r
     print(len(F), "localități cu hotărâri de lămurit,", sum(len(de_citit(r, T[j].get(s) or {})) for (j, s), r in F.items()), "documente", flush=True)
     S, L = threading.Lock(), {"scris": time.time()}
-    cifre = {}
+    cifre, motive = {}, {}
 
     def una(k2, cate):
         j, s = k2
@@ -529,6 +530,7 @@ def aduna(parte, minute, cerute=(), arata=False):
                 cifre["cu dată"] = cifre.get("cu dată", 0) + bool(e.get("z"))
             if refuz:
                 T[j].setdefault("_refuz", {})[s] = AZI
+                motive[f"{refuz} | {urlparse(F[k2]['hcl'][0][4]).hostname}"] = motive.get(f"{refuz} | {urlparse(F[k2]['hcl'][0][4]).hostname}", 0) + 1
                 cifre["refuz"] = cifre.get("refuz", 0) + 1
             if noi or refuz:
                 T[j].setdefault(s, {}).update(noi)
@@ -554,6 +556,7 @@ def aduna(parte, minute, cerute=(), arata=False):
             list(ex.map(lambda k2: una(k2, cate), sorted(F, key=lambda x: x[1])))
         print("primele", cate or CATE, "ale fiecărei localități:", dict(sorted(cifre.items())), flush=True)
     scrie()
+    print("refuzuri:", sorted(motive.items(), key=lambda x: -x[1])[:60])
     citite = [(j, s, e) for j in J for s, L2 in (T.get(j) or {}).items() if s != "_refuz" for e in L2.values() if e.get("o") and e["d"] == AZI]
     for j, s, e in random.sample(citite, min(40, len(citite))):   # de citit cu ochiul
         print(f"   {j}/{s} nr. {e['nr']} | {e.get('z', '-')} | {e['o']}")
