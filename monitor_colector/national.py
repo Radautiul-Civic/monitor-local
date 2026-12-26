@@ -775,34 +775,53 @@ def scrie_noutati(I, J, rezultate):
 
 
 def reface_noutati(cerute):
-    """Noutățile județelor din datele deja urcate (fără să citească vreun site)."""
-    from .intern_ftp import Intern
-    from .subiecte import aplica
+    """Noutățile județelor din datele deja urcate (fără să citească vreun site), câte trei județe deodată."""
+    from concurrent.futures import ThreadPoolExecutor
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         L = [j["slug"] for j in json.load(f)["judete"]]
-    for j in [x for x in L if not cerute or x in cerute]:
-        with Intern() as I:
-            J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
-            if J:
-                D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
-                ani, sub = {}, I.json(f"accessinfo/judete/date/{j}/subiecte.json", None)   # obiectul și data citite din documente (subiecte.py)
-                for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
-                    if r and r.get("hcl"):
-                        n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]), lambda t, s=s: print("  ", s, t))
-                        n = aplica(n, sub)
-                        if n["hcl"] != r["hcl"]:
-                            D[s] = n
-                            I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
-                            if n["hcl_pe_ani"] != r.get("hcl_pe_ani"):
-                                ani[s] = n["hcl_pe_ani"]
-                if ani:   # lista județului se citește din nou chiar înainte de scriere: între timp o poate schimba colectarea
-                    J = I.json(f"accessinfo/judete/date/{j}/judet.json", None) or J
-                    for u in J["uat"]:
-                        if u["slug"] in ani and not u.get("inrolat"):
-                            u["ani"], u["hcl"] = ani[u["slug"]], sum(ani[u["slug"]].values())
-                    I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
-                    print(j, "anul adoptării, îndreptat la", len(ani), "localități")
-                scrie_noutati(I, J, D)
+
+    def unul(j):
+        try:
+            reface_judet(j)
+            return None
+        except Exception as e:   # noqa: BLE001 - un județ care nu merge acum nu le oprește pe celelalte
+            print(f"::warning::noutățile {j}: {type(e).__name__}: {e}", flush=True)
+            return j
+    with ThreadPoolExecutor(3) as ex:
+        cazute = [j for j in ex.map(unul, [x for x in L if not cerute or x in cerute]) if j]
+    for j in cazute:   # încă o dată, pe rând; dacă nici acum nu merge, rularea se vede ca eșuată
+        reface_judet(j)
+
+
+def reface_judet(j):
+    from .intern_ftp import Intern
+    from .subiecte import aplica
+    with Intern() as I:
+        J = I.json(f"accessinfo/judete/date/{j}/judet.json", None)
+        if J:
+            D = {u["slug"]: I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) for u in J["uat"] if u.get("hcl") or u.get("pv") or u.get("inrolat")}
+            ani, sub = {}, I.json(f"accessinfo/judete/date/{j}/subiecte.json", None)   # obiectul și data citite din documente (subiecte.py)
+            for s, r in D.items():   # datele strânse înainte de „intregeste” și „indreapta”
+                if r and r.get("hcl"):
+                    n = indreapta(dict(r, hcl=[intregeste(x) for x in r["hcl"]]), lambda t, s=s: print("  ", s, t))
+                    n = aplica(n, sub)
+                    if n["hcl"] != r["hcl"]:
+                        D[s] = n
+                        I.scrie(f"accessinfo/judete/date/{j}/loc/{s}.json", n)
+                        zile = [max((x[2] for x in y["hcl"] if x[2]), default=None) for y in (n, r)]
+                        if n["hcl_pe_ani"] != r.get("hcl_pe_ani") or zile[0] != zile[1]:
+                            ani[s] = (n["hcl_pe_ani"], zile[0])
+            if ani:   # lista județului se citește din nou chiar înainte de scriere: între timp o poate schimba colectarea
+                J = I.json(f"accessinfo/judete/date/{j}/judet.json", None) or J
+                for u in J["uat"]:
+                    if u["slug"] in ani and not u.get("inrolat"):
+                        pe, ultima = ani[u["slug"]]
+                        u["ani"], u["hcl"] = pe, sum(pe.values())
+                        if ultima:
+                            u["ultima"] = ultima
+                I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
+                print(j, "anul sau ultima dată, îndreptate la", len(ani), "localități")
+            scrie_noutati(I, J, D)
 
 
 # ---------- căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/) ----------
