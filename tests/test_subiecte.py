@@ -46,6 +46,16 @@ def test_sfarsitul_obiectului():
     assert S.antet("HOTĂRÂREA nr. 3\nprivind alegerea președintelui de ședință din data de\n\nCONSILIUL LOCAL ALFA, JUDEȚUL OLT\n\nAvând în vedere", 3)[0] is None
 
 
+def test_antetul_pe_randuri():
+    t = "ROMÂNIA\nCOMUNA ALFA\nCONSILIUL LOCAL\n\nHOTĂRÂREA\n\nnr. 21 din 16.12.2026\nprivind privind rectificarea bugetului de venituri și cheltuieli\nConsiliul local al comunei Alfa,\nAvând în vedere:"
+    assert S.antet(t, 21) == ("privind rectificarea bugetului de venituri și cheltuieli", "ok")
+    assert S.antet("HOTĂRÂREA NR. 114\nCONSILIUL LOCAL SINAIA JUDEŢUL PRAHOVA ROMÂNIA\nPrivind rectificarea bugetului de venituri si cheltuieli pe anul 2026\nAvând în vedere", 114)[1] == "ok"
+    fara_titlu = "Romania\nCONSILIUL LOCAL\n{}privind virarea creditelor bugetare aprobate pentru anul 2026\nConsiliul Local al Comunei Ip,\nAvând în vedere"
+    assert S.antet(fara_titlu.format(""), 69)[1] == "ok" and S.antet(fara_titlu.format("Nr. 70\n"), 69)[1] == "alt"
+    assert S.antet(fara_titlu.format(""), 69, "", True)[1] == "alt"   # document cu mai multe hotărâri: fără număr nu se știe care e
+    assert S.antet("CONSILIUL LOCAL\nRAPORT DE SPECIALITATE\nprivind virarea creditelor bugetare aprobate pentru anul 2026\nAvând în vedere", 69)[0] is None
+
+
 def test_data():
     assert S.data_actului("HOTĂRÂREA nr. 12 din 28.02.2026 privind", 12, 2026) == ("2026-02-28", 2026)
     assert S.data_actului("Hotărârea nr. 244 din 18.12.2025 privind taxele pentru 2026", 244, 2026) == ("2025-12-18", 2025)

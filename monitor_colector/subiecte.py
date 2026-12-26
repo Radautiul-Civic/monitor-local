@@ -36,7 +36,7 @@ from .alte_orase import PERSONALE, Sesiune
 from .documents import din_pagina, text_office
 from .parse import norm
 
-VERSIUNE = 1   # se mărește când se schimbă citirea antetului: documentele nelămurite se mai citesc o dată
+VERSIUNE = 2   # se mărește când se schimbă citirea antetului: documentele nelămurite se mai citesc o dată
 AZI = date.today().isoformat()
 CATE, INTAI = 30, 12   # hotărâri de localitate; întâi primele 12 ale tuturor, apoi restul
 ZILE = 550   # cât de vechi poate fi un exemplu în „Învață pe viu”
@@ -56,6 +56,8 @@ def plat(t):
 
 R_RASFIRAT = re.compile(r"\bH[ \t]?O[ \t]?T[ \t]?[ĂAÃ][ \t]?R[ \t]?[ÂAÎI][ \t]?R[ \t]?E(?:[ \t]?A)?\b")
 R_CAP = re.compile(r"^[^\w\n]{0,12}(proiect(?:ul)?\s+(?:de\s+)?)?hotar[ai]rea?\b", re.M)
+R_CAP2 = re.compile(r"^[^\n]{0,60}\bconsiliul\s+local\b", re.M)   # la scanări, titlul „HOTĂRÂRE” scris mare nu se citește mereu: rămâne „CONSILIUL LOCAL ... privind”
+R_INTRE = re.compile(r"\b(?:avand\s+in|in\s+temeiul|vazand|luand|intrunit|analizand|hotaraste|adopta)\b|guvern|judecator|tribunal|\blege")
 R_START = re.compile(r"\b(?:privind|privitoa?re?\s+la|pentru|referitoa?re?\s+la|cu\s+privire\s+la|prin\s+care|de\s+(?:aprobare|modificare|rectificare|stabilire)|(?:aprobarea|modificarea|rectificarea|stabilirea|completarea|actualizarea|insusirea|acordarea)\b)")
 STOP = r"avand\s+in\s+vedere|in\s+temeiul|in\s+baza\s+(?:prevederilor|art)|vazand\b|luand\s+(?:in|act)|in\s+conformitate|tinand\s+(?:cont|seama)|analizand|examinand|intrunit[ao]?\s+in|hotaraste|adopta\s+prezenta|primarul\s+(?:com|oras|municip)|(?:precum\s+si\s+)?raportul\w*\s+(?:de\s+specialitate|compartiment)|referatul\w*\s+de\s+(?:aprobare|specialitate)|expunerea\s+de\s+motive|se\s+aproba\b"
 R_STOP = re.compile(r"\b(?:" + STOP + r")|\n\s*(?:consiliul\s+(?:local|judetean|general)\b|art(?:icolul|\.)|potrivit\b|ca\s+urmare\b|urmare\s+a?\b|in\s+baza\b|expunerea\b|referatul\b|raportul\b|presedinte)"
@@ -94,6 +96,7 @@ def persoana(t):
 def _curat(t):
     t = re.sub(r"(\w)[-\u00ad]\s*\n\s*(?=[a-zăâîșț])", r"\1", t)   # cuvânt rupt la capăt de rând
     t = " ".join(t.split()).strip(" .,;:-–_*|\"'„”«»")
+    t = re.sub(r"^(\w+)(\s+\1\b)+", r"\1", t, flags=re.I)   # „privind privind aprobarea”
     return re.sub(r"[\s,]+(?:jud|str|com|loc)$", "", t)
 
 
@@ -117,7 +120,7 @@ VAZUTE = None   # doar la probă: începutul documentelor nelămurite, cu cuvint
 
 
 def mascat(t):
-    f = lambda m: m.group(0) if norm(m.group(0)) in CUVINTE and norm(m.group(0)) not in N.PRENUME or len(m.group(0)) < 4 else "#"   # noqa: E731
+    f = lambda m: m.group(0) if norm(m.group(0)) in CUVINTE and norm(m.group(0)) not in N.PRENUME or len(m.group(0)) < 4 and not m.group(0)[0].isupper() else "#"   # noqa: E731
     return re.sub(r"\n\s*", " / ", re.sub(r"\w+", f, t).strip())[:420]
 
 
@@ -140,19 +143,24 @@ def stricate(o):
     return n
 
 
-def antet(text, nr, nume=""):
-    """(obiect, stare) din antetul unei hotărâri. stare: ok, alt (alt număr decât pe site), persoana, stricat, fara."""
+def antet(text, nr, nume="", strict=False):
+    """(obiect, stare) din antetul unei hotărâri. stare: ok, alt (alt număr decât pe site), persoana, stricat, fara.
+    strict: documentul cuprinde mai multe hotărâri, deci numărul trebuie să se vadă în antet."""
     t = R_RASFIRAT.sub("HOTĂRÂREA", text.replace("ş", "ș").replace("ţ", "ț").replace("Ş", "Ș").replace("Ţ", "Ț").replace("\r", ""))[:6000]
     p, stare = plat(t), "fara"
-    for m in R_CAP.finditer(p[:3500]):
+    for m in [*R_CAP.finditer(p[:3500]), *R_CAP2.finditer(p[:700])]:
         s = R_START.search(p, m.end(), m.end() + 260)
         if not s:
             continue
         intre = p[m.end():s.start()]
-        if R_STOP.search("\n" + intre) or re.search(r"guvern|judecator|tribunal|\blege", intre):
+        if R_INTRE.search(intre):
             continue
         z = re.search(r"\b(?:nr|numarul?)\W{0,6}(\d{1,4})\b", intre)
-        if z and int(z.group(1)) != nr:
+        if m.re is R_CAP2:
+            if re.search(r"referat|raport|aviz|comisi|dispozi|proiect|hotar|catre", p[:s.start()]) or "\n" not in intre:
+                continue
+            z = z or re.search(r"(?<![\d./])(\d{1,3})(?![\d./])", intre)
+        if z and int(z.group(1)) != nr or strict and not z:
             stare = "alt"
             continue
         coada = p[s.start():s.start() + 700]
@@ -391,13 +399,15 @@ class Cititor:
         nr, an, zi, t, u = x
         e = {"nr": nr, "d": AZI, "v": VERSIUNE}
         o, s, z, an_doc = None, "fara", None, an
+        g = re.search(rf"(?<!\d)0*{nr}\s*(?:[-_\u2013 ]|%20|si)+\s*(\d{{1,3}})(?!\d)", norm(N.nume_fisier(u)))   # „HCL-46-53.pdf”: mai multe hotărâri într-un document
+        strict = bool(g and nr < int(g.group(1)) <= nr + 60)
         for txt in self.texte(u):
             if not txt.strip():
                 continue
             if VAZUTE is not None:
                 VAZUTE.setdefault(u, []).append(mascat(txt[:900]))
             if not o:
-                o, s2 = antet(txt, nr, nume)
+                o, s2 = antet(txt, nr, nume, strict)
                 s = s2 if s2 != "fara" or s == "fara" else s
             if not z and s != "alt":
                 z, a = data_actului(txt, nr, an)
@@ -514,6 +524,9 @@ def aduna(parte, minute, cerute=(), arata=False):
             list(ex.map(lambda k2: una(k2, cate), sorted(F, key=lambda x: x[1])))
         print("primele", cate or CATE, "ale fiecărei localități:", dict(sorted(cifre.items())), flush=True)
     scrie()
+    citite = [(j, s, e) for j in J for s, L2 in (T.get(j) or {}).items() if s != "_refuz" for e in L2.values() if e.get("o") and e["d"] == AZI]
+    for j, s, e in random.sample(citite, min(40, len(citite))):   # de citit cu ochiul
+        print(f"   {j}/{s} nr. {e['nr']} | {e.get('z', '-')} | {e['o']}")
     if schimbate and not arata:
         sys.exit("rezultatele nu s-au putut scrie pe hosting")
 
