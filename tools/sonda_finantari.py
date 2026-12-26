@@ -29,6 +29,25 @@ def tabel(b, nume):
             print("     ", " | ".join(r))
 
 
+def forma(d, nume="", nivel=0):
+    """Structura unui JSON: cheile, lungimile și câte două rânduri de exemplu din liste."""
+    pre = "   " + "  " * nivel
+    if isinstance(d, dict):
+        s = {k: v for k, v in d.items() if not isinstance(v, (dict, list))}
+        if s:
+            print(pre, nume, json.dumps(s, ensure_ascii=False)[:900])
+        for k, v in list(d.items())[:14]:
+            if isinstance(v, (dict, list)) and nivel < 5:
+                forma(v, k, nivel + 1)
+    elif isinstance(d, list):
+        print(pre, nume, "listă:", len(d))
+        for x in d[:2] if nivel else d[:3]:
+            if isinstance(x, (dict, list)):
+                forma(x, "-", nivel + 1)
+            else:
+                print(pre, "  ", str(x)[:200])
+
+
 def main():
     ADR = {u: "https://data.gov.ro/api/3/action/package_search?rows=25&sort=metadata_modified+desc&q=" + quote(u[5:]) if u.startswith("ckan:") else u for u in sys.argv[1:]}
     D = adu(ADR.values())
@@ -64,8 +83,10 @@ def main():
                     print("  foaia", repr(f.name), "rânduri:", f.nrows)
                     for i in range(min(f.nrows, 9)):
                         print("     ", " | ".join(str(c)[:44] for c in f.row_values(i) if c not in ("", None)))
-            elif "json" in t:
-                print("   ", b.decode("utf-8", "replace")[:1800])
+            elif b[:2] == b"\x1f\x8b" or b.lstrip()[:1] in (b"{", b"["):
+                import gzip
+                d = json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+                forma(d)
             elif "csv" in t or u.lower().endswith(".csv"):
                 x = b.decode("utf-8", "replace").splitlines()
                 print("   rânduri:", len(x))
