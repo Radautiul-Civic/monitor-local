@@ -1279,3 +1279,7 @@ b.rau,.rau{color:var(--bad)}
 .cla-loc i{width:28px;height:28px;border-radius:50% 50% 8px 8px;display:block}
 .cla-leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
 .cla-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* cele cinci misiuni (monitor.accessinfo.ro/localitatea-mea/), pe prima pagină a monitoarelor de oraș */
+.misiuni-c{display:flex;align-items:center;gap:16px;margin:8px 0 28px;padding:18px 22px;border-radius:20px;background:var(--accent);color:var(--accent-ink);text-decoration:none}
+.misiuni-c>span{flex:1;min-width:0}.misiuni-c b{display:block;font:800 1.35rem/1.25 "Nunito",sans-serif}.misiuni-c i{font-style:normal;font-size:1.6rem}
+.misiuni-c:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
