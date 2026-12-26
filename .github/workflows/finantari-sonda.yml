@@ -1,0 +1,26 @@
+name: Finanțări - proba surselor
+
+# Ce liste oficiale de proiecte cu bani nerambursabili (PNRR, Anghel Saligny, AFM, fonduri europene) se pot citi automat.
+on:
+  workflow_dispatch:
+    inputs:
+      adrese:
+        description: "adresele, despărțite prin spațiu; ckan:cuvânt = căutare pe data.gov.ro"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests openpyxl
+      - env:
+          ADRESE: ${{ inputs.adrese }}
+        run: python tools/sonda_finantari.py $ADRESE
