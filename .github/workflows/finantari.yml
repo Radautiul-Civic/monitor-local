@@ -3,7 +3,13 @@ name: Finanțări - banii atrași de primării
 # Listele oficiale de proiecte (PNRR, Anghel Saligny, PNDL, AFM, fonduri europene 2021-2027), legate de localități.
 # Site-urile instituțiilor răspund doar din România: listele le descarcă serverul nostru (accessinfo/verifica/descarca.php).
 on:
+  schedule:
+    - cron: "17 1 * * 0"   # duminica: ministerele schimbă listele o dată pe lună sau mai rar, AFM când are rezultate
   workflow_dispatch:
+    inputs:
+      descarca:
+        description: "nu = doar prelucrează listele de pe ramura finantari-date"
+        default: "da"
 
 permissions:
   contents: write
@@ -22,12 +28,23 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt openpyxl pdfplumber
-      - env:
+      - name: Listele oficiale
+        if: ${{ inputs.descarca != 'nu' }}
+        env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python -m monitor_colector.finantari brut finantari-brut
+      - if: ${{ inputs.descarca == 'nu' }}
+        run: mkdir finantari-brut && git fetch -q --depth 1 origin finantari-date && git archive FETCH_HEAD | tar -x -C finantari-brut
+      - name: Pe localități, pe monitor.accessinfo.ro/bani/
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.finantari scrie finantari-brut
       - name: Datele publice, curățate, pe ramura finantari-date (o singură versiune)
+        if: ${{ inputs.descarca != 'nu' }}
         run: |
           mv finantari-brut "$RUNNER_TEMP/fb"
           git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"

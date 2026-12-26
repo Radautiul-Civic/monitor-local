@@ -21,6 +21,7 @@
 .cvt-v button:hover:enabled{border-color:var(--accent)}.cvt-v button:disabled{cursor:default}.cvt-v .ok{border-color:var(--i3);background:var(--t3);font-weight:700}.cvt-v .nu{border-color:var(--i2);background:var(--t2)}
 .cvt-e p{margin:16px 0 14px;max-width:62ch}.cvt-s{margin:6px 0;font-size:1.3rem}.cvt-s b{font-family:"Nunito",sans-serif;font-size:3rem;line-height:1}
 .anl{display:flex;align-items:center;gap:16px;margin:0 0 26px;padding:18px 22px;border-radius:20px;background:var(--accent);color:var(--accent-ink);text-decoration:none}.anl>span{flex:1;min-width:0}.anl b{display:block;font:800 1.35rem/1.25 "Nunito",sans-serif}.anl i{font-style:normal;font-size:1.6rem}.anl:hover i{transform:translateX(4px)}.anl:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.anl.ban{background:var(--card);color:var(--ink);border:1px solid var(--line)}.anl.ban i{color:var(--accent)}.anl[hidden]{display:none}
 .cvsc h2{margin-bottom:4px}.cvsc>p{margin:0 0 14px;color:var(--ink-2)}.cvsc .cv-n{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}.cvsc .cv-n a{font-weight:700;padding:6px 0}
 @media (max-width:640px){.cv-c{padding:0 16px 16px}.cvt{padding:18px 16px}.cvt-q{font-size:1.15rem}}
 @media (prefers-reduced-motion:reduce){.cv>details>summary::after{transition:none}}

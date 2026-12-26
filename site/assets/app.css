@@ -1283,3 +1283,4 @@ b.rau,.rau{color:var(--bad)}
 .misiuni-c{display:flex;align-items:center;gap:16px;margin:8px 0 28px;padding:18px 22px;border-radius:20px;background:var(--accent);color:var(--accent-ink);text-decoration:none}
 .misiuni-c>span{flex:1;min-width:0}.misiuni-c b{display:block;font:800 1.35rem/1.25 "Nunito",sans-serif}.misiuni-c i{font-style:normal;font-size:1.6rem}
 .misiuni-c:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.misiuni-c.bani-c{margin-top:-14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}.misiuni-c.bani-c i{color:var(--accent)}
