@@ -12,6 +12,7 @@ rămâne cu numărul. Se respectă robots.txt; un site care refuză (403, 429, v
 """
 import argparse
 import difflib
+import hashlib
 import html as H
 import json
 import os
@@ -131,7 +132,7 @@ def stricate(o):
     un semn rătăcit ($, |), 1/2 pentru un cuvânt neîntâlnit la nicio altă localitate."""
     if not CUVINTE:
         return 0
-    n = len(re.findall(r"[$§|!^~{}<>=\\]|\d'|'\w\b|\w'\d|\b[gq]i\b", o))
+    n = len(re.findall(r"[$§|!^~{}<>=\\]|\d'|'\w\b|\w'\d|\b[gq]i\b|\bunul 20\d\d|\b[ai]nui?i\b", o))
     for w in re.findall(r"\w+", o):
         p = norm(w)
         if len(p) < 5 or not p[0].isalpha() or p in CUVINTE or w[:1].isupper() and not o.isupper():
@@ -140,6 +141,28 @@ def stricate(o):
             n += 1
         else:
             n += 0.5
+    return n
+
+
+def prea_stricat(o):
+    k = len(o.split())
+    return stricate(o) > max(0.5 if k < 25 else 1, 0.05 * k)
+
+
+def amprenta(o):
+    return hashlib.sha1(" ".join(o.split())[:200].encode()).hexdigest()[:12]
+
+
+def revizuieste(L):
+    """Ce s-a citit înainte, trecut prin regulile de acum: un obiect care nu mai trece se scoate, iar amprenta lui rămâne, ca `aplica` să-l scoată
+    și din titlul deja scris. Întoarce câte s-au schimbat."""
+    n = 0
+    for e in L.values():
+        o = e.get("o")
+        if o and (persoana(o) or prea_stricat(o)):
+            e["s"], e["scos"] = "persoana" if persoana(o) else "stricat", amprenta(o)
+            del e["o"]
+            n += 1
     return n
 
 
@@ -189,7 +212,7 @@ def antet(text, nr, nume="", strict=False):
             continue
         if persoana(o):
             return None, "persoana"
-        if stricate(o) > max(0.5 if len(cuv) < 14 else 1, 0.07 * len(cuv)):
+        if prea_stricat(o):
             stare = "stricat"
             continue
         o = fara_majuscule(o, nume)
@@ -274,6 +297,9 @@ def aplica(r, sub):
             if e.get("z") and (not zi or zi == e["z"]) and e["z"][:4] == str(an):
                 noi.setdefault(an, set()).add(nr)
                 zi = e["z"]
+            m = re.match(r"Hotărârea nr\. \d+(?:/\d{4})? ", t) if e.get("scos") else None
+            if m and amprenta(t[m.end():]) == e["scos"]:
+                t = f"Hotărârea nr. {nr}/{an}" if zi else f"Hotărârea nr. {nr}"
             if e.get("o") and fara_subiect(t):
                 t = (f"Hotărârea nr. {nr}/{an} " if zi else f"Hotărârea nr. {nr} ") + e["o"]
                 t = t[:260]
@@ -470,7 +496,7 @@ def aduna(parte, minute, cerute=(), arata=False):
     from .intern_ftp import Intern
     k, n = (int(x) for x in parte.split("/"))
     J = [j for j in _judetele() if not cerute or j in cerute][k - 1::n]
-    pana, F, T = time.time() + minute * 60, {}, {}
+    pana, F, T, schimbate = time.time() + minute * 60, {}, {}, set()
     vechi = (date.today() - timedelta(days=14)).isoformat()
     with Intern() as I:
         _cuvinte(I)
@@ -479,6 +505,10 @@ def aduna(parte, minute, cerute=(), arata=False):
             if not d:
                 continue
             T[j] = I.json(f"accessinfo/judete/date/{j}/subiecte.json", None) or {}
+            scoase = sum(revizuieste(L2) for s, L2 in T[j].items() if s != "_refuz")
+            if scoase:
+                print(j, "scoase cu regulile de acum:", scoase)
+                schimbate.add(j)
             for u in d["uat"]:
                 if u.get("hcl") and not u.get("inrolat") and any(int(a) >= date.today().year - 1 for a in u.get("ani") or {}):
                     r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None)
@@ -486,7 +516,7 @@ def aduna(parte, minute, cerute=(), arata=False):
                         F[(j, u["slug"])] = r
     print(len(F), "localități cu hotărâri de lămurit,", sum(len(de_citit(r, T[j].get(s) or {})) for (j, s), r in F.items()), "documente", flush=True)
     S, L = threading.Lock(), {"scris": time.time()}
-    cifre, schimbate = {}, set()
+    cifre = {}
 
     def una(k2, cate):
         j, s = k2

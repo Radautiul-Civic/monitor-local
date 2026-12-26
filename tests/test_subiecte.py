@@ -116,3 +116,12 @@ def test_randul_din_registru():
     assert intregeste([15, 2026, None, "15 28/01/2026 Hotarare privind acordarea unui drept", "https://a.ro/f"], "2026-12-26")[2] == "2026-01-28"
     x = intregeste([28, 2026, None, "Hotărârea nr. 28/2026 pentru evidenta proiectelor de hotarari", "https://a.ro/registrul-pentru-evidenta-proiectelor-de-hotarari/28"], "2026-12-26")
     assert x[3] == "Hotărârea nr. 28/2026"
+
+
+def test_se_poate_retrage():
+    r = {"slug": "a", "hcl": [[7, 2026, "2026-06-20", "HCL 7", "u7"]]}
+    L = {"u7": {"nr": 7, "s": "ok", "o": "privind acordarea unui ajutor domnului Ionescu Vasile din comuna Alfa"}}
+    x = S.aplica(r, {"a": L})   # preluat cu reguli mai vechi
+    assert "Ionescu" in x["hcl"][0][3]
+    assert S.revizuieste(L) == 1 and "o" not in L["u7"] and "Ionescu" not in str(L)
+    assert S.aplica(x, {"a": L})["hcl"][0][3] == "Hotărârea nr. 7/2026"
