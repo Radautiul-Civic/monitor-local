@@ -67,6 +67,39 @@ def una(cheie):
         return {"k": cheie, "nume": u["nume"], "site": u["site"], "stare": type(e).__name__, "hcl": 0, "pagini": P}
 
 
+def curat(t):
+    """În jurnal (public) nu ajung titluri care numesc persoane sau acte personale."""
+    return "[omis]" if n.PERSONALE.search(n.norm(t)) or n.numeste_persoana(t) else t
+
+
+def scurt(u, site):
+    return re.sub(r"^https?://(www\.)?" + re.escape(re.sub(r"^www\.", "", urlparse(site).hostname or "")), "", u)[-120:]
+
+
+def scrie(x):
+    """Un site în câteva rânduri: ce pagini s-au deschis, ce legături utile și ce documente au."""
+    s, P = x["site"], x["pagini"]
+    print(f"## {x['k']} {s} [{x['stare']}] hcl {x['hcl']} wp {x.get('wp')} pr {x.get('pr')} pv {x.get('pv')} pagini {len(P)} coada {x.get('coada')} gen {P[0]['gen'][:25] if P else ''}")
+    if x["hcl"]:
+        return
+    v = set()
+    for i, p in enumerate(P):
+        for a in p["afara"]:
+            if a[1] not in v:
+                v.add(a[1])
+                print("   >>", curat(a[0])[:60], a[1][:130])
+        for a in p["cadre"]:
+            if a not in v and not re.search(r"youtube|google|facebook|recaptcha", a):
+                v.add(a)
+                print("   [cadru]", a[:130])
+        if i == 0:
+            print(f"   0: {p['car']} car. {p['leg']} leg. {p['doc']} doc. | " + " | ".join(f"{curat(a[0])[:32]}>{scurt(a[1], s)[:60]}" for a in p["meniu"][:9]))
+        elif p["doc"] and i < 9:
+            print(f"   {i}: {scurt(p['url'], s)[:80]} {p['doc']} doc. | " + " | ".join(f"{curat(e[0])[:45]} ~ {curat(e[1])[:45]} > {curat(n.nume_fisier(e[2]))[:50]}" for e in p["ex"][:3]))
+        elif i < 6:
+            print(f"   {i}: {scurt(p['url'], s)[:80]} {p['car']} car. {p['leg']} leg. 0 doc.")
+
+
 def main():
     dosar, rest = sys.argv[1], sys.argv[2:]
     parte = rest.pop(0) if rest and re.fullmatch(r"\d+/\d+", rest[0]) else "1/1"
@@ -82,6 +115,8 @@ def main():
     print(len(R), "citite în", int(time.time() - t0), "s; cu hotărâri la proba de acum:", sum(1 for x in R if x["hcl"]))
     A = collections.Counter(re.sub(r"^www\.", "", urlparse(y).hostname or "") for x in R for y in {a[1] for p in x["pagini"] for a in p["afara"]})
     print("alte site-uri:", A.most_common(40))
+    for x in R:
+        scrie(x)
 
 
 if __name__ == "__main__":
