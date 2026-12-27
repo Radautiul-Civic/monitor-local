@@ -15,6 +15,7 @@ def test_regista():
     assert R.rand_regista(dict(v, otherDetails="rectificarea bugetului"), "u", "2026-12-27", N.hotarare)[:3] == [29, 2021, None]
     assert R.rand_regista(dict(r, councilDecisionMetadata={"approvedCouncilDecisionTitle": "Proiect de hotărâre privind bugetul", "debateDate": "unix(1795730400)"}), "u", "2026-12-27", N.hotarare)[3] == "Hotărârea nr. 88/2026 privind bugetul"
     for t, a in (("PROIECT DE H O T Ă R Â R E Nr. 43 din 26.09.2025 privind desemnarea unui reprezentant", "Hotărârea nr. 5/2025 privind desemnarea unui reprezentant"),
+                 ("Proiect de hot.nr.27 privind devizul", "Hotărârea nr. 5/2025 privind devizul"), ("Proiect de hot nr 49 privind taxele", "Hotărârea nr. 5/2025 privind taxele"),
                  ("PR HOT 39 RECTIFIC BUGET", "Hotărârea nr. 5/2025 RECTIFIC BUGET"), ("pr de hot privind: ajutoare", "Hotărârea nr. 5/2025 privind: ajutoare"), ("PH privind transferul", "Hotărârea nr. 5/2025 privind transferul"),
                  ("Proiectul „Dotarea școlii”", "Proiectul „Dotarea școlii”"), ("Predarea unui teren", "Predarea unui teren")):
         assert R.fara_proiect(t, 5, 2025) == a, R.fara_proiect(t, 5, 2025)

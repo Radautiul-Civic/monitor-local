@@ -269,7 +269,7 @@ def rand_registru(rand, t, fis, param=False):
         zi = data_text(m.group(2))
         if zi and zi <= AZI and an_valid(int(zi[:4])):
             return int(m.group(1)), int(zi[:4]), zi
-    m = re.search(r"\bnr: ?0*(\d{1,3}) ?\(adaugat la data (\d\d)\.(\d\d)\.(20\d\d)\)", n) if param else None
+    m = re.search(r"\bnr: ?0*(\d{1,3})\.? ?\(adaugat la data (\d\d)\.(\d\d)\.(20\d\d)\)", n) if param else None
     if m and int(m.group(1)) and re.search(r"hotar|\bhcl|privind|pentru|aprob|rectific|stabil|cu privire", n) and m.group(3) != "01" and an_valid(int(m.group(4))) and not re.search(r"proces\w* verbal|anexa|raport|proiect|minuta|dispozit|convoc|ordine de zi", n[:80]):
         return int(m.group(1)), int(m.group(4)), None
     return None
@@ -285,7 +285,7 @@ def an_din(*texte):
 
 R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
 R_REST2 = re.compile(r"\s*(?:permanent ?link|permalink) to\b.*$|\b(?:move_to_inbox|insert_drive_file|picture_as_pdf|file_download|get_app|chevron_(?:right|left|down|up)|arrow_\w+|keyboard_arrow_\w+)(?=\b|[A-Z])|\(\s*pdf\s*,?.*$|(<?!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
-                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?|\s*\bNr: ?\d+\.? ?\(Ad[ăa]ugat la data.*$", re.I)
+                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?|(?:\s*\bNr: ?\d+\.?)?\s*\(Ad[ăa]ugat la data.*$", re.I)
 R_SOCIAL = re.compile(r"ajutor|sprijin\w* financiar|\bburs[aeă]\b|\bbursei\b|handicap|dizabilit|insotitor|asistent\w* personal|indemnizati|caz\w* social|locuint\w* social|deces|inmormant|bolnav|tratament|anchet", re.I)
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui|d-?lor|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
 
