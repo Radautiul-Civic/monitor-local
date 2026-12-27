@@ -84,9 +84,10 @@ for url in (x[4:] for x in sys.argv[2:] if x.startswith("scr:")):   # de unde î
     except Exception as e:   # noqa: BLE001
         print("=====", url, type(e).__name__, str(e)[:150])
         continue
+    h = n.re.sub(r"<script[^>]*>[^<]{0,200}NREUM.*?</script>", "", h, flags=n.re.S)
     print("===== scripturi", url, len(h), n.re.findall(r"<script[^>]+src=[\"']([^\"']+)", h)[-12:])
-    for m in list(n.re.finditer(r"(?i)[\"']?ajax[\"']?\s*:|serverSide|dataSrc|\bfetch\(|createAjax|\.ajax\(|columns[\"']?\s*:", h))[:8]:
-        print("   ", n.re.sub(r"\s+", " ", h[max(0, m.start() - 200):m.end() + 900]))
+    for m in list(n.re.finditer(r"(?i)[\"']?ajax[\"']?\s*:|dataSrc|\bfetch\(|\.ajax\(|columns[\"']?\s*:", h))[:4]:
+        print("   ", n.re.sub(r"\s+", " ", h[max(0, m.start() - 200):m.end() + 1500]))
 
 for url in (x[5:] for x in sys.argv[2:] if x.startswith("text:")):   # un fișier (JSON, JS), așa cum e
     s = n.Sesiune(delay=0.5)
