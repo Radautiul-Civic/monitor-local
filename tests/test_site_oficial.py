@@ -29,3 +29,20 @@ def test_nota_nesigura(tmp_path):
     (tmp_path / "x.json").write_text(json.dumps({"scor": 2, "nota": "F", "numar": {"gasit": 1}, "data": "2026-12-22"}))
     C, r = clasament.construieste(str(tmp_path), str(L))
     assert "scor" not in C["uat"][0] and C["uat"][0]["eroare"] == clasament.NESIGUR and not r
+
+
+def test_alt_judet():
+    p = "<p>Primăria Valea Lungă, județul Dâmbovița</p><a>Consiliul Județean Dâmbovița</a> tel. 0245 123 456, fax 0245/123457"
+    assert jl.judete_pomenite(p)["dambovita"] == 6
+    assert jl.alt_judet(p, "Alba") == "dambovita" and jl.alt_judet(p, "Dâmbovița") is None
+    assert jl.alt_judet("Comuna X, județul Alba. Tel 0258 111 222. Parteneri: județul Cluj, județul Cluj, județul Cluj, județul Cluj", "Alba") is None   # și ale noastre sunt acolo
+    assert jl.alt_judet("Primăria X", "Alba") is None
+
+
+def test_lista_pastreaza_nu_site():
+    u = {"siruta": "1", "slug": "x", "nume": "X", "tip": "comună", "site": None, "nu_site": ["x.ro"]}
+    jl.pagina, vechi = (lambda url: ("https://x.ro/", "<a>Primăria X</a> județul Alba " * 3 + "hotărâri declarații de avere 544", 200)), jl.pagina
+    try:
+        assert jl.unul(dict(u), "Alba", {})["site"] is None
+    finally:
+        jl.pagina = vechi

@@ -116,7 +116,7 @@ def baza(dosar):
             raise SystemExit(f"slug-uri dublate în {j}")
         for u in L:
             v = dict(vechi.get(u["siruta"]) or {}, **{k: x for k, x in (sv.get(u["siruta"]) or {}).items() if x})
-            for k in ("slug", "site", "sursa_site", "wikidata", "inrolat"):
+            for k in ("slug", "site", "sursa_site", "wikidata", "inrolat", "nu_site"):
                 if v and v.get(k):
                     u[k] = v[k]
         L.sort(key=lambda u: slug(u["nume"]))
@@ -183,6 +183,65 @@ def e_primaria(t, nume, judet, strict=True):
 SEMNE = [re.compile(x) for x in (r"\bhotarar|\bhcl\b|hatarozat", r"declarati\w* (?:de )?(?:avere|interese)|vagyonnyilatkozat", r"\b544\b|interes public|kozerdeku", r"monitor\w* oficial|hivatalos kozlony",
                                  r"consili\w* local|helyi tanacs", r"stare civila|anyakonyv", r"registratur|program\w* (?:cu|de lucru cu) publicul|audient", r"transparent\w* decizional", r"urbanism|urbanisztika", r"achiziti\w* publice|kozbeszerz",
                                  r"\bbuget|koltsegvetes", r"dispoziti\w* primar", r"taxe (?:si|locale)|impozit", r"viceprimar|alpolgarmester", r"formulare|cereri tip")]
+
+
+# prefixul telefonului fix al fiecărui județ (02xx / 03xx): „0245” e Dâmbovița
+PREFIX = {int(x.split("=")[1]): x.split("=")[0] for x in """alba=58 arges=48 arad=57 bacau=34 bihor=59 bistrita-nasaud=63 botosani=31 brasov=68 braila=39 buzau=38 caras-severin=55 calarasi=42 cluj=64 constanta=41
+covasna=67 dambovita=45 dolj=51 galati=36 giurgiu=46 gorj=53 harghita=66 hunedoara=54 ialomita=43 iasi=32 maramures=62 mehedinti=52 mures=65 neamt=33 olt=49 prahova=44 satu-mare=61 salaj=60 sibiu=69 suceava=30
+teleorman=47 timis=56 tulcea=40 vaslui=35 vrancea=37 valcea=50""".split()}
+R_JUD = re.compile(r"\b(?:judetul(?:ui)?|jud|judetean|judeteana) (" + "|".join(sorted((x.replace("-", " ") for x in list(PREFIX.values()) + ["ilfov"]), key=len, reverse=True)) + r")\b")
+
+
+def judete_pomenite(t):
+    """{județ: greutate}: „județul X”, „Consiliul Județean X” și prefixul telefoanelor de pe pagină."""
+    import collections
+    C = collections.Counter(m.group(1).replace(" ", "-") for m in R_JUD.finditer(text_simplu(t)))
+    simplu = re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I)
+    # numerele diferite, o dată fiecare: 0245 123 456, 0245/123456, 0245.123.456
+    for x in {m.group(1) + re.sub(r"\D", "", m.group(2)) for m in re.finditer(r"(?<!\d)0[23](\d\d)[\s./\-]{0,3}(\d[\d\s.\-]{4,8}\d)(?!\d)", simplu)}:
+        if int(x[:2]) in PREFIX and len(x) == 8:
+            C[PREFIX[int(x[:2])]] += 2
+    return C
+
+
+def alt_judet(t, judet):
+    """Județul căruia îi aparține limpede pagina, dacă nu e cel așteptat (27.12.2026: „Valea Lungă” din Alba primise site-ul celei din Dâmbovița)."""
+    C, eu = judete_pomenite(t), slug(judet)
+    if not C:
+        return None
+    j, n = C.most_common(1)[0]
+    return j if j != eu and n >= 3 and n >= 3 * C[eu] else None
+
+
+def omonime():
+    """Numele purtate de mai multe localități din țară."""
+    import collections
+    C = collections.Counter()
+    with open(os.path.join(DIR, "index.json"), encoding="utf-8") as f:
+        for j in json.load(f)["judete"]:
+            if not j.get("consilii"):
+                with open(os.path.join(DIR, j["slug"] + ".json"), encoding="utf-8") as g:
+                    C.update(curat(u["nume"]) for u in json.load(g)["uat"])
+    return {k for k, v in C.items() if v > 1}
+
+
+def verifica_judetul(u, judet):
+    """La localitățile cu nume repetat: site-ul e chiar al celei din județul nostru? Se uită la prima pagină și la cea de contact.
+    Un site al alteia se scoate și se ține minte în „nu_site”, ca să nu fie găsit din nou."""
+    if not u.get("site") or u["siruta"].startswith("cj-"):
+        return u
+    f, t, st = pagina(u["site"])
+    if not f:
+        return u
+    m = re.search(r"href=[\"']([^\"'#]*contact[^\"'#]*)[\"']", t, re.I)
+    if m:
+        from urllib.parse import urljoin
+        t += " " + pagina(urljoin(f, m.group(1)))[1]
+    alt = alt_judet(t, judet)
+    if not alt:
+        return u
+    print(f"  site-ul altei localități: {u['nume']} ({judet}) avea {u['site']}, care e din {alt}; {dict(judete_pomenite(t).most_common(3))}")
+    return dict(u, site=None, scos=gazda(u["site"]), nu_site=sorted(set(u.get("nu_site") or []) | {gazda(u["site"])}))
 
 
 def text_simplu(t):
@@ -273,14 +332,14 @@ def reverifica(u, bune=()):
 
 
 def unul(u, judet, W):
-    nu = {u.pop("scos", None)}
+    nu = {u.pop("scos", None)} | set(u.get("nu_site") or [])
     if u["siruta"].startswith("cj-"):
         return consiliu(u)
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
         if not f and site.startswith("http:"):
             f, t, st = pagina("https:" + site[5:])
-        if f and gazda(f) not in nu and not NU_SITE.search(f) and e_primaria(t, u["nume"], judet, strict=False) and (oficial(t) or ADRESA_OFICIALA.match(gazda(f))):
+        if f and gazda(f) not in nu and not NU_SITE.search(f) and not alt_judet(t, judet) and e_primaria(t, u["nume"], judet, strict=False) and (oficial(t) or ADRESA_OFICIALA.match(gazda(f))):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
     # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum)
     for h in ADRESE.get(u["siruta"], {}).get("adrese", []):
@@ -293,7 +352,7 @@ def unul(u, judet, W):
     for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)
-            if f and gazda(f) not in nu and not NU_SITE.search(f) and e_primaria(t, u["nume"], judet) and (oficial(t) or ADRESA_OFICIALA.match(h)):
+            if f and gazda(f) not in nu and not NU_SITE.search(f) and not alt_judet(t, judet) and e_primaria(t, u["nume"], judet) and (oficial(t) or ADRESA_OFICIALA.match(h)):
                 return dict(u, site=f, sursa_site="adresă obișnuită, verificată automat")
             if st == 404 or (f and t):
                 break
@@ -305,7 +364,7 @@ def unul(u, judet, W):
     return dict(u, sursa_site="nu am găsit un site oficial (căutare automată)")
 
 
-def site_uri(j, iesire, din_nou=False):
+def site_uri(j, iesire, din_nou=False, omon=False):
     cale = os.path.join(DIR, j + ".json")
     with open(cale, encoding="utf-8") as f:
         D = json.load(f)
@@ -314,11 +373,18 @@ def site_uri(j, iesire, din_nou=False):
         with cf.ThreadPoolExecutor(12) as ex:
             bune = cu_hotarari(j)
             L = list(ex.map(lambda u: reverifica(u, bune), L)) if bune is not None else L
-    de_cautat = [u for u in L if not u.get("site")]
+    if omon:
+        O = omonime()
+        with cf.ThreadPoolExecutor(12) as ex:
+            L = list(ex.map(lambda u: verifica_judetul(u, D["judet"]) if curat(u["nume"]) in O else u, L))
+    de_cautat = [u for u in L if not u.get("site") and (not omon or u.get("scos"))]   # la verificarea numelor repetate se caută doar în locul celor scoase
     W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat and j != CONSILII else {}
     with cf.ThreadPoolExecutor(12) as ex:
         nou = {u["siruta"]: u for u in ex.map(lambda u: unul(u, D["judet"], W), de_cautat)}
     L = [nou.get(u["siruta"], u) for u in L]
+    for u in L:
+        if u.get("nu_site"):
+            print("  acum:", u["nume"], u.get("site") or "fără site găsit")
     # aceeași gazdă la două localități: o adresă greșită; o păstrăm doar pe cea al cărei nume apare în adresă
     gazde = {}
     for u in L:
@@ -340,8 +406,9 @@ if __name__ == "__main__":
     ap.add_argument("--site-uri", dest="site")
     ap.add_argument("--iesire")
     ap.add_argument("--reverifica", action="store_true", help="verifică din nou și site-urile găsite automat")
+    ap.add_argument("--omonime", action="store_true", help="la numele care se repetă în țară: site-ul e din județul nostru?")
     a = ap.parse_args()
     if a.baza:
         baza(a.baza)
     if a.site:
-        site_uri(a.site, a.iesire, a.reverifica)
+        site_uri(a.site, a.iesire, a.reverifica, a.omonime)

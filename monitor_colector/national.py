@@ -21,11 +21,11 @@ import time
 import urllib.robotparser
 from datetime import date, timedelta
 from html.parser import HTMLParser
-from urllib.parse import unquote, urldefrag, urljoin, urlparse
+from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 
 import requests
 
-from . import config
+from . import config, registre
 from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din
 from .parse import norm
 
@@ -39,9 +39,9 @@ ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp
 # „HCL nr. 12 din 28.02.2025”, „Hotărârea 12/2025”, „hotarare-nr-12-din-28-02-2025”, „HCL_12_2025”
 SEP = r"[\s._\-]*"
 CONSILII = "consilii-judetene"   # „județul” cu cele 41 de consilii județene și Primăria Capitalei
-R_NR = re.compile(r"\b(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?l\.?|a consiliului local|consiliului local))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
+R_NR = re.compile(r"(?<![a-z0-9])(?:h\.?\s?c\.?\s?l\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:c\.?l\.?|(?:a[\s._\-]+)?consiliului[\s._\-]+local))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
 # consiliile județene și Consiliul General: „HCJ nr. 12/2025”, „Hotărârea Consiliului Județean nr. 5”, „HCGMB 100/2024”
-R_NR_CJ = re.compile(r"\b(?:h\.?\s?c\.?\s?(?:j|l|g\.?\s?m\.?\s?b)\w{0,2}\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:cj\w{0,2}|cgmb|(?:a |ale )?consiliului (?:judetean(?: [a-z\-]+){0,2}?|general(?: al municipiului bucuresti)?)))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
+R_NR_CJ = re.compile(r"(?<![a-z0-9])(?:h\.?\s?c\.?\s?(?:j|l|g\.?\s?m\.?\s?b)\w{0,2}\.?|hot(?:ar[a-z]*)?)(?:[\s._\-]*(?:cj\w{0,2}|cgmb|(?:a |ale )?consiliului (?:judetean(?: [a-z\-]+){0,2}?|general(?: al municipiului bucuresti)?)))?" + SEP + r"(?:nr|numarul|no)?" + SEP + r"(\d{1,3})(?!\d)")
 R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
 R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
 R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza( salveaza)?|salveaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
@@ -128,17 +128,27 @@ R_LIFERAY = re.compile(r"/([^/?]+\.(?:pdf|docx?|odt|rtf))/[0-9a-f]{8}-[0-9a-f-]{
 R_SCURT = re.compile(r"^H(?:C[JL])?_?0*(\d{1,3})_(20[0-2]\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$", re.I)
 
 
+# emitent.ro: „filep.php?g=1751&fis=HCL+13+din+31-03-2026.docx&an=2026”; site-urile cu fișierele la cbn-aplicatie-comune: „/download/ServeFile?blobKey=...”
+R_PARAM = re.compile(r"[?&](?:fis|file|fisier|filename|document|doc)=([^&#]+\.(?:pdf|docx?|odt|rtf))(?=&|#|$)", re.I)
+R_SERVEFILE = re.compile(r"/download/ServeFile\?blobKey=", re.I)
+
+
 class _Doc:
-    """Adresa unui document: terminație de fișier ori adresă Liferay."""
+    """Adresa unui document: terminație de fișier, fișier numit într-un parametru ori adresă Liferay."""
     @staticmethod
     def search(u):
-        return DOC_.search(u) or R_LIFERAY.search(u)
+        return DOC_.search(u) or R_LIFERAY.search(u) or R_PARAM.search(u) or R_SERVEFILE.search(u)
 
 
 DOC = _Doc
 
 
 def nume_fisier(u):
+    m = R_PARAM.search(u)
+    if m:
+        return re.sub(r"\.(pdf|docx?|odt|rtf)$", "", unquote_plus(m.group(1)).rsplit("/", 1)[-1], flags=re.I)
+    if R_SERVEFILE.search(u):
+        return ""   # doar o cheie: numele fișierului nu apare
     m = R_LIFERAY.search(urlparse(u).path)
     f = re.sub(r"\.(pdf|docx?|odt|rtf)$", "", unquote(m.group(1) if m else urlparse(u).path.rsplit("/", 1)[-1]), flags=re.I)
     m = R_SCURT.match(f)
@@ -220,7 +230,7 @@ def hotarare(texte, an_pagina=None, cj=False):
             continue
         if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
             continue
-        inainte = n[max(0, m.start() - 45):m.start()]
+        inainte = n[max(0, m.start() - 45):m.start()].replace("_", " ")
         if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
@@ -243,6 +253,25 @@ def hotarare(texte, an_pagina=None, cj=False):
             return nr, an, zi
         if zi is None and an_pagina is None:
             return None
+    return None
+
+
+# rândul unui tabel sau al unei liste care începe chiar cu hotărârea: „HCL 13/31-03-2026 privind ...”, „Balaciu HCL nr.5 din 29.01.2021 privind ...”
+R_INCEPUT = re.compile(r"\W*(?:[a-z\-]+ ){0,2}(?:h\.? ?c\.? ?l\.?|hotararea) ?(?:nr\.? ?)?\d{1,3} ?(?:/|din ) ?\d")
+
+
+def rand_registru(rand, t, fis, param=False):
+    """(nr, an, data) din rândul unui registru: „60 30.12.2025 privind stabilirea ...”, cu fișierul „HCL 60”; la site-urile cu ServeFile,
+    „privind ... Nr: 9 (Adaugat la data 25.02.2014)”, unde știm doar anul."""
+    n = norm(rand)
+    m = re.match(r"\W*0*(\d{1,3})\s+(\d{1,2}[./\-]\d{1,2}[./\-]20\d\d)\s+[a-z]", n)
+    if m and re.search(r"(?<![a-z0-9])hcl\W*(?:nr)?\W*0*%s(?!\d)" % m.group(1), re.sub(r"_", " ", norm(t + " " + fis))):
+        zi = data_text(m.group(2))
+        if zi and zi <= AZI and an_valid(int(zi[:4])):
+            return int(m.group(1)), int(zi[:4]), zi
+    m = re.search(r"\bnr: ?0*(\d{1,3}) ?\(adaugat la data (\d\d)\.(\d\d)\.(20\d\d)\)", n) if param else None
+    if m and int(m.group(1)) and m.group(3) != "01" and an_valid(int(m.group(4))) and not re.search(r"proces\w* verbal|anexa|raport|proiect|minuta|dispozit|convoc|ordine de zi", n[:80]):
+        return int(m.group(1)), int(m.group(4)), None
     return None
 
 
@@ -448,6 +477,44 @@ class Colectare:
         self.robots = None
         self.initiale = linkuri or []
         self.cj = str(u.get("siruta") or "").startswith("cj-")
+        self.registre, self.inchise, self._robots_altii = {}, {}, {}   # monitorul oficial local ținut pe alt site (registre.py)
+        n = re.sub(r"[^a-z]+", r"[\\s._\\-]+", norm(u.get("nume") or "").strip())
+        self.r_nume = re.compile(r"((?:\bh\.?\s?c\.?\s?l\.?|\blocal|\bhotarare\w?)(?:[\s._\-]+(?:al|a|comunei|comuna|orasului|municipiului|com))*)[\s._\-]+" + n + r"(?=[\s._\-]+(?:nr|\d))") if len(n) > 2 else None
+
+    def fara_nume(self, t):
+        """„Hotărârea Consiliului Local Priboieni nr. 62”, „HCL Orbeasca 13-30.04.2026”: numele localității stă între „HCL” și număr."""
+        n = norm(t)
+        return self.r_nume.sub(r"\1", n) if self.r_nume and self.r_nume.search(n) else t
+
+    def permis_altul(self, url):
+        """robots.txt al site-ului pe care e ținut registrul."""
+        g = urlparse(url).netloc
+        if g not in self._robots_altii:
+            rb = self._robots_altii[g] = urllib.robotparser.RobotFileParser()
+            try:
+                r = self.ses.s.get(urljoin(url, "/robots.txt"), timeout=15)
+                rb.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+            except requests.RequestException:
+                rb.parse([])
+        return self._robots_altii[g].can_fetch(config.USER_AGENT, url)
+
+    def din_registre(self):
+        """Hotărârile din registrele de pe alte site-uri, unde ne-a trimis site-ul primăriei; completează ce s-a găsit pe site."""
+        n = 0
+        for adresa, fel in list(self.registre.items())[:2]:
+            try:
+                R = registre.CITITORI[fel](Sesiune(delay=0.5), adresa, self.permis_altul, AZI, lambda T, an=None: hotarare(T, an, self.cj), time.time() + 70)
+            except Exception as e:   # noqa: BLE001 - registrul nu răspunde sau refuză: rămâne ce s-a găsit pe site
+                print(f"  registrul {adresa}: {type(e).__name__}", flush=True)
+                continue
+            for nr, an, zi, t, u in R:
+                if PERSONALE.search(norm(t)) or not an_valid(an):
+                    continue
+                v = self.hcl.get((an, nr))
+                if not v or not v["data"] and zi or len(re.sub(r"[\W\d]+", "", v["titlu"])) < 25:
+                    self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, "", "") or f"Hotărârea nr. {nr}/{an}", "url": u, "doc": True, "k": u, "sigur": True}
+                    n += 1
+        return n
 
     def permis(self, url):
         if self.robots is None:
@@ -486,8 +553,9 @@ class Colectare:
         if PERSONALE.search(tot):
             return 0
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
+        param = doc and bool(R_PARAM.search(u) or R_SERVEFILE.search(u))   # documentul nu se numește în adresă: rândul din tabel spune care e
         self.convocare(u, t, rand if len(rand) <= 330 else "", fis)
-        rand_scurt = rand if len(rand) <= 330 else ""
+        rand_scurt = rand if len(rand) <= 330 else rand[:330] if param and R_INCEPUT.match(norm(rand)) else ""
         dd = din_dosar(u, t) if doc and not re.search(r"proiect|anexa", tot) else None
         if dd and dd[1::-1] not in self.hcl:
             nr, an, zi = dd
@@ -496,11 +564,19 @@ class Colectare:
                                   "url": u, "doc": True, "k": re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), "sigur": True}
             return 1
         if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
-            h = hotarare((t, fis, rand_scurt), an_din(s) or an_pag, self.cj)
+            if param and re.search(r"\banexa", norm(fis)):
+                return 0
+            T = [self.fara_nume(x) for x in ((rand_scurt, fis, t) if param else (t, fis, rand_scurt))]
+            if param:
+                m = re.search(r"[?&]an=(20\d\d)\b", u)
+                an_pag = int(m.group(1)) if m else an_pag
+            h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param) if doc else None
+            if din_rand and (not h or h[0] == din_rand[0] and not h[2]):
+                h = din_rand
             if h and (doc or len(t) > 12):
                 nr, an, zi = h
                 k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
-                sigur = hotarare((t, fis, rand_scurt), None, self.cj) is not None   # anul scris lângă număr, nu luat de la pagină
+                sigur = h is din_rand or hotarare(T, None, self.cj) is not None   # anul scris lângă număr, nu luat de la pagină
                 if not sigur:
                     # același document sub mai mulți ani (o listă care stă pe toate paginile): anul paginii nu e al lui
                     if self.ani_url.setdefault(k, an) != an:
@@ -605,6 +681,7 @@ class Colectare:
                 prima = False
                 continue
             self.pagini += 1
+            registre.cauta(r, self.registre, self.inchise)
             if prima and re.search(r"wp-content|wp-json|wp-includes", r):
                 wp = self.wordpress()
             L = citeste(r, u) if len(r) < 6_000_000 else []
@@ -622,6 +699,9 @@ class Colectare:
                 for v, t, s, rd in L:   # paginarea și anii de pe o pagină cu hotărâri
                     if not DOC.search(v):
                         self.link(v, t, s, rd, tit, an_pag, True)
+        din_registre = self.din_registre() if self.registre else 0
+        if not self.hcl and self.inchise and stare == "ok":
+            stare = f"hotărârile sunt publicate pe {next(iter(self.inchise))}, care nu permite citirea automată"
         hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))
         # un an cu un singur număr mare și nimic altceva vine de obicei dintr-o citare: îl lăsăm, dar numerele peste 600 nu
         hcl = [x for x in hcl if x["nr"] <= 600 or self.cj]
@@ -630,7 +710,8 @@ class Colectare:
             pe_ani[str(x["an"])] = pe_ani.get(str(x["an"]), 0) + 1
         ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
         return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
-                "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, "hcl_pe_ani": dict(sorted(pe_ani.items())),
+                "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, **({"din_registru": din_registre} if din_registre else {}),
+                **({"registru": next(iter(list(self.registre) + list(self.inchise.values())))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
                 "hcl": [intregeste([x["nr"], x["an"], x["data"], x["titlu"], x["url"]]) for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
                 "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],
@@ -666,7 +747,7 @@ def colecteaza(judet, parte, dosar):
             continue
         with open(os.path.join(dosar, u["slug"] + ".loc.json"), "w", encoding="utf-8") as f:
             json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
-        print(f"{u['nume']}: {len(r['hcl'])} hotărâri {r['hcl_pe_ani']}, {len(r['pv'])} pv, {len(r['proiecte'])} proiecte, {r['pagini_citite']} pagini, WP {r['wp_documente']}; {r['stare']}", flush=True)
+        print(f"{u['nume']}: {len(r['hcl'])} hotărâri {r['hcl_pe_ani']}, {len(r['pv'])} pv, {len(r['proiecte'])} proiecte, {r['pagini_citite']} pagini, WP {r['wp_documente']}{', din registru ' + str(r['din_registru']) if r.get('din_registru') else ''}; {r['stare']}", flush=True)
 
 
 def imbina(vechi, nou):

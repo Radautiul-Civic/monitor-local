@@ -12,6 +12,10 @@ on:
         description: "verifică din nou și site-urile găsite automat (da/nu)"
         default: "nu"
 
+      omonime:
+        description: "doar numele care se repetă în țară: site-ul e chiar din județul nostru? (da/nu)"
+        default: "nu"
+
 permissions:
   contents: write
 
@@ -51,7 +55,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python tools/judete_lista.py --site-uri "${{ matrix.judet }}" --iesire iesire ${{ inputs.reverifica == 'da' && '--reverifica' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python tools/judete_lista.py --site-uri "${{ matrix.judet }}" --iesire iesire ${{ inputs.reverifica == 'da' && '--reverifica' || '' }} ${{ inputs.omonime == 'da' && '--omonime' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: judet-${{ matrix.judet }}
