@@ -225,11 +225,27 @@ def omonime():
     return {k for k, v in C.items() if v > 1}
 
 
-def verifica_judetul(u, judet):
+def gazde_comune():
+    """{gazdă: județele ei} pentru site-urile trecute la localități din județe diferite: cel mult una le are pe drept."""
+    G = {}
+    with open(os.path.join(DIR, "index.json"), encoding="utf-8") as f:
+        for j in json.load(f)["judete"]:
+            if not j.get("consilii"):
+                with open(os.path.join(DIR, j["slug"] + ".json"), encoding="utf-8") as g:
+                    for u in json.load(g)["uat"]:
+                        if u.get("site") and "/domain-" not in u["site"]:   # saad.ro: câte un dosar pentru fiecare primărie
+                            G.setdefault(gazda(u["site"]), set()).add(j["slug"])
+    return {k: v for k, v in G.items() if len(v) > 1}
+
+
+def verifica_judetul(u, judet, rivali=()):
     """La localitățile cu nume repetat: site-ul e chiar al celei din județul nostru? Se uită la prima pagină și la cea de contact.
     Un site al alteia se scoate și se ține minte în „nu_site”, ca să nu fie găsit din nou."""
     if not u.get("site") or u["siruta"].startswith("cj-"):
         return u
+    if NU_SITE.search(u["site"]):
+        print(f"  catalog, nu site de primărie: {u['nume']} ({judet}) avea {u['site']}")
+        return dict(u, site=None, scos=gazda(u["site"]), nu_site=sorted(set(u.get("nu_site") or []) | {gazda(u["site"])}))
     f, t, st = pagina(u["site"])
     if not f:
         return u
@@ -237,8 +253,11 @@ def verifica_judetul(u, judet):
     if m:
         from urllib.parse import urljoin
         t += " " + pagina(urljoin(f, m.group(1)))[1]
-    alt = alt_judet(t, judet)
-    if not alt:
+    alt, C = alt_judet(t, judet), judete_pomenite(t)
+    if not alt and rivali:   # același site la două localități: rămâne la cea al cărei județ e pomenit mai des
+        r = max(rivali, key=lambda x: C[x])
+        alt = r if r != slug(judet) and C[r] > C[slug(judet)] else None
+    if not alt or re.search(r"[\w]-?%s\.ro$|%s" % (AUTO.get(slug(judet), "-"), slug(judet).replace("-", "")), gazda(u["site"])):   # „primariavisina-db.ro” spune singură județul
         return u
     print(f"  site-ul altei localități: {u['nume']} ({judet}) avea {u['site']}, care e din {alt}; {dict(judete_pomenite(t).most_common(3))}")
     return dict(u, site=None, scos=gazda(u["site"]), nu_site=sorted(set(u.get("nu_site") or []) | {gazda(u["site"])}))
@@ -302,7 +321,7 @@ def gazda(u):
 
 
 ADRESA_OFICIALA = re.compile(r"^(primari[ae]|comuna|municipiul|oras(ul)?)[\w-]*\.", re.I)
-NU_SITE = re.compile(r"primariaonline\.ro|ghidulprimariilor|sitex\.ro|accounts\.google|facebook\.com", re.I)   # cataloage și pagini de vânzare
+NU_SITE = re.compile(r"primariaonline\.ro|ghidulprimariilor|sitex\.ro|accounts\.google|facebook\.com|cjc\.ro/Info", re.I)   # cataloage și pagini de vânzare
 
 
 def cu_hotarari(j):
@@ -374,9 +393,9 @@ def site_uri(j, iesire, din_nou=False, omon=False):
             bune = cu_hotarari(j)
             L = list(ex.map(lambda u: reverifica(u, bune), L)) if bune is not None else L
     if omon:
-        O = omonime()
+        O, G = omonime(), gazde_comune()
         with cf.ThreadPoolExecutor(12) as ex:
-            L = list(ex.map(lambda u: verifica_judetul(u, D["judet"]) if curat(u["nume"]) in O else u, L))
+            L = list(ex.map(lambda u: verifica_judetul(u, D["judet"], G.get(gazda(u.get("site")), ())) if curat(u["nume"]) in O or gazda(u.get("site")) in G else u, L))
     de_cautat = [u for u in L if not u.get("site") and (not omon or u.get("scos"))]   # la verificarea numelor repetate se caută doar în locul celor scoase
     W = wikidata([u["siruta"] for u in de_cautat]) if de_cautat and j != CONSILII else {}
     with cf.ThreadPoolExecutor(12) as ex:
