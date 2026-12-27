@@ -76,3 +76,22 @@ for url in (x[5:] for x in sys.argv[2:] if x.startswith("brut:")):   # forma une
     i = len(c) * 2 // 3
     if len(c) > 9000:
         print("    [mai jos]", c[i:i + 2500])
+
+for url in (x[4:] for x in sys.argv[2:] if x.startswith("scr:")):   # de unde își ia pagina rândurile: bucățile din scripturi care pomenesc o adresă de date
+    s = n.Sesiune(delay=0.5)
+    try:
+        h = s.html(url)
+    except Exception as e:   # noqa: BLE001
+        print("=====", url, type(e).__name__, str(e)[:150])
+        continue
+    print("===== scripturi", url, len(h), n.re.findall(r"<script[^>]+src=[\"']([^\"']+)", h)[-12:])
+    for m in list(n.re.finditer(r"(?i)[\"']?ajax[\"']?\s*:|serverSide|dataSrc|\bfetch\(|createAjax|\.ajax\(|columns[\"']?\s*:", h))[:8]:
+        print("   ", n.re.sub(r"\s+", " ", h[max(0, m.start() - 200):m.end() + 900]))
+
+for url in (x[5:] for x in sys.argv[2:] if x.startswith("text:")):   # un fișier (JSON, JS), așa cum e
+    s = n.Sesiune(delay=0.5)
+    try:
+        r = s.s.get(url, timeout=30, headers={"X-Requested-With": "XMLHttpRequest"})
+        print("===== text", url, r.status_code, r.headers.get("content-type"), len(r.text), "\n   ", n.re.sub(r"\s+", " ", r.text[:3500]))
+    except Exception as e:   # noqa: BLE001
+        print("=====", url, type(e).__name__, str(e)[:150])
