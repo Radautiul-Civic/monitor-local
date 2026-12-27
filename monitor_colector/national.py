@@ -231,7 +231,7 @@ def hotarare(texte, an_pagina=None, cj=False):
         if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
             continue
         inainte = n[max(0, m.start() - 45):m.start()].replace("_", " ")
-        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
+        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|revoc\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
         cu_nr = re.search(r"\bnr|numar", m.group(0))
@@ -270,7 +270,7 @@ def rand_registru(rand, t, fis, param=False):
         if zi and zi <= AZI and an_valid(int(zi[:4])):
             return int(m.group(1)), int(zi[:4]), zi
     m = re.search(r"\bnr: ?0*(\d{1,3}) ?\(adaugat la data (\d\d)\.(\d\d)\.(20\d\d)\)", n) if param else None
-    if m and int(m.group(1)) and m.group(3) != "01" and an_valid(int(m.group(4))) and not re.search(r"proces\w* verbal|anexa|raport|proiect|minuta|dispozit|convoc|ordine de zi", n[:80]):
+    if m and int(m.group(1)) and re.search(r"hotar|\bhcl|privind|pentru|aprob|rectific|stabil|cu privire", n) and m.group(3) != "01" and an_valid(int(m.group(4))) and not re.search(r"proces\w* verbal|anexa|raport|proiect|minuta|dispozit|convoc|ordine de zi", n[:80]):
         return int(m.group(1)), int(m.group(4)), None
     return None
 
@@ -285,7 +285,7 @@ def an_din(*texte):
 
 R_REST = re.compile(r"!DOCTYPE html>?|(Extensie|M[ăa]rime) fi[șşs]ier:?\s*(pdf|docx?|[\d.,]+\s*[kKmM]B)?|[\[(]?\b\d+([.,]\d+)?\s*[kKmM][bB]\b[\])]?|\b(Desc[ăa]rc(ă|a|are)|Vezi document(ul)? oficial|Deschide fi[șs]ierul|Vizualizare|Download)\b", re.I)
 R_REST2 = re.compile(r"\s*(?:permanent ?link|permalink) to\b.*$|\b(?:move_to_inbox|insert_drive_file|picture_as_pdf|file_download|get_app|chevron_(?:right|left|down|up)|arrow_\w+|keyboard_arrow_\w+)(?=\b|[A-Z])|\(\s*pdf\s*,?.*$|(<?!DOCTYPE\s+)?(html\s+)?PUBLIC\s+[\"\u201d]?-//W3C//.*?(EN\W*(\"?http\S+)?|$)|\(?se deschide într-o (filă|fereastră) nouă\)?|opens internal link in current window|\bfile size\b|aveți o întrebare despre acest act\??"
-                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?", re.I)
+                     r"|loading\W*taking too long.*$|\b\d*\s*desc[ăa]rc[ăa]ri\b|,ro,,20\d\d-.*$|toggle navigation|\bmai departe\s*$|<?!DOCTYPE\s*(html)?|\s*\bNr: ?\d+\.? ?\(Ad[ăa]ugat la data.*$", re.I)
 R_SOCIAL = re.compile(r"ajutor|sprijin\w* financiar|\bburs[aeă]\b|\bbursei\b|handicap|dizabilit|insotitor|asistent\w* personal|indemnizati|caz\w* social|locuint\w* social|deces|inmormant|bolnav|tratament|anchet", re.I)
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui|d-?lor|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
 
@@ -501,7 +501,8 @@ class Colectare:
     def din_registre(self):
         """Hotărârile din registrele de pe alte site-uri, unde ne-a trimis site-ul primăriei; completează ce s-a găsit pe site."""
         n = 0
-        for adresa, fel in list(self.registre.items())[:2]:
+        eu = re.sub(r"[^a-z]", "", norm(self.u.get("nume") or ""))
+        for adresa, fel in sorted(self.registre.items(), key=lambda x: eu[:6] not in x[0])[:3]:
             try:
                 R = registre.CITITORI[fel](Sesiune(delay=0.5), adresa, self.permis_altul, AZI, lambda T, an=None: hotarare(T, an, self.cj), time.time() + 70, self.u["nume"])
             except Exception as e:   # noqa: BLE001 - registrul nu răspunde sau refuză: rămâne ce s-a găsit pe site
@@ -569,7 +570,8 @@ class Colectare:
             if param and re.search(r"\banexa", norm(fis)):
                 return 0
             T = [self.fara_nume(x) for x in ((rand_scurt, fis, t) if param else (t, fis, rand_scurt))]
-            if param:
+            if param:   # emitent.ro: după titlu vin data afișării și numele fișierelor
+                rand_scurt = re.sub(r"\s\d\d-\d\d-20\d\d(?:\s.*)?$", "", rand_scurt, flags=re.S) if R_INCEPUT.match(norm(rand_scurt)) else rand_scurt if "adaugat la data" in norm(rand_scurt) else ""
                 m = re.search(r"[?&]an=(20\d\d)\b", u)
                 an_pag = int(m.group(1)) if m else an_pag
             h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param) if doc else None
@@ -752,6 +754,99 @@ def colecteaza(judet, parte, dosar):
         with open(os.path.join(dosar, u["slug"] + ".loc.json"), "w", encoding="utf-8") as f:
             json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
         print(f"{u['nume']}: {len(r['hcl'])} hotărâri {r['hcl_pe_ani']}, {len(r['pv'])} pv, {len(r['proiecte'])} proiecte, {r['pagini_citite']} pagini, WP {r['wp_documente']}{', din registru ' + str(r['din_registru']) if r.get('din_registru') else ''}; {r['stare']}", flush=True)
+
+
+def de_reluat(ce, j, I):
+    """Localitățile unui județ de recitit în afara rândului: „goale” = cu site, fără nicio hotărâre; „fara_an” = fără hotărâri din anul în curs.
+    În ambele cazuri și cele al căror site s-a schimbat în listă de la ultima citire."""
+    J, out = {x["slug"]: x for x in (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("uat") or []}, []
+    for u in lista(j)["uat"]:
+        x = J.get(u["slug"]) or {}
+        if u.get("inrolat") or x.get("inrolat"):
+            continue
+        schimbat = bool(x.get("site")) and not acelasi_site(x, u)
+        if schimbat or u.get("site") and (not x.get("site") or not x.get("hcl") or ce == "fara_an" and not (x.get("ani") or {}).get(str(AN))):
+            out.append(u)
+    return out
+
+
+def reia(ce, parte, dosar):
+    """Recitește doar localitățile alese (fără verificatorul de transparență), câte șase deodată: <dosar>/<județ>/<localitate>.loc.json."""
+    from concurrent.futures import ThreadPoolExecutor
+    from .intern_ftp import Intern
+    k, n = (int(x) for x in parte.split("/"))
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        toate = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")]
+    with Intern() as I:
+        L = [(j, u) for j in toate for u in de_reluat(ce, j, I)]
+    print("de recitit:", len(L), "localități; partea", parte, flush=True)
+
+    def una(x):
+        j, u = x
+        try:
+            r = Colectare(u, []).ruleaza() if u.get("site") else {"v": VERSIUNE, "slug": u["slug"], "nume": u["nume"], "tip": u["tip"], "judet": u["judet"], "site": None, "actualizat": AZI,
+                                                                  "stare": "fără site oficial găsit", "hcl": [], "pv": [], "proiecte": [], "sedinte": [], "hcl_pe_ani": {}}
+        except Exception as e:   # noqa: BLE001
+            print(f"::warning::{j}/{u['slug']}: {type(e).__name__}: {e}", flush=True)
+            return
+        os.makedirs(os.path.join(dosar, j), exist_ok=True)
+        with open(os.path.join(dosar, j, u["slug"] + ".loc.json"), "w", encoding="utf-8") as f:
+            json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"{j}/{u['slug']}: {len(r['hcl'])} hotărâri {r['hcl_pe_ani']}; {r['stare']}", flush=True)
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(una, L[k - 1::n]))
+
+
+def scrie_reluate(dosar):
+    """Pune pe hosting ce a citit „reia”: fișa localității și rândul ei din lista județului. Nota de transparență rămâne, dacă site-ul e același."""
+    from concurrent.futures import ThreadPoolExecutor
+    from .intern_ftp import Intern
+    from .subiecte import aplica
+
+    def judetul(j):
+        b, castigate, scoase = f"accessinfo/judete/date/{j}", 0, []
+        sursa = {u["slug"]: u for u in lista(j)["uat"]}
+        with Intern() as I:
+            J = I.json(f"{b}/judet.json", None)
+            if not J:
+                return 0, 0
+            sub, X = I.json(f"{b}/subiecte.json", None), {x["slug"]: x for x in J["uat"]}
+            for f in sorted(os.listdir(os.path.join(dosar, j))):
+                s = f[:-9]
+                x, u = X.get(s), sursa.get(s)
+                if not f.endswith(".loc.json") or not x or not u or x.get("inrolat"):
+                    continue
+                with open(os.path.join(dosar, j, f), encoding="utf-8") as g:
+                    r = json.load(g)
+                vechi, avea = I.json(f"{b}/loc/{s}.json", None), x.get("hcl") or 0
+                acelasi = acelasi_site(dict(x, site=x.get("site") or (vechi or {}).get("site")), u)
+                if vechi and acelasi and acelasi_site(vechi, u):
+                    r = imbina(vechi, r)
+                r = aplica(indreapta(r), sub)
+                r.update({k: u.get(k) for k in CAMPURI if u.get(k)})
+                nou = rand(u, r, x if acelasi else None)
+                if not acelasi:
+                    scoase.append(s)
+                I.scrie(f"{b}/loc/{s}.json", r)
+                castigate += bool(nou.get("hcl")) and (not avea or not acelasi)
+                x.clear()
+                x.update(nou)
+            I.scrie(f"{b}/judet.json", J)
+            for c in ("accessinfo/clasament", "intern/clasament") if scoase else ():   # nota era a site-ului altei localități
+                C = I.json(f"{c}/{j}.json", None)
+                if C:
+                    C["uat"] = [{k: v for k, v in dict(y, site=sursa[y["slug"]].get("site"), eroare="nescanat").items() if k in ("slug", "nume", "tip", "site", "inrolat", "eroare")}
+                                if y["slug"] in scoase else y for y in C["uat"]]
+                    for i, y in enumerate((y for y in C["uat"] if "scor" in y), 1):
+                        y["loc"] = i
+                    C["scanate"] = sum(1 for y in C["uat"] if "scor" in y)
+                    I.scrie(f"{c}/{j}.json", C)
+            print(f"{J['judet']}: câștigate {castigate}; site schimbat la {len(scoase)}: {', '.join(scoase)}", flush=True)
+        reface_judet(j)
+        return castigate, len(scoase)
+    with ThreadPoolExecutor(3) as ex:
+        R = list(ex.map(judetul, sorted(j for j in os.listdir(dosar) if os.path.isdir(os.path.join(dosar, j)))))
+    print("localități câștigate:", sum(a for a, _ in R), "| cu alt site decât înainte:", sum(z for _, z in R))
 
 
 def imbina(vechi, nou):
@@ -1258,7 +1353,7 @@ def alege(n, cerute=""):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("ce", choices=("colecteaza", "urca", "index", "alege", "noutati", "azi", "cautare"))
+    ap.add_argument("ce", choices=("colecteaza", "urca", "reia", "scrie", "index", "alege", "noutati", "azi", "cautare"))
     ap.add_argument("judet", nargs="?", default="")
     ap.add_argument("dosar_", nargs="?")
     ap.add_argument("--parte", default="1/1")
@@ -1266,6 +1361,10 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.ce == "colecteaza":
         colecteaza(a.judet, a.parte, a.dosar)
+    elif a.ce == "reia":
+        reia(a.judet or "goale", a.parte, a.dosar)
+    elif a.ce == "scrie":
+        scrie_reluate(a.judet or a.dosar)
     elif a.ce == "index":
         index()
     elif a.ce == "noutati":

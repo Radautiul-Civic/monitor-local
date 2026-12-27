@@ -56,12 +56,21 @@ def _camp(r, *chei):
     return ""
 
 
+R_CA_PROIECT = re.compile(r"\W*(?:proiect(?:ul)?(?:(?: d?e)? h ?o ?t ?[aă] ?r ?[aâî] ?r ?[ei]\w*|(?= (?:privind|nr|pentru|referitor)))|pr\.?(?: de)? hot\w*\.?|ph)(?=\W|$)\W*(?:(?:nr\W*)?\d+(?:\s*(?:din|/)\s*[\d./\-]+)?\W*)?", re.I)
+
+
+def fara_proiect(t, nr, an):
+    """Registrul hotărârilor adoptate, dar titlul a rămas cel al proiectului („PROIECT DE HOTĂRÂRE Nr. 43 din 26.09.2025 privind ...”, cu alt număr)."""
+    m = R_CA_PROIECT.match(t)
+    return f"Hotărârea nr. {nr}/{an} {t[m.end():]}".strip() if m else t
+
+
 def rand_regista(r, baza, azi, hotarare):
     """Un rând din registrul regista.ro. Data adoptării e în registru; la cele mai vechi de iulie 2021 e doar data publicării, deci rămâne doar anul."""
     t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", _camp(r, "councilDecisionMetadata.approvedCouncilDecisionTitle", "otherDetails"))).split())
     m = re.match(r"\D{0,14}0*(\d{1,3})(?!\d)", _camp(r, "approvedRegistrationNumberPattern", "registrationIdWithPattern"))
     adoptat, publicat = zi_unix(_camp(r, "councilDecisionMetadata.debateDate")), zi_unix(_camp(r, "registrationDate"))
-    if not t or re.search(r"\bproiect\w* de hot|\banexa la\b|proces\w*[- ]verbal", norm(t)[:60]):
+    if not t or re.search(r"^\W*anexa|proces\w*[- ]verbal", norm(t)[:60]) or not adoptat and R_CA_PROIECT.match(t):
         return None
     d = hotarare((t,))
     if d and (not m or int(m.group(1)) == d[0]):   # „HCL 29-31.05.2021-valorificarea ...”: scrie chiar în titlu
@@ -73,7 +82,7 @@ def rand_regista(r, baza, azi, hotarare):
         nr, an, zi = int(m.group(1)), int(publicat[:4]), None
     else:
         return None
-    return [nr, an, zi, t, f"{baza}#hcl-{nr}-{an}"]
+    return [nr, an, zi, fara_proiect(t, nr, an), f"{baza}#hcl-{nr}-{an}"]
 
 
 def _tabel(ses, url, coloane, start, cate):

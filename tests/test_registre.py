@@ -13,7 +13,11 @@ def test_regista():
     v = {"registrationIdWithPattern": "29", "otherDetails": "HCL 29-31.05.2021-valorificarea materialelor", "registrationDate": "moment.unix(1622621172)"}
     assert R.rand_regista(v, "u", "2026-12-27", N.hotarare)[:3] == [29, 2021, "2021-05-31"]
     assert R.rand_regista(dict(v, otherDetails="rectificarea bugetului"), "u", "2026-12-27", N.hotarare)[:3] == [29, 2021, None]
-    assert R.rand_regista(dict(r, councilDecisionMetadata={"approvedCouncilDecisionTitle": "Proiect de hotărâre privind bugetul", "debateDate": "unix(1795730400)"}), "u", "2026-12-27", N.hotarare) is None
+    assert R.rand_regista(dict(r, councilDecisionMetadata={"approvedCouncilDecisionTitle": "Proiect de hotărâre privind bugetul", "debateDate": "unix(1795730400)"}), "u", "2026-12-27", N.hotarare)[3] == "Hotărârea nr. 88/2026 privind bugetul"
+    for t, a in (("PROIECT DE H O T Ă R Â R E Nr. 43 din 26.09.2025 privind desemnarea unui reprezentant", "Hotărârea nr. 5/2025 privind desemnarea unui reprezentant"),
+                 ("PR HOT 39 RECTIFIC BUGET", "Hotărârea nr. 5/2025 RECTIFIC BUGET"), ("pr de hot privind: ajutoare", "Hotărârea nr. 5/2025 privind: ajutoare"), ("PH privind transferul", "Hotărârea nr. 5/2025 privind transferul"),
+                 ("Proiectul „Dotarea școlii”", "Proiectul „Dotarea școlii”"), ("Predarea unui teren", "Predarea unui teren")):
+        assert R.fara_proiect(t, 5, 2025) == a, R.fara_proiect(t, 5, 2025)
 
 
 def test_adresele_registrelor():
@@ -37,7 +41,10 @@ def test_fisierul_in_parametru():
     c.link(u, "", "", "HCL 13/31-03-2026 privind radierea debitelor 09-04-2026 -", "", None, True)
     c.link(u.replace("HCL+nr-+13", "anexa+HCL+14"), "", "", "HCL 14/31-03-2026 privind altceva", "", None, True)
     c.link("https://www.emitent.ro/filep.php?fis=hcl+85.docx&an=2026", "", "", "", "", None, True)
-    assert sorted(c.hcl) == [(2026, 13), (2026, 85)] and c.hcl[(2026, 13)]["data"] == "2026-03-31"
+    c.link("https://www.emitent.ro/filep.php?fis=H+8+revocare+HCL+57+din+2025.docx&an=2026", "", "", "", "", None, True)
+    c.link("https://www.emitent.ro/filep.php?fis=HOT+81.doc&an=2026", "", "", "HOT 81.doc ANEXA NR- 1 HOT 81.doc ANEXA NR- 2 HOT 81.doc", "", None, True)
+    assert sorted(c.hcl) == [(2026, 13), (2026, 81), (2026, 85)] and c.hcl[(2026, 13)]["data"] == "2026-03-31"
+    assert c.hcl[(2026, 13)]["titlu"] == "HCL 13/31-03-2026 privind radierea debitelor" and "ANEXA" not in c.hcl[(2026, 81)]["titlu"]
 
 
 def test_servefile():
@@ -45,6 +52,8 @@ def test_servefile():
     c.link(b + "a", "Vizualizare", "Hotărâri de C.L.", "Balaciu HCL nr.5 din 29.01.2021 privind abrogarea Hotărârii nr.28 din 09.09.2020 " + "x" * 300, "", None, True)
     c.link(b + "b", "Vizualizare", "Hotărâri de C.L.", "privind aprobarea vanzarii unui teren Nr: 9 (Adaugat la data 25.02.2014) Vizualizare", "", None, True)
     c.link(b + "c", "Vizualizare", "Hotărâri de C.L.", "anexa ROF CONSILIU LOCAL Vizualizare", "", None, True)
+    c.link(b + "d", "Vizualizare", "Hotărâri de C.L.", "Subiecte de sezina Nr: 554 (Adaugat la data 02.12.2004)", "", None, True)
+    assert "Adaugat" not in c.hcl[(2014, 9)]["titlu"]
     assert {k: x["data"] for k, x in c.hcl.items()} == {(2021, 5): "2021-01-29", (2014, 9): None}
 
 
