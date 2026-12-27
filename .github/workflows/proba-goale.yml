@@ -1,0 +1,40 @@
+name: Probă - site-urile fără nicio hotărâre
+
+# tools/fara_hotarari.py: la localitățile citite fără nicio hotărâre, câteva pagini din fiecare site, ca să vedem unde le țin
+# (alt site, cadre, registre, fișiere fără nume limpede). Doar citește pagini publice; rezultatul rămâne trei zile.
+on:
+  workflow_dispatch:
+    inputs:
+      localitati:
+        description: "judet/localitate, separate prin spațiu (gol = toate cele fără hotărâri)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          LOCALITATI: ${{ inputs.localitati }}
+        run: python tools/fara_hotarari.py goale ${{ matrix.parte }}/4 $LOCALITATI
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goale-${{ matrix.parte }}
+          path: goale/
+          retention-days: 3
