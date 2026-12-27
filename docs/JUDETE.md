@@ -11,6 +11,14 @@
   ori recunoașterea primei pagini) și păstrează în `date/<județ>/subiecte.json` doar obiectul și data. Documentul și textul lui nu se păstrează. `aplica` completează
   rândurile la colectare și la noutățile zilnice. Rămân doar cu numărul: actele care numesc o persoană sau o locuință, textul recunoscut greșit, documentele cu alt număr
   decât pe site. O regulă mai strictă se aplică și la ce s-a citit înainte (`revizuieste`), iar titlul se retrage singur. Probă: `ce: proba`, cu localități sau un număr.
+- **Monitorul oficial local ținut pe alt site** (27.12.2026): `monitor_colector/registre.py`. Se urmează doar legătura de pe site-ul oficial al primăriei, iar pagina
+  registrului trebuie să numească localitatea (unele șabloane au rămas cu legătura altei primării). Se citesc regista.ro (număr, titlu, data adoptării, din tabelul pe
+  care îl cere pagina) și regis-online.ro. **Nu permit citirea automată și rămân în pace**: emol.ro (403) și citymanager.online (robots.txt); acolo pagina localității
+  spune unde e registrul și dă legătura (`registru` în fișa localității). De făcut: cityon.ro, mol.edigitalizare.ro, monitor-local.ro (certificat greșit), moflocal.ro.
+- **Forme noi de publicare** (27.12.2026): fișierul numit într-un parametru (emitent.ro, `filep.php?fis=...`), fișierele de la cbn-aplicatie-comune (`ServeFile`, unde
+  numele stă doar în rând), numele localității între „HCL” și număr, `uat_x_hcl.nr.24_30.10.2026.pdf`, rândul de registru „60 30.12.2025 privind ...”.
+- **Recitirea în afara rândului**: fluxul „Județe - recitirea localităților fără hotărâri” (`judete-reluare.yml`), cu `goale` sau `fara_an`; nu atinge notele de
+  transparență. De ce un site nu dă nimic: fluxul „Probă - site-urile fără nicio hotărâre” (`proba-goale.yml`), cu rezumatul în jurnal.
 - **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot). Nu ocolim refuzul: rămân datele strânse înainte și se reîncearcă la rândul următor.
 
 ## Site-ul e chiar al primăriei? (22.12.2026)
@@ -20,6 +28,9 @@ de promovare, care primeau apoi note mici pe nedrept. De aceea:
 
 - o adresă găsită automat e acceptată doar dacă pagina are cel puțin trei semne de primărie (hotărâri, declarații, Legea 544 etc.) sau
   dacă adresa e de forma primaria…, comuna…, municipiul…; `judete-site.yml` cu `reverifica=da` le trece pe toate din nou;
+- la localitățile cu nume care se repetă în țară (267 de nume) site-ul trebuie să fie din județul nostru: se numără „județul X”, „Consiliul Județean X” și prefixele
+  de telefon de pe pagină (`alt_judet` în `tools/judete_lista.py`; `judete-site.yml` cu `omonime=da`). La 27.12.2026: 22 de site-uri ale altei localități și 6 care nu erau ale primăriei (catalog);
+  adresa respinsă rămâne în `nu_site`, ca să nu fie găsită din nou;
 - un scor sub 25 nu se publică (`SCOR_NESIGUR` în `clasament.py`): de regulă n-am putut citi site-ul;
 - când se schimbă site-ul unei localități, hotărârile strânse de pe cel vechi se scot (`corecteaza` în `national.py`).
 
