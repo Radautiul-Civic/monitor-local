@@ -58,3 +58,21 @@ for url in (x[6:] for x in sys.argv[2:] if x.startswith("meniu:")):   # legătur
         if x[0] not in v and CHEIE.search(n.norm(x[1] + " " + x[0])):
             v.add(x[0])
             print("   ", x[1][:75], ">", x[0][:170])
+
+for url in (x[5:] for x in sys.argv[2:] if x.startswith("brut:")):   # forma unei pagini: robots.txt al gazdei și HTML-ul fără scripturi
+    s = n.Sesiune(delay=0.5)
+    try:
+        rob = s.s.get(n.urljoin(url, "/robots.txt"), timeout=15)
+        print("===== robots", url, rob.status_code, repr(rob.text[:400]) if rob.status_code == 200 else "")
+        h = s.html(url)
+    except Exception as e:   # noqa: BLE001
+        print("=====", url, type(e).__name__, str(e)[:150])
+        continue
+    m = n.re.search(r"<(?:main|body)[^>]*>(.*)", h, n.re.S | n.re.I)
+    c = n.re.sub(r"\s+", " ", n.re.sub(r"<(script|style|svg|nav|header|footer)\b.*?</\1>|<!--.*?-->|\s(?:class|style|data-[\w-]+|aria-[\w-]+|role|target|rel|width|height)=(\"[^\"]*\"|'[^']*')", "", m.group(1) if m else h, flags=n.re.S | n.re.I))
+    print("===== brut", url, len(h), "->", len(c))
+    for k in range(0, min(len(c), 6000), 1500):
+        print("   ", c[k:k + 1500])
+    i = len(c) * 2 // 3
+    if len(c) > 9000:
+        print("    [mai jos]", c[i:i + 2500])
