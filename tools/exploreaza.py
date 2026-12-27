@@ -86,13 +86,13 @@ for url in (x[4:] for x in sys.argv[2:] if x.startswith("scr:")):   # de unde î
         continue
     h = n.re.sub(r"<script[^>]*>[^<]{0,200}NREUM.*?</script>", "", h, flags=n.re.S)
     print("===== scripturi", url, len(h), n.re.findall(r"<script[^>]+src=[\"']([^\"']+)", h)[-12:])
-    for m in list(n.re.finditer(r"(?i)[\"']?ajax[\"']?\s*:|dataSrc|\bfetch\(|\.ajax\(|columns[\"']?\s*:", h))[:4]:
-        print("   ", n.re.sub(r"\s+", " ", h[max(0, m.start() - 200):m.end() + 1500]))
+    for m in list(n.re.finditer(r"(?i)[\"']?ajax[\"']?\s*:|dataSrc|\bfetch\(|\.ajax\(|columns[\"']?\s*:", h))[-1:]:
+        print("   ", n.re.sub(r"\s+", " ", h[max(0, m.start() - 100):m.end() + 5000]))
 
 for url in (x[5:] for x in sys.argv[2:] if x.startswith("text:")):   # un fișier (JSON, JS), așa cum e
     s = n.Sesiune(delay=0.5)
     try:
         r = s.s.get(url, timeout=30, headers={"X-Requested-With": "XMLHttpRequest"})
-        print("===== text", url, r.status_code, r.headers.get("content-type"), len(r.text), "\n   ", n.re.sub(r"\s+", " ", r.text[:3500]))
+        print("===== text", url, r.status_code, r.headers.get("content-type"), len(r.text), "\n   ", n.re.sub(r"\s+", " ", (r.text if len(r.text) < 9000 else r.text[:7000])))
     except Exception as e:   # noqa: BLE001
         print("=====", url, type(e).__name__, str(e)[:150])
