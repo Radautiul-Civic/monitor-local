@@ -42,7 +42,7 @@ for url in (x for x in sys.argv[2:] if x.startswith("http")):   # o pagină anum
     simplu = n.re.sub(r"\s+", " ", n.re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", h, flags=n.re.S))
     print("    DATE:", [simplu[max(0, m.start() - 50):m.end() + 12] for m in n.re.finditer(r"20\d\d-\d\d-\d\d", simplu)][:5])
     for x in L[k // 2:k // 2 + 6] + L[int(k * .8):int(k * .8) + 4]:
-        print("   ", repr(x[1][:110]), "| titlu:", x[2][:50], "| rând:", x[3][:140], ">", x[0][-120:])
+        print("   ", repr(x[1][:110]), "| titlu:", x[2][:50], "| rând:", x[3][:300], ">", x[0][-170:])
 
 CHEIE = n.re.compile(r"sedint|proiect|urbanism|autoriza|certificat|convoc|ordine|dispozi|buget|angaj|concurs|carier|achizi|contract|declarat|minut|proces|dezbat|transparen|monitor|hotar|consilier|comisi|video|live|transmis|inregistr|puz|pud")
 for url in (x[6:] for x in sys.argv[2:] if x.startswith("meniu:")):   # legăturile utile din meniul unei pagini
@@ -63,7 +63,7 @@ for url in (x[5:] for x in sys.argv[2:] if x.startswith("brut:")):   # forma une
     s = n.Sesiune(delay=0.5)
     try:
         rob = s.s.get(n.urljoin(url, "/robots.txt"), timeout=15)
-        print("===== robots", url, rob.status_code, repr(rob.text[:400]) if rob.status_code == 200 else "")
+        print("===== robots", url, rob.status_code, repr("\n".join(x for x in rob.text.splitlines() if x.strip() and not x.startswith("#"))[:900]) if rob.status_code == 200 else "")
         h = s.html(url)
     except Exception as e:   # noqa: BLE001
         print("=====", url, type(e).__name__, str(e)[:150])
