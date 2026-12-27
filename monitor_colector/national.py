@@ -569,6 +569,8 @@ class Colectare:
         if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
             if param and re.search(r"\banexa", norm(fis)):
                 return 0
+            if self.r_nume and self.r_nume.search(norm(t + " " + rand_scurt)):   # „HCL Ulmeni nr. 106 din ...”: în titlu rămâne „HCL nr. 106 din ...”
+                t, rand_scurt = (re.sub(r"^(\W*(?:H\.?\s?C\.?\s?L\.?))\s+[A-ZĂÂÎȘȚŞŢ][\w\-]*(?:\s+(?:de|[A-ZĂÂÎȘȚŞŢ])[\w\-]*){0,3}\s+(?=[Nn]r\b)", r"\1 ", x) for x in (t, rand_scurt))
             T = [self.fara_nume(x) for x in ((rand_scurt, fis, t) if param else (t, fis, rand_scurt))]
             if param:   # emitent.ro: după titlu vin data afișării și numele fișierelor
                 rand_scurt = re.sub(r"\s\d\d-\d\d-20\d\d(?:\s.*)?$", "", rand_scurt, flags=re.S) if R_INCEPUT.match(norm(rand_scurt)) else rand_scurt if "adaugat la data" in norm(rand_scurt) else ""

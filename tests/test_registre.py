@@ -66,6 +66,9 @@ def test_numele_localitatii_si_registrul():
     c = col("Orbeasca")
     c.link("https://x.ro/HCL-Orbeasca-13-30.04.2026.pdf", "HCL Orbeasca 13-30.04.2026", "", "", "", None, True)
     assert c.hcl[(2026, 13)]["data"] == "2026-04-30"
+    c = col("Ulmeni")
+    c.link("https://x.ro/u.pdf", "HCL Ulmeni nr.106 din 21.12.2026 aprobare deviz indicatori proiect", "", "", "", None, True)
+    assert c.hcl[(2026, 106)]["titlu"] == "HCL nr.106 din 21.12.2026 aprobare deviz indicatori proiect"
     c = col("Runcu Salvei")
     c.link("https://x.ro/documente/hcl/uat_runcu_hcl.nr.24_30.10.2026.pdf", "", "Hotărârile autorității deliberative", "24 30.10.2026 privind aprobarea contractării unui împrumut", "", None, True)
     c.link("https://x.ro/documente/HCL%2060.pdf", "", "", "60 30.12.2025 privind stabilirea impozitelor", "", None, True)
