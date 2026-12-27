@@ -503,9 +503,11 @@ class Colectare:
         n = 0
         for adresa, fel in list(self.registre.items())[:2]:
             try:
-                R = registre.CITITORI[fel](Sesiune(delay=0.5), adresa, self.permis_altul, AZI, lambda T, an=None: hotarare(T, an, self.cj), time.time() + 70)
+                R = registre.CITITORI[fel](Sesiune(delay=0.5), adresa, self.permis_altul, AZI, lambda T, an=None: hotarare(T, an, self.cj), time.time() + 70, self.u["nume"])
             except Exception as e:   # noqa: BLE001 - registrul nu răspunde sau refuză: rămâne ce s-a găsit pe site
-                print(f"  registrul {adresa}: {type(e).__name__}", flush=True)
+                print(f"  registrul {adresa}, la {self.u['nume']}: {type(e).__name__} {str(e)[:60]}", flush=True)
+                if self.registre.get(adresa) and "altei" in str(e):
+                    self.registre.pop(adresa)
                 continue
             for nr, an, zi, t, u in R:
                 if PERSONALE.search(norm(t)) or not an_valid(an):
@@ -700,6 +702,8 @@ class Colectare:
                     if not DOC.search(v):
                         self.link(v, t, s, rd, tit, an_pag, True)
         din_registre = self.din_registre() if self.registre else 0
+        scurt = re.sub(r"[^a-z]", "", norm(self.u.get("nume") or ""))
+        self.inchise = {g: a for g, a in self.inchise.items() if g != "emol.ro" or re.sub(r"[^a-z]", "", a.rsplit("emol.ro/", 1)[-1].rsplit("-", 1)[0].lower()) in (scurt, "comuna" + scurt, "oras" + scurt)}
         if not self.hcl and self.inchise and stare == "ok":
             stare = f"hotărârile sunt publicate pe {next(iter(self.inchise))}, care nu permite citirea automată"
         hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))

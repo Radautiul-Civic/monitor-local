@@ -61,3 +61,8 @@ def test_numele_localitatii_si_registrul():
     c.link("https://x.ro/documente/HCL%2060.pdf", "", "", "60 30.12.2025 privind stabilirea impozitelor", "", None, True)
     assert {k: x["data"] for k, x in c.hcl.items()} == {(2026, 24): "2026-10-30", (2025, 60): "2025-12-30"}
     assert N.rand_registru("60 13.06.2025 privind actualizarea valorilor", "Descarcă", "document") is None
+
+
+def test_registrul_e_al_localitatii():
+    h = "<h2>Registrele Publice pentru Roznov</h2><script>Cândești</script>"
+    assert R.al_localitatii(h, "Roznov") and not R.al_localitatii(h, "Cândești") and not R.al_localitatii(h, "Roz")

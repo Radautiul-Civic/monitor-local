@@ -34,6 +34,12 @@ def cauta(h, gasite, inchise):
         inchise.setdefault((m.group(1) or m.group(2)).lower(), m.group(0))
 
 
+def al_localitatii(h, nume):
+    """Registrul e chiar al localității? Unele site-uri au rămas cu legătura din șablon, către registrul altei primării."""
+    n = " ".join(re.findall(r"[a-z]+", norm(nume)))
+    return bool(n) and f" {n} " in " " + " ".join(re.findall(r"[a-z]+", norm(re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", " ", h, flags=re.S | re.I)))) + " "
+
+
 def zi_unix(x):
     """Data din celula tabelului: „moment.unix(1795730400).format("L")”, la ora României."""
     m = re.search(r"unix\((\d{9,10})\)", x or "")
@@ -81,12 +87,15 @@ def _tabel(ses, url, coloane, start, cate):
     return r.json()
 
 
-def regista(ses, adresa, permis, azi, hotarare, pana):
+def regista(ses, adresa, permis, azi, hotarare, pana, nume):
     from .national import citeste
     start = adresa.rstrip("/") + "/monitorul-oficial-local"
     if not permis(start):
         return []
-    L = citeste(ses.html(start), start)
+    h = ses.html(start)
+    if not al_localitatii(h, nume):
+        raise ValueError("registrul altei localități")
+    L = citeste(h, start)
     reg = [u for u, t, _, _ in L if re.search(r"evidenta.{0,3} hotararilor|^\W*(?:[a-z]\) )?hotararile autoritatii deliberative\W*$", norm(t)) and "proiect" not in norm(t) and "hotar" in u]
     out = []
     for baza in list(dict.fromkeys(reg))[:2]:
@@ -139,7 +148,7 @@ def rand_regis(C, A, hotarare):
     return [h[0], h[1], h[2], max(T[:2], key=len), nod]
 
 
-def regis_online(ses, adresa, permis, azi, hotarare, pana):
+def regis_online(ses, adresa, permis, azi, hotarare, pana, nume):
     baza, out, vazut = adresa.rstrip("/") + "/?q=ro/monitorul-oficial-local", [], set()
     for pag in range(40):
         u = baza + (f"&page={pag}" if pag else "")
@@ -150,6 +159,8 @@ def regis_online(ses, adresa, permis, azi, hotarare, pana):
             h = ses.html(u)
         except requests.RequestException:
             break
+        if not pag and not al_localitatii(h, nume):
+            raise ValueError("registrul altei localități")
         R = randuri_tabel(h, u)
         chei = {tuple(c) for c, _ in R}
         if not R or chei <= vazut:

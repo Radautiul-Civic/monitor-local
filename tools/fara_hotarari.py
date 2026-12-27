@@ -62,6 +62,9 @@ def una(cheie):
     c.ses.html = html
     try:
         r = c.ruleaza()
+        if r["hcl"]:
+            H_ = r["hcl"]
+            print("ok", cheie, r["hcl_pe_ani"], "din registru:", r.get("din_registru"), *(f"\n      {x[0]}/{x[1]} {x[2]} {curat(x[3])[:150]} > {x[4][:70]}" for x in H_[:2] + H_[len(H_) // 2:len(H_) // 2 + 2] + H_[-1:]), flush=True)
         return {"k": cheie, "nume": u["nume"], "site": u["site"], "stare": r["stare"], "hcl": len(r["hcl"]), "wp": r["wp_documente"], "pr": len(r["proiecte"]), "pv": len(r["pv"]), "coada": len(c.coada), "pagini": P}
     except Exception as e:   # noqa: BLE001
         return {"k": cheie, "nume": u["nume"], "site": u["site"], "stare": type(e).__name__, "hcl": 0, "pagini": P}
