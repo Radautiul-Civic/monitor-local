@@ -1,0 +1,37 @@
+name: Transparența - rezultatele publice ale unui județ
+
+on:
+  workflow_dispatch:
+    inputs:
+      judet:
+        default: suceava
+
+permissions:
+  contents: write
+
+jobs:
+  date:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          JUDET: ${{ inputs.judet }}
+        run: |
+          pip install -q requests
+          python3 - <<'P'
+          import json, os, time, requests
+          j = os.environ["JUDET"]; B = "https://monitor.accessinfo.ro/"; S = requests.Session(); S.headers["User-Agent"] = "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"
+          os.makedirs("/tmp/t", exist_ok=True); o = {"clasament": S.get(B + f"clasament/{j}.json", timeout=60).json(), "uat": {}, "loc": {}}
+          for u in json.load(open(f"surse/judete/{j}.json"))["uat"]:
+              for k, a in (("uat", f"clasament/{j}/{u['slug']}.json"), ("loc", f"judete/{j}/date/loc/{u['slug']}.json")):
+                  r = S.get(B + a, timeout=60)
+                  try:
+                      o[k][u["slug"]] = r.json()
+                  except ValueError:
+                      print(k, u["slug"], r.status_code)
+                  time.sleep(.2)
+          json.dump(o, open(f"/tmp/t/{j}.json", "w"), ensure_ascii=False); print(len(o["uat"]), len(o["loc"]))
+          P
+          cd /tmp/t && git init -q -b transparenta-date && git add -A && git -c user.name=monitor -c user.email=monitor@users.noreply.github.com commit -qm "Rezultatele publice ale verificatorului"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" transparenta-date
