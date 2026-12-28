@@ -318,6 +318,9 @@ R_SOCIAL = re.compile(r"ajutor|sprijin\w* financiar|\bburs[aeă]\b|\bbursei\b|ha
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui|d-?lor|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
 
 
+R_PDF = re.compile(r"^(?:Vizualizare )?PDF\s*[\u2013-]\s*(?=Hot[ăa]r)|\s*\(fil[ăa] nou[ăa]\)", re.I)   # „Vizualizare PDF – Hotărâre privind ... (filă nouă)”
+
+
 def fara_persoane(t):
     """În titlurile despre ajutoare, handicap sau situații sociale, numele persoanei nu se preia: rămâne în documentul primăriei."""
     return R_NUME.sub(lambda m: m.group(1) + " [nume omis]", t) if R_SOCIAL.search(norm(t)) else t
@@ -334,7 +337,7 @@ def fara_rest(t):
     t = t or ""
     if "&" in t:
         t = H.unescape(H.unescape(t))
-    t = " ".join(R_REST.sub(" ", R_REST2.sub(" ", t)).split())
+    t = R_PDF.sub("", " ".join(R_REST.sub(" ", R_REST2.sub(" ", t)).split())).strip()
     return fara_persoane(fara_dublura(t.strip(" -|:•·,◉»")))
 
 
@@ -361,6 +364,7 @@ def intregeste(rand, azi=None):
     """Rândul unei hotărâri [nr, an, data, titlu, url], completat din ce scrie deja în el: data ședinței din titlu („HCL 100 Ședință Ordinară
     din 22.09.2026”) și obiectul din adresa documentului, când titlul e doar numărul sau textul butonului („Click to view content”)."""
     nr, an, zi, t, u = rand
+    t = R_PDF.sub("", t or "").strip()
     n = norm(t)
     if R_SECTIUNE.search(n):
         t = f"Hotărârea nr. {nr}/{an}"

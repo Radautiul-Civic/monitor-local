@@ -93,3 +93,8 @@ def test_numarul_inaintea_cuvantului_hcl():
     c.link("https://x.ro/wp-content/uploads/2026/09/3-DISPOZITIE.pdf", "3 DISPOZITIE ACORDARE VMI", "", "")
     c.din_dosare()
     assert sorted(n for _, n in c.hcl) == [4, 7, 12, 15, 17, 22]
+
+
+def test_titlul_fara_vizualizare_pdf():
+    assert N.fara_rest("Vizualizare PDF \u2013 Hotărâre privind rectificarea bugetului local pe anul 2026. (filă nouă)") == "Hotărâre privind rectificarea bugetului local pe anul 2026."
+    assert N.intregeste([33, 2026, None, "PDF \u2013 Hotărâre privind rectificarea bugetului. (filă nouă)", "u"])[3] == "Hotărâre privind rectificarea bugetului."
