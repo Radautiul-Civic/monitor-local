@@ -1,5 +1,7 @@
 # Banii atrași: monitor.accessinfo.ro/bani/
 
+Pagina poate apărea pe Google din 29.12.2026, cu acordul lui Luca.
+
 Pagina răspunde la două întrebări: ce investiții se fac și din ce bani; la ce programe putea cere primăria bani și unde apare finanțată.
 
 ## Reguli

@@ -2,37 +2,53 @@
 
 Promisiunea: în două minute afli ce s-a hotărât la tine, ce înseamnă și ce poți face. Treptele: văd, înțeleg, particip, urmăresc. Regulile de conținut și temeiurile legale sunt în EDUCATIE.md, iar strategia pe localitate în LOCALITATI.md.
 
-Se ia primul punct nebifat. Un punct se bifează doar după ce e verificat pe site.
+Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei runde automate (cerute de Luca la 29.12.2026: „programează-ți sarcini constant, vreau ca acest portal să fie the best, cu scop de informare și educație civică”). Fiecare rundă ia primul punct nebifat din partea ei; rundele nu se suprapun.
 
-- [x] Cele 13 municipii aprobate la 24.12.2026, pe public.
-- [x] Exemplele din „Învață pe viu”, verificate pe 25 de localități reale (fluxul „Învață pe viu - proba exemplelor”).
-- [x] „Localitatea mea”: anul în cartonașe, cinci misiuni după profil, pașaport, diplomă, afiș cu cod QR (LOCALITATI.md).
-- [x] „Localitatea mea”, verificată pe zece localități reale din fiecare profil: cifre, exemple, misiuni, afiș (fluxul „Localitatea mea - proba pe localități reale”).
-- [x] Hotărâri cu subiect la localitățile mici: obiectul și data, citite zilnic din antetul celor mai noi 30 de hotărâri ale fiecărei localități (fluxul „Județe - subiectul hotărârilor”, JUDETE.md). Localități cu cel puțin 8 hotărâri limpezi: 660, față de 310.
+## Dimineața: datele (05:26, zilnic)
+
 - [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 28.12: 2.099 din 3.186 de localități au hotărâri, 1.401 au din 2026 (1.318 dimineață), 2.374 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
   - (a) site-uri citite fără nicio hotărâre: prima parte făcută la 27.12 (registrele pe alt site, forme noi de publicare). Au rămas 261, din care 117 cu 0-2 pagini deschise. Urmează cityon.ro (10), mol.edigitalizare.ro (9), monitor-local.ro (4, certificat greșit), hotărârile puse pe luni, fără număr. Pe emol.ro (190) și citymanager.online (55) nu avem voie să citim automat: rămân cu legătura;
   - (b) 448 de localități fără site oficial găsit: **următoarea**. Câte au totuși site (nume repetat, adresă neobișnuită) și câte chiar nu au?
   - (c) localități cu hotărâri, dar fără niciuna din 2026: prima parte făcută la 28.12 (778 dimineață, 698 seara). Din 320 luate la întâmplare: aproximativ un sfert își țin hotărârile pe emol.ro sau citymanager.online (nu avem voie să citim automat), restul fie nu publică pe site hotărâri din 2026, fie le pun fără număr. Multe au refuzat azi citirea; trec din nou la rândul lor săptămânal. De făcut: documentele cu toate hotărârile unei ședințe („HCL ședința 16.03”, „hotărâri ședința 20.11.2026”), arătate ca atare, fără să fie numărate;
   - (d) 36 care nu au răspuns și 25 necitite.
   Cele care refuză citirea automată (anti-robot, robots.txt) rămân în pace. Cifrele: fluxul „Învață pe viu - proba exemplelor”, cu „stadiu”.
-- [x] Banii atrași (cerut de Luca la 26.12.2026): PNRR, Anghel Saligny, PNDL, AFM, fonduri europene, pe fiecare localitate, cu „putea să ceară? a primit?” (docs/FINANTARI.md, fluxul finantari.yml, duminica).
-- [ ] Banii atrași, partea a doua: fondurile 2014-2020; AFIR și CNI doar dacă publică liste care se pot citi automat; un program nou deschis = un rând în surse/finantari/deschise.json, doar cu ghidul oficial citit.
-- [ ] Calendar abonabil pentru fiecare localitate (textele din cetateni.py, rss() și ics(), spun „Rădăuți”).
-- [x] Contorul comun al misiunilor, pornit doar în județele lansate (lansare.php).
-- [x] Județul de probă: Suceava, lansat la 25.12.2026 cu acordul lui Luca (fără noindex, adresă principală, sitemap, contor). Alt județ: doar cu acordul lui.
-- [ ] Întrebarea zilei: o hotărâre reală pe zi, cu răspuns a doua zi, aceeași pentru tot județul.
-- [ ] Harta județului cu cele patru profiluri: ce se vede din fiecare localitate.
-- [ ] Afișul lunii pentru școli și biblioteci (varianta pe o lună, nu pe an).
-- [ ] Pagina „Ce poți influența acum”: proiectele care primesc propuneri, pe județ, cu zilele rămase.
-- [ ] Explicarea termenilor chiar în lista de hotărâri (GLOSAR din app.js).
-- [ ] Bugetul pe înțelesul tuturor (sezonul începe după legea bugetului de stat).
-- [ ] Fișa de lecție „Cererea de informații”.
-- [ ] Fișa de lecție „Bugetul clasei”.
-- [ ] „Ce s-a ales de asta?”: firul unei lucrări, probă pe un oraș.
-- [ ] Comparația cu localități asemănătoare.
-- [ ] În căutare, și hotărârile cu subiect, dar fără dată (cele mai vechi de 30 pe localitate, de exemplu la Sebeș): așezate după an și număr.
 - [ ] Orașele de reîncercat: Motru, Urziceni, Salonta, Calafat (`_de_reincercat` din sectiuni.json).
 - [ ] Cititoare pentru registrele cu JavaScript: Craiova, Brașov, Constanța, Galați, apoi restul.
+- [ ] În căutare, și hotărârile cu subiect, dar fără dată (cele mai vechi de 30 pe localitate, de exemplu la Sebeș): așezate după an și număr.
+- [ ] Banii atrași, partea a doua: fondurile 2014-2020; AFIR și CNI doar dacă publică liste care se pot citi automat; un program nou deschis = un rând în surse/finantari/deschise.json, doar cu ghidul oficial citit.
+
+## La prânz: informare și educație civică (13:37, zilnic)
+
+O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe date că se poate și cât de exact iese; sub 9 exemple corecte din 10, funcția nu apare pe site, iar cauza se notează aici.
+
+- [ ] „Taxele pe 2027”: a votat consiliul tău taxele pentru anul viitor? Hotărârea sau proiectul, cu legătura la document și data votului; ce înseamnă, până când se poate vota, ce se întâmplă dacă nu se votează (cu temei). Cifre din document doar unde se citesc sigur. E de sezon: se face prima.
+- [ ] Pagina „Ce poți influența acum”: proiectele care primesc propuneri, pe județ, cu zilele rămase. Zilele rămase se arată doar unde anunțul spune termenul; se spune cum trimiți o propunere, cu temei din Legea 52/2003.
+- [ ] Explicarea termenilor chiar în lista de hotărâri (GLOSAR din app.js).
+- [ ] Calendar abonabil pentru fiecare localitate (textele din cetateni.py, rss() și ics(), spun „Rădăuți”).
+- [ ] Banii atrași, câte o adresă pentru fiecare localitate (de exemplu /bani/suceava/bilca/), cu titlu și rezumat scrise de server: așa apare fiecare localitate pe Google și în previzualizarea de pe WhatsApp.
+- [ ] Întrebarea zilei: o hotărâre reală pe zi, cu răspuns a doua zi, aceeași pentru tot județul.
+- [ ] Comparația cu localități asemănătoare.
+- [ ] Fișa de lecție „Cererea de informații”.
+- [ ] Fișa de lecție „Bugetul clasei”.
+- [ ] Afișul lunii pentru școli și biblioteci (varianta pe o lună, nu pe an).
+- [ ] Bugetul pe înțelesul tuturor (sezonul începe după legea bugetului de stat).
+- [ ] „Ce s-a ales de asta?”: firul unei lucrări, probă pe un oraș.
+- [ ] Harta județului cu cele patru profiluri: ce se vede din fiecare localitate.
+
+## Duminica: controlul (20:19)
+
+Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe telefon; cifrele și exemplele, comparate cu documentul original; temeiurile legale în forma în vigoare; texte greu de înțeles; pagini lente sau goale. Întâi se repară ce e greșit, apoi se scriu aici cel mult două idei noi. Ideile care schimbă ce e public, cine e contactat sau ce costă așteaptă acordul lui Luca.
+
+## Făcute
+
+- [x] Cele 13 municipii aprobate la 24.12.2026, pe public.
+- [x] Exemplele din „Învață pe viu”, verificate pe 25 de localități reale (fluxul „Învață pe viu - proba exemplelor”).
+- [x] „Localitatea mea”: anul în cartonașe, cinci misiuni după profil, pașaport, diplomă, afiș cu cod QR (LOCALITATI.md).
+- [x] „Localitatea mea”, verificată pe zece localități reale din fiecare profil: cifre, exemple, misiuni, afiș (fluxul „Localitatea mea - proba pe localități reale”).
+- [x] Hotărâri cu subiect la localitățile mici: obiectul și data, citite zilnic din antetul celor mai noi 30 de hotărâri ale fiecărei localități (fluxul „Județe - subiectul hotărârilor”, JUDETE.md). Localități cu cel puțin 8 hotărâri limpezi: 660, față de 310.
+- [x] Banii atrași (cerut de Luca la 26.12.2026): PNRR, Anghel Saligny, PNDL, AFM, fonduri europene, pe fiecare localitate, cu „putea să ceară? a primit?” (docs/FINANTARI.md, fluxul finantari.yml, duminica).
+- [x] Contorul comun al misiunilor, pornit doar în județele lansate (lansare.php).
+- [x] Județul de probă: Suceava, lansat la 25.12.2026 cu acordul lui Luca (fără noindex, adresă principală, sitemap, contor). Alt județ: doar cu acordul lui.
 
 ## Jurnal
 
@@ -49,3 +65,4 @@ Se ia primul punct nebifat. Un punct se bifează doar după ce e verificat pe si
 - 28.12.2026: grupa (c), prima parte. Localități cu hotărâri din 2026: 1.401, față de 1.318 dimineața (+83); cu hotărâri: 2.099, față de 2.096; în căutarea națională: 89.887 de hotărâri din 1.531 de localități, față de 75.574 din 1.461 ieri. Recitirea a pornit la 1.395 de localități; la 551 mașina GitHub a primit cererea de verificare anti-robot și le-am lăsat pentru rândul lor. Forme noi: anul între „HCL” și număr, anul doar în numele fișierului, dosare pe an și lună, registrul cu linkul „Hotărâre” (JUDETE.md).
 - 28.12.2026: un refuz ștergea ce știam despre o localitate (de exemplu legătura către registrul de pe emol.ro). Reparat; la 272 de localități am pus la loc citirea de ieri. Pagina unei localități fără hotărâri recente spune acum din ce an sunt cele mai noi și, unde e cazul, dă legătura către registrul de pe alt site.
 - 28.12.2026, luni: exemplele din „Învață pe viu”, verificate pe zece localități. Găsită o hotărâre a Guvernului trecută drept a consiliului (Livezile, Bistrița-Năsăud): nu mai intră, iar cea veche iese la noutățile zilnice. „Localitatea mea”, în browser: 40 din 40 fără probleme.
+- 29.12.2026: Luca a aprobat ca pagina „Banii atrași” să apară pe Google; celelalte pagini naționale rămân cu noindex. Lucrul automat s-a împărțit în trei runde: datele, funcțiile pentru cetățeni, controlul de duminică.

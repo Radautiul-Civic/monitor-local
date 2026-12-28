@@ -72,3 +72,11 @@ def test_verdictele(date):
     with open(os.path.join(RAD, "site", "assets", "bani.js"), encoding="utf-8") as f:
         t = f.read()
     assert "nu a vrut" not in t and "Nu știm dacă a cerut." in t
+
+
+def test_ce_apare_pe_google():
+    """Luca a aprobat la 29.12.2026 doar pagina banilor; celelalte pagini naționale rămân ascunse până hotărăște el."""
+    for d in ("", "hotarari", "invata", "localitatea-mea", "verifica", "bani"):
+        with open(os.path.join(RAD, "site_accessinfo", d, "index.html"), encoding="utf-8") as f:
+            t = f.read()
+        assert ('content="index, follow"' in t and 'rel="canonical" href="https://monitor.accessinfo.ro/bani/"' in t) if d == "bani" else 'content="noindex, nofollow"' in t, d

@@ -27,4 +27,8 @@ print("https valid, dar cu verificarea găzduirii:", " ".join(verif))
 print("pot fi găsite pe Google (județele lansate):", " ".join(gasibile))
 r = requests.get("https://suceava.accessinfo.ro/sitemap.xml", timeout=30, headers={"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"})
 print("harta site-ului, Suceava:", r.status_code, r.text.count("<loc>"), "pagini")
+for c in ("", "bani/", "hotarari/", "invata/", "localitatea-mea/", "verifica/", "robots.txt"):   # paginile naționale: ce spun motoarelor de căutare
+    r = requests.get("https://monitor.accessinfo.ro/" + c, timeout=30, headers={"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"})
+    m = re.search(r'name="robots" content="([^"]*)"', r.text)
+    print("pagina națională /" + c, r.status_code, "|", m and m[1], "| antet:", r.headers.get("X-Robots-Tag"), "|", repr(r.text[:80]) if c == "robots.txt" else "")
 sys.exit(0)
