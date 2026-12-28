@@ -19,7 +19,14 @@
   numele stă doar în rând), numele localității între „HCL” și număr, `uat_x_hcl.nr.24_30.10.2026.pdf`, rândul de registru „60 30.12.2025 privind ...”.
 - **Recitirea în afara rândului**: fluxul „Județe - recitirea localităților fără hotărâri” (`judete-reluare.yml`), cu `goale` sau `fara_an`; nu atinge notele de
   transparență. De ce un site nu dă nimic: fluxul „Probă - site-urile fără nicio hotărâre” (`proba-goale.yml`), cu rezumatul în jurnal.
-- **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot). Nu ocolim refuzul: rămân datele strânse înainte și se reîncearcă la rândul următor.
+- **Fără hotărâri din anul în curs** (28.12.2026, grupa c): proba e în `proba-goale.yml` cu `ce: fara_an` (`tools/fara_an.py`), care spune unde se oprește fiecare site.
+  Forme noi: anul între „HCL” și număr („HCL 2026 NR.17”), anul doar în numele fișierului (dacă numărul e același), „Data: 26 august 2026. Nr. 34 Hotărâre privind ...”
+  (rămâne doar anul), rândul „33 18.08.2026 Se aprobă ...” cu linkul „Hotărâre” din dosarul hotărârilor. Hotărârile fără an, din dosare pe an și lună
+  („.../2026/12/HCL_260.pdf”), primesc anul dosarului doar dacă numerele cresc odată cu lunile (cel puțin șase, din trei luni, fără ianuarie): o arhivă urcată târziu
+  nu trece. Paginile cu anul în curs și cel dinainte se citesc înaintea arhivei. „gov_hotararea-nr-150-2024.pdf” e a Guvernului și nu intră.
+- **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot), uneori o mașină întreagă, de la prima cerere. Nu ocolim
+  refuzul și nu repornim rularea ca să nimerim altă mașină: se reîncearcă la rândul săptămânal. Din 28.12.2026 un refuz nu mai scrie peste ce știam (`imbina`): rămân
+  starea, hotărârile și legătura către registru, iar ziua încercării e în `incercat`. Ce s-a șters înainte de regulă se pune la loc cu `judete-reluare.yml`, `ce: refa`.
 
 ## Site-ul e chiar al primăriei? (22.12.2026)
 

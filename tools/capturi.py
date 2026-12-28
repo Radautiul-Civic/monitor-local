@@ -17,5 +17,9 @@ with sync_playwright() as p:
             if w > 500 and "/invata/" in u:   # exemplele locale din „Învață pe viu”, pentru verificarea lor săptămânală
                 for t in pg.evaluate("[...document.querySelectorAll('.cv')].map(c => c.id + ' | ' + ((c.querySelector('.cv-l') || {}).textContent || '-'))"):
                     print("   ", t)
+            if "#" in u:   # pagina se umple după încărcare: mergem din nou la locul cerut
+                pg.evaluate("id => { const e = document.getElementById(id); if (e) e.scrollIntoView(); }", u.split("#", 1)[1])
+                pg.wait_for_timeout(700)
+                print("   notă:", pg.evaluate("((document.querySelector('#lista > .note, #corp > .gol2') || {}).textContent || '-')"))
             pg.screenshot(path=f"captura{i}-{nume}.jpg", type="jpeg", quality=70)
             pg.close()
