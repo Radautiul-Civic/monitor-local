@@ -6,8 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu (gol = toate cele fără hotărâri)"
+        description: "judet/localitate, separate prin spațiu (gol = toate cele fără hotărâri; la fara_an și un număr, la întâmplare)"
         default: ""
+      ce:
+        description: "goale sau fara_an (au hotărâri, dar niciuna din anul în curs)"
+        default: goale
 
 permissions:
   contents: read
@@ -32,7 +35,8 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
-        run: python tools/fara_hotarari.py goale ${{ matrix.parte }}/4 $LOCALITATI
+          CE: ${{ inputs.ce }}
+        run: if [ "$CE" = fara_an ]; then python tools/fara_an.py goale ${{ matrix.parte }}/4 $LOCALITATI; else python tools/fara_hotarari.py goale ${{ matrix.parte }}/4 $LOCALITATI; fi
       - uses: actions/upload-artifact@v4
         with:
           name: goale-${{ matrix.parte }}
