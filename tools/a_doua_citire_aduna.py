@@ -25,7 +25,7 @@ for f in sorted(os.listdir(sys.argv[1])):
                 t, u = "[nume ascuns] " + " ".join(sorted(set(R_AN.findall(t + cale)))), ""
             R.append([ascunde(t), u, pe if not numeste_persoana(pe or "") else "", direct])
         R.sort(key=lambda r: (-r[3], -max([int(a) for a in R_AN.findall(r[0] + unquote(r[1]))] or [0])))
-        T[k] = {"n": len(L), "directe": sum(r[3] for r in R), "ani": ani, "l": R[: 15 if k in ("hcl", "dispozitii", "registre", "proiecte") else 45]}
+        T[k] = {"n": len(L), "directe": sum(r[3] for r in R), "ani": ani, "l": R[: 15 if k in ("hcl", "dispozitii", "registre", "proiecte") else 700 if k == "larg" else 45]}
     d["teme"] = T
     d["emailuri"] = [e for e, n in d.get("emailuri") or [] if re.search(r"primar|comuna|contact|registrat|secretar|office|oras|relatii|informatii|petitii", e) or e.split("@")[-1] in (d.get("site") or "")]
     o[d["slug"]] = d

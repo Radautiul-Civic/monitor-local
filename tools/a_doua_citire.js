@@ -16,7 +16,7 @@ const TEME = {
   buget: (t) => /buget|\bbvc\b|venituri si cheltuieli/.test(t),
   executie: (t) => /executi\w*|cont\w* de exec/.test(t),
   bilant: (t) => /bilant|situati\w* financiar/.test(t),
-  salarii: (t) => /salar|salariz|venituri\w* brut|\b153\b|sporuri/.test(t),
+  salarii: (t) => /salar|fonduri publice|list\w* (tuturor )?functi|veniturilor|drepturi\w* banes|salariz|venituri\w* brut|\b153\b|sporuri/.test(t),
   pv: (t) => /proces\w* ?verbal|\bpv\b|minut[ae]\b/.test(t) && !/concurs|selecti|recrut|licitati|receptie|promov|post\b|proba/.test(t),
   convocare: (t) => /convoc|ordin\w* de zi/.test(t),
   buletin: (t) => /buletin\w* inform|buletin\w* 544|buletin/.test(t),
@@ -30,7 +30,7 @@ const TEME = {
   achizitii: (t) => /achiziti\w*|\bpaap\b|\bpaas\b/.test(t),
   proiecte: (t) => /proiect\w* (de )?(hot|hcl|act)|consultare publica|dezbatere|transparent\w* deciz|\b52 2003\b/.test(t),
   strategie: (t) => /strategi/.test(t), organigrama: (t) => /organigram|stat\w* de funct/.test(t), rof: (t) => /\brof\b|regulament\w* de organizare/.test(t), statut: (t) => /\bstatut/.test(t),
-  accesibilitate: (t) => /accesibilit/.test(t), audiente: (t) => /audient/.test(t), program: (t) => /program\w* (de )?(lucru|functionare|cu publicul)|orar/.test(t)
+  accesibilitate: (t) => /accesibilit/.test(t), audiente: (t) => /audient/.test(t), larg: (t) => !!process.env.DOAR && /rapo?art|evaluare|\b544\b|\bl?52\b|salar|functii|venitur|drepturi|fonduri publice|bilant|situati\w* fin|buletin|responsabil|reclamat|contestat|achizit|verbal|\bpv\b|minuta/.test(t), program: (t) => /program\w* (de )?(lucru|functionare|cu publicul)|orar/.test(t)
 };
 const IMPORTANT = /informati\w* de interes|interes public|transparen|monitor\w* oficial|hotar|hcl|sedint|consiliul? local|dispozit|buget|financ|bilant|executie|salar|raport|buletin|544|\b52\b|achizit|declarat|organiz|primar|document|anunt|registr|acte|legisl|regulament|convoc|proces|cariera|contact|20(1|2)\d/;
 const ent = (s) => s.replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(+c)).replace(/&#x([0-9a-f]+);/gi, (m, c) => String.fromCodePoint(parseInt(c, 16))).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&[a-z]+;/g, " ");
