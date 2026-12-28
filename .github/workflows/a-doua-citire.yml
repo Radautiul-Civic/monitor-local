@@ -5,6 +5,14 @@ on:
     inputs:
       judet:
         default: suceava
+      doar:
+        description: Doar aceste localități (slug-uri, despărțite prin spațiu)
+        default: ""
+      maxim:
+        description: Câte pagini cel mult pe site
+        default: "350"
+      ramura:
+        default: a-doua-citire
 
 permissions:
   contents: write
@@ -22,7 +30,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - run: node tools/a_doua_citire.js "surse/judete/${{ inputs.judet }}.json" ${{ matrix.parte }}/10 parte
+      - env:
+          DOAR: ${{ inputs.doar }}
+          MAX: ${{ inputs.maxim }}
+          MINUTE: ${{ inputs.maxim != '350' && '45' || '14' }}
+        run: node tools/a_doua_citire.js "surse/judete/${{ inputs.judet }}.json" ${{ matrix.parte }}/10 parte
       - uses: actions/upload-artifact@v4
         with:
           name: parte-${{ matrix.parte }}
@@ -45,7 +57,9 @@ jobs:
           pattern: parte-*
           path: parti
           merge-multiple: true
-      - run: |
+      - env:
+          RAMURA: ${{ inputs.ramura }}
+        run: |
           mkdir -p /tmp/a && python tools/a_doua_citire_aduna.py parti /tmp/a/doua.json
-          cd /tmp/a && git init -q -b a-doua-citire && git add -A && git -c user.name=monitor -c user.email=monitor@users.noreply.github.com commit -qm "A doua citire"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" a-doua-citire
+          cd /tmp/a && git init -q -b citire && git add -A && git -c user.name=monitor -c user.email=monitor@users.noreply.github.com commit -qm "A doua citire"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "citire:refs/heads/$RAMURA"

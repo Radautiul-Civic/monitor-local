@@ -90,7 +90,7 @@ async function unul(U, max) {
     }
   }
   let rau = 0; const t0 = Date.now();
-  while (coada.length && O.pagini < max && Date.now() - t0 < 14 * 60e3 && rau < 12) {
+  while (coada.length && O.pagini < max && Date.now() - t0 < (+process.env.MINUTE || 14) * 60e3 && rau < 12) {
     coada.sort((a, b) => b.s - a.s); const c = coada.shift(), x = await ia(c.u); await somn(350);
     O.stari[x.s] = (O.stari[x.s] || 0) + 1; if (x.s === 403 || x.s === 429 || x.s === 0) { rau++; continue; } rau = 0;
     if (x.s === 200 && x.h && /<(html|body|div|a)\b/i.test(x.h)) pagina(x, c.u);
@@ -104,7 +104,7 @@ async function unul(U, max) {
 module.exports = { TEME, norm, reguli };
 if (require.main === module) (async () => {
   const [f, parte, dosar] = process.argv.slice(2), [i, n] = parte.split("/").map(Number); fs.mkdirSync(dosar, { recursive: true });
-  const U = JSON.parse(fs.readFileSync(f, "utf8")).uat.filter((u, k) => u.site && k % n === i - 1); let q = 0;
-  await Promise.all([0, 1, 2].map(async () => { while (q < U.length) { const u = U[q++]; let r; try { r = await unul(u, 350); } catch (e) { r = { slug: u.slug, stare: "eroare: " + String(e.message).slice(0, 80), teme: {} }; } fs.writeFileSync(path.join(dosar, u.slug + ".json"), JSON.stringify(r)); console.log(u.slug, r.stare, r.pagini, "pagini,", r.linkuri, "linkuri,", r.media || 0, "fișiere"); } }));
+  const U = JSON.parse(fs.readFileSync(f, "utf8")).uat.filter((u) => u.site && (!process.env.DOAR || process.env.DOAR.split(/[ ,]+/).includes(u.slug))).filter((u, k) => k % n === i - 1); let q = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (q < U.length) { const u = U[q++]; let r; try { r = await unul(u, +process.env.MAX || 350); } catch (e) { r = { slug: u.slug, stare: "eroare: " + String(e.message).slice(0, 80), teme: {} }; } fs.writeFileSync(path.join(dosar, u.slug + ".json"), JSON.stringify(r)); console.log(u.slug, r.stare, r.pagini, "pagini,", r.linkuri, "linkuri,", r.media || 0, "fișiere"); } }));
   process.exit(0);
 })();
