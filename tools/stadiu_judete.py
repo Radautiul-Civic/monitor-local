@@ -6,11 +6,11 @@ import random
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 from monitor_colector.intern_ftp import Intern  # noqa: E402
+from monitor_colector.national import AN_VAZUT  # noqa: E402
 
 
 def motiv(s, http):
@@ -46,7 +46,7 @@ def judet(j):
 def main():
     with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
         L = [j for j in json.load(f)["judete"]]
-    an, T, E, tot = date.today().year, collections.Counter(), collections.Counter(), collections.Counter()
+    an, T, E, tot = AN_VAZUT, collections.Counter(), collections.Counter(), collections.Counter()
     print("județ | trecut la | localități | cu site | cu hotărâri | cu hotărâri din", an, "| cu notă | clasament din")
     with ThreadPoolExecutor(3) as ex:
         for s, d, c, M in ex.map(judet, L):

@@ -24,7 +24,7 @@ from monitor_colector import national as n  # noqa: E402
 n.MAX_PAGINI, n.MAX_SECUNDE = 70, 150   # ca la colectare (fara_hotarari.py le micșorează)
 SEDINTA = re.compile(r"(?:hotarar\w*|\bhcl)\b.{0,25}\bsedint|sedint\w*.{0,30}\b(?:hotarar|hcl)")   # „Hotărârile ședinței din 20.11.2026”: toate într-un document
 
-AN = str(n.AN)
+AN = str(n.AN_VAZUT)
 SUBIECT = re.compile(r"hotar|\bh\.?\s?c\.?\s?l|consili|sedint|monitor|deliberat|legislat|transparen")
 
 
@@ -66,7 +66,7 @@ def una(x):
         k = link0(url, t, sect, rand, pag, an_pag, din_lista)
         tot = n.norm(" ".join((t, rand[:330], unquote(url))))
         if n.DOC.search(url):
-            if not k and (AN in tot or an_pag == n.AN) and len(DOCS) < 400:
+            if not k and (AN in tot or an_pag == n.AN_VAZUT) and len(DOCS) < 400:
                 DOCS.setdefault(url, [t[:140], rand[:200], sect[:60], pag[:60]])
         elif c.al_nostru(url) and (AN in tot or SUBIECT.search(n.norm(t + " " + unquote(urlparse(url).path)))):
             PAG.setdefault(url, t[:70])

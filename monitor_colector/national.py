@@ -33,6 +33,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
 AN = date.today().year
+AN_VAZUT = (date.today() - timedelta(days=60)).year   # anul din care ar trebui să se vadă hotărâri: în ianuarie și februarie, cel încheiat
 VERSIUNE = 5   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
 ALTELE = re.compile(r"\.(jpe?g|png|gif|webp|svg|css|js|zip|rar|7z|xlsx?|pptx?|mp[34]|ics|xml|json|p7[sm])(?:$|\?)", re.I)
@@ -831,7 +832,7 @@ def de_reluat(ce, j, I):
         if u.get("inrolat") or x.get("inrolat"):
             continue
         schimbat = bool(x.get("site")) and not acelasi_site(x, u)
-        if schimbat or u.get("site") and (not x.get("site") or not x.get("hcl") or ce == "fara_an" and not (x.get("ani") or {}).get(str(AN))):
+        if schimbat or u.get("site") and (not x.get("site") or not x.get("hcl") or ce == "fara_an" and not (x.get("ani") or {}).get(str(AN_VAZUT))):
             out.append(u)
     return out
 
