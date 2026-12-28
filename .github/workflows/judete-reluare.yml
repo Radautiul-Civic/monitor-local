@@ -8,6 +8,9 @@ on:
       ce:
         description: "goale, fara_an sau refa (pune la loc, din altă recitire, ce a șters un refuz; nu deschide niciun site)"
         default: goale
+      localitati:
+        description: "doar acestea: judet/localitate, separate prin spațiu (gol = toate cele alese de „ce”)"
+        default: ""
       rulare:
         description: "la refa: numărul rulării din care se ia citirea bună"
         default: ""
@@ -41,7 +44,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - run: python -m monitor_colector.national reia "${{ inputs.ce == 'fara_an' && 'fara_an' || 'goale' }}" --parte ${{ matrix.parte }}/8 --dosar reluate
+      - env:
+          LOCALITATI: ${{ inputs.localitati }}
+        run: python -m monitor_colector.national reia "${{ inputs.ce == 'fara_an' && 'fara_an' || 'goale' }}" --parte ${{ matrix.parte }}/8 --dosar reluate
       - uses: actions/upload-artifact@v4
         if: always()
         with:

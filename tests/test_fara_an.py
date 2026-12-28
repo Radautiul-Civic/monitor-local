@@ -75,3 +75,21 @@ def test_registrul_inchis_are_intaietate():
     c.din_registre, c.permis = lambda: 0, lambda u: False
     r = c.ruleaza()
     assert r["registru"] == "https://emol.ro/x/"
+
+
+def test_registrul_cu_numar_data_si_linkul_hotarare():
+    c = col()
+    r = "33 18.08.2026 Se aprobă suportul alimentar acordat preșcolarilor și elevilor Hotărâre Anexa 1"
+    c.link("https://x.ro/fisiere/hotarari/H2026.33.pdf", "Hotărâre", "Anul 2026", r)
+    c.link("https://x.ro/fisiere/hotarari/A2026.33.pdf", "Anexa 1", "Anul 2026", r)
+    c.link("https://x.ro/fisiere/anunturi/7.pdf", "Hotărâre", "Anul 2026", "34 18.08.2026 Se vinde un teren Hotărâre")
+    assert [(h["nr"], h["an"], h["data"], h["titlu"]) for h in c.hcl.values()] == [(33, 2026, "2026-08-18", "Se aprobă suportul alimentar acordat preșcolarilor și elevilor")]
+
+
+def test_numarul_inaintea_cuvantului_hcl():
+    c = col()
+    for luna, nr in ((2, 4), (3, 7), (5, 12), (9, 15), (9, 17), (11, 22)):
+        c.link(f"https://x.ro/wp-content/uploads/2026/{luna:02d}/{nr}-HCL-ORGANIGRAMA.pdf", f"{nr} HCL ORGANIGRAMA", "", "")
+    c.link("https://x.ro/wp-content/uploads/2026/09/3-DISPOZITIE.pdf", "3 DISPOZITIE ACORDARE VMI", "", "")
+    c.din_dosare()
+    assert sorted(n for _, n in c.hcl) == [4, 7, 12, 15, 17, 22]

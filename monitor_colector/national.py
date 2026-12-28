@@ -205,6 +205,9 @@ def strain(n, cj=False):
 R_DOSAR_LUNA = re.compile(r"/(20[0-2]\d)/(0[1-9]|1[0-2])/[^/]+$")
 
 
+R_NR_INAINTE = re.compile(r"\W*0*(\d{1,3})[\s.]+(?:hcl|hotarare\w?)\s+(?!nr\b)[a-z]")
+
+
 def cresc(L):
     """[(luna, nr)]: numerele cresc odată cu lunile, în cel puțin 95% din perechile din luni diferite?"""
     P = [(a, b) for i, a in enumerate(L) for b in L[i + 1:] if a[0] != b[0]]
@@ -280,12 +283,13 @@ R_INCEPUT = re.compile(r"\W*(?:[a-z\-]+ ){0,2}(?:h\.? ?c\.? ?l\.?|hotararea) ?(?
 R_DATA_NR = re.compile(r".{0,24}\bdata: ?\d{1,2} [a-z]+ (20\d\d)\.? nr\.? ?0*(\d{1,3})\.? hotarare\w* (?!nr|\d)")
 
 
-def rand_registru(rand, t, fis, param=False):
+def rand_registru(rand, t, fis, param=False, din_hotarari=False):
     """(nr, an, data) din rândul unui registru: „60 30.12.2025 privind stabilirea ...”, cu fișierul „HCL 60”; la site-urile cu ServeFile,
     „privind ... Nr: 9 (Adaugat la data 25.02.2014)”, unde știm doar anul."""
     n = norm(rand)
     m = re.match(r"\W*0*(\d{1,3})\s+(\d{1,2}[./\-]\d{1,2}[./\-]20\d\d)\s+[a-z]", n)
-    if m and re.search(r"(?<![a-z0-9])hcl\W*(?:nr)?\W*0*%s(?!\d)" % m.group(1), re.sub(r"_", " ", norm(t + " " + fis))):
+    if m and (re.search(r"(?<![a-z0-9])hcl\W*(?:nr)?\W*0*%s(?!\d)" % m.group(1), re.sub(r"_", " ", norm(t + " " + fis)))
+              or din_hotarari and re.fullmatch(r"\W*hotararea?\W*", norm(t))):   # „33 18.08.2026 Se aprobă ... Hotărâre Anexa 1”, cu documentul în dosarul hotărârilor
         zi = data_text(m.group(2))
         if zi and zi <= AZI and an_valid(int(zi[:4])):
             return int(m.group(1)), int(zi[:4]), zi
@@ -343,6 +347,7 @@ def titlu_bun(t, rand, fis):
     if len(t) >= 25 and not R_GENERIC.match(norm(t)):
         return t[:260]
     if 12 <= len(rand) <= 330 and len(rand) > len(t):
+        rand = re.sub(r"(?:\s+(?:Hotărâre|Anexa(?: \d+)?))+$", "", rand)
         return re.sub(r"\s*\b(Descarc\w*|Vizualiz\w*|Download)\b\s*$", "", rand, flags=re.I)[:260]
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
@@ -602,7 +607,7 @@ class Colectare:
                 rand_scurt = re.sub(r"\s\d\d-\d\d-20\d\d(?:\s.*)?$", "", rand_scurt, flags=re.S) if R_INCEPUT.match(norm(rand_scurt)) else rand_scurt if "adaugat la data" in norm(rand_scurt) else ""
                 m = re.search(r"[?&]an=(20\d\d)\b", u)
                 an_pag = int(m.group(1)) if m else an_pag
-            h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param) if doc else None
+            h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param, "/hotarari/" in u.lower()) if doc else None
             if din_rand and (not h or h[0] == din_rand[0] and not h[2]):
                 h = din_rand
             if h and (doc or len(t) > 12):
@@ -617,6 +622,8 @@ class Colectare:
                         return 0
                 v = self.hcl.get((an, nr))
                 x = {"nr": nr, "an": an, "data": zi or (v or {}).get("data"), "titlu": titlu_bun(t, rand_scurt, fis) or f"Hotărârea nr. {nr}/{an}", "url": u, "doc": doc, "k": k, "sigur": sigur}
+                if zi and h is din_rand:   # „33 18.08.2026 Se aprobă ...”: numărul și data au locul lor
+                    x["titlu"] = re.sub(r"^\W*0*%d\s+\d{1,2}[./\-]\d{1,2}[./\-]20\d\d\s+(?=\w)" % nr, "", x["titlu"])
                 if not v or (sigur and not v["sigur"]) or (doc and not v["doc"]) or (doc == v["doc"] and len(x["titlu"]) > len(v["titlu"]) + 10 and not norm(x["titlu"]).startswith("anex")):
                     self.hcl[(an, nr)] = x
                 if not doc:
@@ -660,6 +667,9 @@ class Colectare:
         if not m or not an_valid(int(m.group(1))) or R_AN.search(norm(" ".join((t, fis)))):
             return
         h = hotarare(T, int(m.group(1)), self.cj)
+        if not h:   # „15 HCL ORGANIGRAMA”: numărul stă înainte
+            x = R_NR_INAINTE.match(re.sub(r"[_\-]+", " ", norm(t or fis)))
+            h = (int(x.group(1)), int(m.group(1))) if x and int(x.group(1)) and not strain(norm(t + " " + fis), self.cj) else None
         if h and h[1] == int(m.group(1)):
             self.dosare.setdefault(int(m.group(1)), {}).setdefault(h[0], (int(m.group(2)), u, titlu_bun(t, rand, fis)))
 
@@ -826,7 +836,7 @@ def de_reluat(ce, j, I):
     return out
 
 
-def reia(ce, parte, dosar):
+def reia(ce, parte, dosar, numite=()):
     """Recitește doar localitățile alese (fără verificatorul de transparență), câte șase deodată: <dosar>/<județ>/<localitate>.loc.json."""
     from concurrent.futures import ThreadPoolExecutor
     from .intern_ftp import Intern
@@ -834,7 +844,7 @@ def reia(ce, parte, dosar):
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         toate = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")]
     with Intern() as I:
-        L = [(j, u) for j in toate for u in de_reluat(ce, j, I)]
+        L = [(j, u) for j in toate for u in lista(j)["uat"] if f"{j}/{u['slug']}" in numite and not u.get("inrolat")] if numite else [(j, u) for j in toate for u in de_reluat(ce, j, I)]
     print("de recitit:", len(L), "localități; partea", parte, flush=True)
 
     def una(x):
@@ -1455,7 +1465,7 @@ if __name__ == "__main__":
     if a.ce == "colecteaza":
         colecteaza(a.judet, a.parte, a.dosar)
     elif a.ce == "reia":
-        reia(a.judet or "goale", a.parte, a.dosar)
+        reia(a.judet or "goale", a.parte, a.dosar, os.environ.get("LOCALITATI", "").split())
     elif a.ce == "scrie":
         scrie_reluate(a.judet or a.dosar)
     elif a.ce == "refa":

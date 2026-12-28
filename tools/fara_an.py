@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlparse
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 sys.path.insert(0, os.path.join(RAD, "tools"))
-from fara_hotarari import curat, scurt  # noqa: E402
+from fara_hotarari import scurt  # noqa: E402
 from monitor_colector import national as n  # noqa: E402
 
 n.MAX_PAGINI, n.MAX_SECUNDE = 70, 150   # ca la colectare (fara_hotarari.py le micșorează)
@@ -26,6 +26,12 @@ SEDINTA = re.compile(r"(?:hotarar\w*|\bhcl)\b.{0,25}\bsedint|sedint\w*.{0,30}\b(
 
 AN = str(n.AN)
 SUBIECT = re.compile(r"hotar|\bh\.?\s?c\.?\s?l|consili|sedint|monitor|deliberat|legislat|transparen")
+
+
+def curat(t):
+    """În jurnal (public) nu ajung titluri și nume de fișiere care numesc persoane: nici scrise cu cratime („Popescu-Ion-DA-2022”)."""
+    s = re.sub(r"[_\-+]+", " ", t)
+    return "[omis]" if n.PERSONALE.search(n.norm(s)) or n.numeste_persoana(s) or n.numeste_persoana(s.title()) or re.search(r"\b(ofert\w* .*(teren|vanz)|somati|titlu\w* executor|declarat\w*|d[ai] 20\d\d)", n.norm(s)) else t
 
 
 def lista_fara_an():
@@ -110,7 +116,7 @@ def scrie(x):
     print(f"## {x['k']} {s} [{f}] ultimul {x['ultimul']}; ani {dict(sorted(x['ani'].items())[-3:])}; citite {x['citite']} în {x.get('sec')}s, coada {x.get('nc')}; wp {x.get('wp')}; {x.get('registru') or ''}")
     if f == "găsite acum":
         return
-    D = sorted(x["docs"], key=lambda d: not re.search(r"hotar|hcl", n.norm(" ".join(d))))
+    D = sorted((d for d in x["docs"] if re.search(r"hotar|hcl|sedint", n.norm(" ".join(d)))), key=lambda d: not re.search(r"hotar|hcl", n.norm(" ".join(d))))
     for d in D[:3] + D[len(D) // 2:len(D) // 2 + 1]:
         print(f"   doc | {curat(d[1])[:70]} ~ {curat(d[2])[:90]} ~ {curat(d[3])[:30]} ~ {curat(d[4])[:30]} > {curat(unquote(d[0]))[-90:]}")
     for p, a in (x.get("coada") or [])[:3]:
