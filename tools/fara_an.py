@@ -21,6 +21,9 @@ sys.path.insert(0, os.path.join(RAD, "tools"))
 from fara_hotarari import curat, scurt  # noqa: E402
 from monitor_colector import national as n  # noqa: E402
 
+n.MAX_PAGINI, n.MAX_SECUNDE = 70, 150   # ca la colectare (fara_hotarari.py le micșorează)
+SEDINTA = re.compile(r"(?:hotarar\w*|\bhcl)\b.{0,25}\bsedint|sedint\w*.{0,30}\b(?:hotarar|hcl)")   # „Hotărârile ședinței din 20.11.2026”: toate într-un document
+
 AN = str(n.AN)
 SUBIECT = re.compile(r"hotar|\bh\.?\s?c\.?\s?l|consili|sedint|monitor|deliberat|legislat|transparen")
 
@@ -91,8 +94,10 @@ def fel(x):
         return "nu se poate citi: " + re.sub(r"\(.*|\d+", "", x["stare"])[:60]
     if x.get("registru"):
         return "registru pe alt site: " + (urlparse(x["registru"]).hostname or "").split(".", 1 if "regista" in x["registru"] else 0)[-1]
-    if any(re.search(r"hotar|hcl", n.norm(" ".join(d))) and not re.search(r"proiect|anexa", n.norm(" ".join(d[:3]))) for d in x["docs"]):
+    if any(re.search(r"hotarar|\bhcl", n.norm(d[1] + " " + n.nume_fisier(d[0]).replace("_", " "))) and not re.search(r"proiect|anexa", n.norm(" ".join(d[:3]))) for d in x["docs"]):
         return "are documente din an cu „hotărâre”, nerecunoscute"
+    if any(SEDINTA.search(n.norm(" ".join(d[:4]))) for d in x["docs"]):
+        return "hotărârile unei ședințe, toate într-un document"
     if x["nc"] and any(p >= 45 for p, _ in x["coada"]):
         return "pagini despre hotărâri rămase necitite"
     if x["docs"]:

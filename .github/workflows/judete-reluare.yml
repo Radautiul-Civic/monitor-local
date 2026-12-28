@@ -6,11 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       ce:
-        description: "goale sau fara_an"
+        description: "goale, fara_an sau refa (pune la loc, din altă recitire, ce a șters un refuz; nu deschide niciun site)"
         default: goale
+      rulare:
+        description: "la refa: numărul rulării din care se ia citirea bună"
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: judete          # nu odată cu colectarea de noapte: scriu aceleași liste
@@ -23,6 +27,7 @@ env:
 
 jobs:
   citeste:
+    if: inputs.ce != 'refa'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -61,6 +66,8 @@ jobs:
           pattern: reluate-*
           path: reluate
           merge-multiple: true
-      - run: python -m monitor_colector.national scrie reluate | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+          run-id: ${{ inputs.ce == 'refa' && inputs.rulare || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: python -m monitor_colector.national ${{ inputs.ce == 'refa' && 'refa' || 'scrie' }} reluate | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - run: python -m monitor_colector.national index | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python -m monitor_colector.national cautare | tee -a "$GITHUB_STEP_SUMMARY"
