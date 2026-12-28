@@ -98,3 +98,5 @@ def test_numarul_inaintea_cuvantului_hcl():
 def test_titlul_fara_vizualizare_pdf():
     assert N.fara_rest("Vizualizare PDF \u2013 Hotărâre privind rectificarea bugetului local pe anul 2026. (filă nouă)") == "Hotărâre privind rectificarea bugetului local pe anul 2026."
     assert N.intregeste([33, 2026, None, "PDF \u2013 Hotărâre privind rectificarea bugetului. (filă nouă)", "u"])[3] == "Hotărâre privind rectificarea bugetului."
+    assert N.intregeste([33, 2026, None, "Rectificarea bugetului local pe anul 2026 Hotărâre Anexa 1 Anexa 2 03.08.2026 ora 09:51", "u"])[2:4] == [None, "Rectificarea bugetului local pe anul 2026"]
+    assert N.intregeste([58, 2026, "2026-12-18", "58 2026 H.C.L.58/18.12.2026 privind alocarea sumelor", "u"])[3] == "H.C.L.58/18.12.2026 privind alocarea sumelor"

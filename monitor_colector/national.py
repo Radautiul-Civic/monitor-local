@@ -318,7 +318,8 @@ R_SOCIAL = re.compile(r"ajutor|sprijin\w* financiar|\bburs[aeă]\b|\bbursei\b|ha
 R_NUME = re.compile(r"\b(numit\w*|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui|d-?lor|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul\w*|doamn\w*|familiei|fam\.)\s+[A-ZĂÂÎȘȚŞŢ][\w.\-]*(?:[\s\-]+[A-ZĂÂÎȘȚŞŢ][\w.\-]*){0,4}")
 
 
-R_PDF = re.compile(r"^(?:Vizualizare )?PDF\s*[\u2013-]\s*(?=Hot[ăa]r)|\s*\(fil[ăa] nou[ăa]\)", re.I)   # „Vizualizare PDF – Hotărâre privind ... (filă nouă)”
+R_PDF = re.compile(r"^(?:Vizualizare )?PDF\s*[\u2013-]\s*(?=Hot[ăa]r)|\s*\(fil[ăa] nou[ăa]\)"   # „Vizualizare PDF – Hotărâre privind ... (filă nouă)”
+                   r"|(?:\s+(?:Hotărâre|Anexa(?: \d+)?))*\s+\d\d\.\d\d\.20\d\d ora \d\d:\d\d$|^\d{1,3} 20\d\d (?=H\.?\s?C\.?\s?L)", re.I)   # „... Hotărâre Anexa 1 03.08.2026 ora 09:51”: când a fost urcată; „58 2026 H.C.L. 58/18.12.2026”
 
 
 def fara_persoane(t):
