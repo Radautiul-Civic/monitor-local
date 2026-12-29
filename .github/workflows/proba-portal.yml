@@ -5,6 +5,9 @@ on:
       adrese:
         description: "adresele, despărțite prin spațiu"
         required: true
+      nuxt:
+        description: "și datele paginilor făcute cu Nuxt (da/nu)"
+        default: "nu"
 permissions:
   contents: read
 jobs:
@@ -20,4 +23,5 @@ jobs:
       - run: pip install -q -r requirements.txt
       - env:
           A: ${{ inputs.adrese }}
-        run: python tools/proba_portal.py $A
+          NUXT: ${{ inputs.nuxt }}
+        run: python tools/proba_portal.py $A; if [ "$NUXT" = da ]; then python tools/proba_nuxt.py $A; fi
