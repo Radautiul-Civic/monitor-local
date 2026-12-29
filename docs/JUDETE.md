@@ -15,6 +15,10 @@
   registrului trebuie să numească localitatea (unele șabloane au rămas cu legătura altei primării). Se citesc regista.ro (număr, titlu, data adoptării, din tabelul pe
   care îl cere pagina) și regis-online.ro. **Nu permit citirea automată și rămân în pace**: emol.ro (403) și citymanager.online (robots.txt); acolo pagina localității
   spune unde e registrul și dă legătura (`registru` în fișa localității). De făcut: cityon.ro, mol.edigitalizare.ro, monitor-local.ro (certificat greșit), moflocal.ro.
+- **Site-urile cu JavaScript** (29.12.2026): meniul lor stă în datele paginii, nu în legături; de acolo se iau acum și trimiterile către registre (regista.ro, emol.ro). Se citesc
+  în plus registrul din site-urile Hirama Tech (aceleași cereri pe care le face pagina, cu tot cu filtrul ei; 403 = primăria nu folosește registrul lor) și cel mai vechi al
+  aceleiași firme, `<comuna>.mol-uat.ro`. **softpublic.ro** (multe comune din Vrancea) își cere lista cu o cheie de acces pusă în scriptul paginii: nu o folosim fără acordul lui
+  Luca. Ce cere o pagină de la server se vede cu fluxul „Probă - registru public cu JavaScript”, `nuxt: cereri` (cheile nu ajung în jurnal).
 - **Forme noi de publicare** (27.12.2026): fișierul numit într-un parametru (emitent.ro, `filep.php?fis=...`), fișierele de la cbn-aplicatie-comune (`ServeFile`, unde
   numele stă doar în rând), numele localității între „HCL” și număr, `uat_x_hcl.nr.24_30.10.2026.pdf`, rândul de registru „60 30.12.2025 privind ...”.
 - **Recitirea în afara rândului**: fluxul „Județe - recitirea localităților fără hotărâri” (`judete-reluare.yml`), cu `goale` sau `fara_an`; nu atinge notele de
@@ -40,6 +44,15 @@ de promovare, care primeau apoi note mici pe nedrept. De aceea:
   adresa respinsă rămâne în `nu_site`, ca să nu fie găsită din nou;
 - un scor sub 25 nu se publică (`SCOR_NESIGUR` în `clasament.py`): de regulă n-am putut citi site-ul;
 - când se schimbă site-ul unei localități, hotărârile strânse de pe cel vechi se scot (`corecteaza` în `national.py`).
+
+## Localitățile fără site găsit (29.12.2026, grupa b)
+
+Din 474, doar 141 au rămas fără site: celelalte aveau unul, cu altă adresă decât cele obișnuite. Fluxul „Probă - localitățile fără site găsit” (`tools/cauta_site.py`) adună
+adrese din lista publică a domeniilor .ro (Common Crawl), Wikipedia în română și maghiară, OpenStreetMap și paginile consiliilor județene, le încearcă și scrie ce a găsit; nu schimbă
+nimic singur. Ajută scrierea veche („birna” pentru Bârna) și numele maghiare („csikmadaras.ro”). Ce se confirmă se trece în `surse/judete/adrese-de-verificat.json`:
+`sigur` (văzută cu conținut sau legată de pe pagina județului; rămâne și dacă azi nu răspunde) sau `de_confirmat` (se ia doar dacă pagina numește localitatea și județul). Apoi
+`judete-site.yml` și `judete-reluare.yml` cu `goale`. La numele care se repetă în țară se verifică județul cu intrarea `verifica`.
+Unele domenii de primării au expirat și sunt ocupate de reclame la cazinouri (primarianucsoara.ro): `OCUPAT` în `tools/judete_lista.py` le respinge.
 
 ## Știrile localităților
 `monitor_colector/presa.py` + `surse/presa/publicatii.json` + `presa.yml` (de patru ori pe zi): titlul, data, publicația și legătura,
