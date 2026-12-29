@@ -31,7 +31,7 @@ with sync_playwright() as p:
                 except Exception as e:   # noqa: BLE001
                     j = type(e).__name__
                 h = {k: v[:60] for k, v in r.request.headers.items() if k.lower() in ("x-tenant", "tenant", "origin", "x-requested-with", "accept", "x-domain") or k.lower().startswith("x-")}
-                print("  ", r.request.method, r.status, r.url[:300], h, (r.request.post_data or "")[:200], "\n      ", j, flush=True)
+                print("  ", r.request.method, r.status, r.url[:300], h, " ".join((r.request.post_data or "").split())[:1500], "\n      ", j, flush=True)
         g.on("response", vazut)
         try:
             g.goto(u, wait_until="networkidle", timeout=45000)
