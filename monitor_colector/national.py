@@ -1064,14 +1064,20 @@ def noutati(J, rezultate, monitoare=None, azi=AZI):
 
 
 def scrie_noutati(I, J, rezultate):
-    mon = {}
+    from . import taxe_an
+    mon, liste = {}, {}
     for u in J["uat"]:
         if u.get("inrolat"):
             d = I.json(f"accessinfo/uat/{u['inrolat']}/date/sedinte.json", None) or {}
             mon[u["slug"]] = (d.get("urmatoare") or []) + (d.get("recente") or [])
+            liste[u["slug"]] = I.json("date/liste.json" if u["inrolat"] == "radauti" else f"accessinfo/uat/{u['inrolat']}/date/liste.json", None)
+    if J["slug"] == "bucuresti":
+        liste["bucuresti"] = I.json("accessinfo/uat/bucuresti/date/liste.json", None)
     n = noutati(J, rezultate, mon)
     I.scrie(f"accessinfo/judete/date/{J['slug']}/noutati.json", n)
     I.scrie(f"accessinfo/judete/date/{J['slug']}/cautare.json", {"nume": n["nume"], "r": randuri_cautare(J, rezultate)})
+    if J["slug"] != CONSILII:
+        I.scrie(f"accessinfo/judete/date/{J['slug']}/taxe.json", taxe_an.judet(J, rezultate, liste))
     print(J["judet"], "noutăți:", len(n["decizii"]), "hotărâri,", len(n["proiecte"]), "proiecte,", len(n["sedinte"]), "zile de ședință")
 
 
@@ -1281,6 +1287,7 @@ def azi_in_tara(N, S, azi=AZI):
 
 
 def scrie_azi():
+    from . import taxe_an
     from .intern_ftp import Intern
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
         L = [j["slug"] for j in json.load(f)["judete"]]
@@ -1288,7 +1295,10 @@ def scrie_azi():
         b = "accessinfo/judete/date/"
         T = azi_in_tara({j: I.json(f"{b}{j}/noutati.json", None) for j in L}, {j: I.json(f"{b}{j}/stiri/judet.json", None) for j in L})
         I.scrie("accessinfo/judete/azi.json", T)
-    print("azi în țară:", T["total"], len(T["decizii"]), "decizii,", len(T["sedinte"]), "ședințe,", len(T["stiri"]), "știri")
+        X = taxe_an.tara({j: I.json(f"{b}{j}/taxe.json", None) for j in L if j != CONSILII})
+        if X["localitati"]:
+            I.scrie("accessinfo/judete/taxe.json", X)
+    print("azi în țară:", T["total"], len(T["decizii"]), "decizii,", len(T["sedinte"]), "ședințe,", len(T["stiri"]), "știri; taxele pe", X["an"], "votate la", X["votat"], "localități, proiect la", X["proiect"])
 
 
 CAMPURI = ("alegatori", "primar_2024", "partid_primar", "ales_la", "consiliu_2024", "voturi_2024", "inrolat")

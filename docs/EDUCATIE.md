@@ -33,3 +33,26 @@ Fluxul „Învață pe viu - proba exemplelor” (proba-invata.yml; `localitati`
 | Contestații la proiectul de buget în 15 zile | Legea nr. 273/2006, art. 39 | lege5.ro |
 | Plângere prealabilă în 30 de zile de la comunicarea actului | Legea nr. 554/2004, art. 7 | lege5.ro |
 | Domeniul public e inalienabil | Constituția, art. 136 alin. (4) | - |
+
+## „Taxele pe anul viitor” (29.12.2026)
+
+Pagina: `monitor.accessinfo.ro/taxe/` (site_accessinfo/taxe/, site/assets/taxe.js), cu noindex. Datele: `monitor_colector/taxe_an.py`, scrise zilnic la noutăți în
+`date/<județ>/taxe.json` și `judete/taxe.json`. Intrări: prima pagină, pagina județului și a localității, monitoarele de oraș (din noiembrie până în aprilie).
+
+- Patru răspunsuri: votat, probabil (titlul nu spune anul), doar proiectul, nu am găsit. „Nu am găsit” nu devine niciodată „nu s-a votat”.
+- Se spune doar ce scrie în titlu. Nu se dau sume sau cote din document.
+- Nu răspund la întrebare: taxa pe camioane, scutirile, majorările pentru o singură clădire, hotărârile revocate. Taxele speciale (salubrizare) apar separat.
+- La București, răspunsul e al Consiliului General, pentru toate sectoarele.
+- Pagina vorbește din mai despre anul următor. Textele despre lege sunt în `LEGE` din taxe.js, pe ani: pentru 2028 se scriu abia după ce legea e citită; până atunci pagina arată doar regulile generale.
+- Proba: fluxul „Învață pe viu - proba exemplelor”, cu „taxe” (rândurile despre taxe din toată țara, în jurnal).
+
+| Regula (verificată la 29.12.2026) | Temeiul | Sursa |
+|---|---|---|
+| Hotărârea pentru 2027 se adoptă sau se modifică până la 31 decembrie 2026 inclusiv | OUG nr. 52/2026 (M. Of. 1.019 din 11.12.2026), art. II alin. (3), (4), (5) | textul de pe anaf.ro |
+| Impozitul pe clădiri, teren și mijloacele de transport nu se indexează pentru 2027; consiliul poate vota o cotă suplimentară de 7,3%, separată de cotele adiționale | art. II alin. (1), (2) | anaf.ro |
+| Celelalte taxe se indexează prin hotărâre; fără ea, se aplică nivelurile maxime din Codul fiscal, indexate | art. II alin. (3) | anaf.ro |
+| Cota pe clădiri nu poate fi mai mică decât cea din 2026 | art. I pct. 4-6 (Codul fiscal, art. 457, 458, 460) | anaf.ro |
+| Din 2027, hotărârea se adoptă până la 30 aprilie, pentru anul următor | art. I pct. 12 (Codul fiscal, art. 489^2 alin. (1^1)) | anaf.ro |
+
+De verificat, deci nescrise pe pagină: ce se aplică la casă, teren și mașină dacă nu există niciun vot (ordonanța nu spune); termenele de plată și reducerea pentru plata din timp
+în 2027 (Codul fiscal, art. 462, 467, 472). La 29.12.2026, legislatie.just.ro nu a răspuns.

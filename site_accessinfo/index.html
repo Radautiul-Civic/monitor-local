@@ -198,7 +198,7 @@ footer a{color:#fff}
 @media (max-width:900px){.aduo{grid-template-columns:minmax(0,1fr)}.stl{position:static;order:-1}.rol{height:auto;display:flex;gap:10px;overflow-x:auto;-webkit-mask-image:none;mask-image:none;padding-bottom:6px;scroll-snap-type:x proximity}.sti{flex:0 0 270px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;scroll-snap-align:start}}
 @media (max-width:560px){.ero{margin-top:12px;border-radius:22px}.ero-t{padding:20px 18px 0}.ero h1{font-size:1.9rem}.ero-i{height:190px;margin-top:-4px;object-position:55% bottom}.cautt{margin:-38px 8px 26px;padding:14px}.cautt button{padding:0 14px}.cautt input{height:52px}.cautt button{height:52px}#sug{left:14px;right:14px;top:98px}nav.sus a:not(.verb),.verb .lg,.brand .lg{display:none}header .wrap{flex-wrap:nowrap}.brand{font-size:1.05rem;gap:8px}.brand i{width:36px;height:36px}}
 nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
-.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--t3);border-radius:22px;padding:26px}.inv p{margin:6px 0 0;max-width:62ch}.ban-n{background:var(--t1)}.invl{margin:12px 4px 0}.inv .btn2{background:var(--accent);color:var(--accent-ink);border-color:transparent}@media (max-width:640px){.inv{grid-template-columns:1fr;padding:20px}}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--t3);border-radius:22px;padding:26px}.inv p{margin:6px 0 0;max-width:62ch}.inv[hidden]{display:none}.ban-n{background:var(--t1)}.invl{margin:12px 4px 0}.inv .btn2{background:var(--accent);color:var(--accent-ink);border-color:transparent}@media (max-width:640px){.inv{grid-template-columns:1fr;padding:20px}}
 </style>
 </head>
 <body>
@@ -223,6 +223,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
   </section>
   <section id="tem" aria-labelledby="tem-h" hidden><div class="h-row"><h2 id="tem-h">Ce ocupă consiliile acum</h2><a class="btn2" href="hotarari/">Caută în toate hotărârile</a></div><p class="note" id="tem-n"></p><div class="tmg" id="tem-l"></div></section>
   <section class="inv" aria-labelledby="inv-h"><div><h2 id="inv-h">Ce s-a hotărât la tine anul ăsta?</h2><p>Alege localitatea și vezi anul în câteva cartonașe. Apoi cinci misiuni de câteva minute: găsești o hotărâre, afli cine te reprezintă, mergi la o ședință.</p></div><a class="btn2" href="localitatea-mea/">Deschide localitatea mea</a></section>
+  <section class="inv" id="tax" style="background:var(--t6);margin-bottom:16px" aria-labelledby="tax-h"><div><h2 id="tax-h">Taxele pe <span id="tax-an">2027</span>: a votat consiliul tău?</h2><p>Impozitul pe casă, pe teren și pe mașină se hotărăște la tine, în consiliul local. Vezi hotărârea sau proiectul și ce să cauți în el.</p></div><a class="btn2" href="taxe/">Vezi la tine</a></section>
   <section class="inv ban-n" aria-labelledby="ban-h"><div><h2 id="ban-h">Din ce bani se construiește la tine?</h2><p>PNRR, Anghel Saligny, fonduri europene, Fondul pentru mediu: ce proiecte are primăria ta, cât valorează și la ce programe mai putea cere bani.</p></div><a class="btn2" href="bani/">Vezi banii atrași</a></section>
   <p class="invl">Vrei întâi regulile? <a href="invata/">Zece întrebări despre cum se hotărăște, cu test și lecție pentru clasă</a></p>
   <section aria-labelledby="judete" id="jd" style="margin-bottom:40px">
@@ -454,6 +455,6 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
 </script>
 <script src="assets/titlu.js?v=11"></script>
 <script src="assets/teme.js?v=1"></script>
-<script src="assets/acasa.js?v=3"></script>
+<script src="assets/acasa.js?v=4"></script>
 </body>
 </html>

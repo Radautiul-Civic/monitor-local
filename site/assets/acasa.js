@@ -87,4 +87,6 @@
     b.addEventListener("click", function () { merge = !merge; sta = false; pune(); }); if (lat.addEventListener) lat.addEventListener("change", pune); pune();
     (function pas(t) { if (copie && merge && !sta && !document.hidden) { if (Math.abs(r.scrollTop - poz) > 3) poz = r.scrollTop; var i = copie.offsetTop - r.firstChild.offsetTop; poz += Math.min(60, (t || 0) - (t0 || t || 0)) * 0.022; if (poz >= i) poz -= i; r.scrollTop = poz; } else poz = r.scrollTop; t0 = t; requestAnimationFrame(pas); })();
   }
+  // taxele pe anul următor: din noiembrie până în aprilie
+  (function () { var d = new Date(), l = d.getMonth(), e = document.getElementById("tax"); if (!e) return; e.hidden = l > 3 && l < 10; document.getElementById("tax-an").textContent = d.getFullYear() + (l > 3 ? 1 : 0); })();
 })();

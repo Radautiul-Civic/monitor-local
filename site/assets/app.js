@@ -658,6 +658,11 @@
   }
 
   // ---------- pagini ----------
+  /* din noiembrie până în aprilie: taxele pe anul următor (monitor.accessinfo.ro/taxe/), doar la monitoarele de pe accessinfo.ro */
+  function taxeCard() {
+    var d = new Date(), l = d.getMonth(); if (l > 3 && l < 10) return "";
+    return '<a class="misiuni-c bani-c" href="' + esc(B.invata.replace("/invata/", "/taxe/")) + '"><span><b>Taxele pe ' + (d.getFullYear() + (l > 3 ? 1 : 0)) + "</b><span>A votat consiliul impozitele pe casă, teren și mașină? Vezi hotărârea sau proiectul din " + esc(ORAS) + '.</span></span><i aria-hidden="true">→</i></a>';
+  }
   function acasa() {
     // prima pagină (design din 16.12.2026, Claude Design): salut, titlu pe înțelesul tuturor, căutare și ședința următoare
     var h = '<section class="erou cer"><div class="erou-in"><div class="erou-t"><p class="erou-s">' + (INTERN ? "Versiunea internă a monitorului" : "Bună! Aici afli ce se hotărăște în orașul tău.") + "</p>" +
@@ -677,7 +682,7 @@
     var reg = IND.registre_urbanism || {}, c = IND.contracte_site || {}, d = IND.documente || {};
     var scanPct = d.descarcate ? Math.round(100 * d.scanate / d.descarcate) : null;
     var hScan = ani.reduce(function (a, y) { return a + (pe[y].scanate || 0); }, 0);
-    if (!INTERN) return h + (/loc=/.test(B.invata || "") ? '<a class="misiuni-c" href="' + esc(B.invata.replace("/invata/", "/localitatea-mea/")) + '#misiuni"><span><b>Cinci misiuni pentru ' + esc(ORAS) + '</b><span>Găsești o hotărâre, afli cine te reprezintă, mergi la o ședință. Câteva minute fiecare, fără cont.</span></span><i aria-hidden="true">→</i></a><a class="misiuni-c bani-c" href="' + esc(B.invata.replace("/invata/", "/bani/")) + '"><span><b>Din ce bani se construiește</b><span>Proiectele cu bani europeni și de la stat din ' + esc(ORAS) + ' și programele la care primăria mai putea cere.</span></span><i aria-hidden="true">→</i></a>' : "") + ghid() + (B.invata ? '<section class="card section"><h2>Învață pe viu</h2><p>Cine hotărăște, cum îți spui părerea, cum ceri un document: explicat pe hotărâri din ' + esc(ORAS) + ', cu un test și o fișă de lecție.</p><p><a href="' + esc(B.invata) + '">Vezi cum se hotărăște în ' + esc(ORAS) + "</a></p>" + "</section>" : "") + '<div id="nou-card"></div><div id="an-card"></div>' + (B.presa ? '<div class="duo"><div id="nou-flux"></div><div class="duo-l"><div id="presa-card"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div></div>' :
+    if (!INTERN) return h + (/loc=/.test(B.invata || "") ? '<a class="misiuni-c" href="' + esc(B.invata.replace("/invata/", "/localitatea-mea/")) + '#misiuni"><span><b>Cinci misiuni pentru ' + esc(ORAS) + '</b><span>Găsești o hotărâre, afli cine te reprezintă, mergi la o ședință. Câteva minute fiecare, fără cont.</span></span><i aria-hidden="true">→</i></a><a class="misiuni-c bani-c" href="' + esc(B.invata.replace("/invata/", "/bani/")) + '"><span><b>Din ce bani se construiește</b><span>Proiectele cu bani europeni și de la stat din ' + esc(ORAS) + ' și programele la care primăria mai putea cere.</span></span><i aria-hidden="true">→</i></a>' + taxeCard() : "") + ghid() + (B.invata ? '<section class="card section"><h2>Învață pe viu</h2><p>Cine hotărăște, cum îți spui părerea, cum ceri un document: explicat pe hotărâri din ' + esc(ORAS) + ', cu un test și o fișă de lecție.</p><p><a href="' + esc(B.invata) + '">Vezi cum se hotărăște în ' + esc(ORAS) + "</a></p>" + "</section>" : "") + '<div id="nou-card"></div><div id="an-card"></div>' + (B.presa ? '<div class="duo"><div id="nou-flux"></div><div class="duo-l"><div id="presa-card"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div></div>' :
       '<div id="presa-card"></div><div class="duo"><div id="nou-flux"></div><aside id="nou-side" aria-label="Rezumate și abonare"></aside></div>') +
       semnale(ultim && lag[ultim], reg.cu, scanPct, d, total ? Math.round(100 * hScan / total) : null);
     h += '<div id="nou-card"></div>';
