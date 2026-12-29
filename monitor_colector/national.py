@@ -960,7 +960,7 @@ def imbina(vechi, nou):
     """Ce s-a găsit înainte nu se pierde dacă azi site-ul a răspuns doar parțial."""
     if not isinstance(vechi, dict):
         return nou
-    if refuzat(nou) and not refuzat(vechi) and vechi.get("stare") and vechi["stare"] != "necitit":   # azi site-ul nu ne-a răspuns: rămâne tot ce știam, și unde e registrul
+    if refuzat(nou) and vechi.get("site") and not refuzat(vechi) and vechi.get("stare") and vechi["stare"] != "necitit":   # azi site-ul nu ne-a răspuns: rămâne tot ce știam, și unde e registrul
         return dict(vechi if vechi.get("v") == nou.get("v") else reciteste(vechi), incercat=nou.get("actualizat"))
     if vechi.get("v") != nou.get("v"):
         if nou.get("hcl"):
@@ -1359,6 +1359,10 @@ def corecteaza(U, sursa):
                 x["site"] = u["site"]
             scoase.append(x["slug"])
             schimbat = True
+        if not x.get("site") and u.get("site") and not x.get("hcl"):   # i-am aflat site-ul, dar încă nu s-a lăsat citit: pagina localității dă măcar legătura
+            x["site"] = u["site"]
+            scoase.append(x["slug"])
+            schimbat = True
         if x.get("scor") is not None and x["scor"] < SCOR_NESIGUR:
             for k in ("scor", "nota", "loc"):
                 x.pop(k, None)
@@ -1401,7 +1405,8 @@ def index():
                 cale = f"accessinfo/judete/date/{j['slug']}/loc/{s}.json"
                 r = I.json(cale, None)
                 if r:
-                    I.scrie(cale, dict(r, site=sursa[s].get("site"), hcl=[], pv=[], proiecte=[], hcl_pe_ani={}, stare="necitit"))
+                    I.scrie(cale, dict(r, site=sursa[s].get("site"), hcl=[], pv=[], proiecte=[], hcl_pe_ani={},
+                                       stare="site-ul nu a răspuns la citirea automată" if not r.get("site") and r.get("incercat") else "necitit"))
             if schimbat:
                 I.scrie(f"accessinfo/judete/date/{j['slug']}/judet.json", J)
                 print("corectat:", j["nume"], "site schimbat la", len(scoase), "localități")

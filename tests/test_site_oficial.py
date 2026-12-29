@@ -69,3 +69,12 @@ def test_adresele_stiute(monkeypatch):
     assert jl.unul(dict(u), "Alba", {})["site"] is None
     pag["bun.ro"] = ("https://bun.ro/", "Primăria X, județul Alba", 200)
     assert jl.unul(dict(u), "Alba", {})["site"] == "https://bun.ro/"
+
+
+def test_site_aflat_dar_necitit():
+    vechi = {"v": n.VERSIUNE, "site": None, "stare": "fără site oficial găsit", "hcl": []}
+    nou = {"v": n.VERSIUNE, "site": "https://a.ro/", "stare": "site-ul nu a răspuns (HTTPError)", "hcl": [], "actualizat": "2026-12-29"}
+    assert n.imbina(vechi, nou)["site"] == "https://a.ro/"   # înainte rămânea „fără site oficial găsit”
+    U = [{"slug": "a", "nume": "A"}, {"slug": "b", "nume": "B"}]
+    s, sch = n.corecteaza(U, {"a": {"site": "https://a.ro/"}, "b": {"site": None}})
+    assert s == ["a"] and sch and U[0]["site"] == "https://a.ro/" and "site" not in U[1]
