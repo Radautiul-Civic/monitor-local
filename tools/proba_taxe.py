@@ -1,6 +1,6 @@
 """„Taxele pe anul următor”: rândurile despre taxe din datele publicate ale tuturor localităților, pentru proba regulilor (monitor_colector/taxe_an.py).
-   python tools/proba_taxe.py <dosar>   scrie <dosar>/randuri.json: {"județ/localitate": fișa scurtă, cu hotărârile și proiectele despre taxe din ultimii doi ani}
-Doar date publice, deja aflate pe site; nu deschide niciun site."""
+   python tools/proba_taxe.py   scrie în jurnal câte un rând JSON pentru fiecare localitate, cu hotărârile și proiectele despre taxe din ultimii doi ani
+Doar date publice, deja aflate pe site, fără actele care numesc o persoană; nu deschide niciun site."""
 import json
 import os
 import re
@@ -11,6 +11,7 @@ from datetime import date
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 from monitor_colector.intern_ftp import Intern  # noqa: E402
+from monitor_colector.national import numeste_persoana  # noqa: E402
 from monitor_colector.parse import norm  # noqa: E402
 
 R = re.compile(r"\btax|impozit")
@@ -36,18 +37,22 @@ def judetul(j):
     return out
 
 
-def main(dosar):
+def fara_nume(x):
+    """Rândul unei localități fără actele care numesc o persoană (jurnalul e public)."""
+    x = dict(x, hcl=[h for h in x.get("hcl") or [] if not numeste_persoana(h[3])], proiecte=[p for p in x.get("proiecte") or [] if not numeste_persoana(p[1] or "")])
+    if x.get("liste"):
+        x["liste"] = dict(x["liste"], **{c: [{k: h.get(k) for k in ("nr", "an", "data", "postat", "titlu", "pagina", "pdf") if h.get(k)} for h in x["liste"][c] if not numeste_persoana(h.get("titlu") or "")] for c in ("hcl", "proiecte")})
+    return x
+
+
+def main():
     with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
         L = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")]
-    T = {}
     with ThreadPoolExecutor(3) as ex:
-        for x in ex.map(judetul, L):
-            T.update(x)
-    os.makedirs(dosar, exist_ok=True)
-    with open(os.path.join(dosar, "randuri.json"), "w", encoding="utf-8") as f:
-        json.dump(T, f, ensure_ascii=False)
-    print("localități:", len(T))
+        for T in ex.map(judetul, L):
+            for k, x in T.items():
+                print("@@" + json.dumps([k, fara_nume(x)], ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "taxe")
+    main()
