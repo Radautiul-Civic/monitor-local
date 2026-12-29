@@ -24,4 +24,4 @@ jobs:
       - env:
           A: ${{ inputs.adrese }}
           NUXT: ${{ inputs.nuxt }}
-        run: python tools/proba_portal.py $A; if [ "$NUXT" = da ]; then python tools/proba_nuxt.py $A; fi
+        run: if [ "$NUXT" = da ]; then python tools/proba_nuxt.py $A; else python tools/proba_portal.py $A; fi
