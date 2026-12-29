@@ -1,343 +1,430 @@
 {
- "9654": {
-  "nume": "Pâncota",
-  "judet": "Arad",
-  "adrese": [
-   "www.primariapancota.ro",
-   "pancota.ro"
-  ]
- },
- "167981": {
-  "nume": "Drăgășani",
-  "judet": "Vâlcea",
-  "adrese": [
-   "www.primariadragasani.ro"
-  ]
- },
- "167473": {
-  "nume": "Râmnicu Vâlcea",
-  "judet": "Vâlcea",
-  "adrese": [
-   "www.primariavl.ro"
-  ]
- },
- "106318": {
-  "nume": "Baia Mare",
-  "judet": "Maramureș",
-  "adrese": [
-   "www.baiamare.ro"
-  ]
- },
- "109176": {
-  "nume": "Șomcuta Mare",
-  "judet": "Maramureș",
-  "adrese": [
-   "www.somcutamare.ro",
-   "primariasomcutamare.ro"
-  ]
- },
- "92701": {
-  "nume": "Fetești",
-  "judet": "Ialomița",
-  "adrese": [
-   "www.primariafetesti.ro",
-   "www.primaria-fetesti.ro"
-  ]
- },
- "63447": {
-  "nume": "Baraolt",
-  "judet": "Covasna",
-  "adrese": [
-   "www.primariabaraolt.ro",
-   "baraolt.ro"
-  ]
- },
- "63740": {
-  "nume": "Târgu Secuiesc",
-  "judet": "Covasna",
-  "adrese": [
-   "www.kezdi.ro"
-  ]
- },
- "83525": {
-  "nume": "Cristuru Secuiesc",
-  "judet": "Harghita",
-  "adrese": [
-   "www.cristuru-secuiesc.ro",
-   "szekelykeresztur.ro",
-   "cristurusecuiesc.ro"
-  ]
- },
- "83133": {
-  "nume": "Odorheiu Secuiesc",
-  "judet": "Harghita",
-  "adrese": [
-   "www.odorheiusecuiesc.ro",
-   "odorheiu.ro"
-  ]
- },
- "65921": {
-  "nume": "Pucioasa",
-  "judet": "Dâmbovița",
-  "adrese": [
-   "www.primpuc.ro",
-   "primariapucioasa.ro"
-  ]
- },
- "66081": {
-  "nume": "Titu",
-  "judet": "Dâmbovița",
-  "adrese": [
-   "www.primariatitu.ro"
-  ]
- },
- "35731": {
-  "nume": "Botoșani",
-  "judet": "Botoșani",
-  "adrese": [
-   "www.primariabt.ro"
-  ]
- },
- "159614": {
-  "nume": "Tulcea",
-  "judet": "Tulcea",
-  "adrese": [
-   "www.primariatulcea.ro"
-  ]
- },
- "119894": {
-  "nume": "Ungheni",
-  "judet": "Mureș",
-  "adrese": [
-   "www.primariaungheni.ro",
-   "ungheni.ro"
-  ]
- },
- "121055": {
-  "nume": "Târgu Neamț",
-  "judet": "Neamț",
-  "adrese": [
-   "www.primariatarguneamt.ro",
-   "primariatgneamt.ro"
-  ]
- },
- "151790": {
-  "nume": "Alexandria",
-  "judet": "Teleorman",
-  "adrese": [
-   "www.alexandria.ro",
-   "primaria.alexandria.ro"
-  ]
- },
- "151870": {
-  "nume": "Roșiori de Vede",
-  "judet": "Teleorman",
-  "adrese": [
-   "www.primariarosioriidevede.ro",
-   "primariarosioridevede.ro"
-  ]
- },
- "155458": {
-  "nume": "Deta",
-  "judet": "Timiș",
-  "adrese": [
-   "www.detatm.ro",
-   "primariadeta.ro"
-  ]
- },
- "155528": {
-  "nume": "Sânnicolau Mare",
-  "judet": "Timiș",
-  "adrese": [
-   "www.sannicolau-mare.ro",
-   "primariasannicolaumare.ro"
-  ]
- },
- "87638": {
-  "nume": "Orăștie",
-  "judet": "Hunedoara",
-  "adrese": [
-   "www.orastie.info.ro",
-   "primariaorastie.ro"
-  ]
- },
- "87077": {
-  "nume": "Petrila",
-  "judet": "Hunedoara",
-  "adrese": [
-   "www.orasulpetrila.ro",
-   "primariapetrila.ro"
-  ]
- },
- "87175": {
-  "nume": "Vulcan",
-  "judet": "Hunedoara",
-  "adrese": [
-   "www.e-vulcan.ro",
-   "primariavulcan.ro"
-  ]
- },
- "20297": {
-  "nume": "Bacău",
-  "judet": "Bacău",
-  "adrese": [
-   "municipiulbacau.ro",
-   "primariabacau.ro"
-  ]
- },
- "161794": {
-  "nume": "Bârlad",
-  "judet": "Vaslui",
-  "adrese": [
-   "www.primariabarlad.ro"
-  ]
- },
- "136642": {
-  "nume": "Tășnad",
-  "judet": "Satu Mare",
-  "adrese": [
-   "www.primariatasnad.ro",
-   "tasnad.ro"
-  ]
- },
- "130981": {
-  "nume": "Băicoi",
-  "judet": "Prahova",
-  "adrese": [
-   "www.primariabaicoi.ro"
-  ]
- },
- "131069": {
-  "nume": "Boldești-Scăeni",
-  "judet": "Prahova",
-  "adrese": [
-   "www.primariaboldestiscaeni.ro",
-   "primaria-boldestiscaeni.ro"
-  ]
- },
- "131407": {
-  "nume": "Mizil",
-  "judet": "Prahova",
-  "adrese": [
-   "www.primaria-mizil.ro",
-   "primariamizil.ro"
-  ]
- },
- "40241": {
-  "nume": "Codlea",
-  "judet": "Brașov",
-  "adrese": [
-   "www.municipiulcodlea.ro",
-   "primaria-codlea.ro"
-  ]
- },
- "50969": {
-  "nume": "Bocșa",
-  "judet": "Caraș-Severin",
-  "adrese": [
-   "www.primaria-bocsa.ro",
-   "primariabocsa.ro"
-  ]
- },
- "51010": {
-  "nume": "Caransebeș",
-  "judet": "Caraș-Severin",
-  "adrese": [
-   "www.primaria-caransebes.ro",
-   "caransebes.ro"
-  ]
- },
- "50790": {
-  "nume": "Reșița",
-  "judet": "Caraș-Severin",
-  "adrese": [
-   "www.primariaresita.ro",
-   "primaria-resita.ro"
-  ]
- },
- "179141": {
-  "nume": "Sectorul 1",
-  "judet": "București",
-  "adrese": [
-   "www.primariasector1.ro",
-   "primarias1.ro"
-  ]
- },
- "110063": {
-  "nume": "Orșova",
-  "judet": "Mehedinți",
-  "adrese": [
-   "www.primariaorsova.ro",
-   "orsova.ro"
-  ]
- },
- "110232": {
-  "nume": "Vânju Mare",
-  "judet": "Mehedinți",
-  "adrese": [
-   "www.primariavanjumare.ro",
-   "vanjumare.ro"
-  ]
- },
- "26564": {
-  "nume": "Oradea",
-  "judet": "Bihor",
-  "adrese": [
-   "www.oradea.ro"
-  ]
- },
- "32027": {
-  "nume": "Valea lui Mihai",
-  "judet": "Bihor",
-  "adrese": [
-   "www.valealuimihai.ro",
-   "primariavaleamihai.ro"
-  ]
- },
- "13301": {
-  "nume": "Mioveni",
-  "judet": "Argeș",
-  "adrese": [
-   "www.primariamioveni.ro",
-   "www.emioveni.ro"
-  ]
- },
- "77812": {
-  "nume": "Târgu Jiu",
-  "judet": "Gorj",
-  "adrese": [
-   "www.targujiu.ro"
-  ]
- },
- "120726": {
-  "nume": "Piatra-Neamț",
-  "judet": "Neamt",
-  "adrese": [
-   "www.primariapn.ro"
-  ]
- },
- "87424": {
-  "nume": "Călan",
-  "judet": "Hunedoara",
-  "adrese": [
-   "www.primariacalan.ro",
-   "www.orasul-calan.ro"
-  ]
- },
- "65413": {
-  "nume": "Doicești",
-  "judet": "Dambovita",
-  "adrese": [
-   "primariadoicesti.ro",
-   "www.comunadoicesti.ro"
-  ]
- },
- "150445": {
-  "nume": "Șaru Dornei",
-  "judet": "Suceava",
-  "adrese": [
-   "www.sarudornei.ro",
-   "comunasarudornei.ro"
-  ]
- }
+"9654": {"nume": "Pâncota", "judet": "Arad", "adrese": ["www.primariapancota.ro", "pancota.ro"]},
+"167981": {"nume": "Drăgășani", "judet": "Vâlcea", "adrese": ["www.primariadragasani.ro"]},
+"167473": {"nume": "Râmnicu Vâlcea", "judet": "Vâlcea", "adrese": ["www.primariavl.ro"]},
+"106318": {"nume": "Baia Mare", "judet": "Maramureș", "adrese": ["www.baiamare.ro"]},
+"109176": {"nume": "Șomcuta Mare", "judet": "Maramureș", "adrese": ["somcutamare.ro", "www.somcutamare.ro", "primariasomcutamare.ro"], "sigur": 1},
+"92701": {"nume": "Fetești", "judet": "Ialomița", "adrese": ["www.primariafetesti.ro", "www.primaria-fetesti.ro"]},
+"63447": {"nume": "Baraolt", "judet": "Covasna", "adrese": ["www.primariabaraolt.ro", "baraolt.ro"]},
+"63740": {"nume": "Târgu Secuiesc", "judet": "Covasna", "adrese": ["www.kezdi.ro"]},
+"83525": {"nume": "Cristuru Secuiesc", "judet": "Harghita", "adrese": ["keresztur.ro", "www.cristuru-secuiesc.ro", "szekelykeresztur.ro", "cristurusecuiesc.ro"], "sigur": 1},
+"83133": {"nume": "Odorheiu Secuiesc", "judet": "Harghita", "adrese": ["www.odorheiusecuiesc.ro", "odorheiu.ro"]},
+"65921": {"nume": "Pucioasa", "judet": "Dâmbovița", "adrese": ["www.primpuc.ro", "primariapucioasa.ro"]},
+"66081": {"nume": "Titu", "judet": "Dâmbovița", "adrese": ["primariatitu.ro", "www.primariatitu.ro"], "sigur": 1},
+"35731": {"nume": "Botoșani", "judet": "Botoșani", "adrese": ["www.primariabt.ro"]},
+"159614": {"nume": "Tulcea", "judet": "Tulcea", "adrese": ["www.primariatulcea.ro"]},
+"119894": {"nume": "Ungheni", "judet": "Mureș", "adrese": ["www.primariaungheni.ro", "ungheni.ro"]},
+"121055": {"nume": "Târgu Neamț", "judet": "Neamț", "adrese": ["www.primariatarguneamt.ro", "primariatgneamt.ro"]},
+"151790": {"nume": "Alexandria", "judet": "Teleorman", "adrese": ["alexandria.ro", "www.alexandria.ro", "primaria.alexandria.ro"], "de_confirmat": 1},
+"151870": {"nume": "Roșiori de Vede", "judet": "Teleorman", "adrese": ["www.primariarosioriidevede.ro", "primariarosioridevede.ro"]},
+"155458": {"nume": "Deta", "judet": "Timiș", "adrese": ["www.detatm.ro", "primariadeta.ro"]},
+"155528": {"nume": "Sânnicolau Mare", "judet": "Timiș", "adrese": ["www.sannicolau-mare.ro", "primariasannicolaumare.ro"]},
+"87638": {"nume": "Orăștie", "judet": "Hunedoara", "adrese": ["www.orastie.info.ro", "primariaorastie.ro"]},
+"87077": {"nume": "Petrila", "judet": "Hunedoara", "adrese": ["www.orasulpetrila.ro", "primariapetrila.ro"]},
+"87175": {"nume": "Vulcan", "judet": "Hunedoara", "adrese": ["www.e-vulcan.ro", "primariavulcan.ro"]},
+"20297": {"nume": "Bacău", "judet": "Bacău", "adrese": ["municipiulbacau.ro", "primariabacau.ro"]},
+"161794": {"nume": "Bârlad", "judet": "Vaslui", "adrese": ["www.primariabarlad.ro"]},
+"136642": {"nume": "Tășnad", "judet": "Satu Mare", "adrese": ["www.primariatasnad.ro", "tasnad.ro"]},
+"130981": {"nume": "Băicoi", "judet": "Prahova", "adrese": ["primariabaicoi.ro", "www.primariabaicoi.ro"], "sigur": 1},
+"131069": {"nume": "Boldești-Scăeni", "judet": "Prahova", "adrese": ["boldesti-scaeni.ro", "www.primariaboldestiscaeni.ro", "primaria-boldestiscaeni.ro"], "de_confirmat": 1},
+"131407": {"nume": "Mizil", "judet": "Prahova", "adrese": ["primaria-mizil.ro", "www.primaria-mizil.ro", "primariamizil.ro"], "sigur": 1},
+"40241": {"nume": "Codlea", "judet": "Brașov", "adrese": ["www.municipiulcodlea.ro", "primaria-codlea.ro"]},
+"50969": {"nume": "Bocșa", "judet": "Caraș-Severin", "adrese": ["www.primaria-bocsa.ro", "primariabocsa.ro"]},
+"51010": {"nume": "Caransebeș", "judet": "Caraș-Severin", "adrese": ["www.primaria-caransebes.ro", "caransebes.ro"]},
+"50790": {"nume": "Reșița", "judet": "Caraș-Severin", "adrese": ["www.primariaresita.ro", "primaria-resita.ro"]},
+"179141": {"nume": "Sectorul 1", "judet": "București", "adrese": ["www.primariasector1.ro", "primarias1.ro"]},
+"110063": {"nume": "Orșova", "judet": "Mehedinți", "adrese": ["www.primariaorsova.ro", "orsova.ro"]},
+"110232": {"nume": "Vânju Mare", "judet": "Mehedinți", "adrese": ["www.primariavanjumare.ro", "vanjumare.ro"]},
+"26564": {"nume": "Oradea", "judet": "Bihor", "adrese": ["www.oradea.ro"]},
+"32027": {"nume": "Valea lui Mihai", "judet": "Bihor", "adrese": ["www.valealuimihai.ro", "primariavaleamihai.ro"]},
+"13301": {"nume": "Mioveni", "judet": "Argeș", "adrese": ["www.primariamioveni.ro", "www.emioveni.ro"]},
+"77812": {"nume": "Târgu Jiu", "judet": "Gorj", "adrese": ["www.targujiu.ro"]},
+"120726": {"nume": "Piatra-Neamț", "judet": "Neamt", "adrese": ["www.primariapn.ro"]},
+"87424": {"nume": "Călan", "judet": "Hunedoara", "adrese": ["www.primariacalan.ro", "www.orasul-calan.ro"]},
+"65413": {"nume": "Doicești", "judet": "Dambovita", "adrese": ["primariadoicesti.ro", "www.comunadoicesti.ro"]},
+"150445": {"nume": "Șaru Dornei", "judet": "Suceava", "adrese": ["www.sarudornei.ro", "comunasarudornei.ro"]},
+"32090": {"nume": "Vârciorog", "judet": "Bihor", "adrese": ["comunavirciorog.ro"], "sigur": 1},
+"179720": {"nume": "Poiana Ilvei", "judet": "Bistrița-Năsăud", "adrese": ["poianailvei.ro"], "sigur": 1},
+"44113": {"nume": "Surdila-Găiseanca", "judet": "Brăila", "adrese": ["surdila-gaiseanca.ro"], "sigur": 1},
+"49073": {"nume": "Săgeata", "judet": "Buzău", "adrese": ["comunasageata.ro"], "sigur": 1},
+"71457": {"nume": "Calopăr", "judet": "Dolj", "adrese": ["uatcalopar.ro"], "sigur": 1},
+"67407": {"nume": "Dragomirești", "judet": "Dâmbovița", "adrese": ["dragomirestidambovita.ro"], "sigur": 1},
+"69250": {"nume": "Văcărești", "judet": "Dâmbovița", "adrese": ["primariavacaresti.ro"], "sigur": 1},
+"85788": {"nume": "Sânmartin", "judet": "Harghita", "adrese": ["csikszentmarton.ro"], "sigur": 1},
+"94376": {"nume": "Săveni", "judet": "Ialomița", "adrese": ["comunasaveni.ro"], "sigur": 1},
+"125999": {"nume": "Brebeni", "judet": "Olt", "adrese": ["primariabrebeni.ro"], "sigur": 1},
+"128560": {"nume": "Rotunda", "judet": "Olt", "adrese": ["primariarotunda.judetulolt.ro"], "sigur": 1},
+"129745": {"nume": "Vădăstrița", "judet": "Olt", "adrese": ["primariavadastrita.judetulolt.ro"], "sigur": 1},
+"137103": {"nume": "Bârsău", "judet": "Satu Mare", "adrese": ["comunabarsau.ro"], "sigur": 1},
+"152797": {"nume": "Drăcșenei", "judet": "Teleorman", "adrese": ["comdracseneitr.ro"], "sigur": 1},
+"163903": {"nume": "Găgești", "judet": "Vaslui", "adrese": ["primaria-gagesti-vaslui.ro"], "sigur": 1},
+"21338": {"nume": "Berești-Tazlău", "judet": "Bacău", "adrese": ["comunaberesti-tazlau.ro"], "sigur": 1},
+"24766": {"nume": "Răcăciuni", "judet": "Bacău", "adrese": ["comunaracaciuni.ro"], "sigur": 1},
+"179953": {"nume": "Ciceu-Mihăiești", "judet": "Bistrița-Năsăud", "adrese": ["primariacm.ro"], "sigur": 1},
+"34280": {"nume": "Rebrișoara", "judet": "Bistrița-Năsăud", "adrese": ["primariarebrisoara.ro"], "sigur": 1},
+"43732": {"nume": "Râmnicelu", "judet": "Brăila", "adrese": ["primariarimnicelu.ro"], "sigur": 1},
+"48968": {"nume": "Râmnicelu", "judet": "Buzău", "adrese": ["rimnicelu.ro"], "sigur": 1},
+"50399": {"nume": "Vâlcelele", "judet": "Buzău", "adrese": ["primariavilcelelebuzau.ro"], "sigur": 1},
+"52785": {"nume": "Fârliug", "judet": "Caraș-Severin", "adrese": ["comuna-firliug.ro"], "sigur": 1},
+"54412": {"nume": "Turnu Ruieni", "judet": "Caraș-Severin", "adrese": ["comuna-turnuruieni.ro"], "sigur": 1},
+"59498": {"nume": "Sânmărtin", "judet": "Cluj", "adrese": ["primariasinmartin.ro"], "sigur": 1},
+"61452": {"nume": "Comana", "judet": "Constanța", "adrese": ["comana.judetul-constanta.ro"], "sigur": 1},
+"62878": {"nume": "Săcele", "judet": "Constanța", "adrese": ["comunasacele.ro"], "sigur": 1},
+"64096": {"nume": "Brețcu", "judet": "Covasna", "adrese": ["bereck.ro"], "sigur": 1},
+"76255": {"nume": "Fârțănești", "judet": "Galați", "adrese": ["primaria-firtanesti.ro"], "sigur": 1},
+"79834": {"nume": "Crasna", "judet": "Gorj", "adrese": ["crasnagorj.ro"], "sigur": 1},
+"84102": {"nume": "Cârța", "judet": "Harghita", "adrese": ["primariacirta.ro"], "sigur": 1},
+"84264": {"nume": "Dealu", "judet": "Harghita", "adrese": ["oroszhegy.ro"], "sigur": 1},
+"85056": {"nume": "Merești", "judet": "Harghita", "adrese": ["homorodalmas.ro"], "sigur": 1},
+"85760": {"nume": "Sândominic", "judet": "Harghita", "adrese": ["domokos.ro"], "sigur": 1},
+"86453": {"nume": "Tomești", "judet": "Harghita", "adrese": ["csikszenttamas.ro"], "sigur": 1},
+"86749": {"nume": "Cârjiți", "judet": "Hunedoara", "adrese": ["primariacirjiti.ro"], "sigur": 1},
+"90725": {"nume": "Răchitova", "judet": "Hunedoara", "adrese": ["primariarachitova.ro"], "sigur": 1},
+"100709": {"nume": "Ciocârlia", "judet": "Ialomița", "adrese": ["primaria-ciocirlia.ro"], "sigur": 1},
+"101243": {"nume": "Radulești", "judet": "Ialomița", "adrese": ["primariaradulesti.ro"], "sigur": 1},
+"117275": {"nume": "Grebenișu de Câmpie", "judet": "Mureș", "adrese": ["grebenisudecimpie.ro"], "sigur": 1},
+"119153": {"nume": "Rușii-Munți", "judet": "Mureș", "adrese": ["rusiimunti.com"], "sigur": 1},
+"125169": {"nume": "Negrești", "judet": "Neamț", "adrese": ["negrestineamt.ro"], "sigur": 1},
+"126647": {"nume": "Deveselu", "judet": "Olt", "adrese": ["primariadeveselu.judetulolt.ro"], "sigur": 1},
+"127536": {"nume": "Mihăești", "judet": "Olt", "adrese": ["primariamihaesti.judetulolt.ro"], "sigur": 1},
+"128052": {"nume": "Perieți", "judet": "Olt", "adrese": ["perietiolt.ro"], "sigur": 1},
+"129629": {"nume": "Urzica", "judet": "Olt", "adrese": ["primariaurzica.judetulolt.ro"], "sigur": 1},
+"136802": {"nume": "Apa", "judet": "Satu Mare", "adrese": ["primaria-apa.eu"], "sigur": 1},
+"180091": {"nume": "Racșa", "judet": "Satu Mare", "adrese": ["racsasm.ro"], "sigur": 1},
+"148916": {"nume": "Grămești", "judet": "Suceava", "adrese": ["primariagramesti.ro"], "sigur": 1},
+"153339": {"nume": "Mârzănești", "judet": "Teleorman", "adrese": ["primarimarzanesti.ro"], "sigur": 1},
+"157683": {"nume": "Mașloc", "judet": "Timiș", "adrese": ["comunamasloc.ro"], "sigur": 1},
+"176551": {"nume": "Jitia", "judet": "Vrancea", "adrese": ["primariajitia.ro"], "sigur": 1},
+"178607": {"nume": "Vânători", "judet": "Vrancea", "adrese": ["vanatorivrancea.ro"], "sigur": 1},
+"172082": {"nume": "Păușești-Măglași", "judet": "Vâlcea", "adrese": ["primariapausesti-maglasi.ro"], "sigur": 1},
+"174021": {"nume": "Vaideeni", "judet": "Vâlcea", "adrese": ["primaria-vaideeni.ro"], "sigur": 1},
+"10453": {"nume": "Conop", "judet": "Arad", "adrese": ["primariaconop.ro"], "sigur": 1},
+"23127": {"nume": "Izvoru Berheciului", "judet": "Bacău", "adrese": ["primariaizvoruberheciului.ro"], "sigur": 1},
+"56096": {"nume": "Bobâlna", "judet": "Cluj", "adrese": ["primariabobilna.ro"], "sigur": 1},
+"81576": {"nume": "Runcu", "judet": "Gorj", "adrese": ["runcugorj.ro"], "sigur": 1},
+"83151": {"nume": "Brădești", "judet": "Harghita", "adrese": ["fenyedkozseg.ro"], "sigur": 1},
+"88216": {"nume": "Bătrâna", "judet": "Hunedoara", "adrese": ["primaria-batrina.ro"], "sigur": 1},
+"94456": {"nume": "Sfântu Gheorghe", "judet": "Ialomița", "adrese": ["sfintugheorghe.ro"], "sigur": 1},
+"108874": {"nume": "Săcel", "judet": "Maramureș", "adrese": ["sacel-maramures.ro"], "sigur": 1},
+"118370": {"nume": "Miheșu de Câmpie", "judet": "Mureș", "adrese": ["mihesudecimpie.ro"], "sigur": 1},
+"128882": {"nume": "Sâmburești", "judet": "Olt", "adrese": ["primariasimburesti.judetulolt.ro"], "sigur": 1},
+"129987": {"nume": "Vâlcele", "judet": "Olt", "adrese": ["primariavilcele.ro"], "sigur": 1},
+"157451": {"nume": "Lenauheim", "judet": "Timiș", "adrese": ["lenauheim.ro"], "sigur": 1},
+"6627": {"nume": "Râmeț", "judet": "Alba", "adrese": ["comunarimet.ro"], "sigur": 1},
+"12509": {"nume": "Târnova", "judet": "Arad", "adrese": ["tarnovaarad.ro"], "sigur": 1},
+"21454": {"nume": "Bârsănești", "judet": "Bacău", "adrese": ["comunabirsanesti.ro"], "sigur": 1},
+"23948": {"nume": "Orbeni", "judet": "Bacău", "adrese": ["primariaorbeni.ro"], "sigur": 1},
+"33122": {"nume": "Chiuza", "judet": "Bistrița-Năsăud", "adrese": ["chiuza.ro"], "sigur": 1},
+"37823": {"nume": "Ibănești", "judet": "Botoșani", "adrese": ["consiliulibanesti.ro"], "sigur": 1},
+"44934": {"nume": "Balta Albă", "judet": "Buzău", "adrese": ["baltaalba.ro"], "sigur": 1},
+"68789": {"nume": "Sălcioara", "judet": "Dâmbovița", "adrese": ["comunasalcioara.ro"], "sigur": 1},
+"86438": {"nume": "Mădăraș", "judet": "Harghita", "adrese": ["csikmadaras.ro"], "sigur": 1},
+"86487": {"nume": "Porumbeni", "judet": "Harghita", "adrese": ["galambfalva.ro"], "sigur": 1},
+"100754": {"nume": "Adâncata", "judet": "Ialomița", "adrese": ["adincata.ro"], "sigur": 1},
+"115897": {"nume": "Brâncovenești", "judet": "Mureș", "adrese": ["primariabrincovenesti.ro"], "sigur": 1},
+"127750": {"nume": "Obârșia", "judet": "Olt", "adrese": ["primariaobirsia.ro"], "sigur": 1},
+"130375": {"nume": "Vișina Nouă", "judet": "Olt", "adrese": ["primariavisinanoua.judetulolt.ro"], "sigur": 1},
+"141134": {"nume": "Gâlgău", "judet": "Sălaj", "adrese": ["primariagilgau.ro"], "sigur": 1},
+"153972": {"nume": "Săceni", "judet": "Teleorman", "adrese": ["primariasaceni.ro"], "sigur": 1},
+"154665": {"nume": "Tătărăștii de Sus", "judet": "Teleorman", "adrese": ["comunatatarastiidesus.com"], "sigur": 1},
+"15402": {"nume": "Cetățeni", "judet": "Argeș", "adrese": ["primariecetateni.ro"], "sigur": 1},
+"17824": {"nume": "Oarja", "judet": "Argeș", "adrese": ["oarjaprimarie.ro"], "sigur": 1},
+"19695": {"nume": "Valea Iașului", "judet": "Argeș", "adrese": ["comunavaleaiasului.ro"], "sigur": 1},
+"29243": {"nume": "Drăgănești", "judet": "Bihor", "adrese": ["draganestibihor.ro"], "sigur": 1},
+"43180": {"nume": "Galbenu", "judet": "Brăila", "adrese": ["brgalbenu.ro"], "sigur": 1},
+"43652": {"nume": "Movila Miresii", "judet": "Brăila", "adrese": ["brmovilamiresii.ro"], "sigur": 1},
+"44202": {"nume": "Traian", "judet": "Brăila", "adrese": ["uat-traian.ro"], "sigur": 1},
+"43073": {"nume": "Dudești", "judet": "Brăila", "adrese": ["comunadudesti.ro"], "sigur": 1},
+"46484": {"nume": "Costești", "judet": "Buzău", "adrese": ["costesti-buzau.ro"], "sigur": 1},
+"94606": {"nume": "Ulmu", "judet": "Călărași", "adrese": ["ulmucalarasi.ro"], "sigur": 1},
+"53791": {"nume": "Sasca Montană", "judet": "Caraș-Severin", "adrese": ["uatsascamontana.ro"], "sigur": 1},
+"59238": {"nume": "Râșca", "judet": "Cluj", "adrese": ["primariarisca.ro"], "sigur": 1},
+"59586": {"nume": "Sânpaul", "judet": "Cluj", "adrese": ["sanpaulcluj.ro"], "sigur": 1},
+"67522": {"nume": "Glodeni", "judet": "Dâmbovița", "adrese": ["comunaglodeni.ro"], "sigur": 1},
+"68342": {"nume": "Odobești", "judet": "Dâmbovița", "adrese": ["primarieodobesti.ro"], "sigur": 1},
+"74242": {"nume": "Sopot", "judet": "Dolj", "adrese": ["primaria-sopot.ro"], "sigur": 1},
+"75356": {"nume": "Berești-Meria", "judet": "Galați", "adrese": ["comunaberesti-meria.ro"], "sigur": 1},
+"83963": {"nume": "Căpâlnița", "judet": "Harghita", "adrese": ["kapolnasfalu.ro"], "sigur": 1},
+"90663": {"nume": "Rapoltu Mare", "judet": "Hunedoara", "adrese": ["rapolt.ro"], "sigur": 1},
+"93236": {"nume": "Cosâmbești", "judet": "Ialomița", "adrese": ["primariacosimbesti.ro"], "sigur": 1},
+"112771": {"nume": "Oprișor", "judet": "Mehedinți", "adrese": ["cloprisor.ro"], "sigur": 1},
+"125123": {"nume": "Văleni", "judet": "Neamț", "adrese": ["valenineamt.ro"], "sigur": 1},
+"131274": {"nume": "Poiana Câmpina", "judet": "Prahova", "adrese": ["primariapoiana-campina.ro"], "sigur": 1},
+"137728": {"nume": "Foieni", "judet": "Satu Mare", "adrese": ["consiliullocalfoieni.ro"], "sigur": 1},
+"147713": {"nume": "Cârlibaba", "judet": "Suceava", "adrese": ["primariacarlibaba.ro"], "sigur": 1},
+"151709": {"nume": "Ciuperceni", "judet": "Teleorman", "adrese": ["primariaciuperceni.eu"], "sigur": 1},
+"161302": {"nume": "Somova", "judet": "Tulcea", "adrese": ["primaria-somova.ro"], "sigur": 1},
+"173748": {"nume": "Ștefănești", "judet": "Vâlcea", "adrese": ["primaria-stefanestivalcea.ro"], "sigur": 1},
+"173597": {"nume": "Sutești", "judet": "Vâlcea", "adrese": ["primaria-sutesti-valcea.ro"], "sigur": 1},
+"166057": {"nume": "Ștefan Cel Mare", "judet": "Vaslui", "adrese": ["stefancelmarevaslui.ro"], "sigur": 1},
+"166985": {"nume": "Vulturești", "judet": "Vaslui", "adrese": ["vulturesti-vaslui.ro"], "sigur": 1},
+"6048": {"nume": "Noșlac", "judet": "Alba", "adrese": ["primarianoslac.ro"], "sigur": 1},
+"17049": {"nume": "Mălureni", "judet": "Argeș", "adrese": ["primariamalureni.ro"], "sigur": 1},
+"18554": {"nume": "Sălătrucu", "judet": "Argeș", "adrese": ["primariasalatrucu.ro"], "sigur": 1},
+"19212": {"nume": "Teiu", "judet": "Argeș", "adrese": ["primaria-teiu.ro"], "sigur": 1},
+"22718": {"nume": "Ghimeș-Făget", "judet": "Bacău", "adrese": ["comunaghimes-faget.ro"], "sigur": 1},
+"25932": {"nume": "Ungureni", "judet": "Bacău", "adrese": ["primaria-ungureni.ro"], "sigur": 1},
+"27560": {"nume": "Borod", "judet": "Bihor", "adrese": ["borod.ro"], "sigur": 1},
+"28077": {"nume": "Căbești", "judet": "Bihor", "adrese": ["comunacabesti.ro"], "sigur": 1},
+"28139": {"nume": "Căpâlna", "judet": "Bihor", "adrese": ["primaria-capilnabh.ro"], "sigur": 1},
+"30149": {"nume": "Nojorid", "judet": "Bihor", "adrese": ["primarianojorid.ro"], "sigur": 1},
+"33435": {"nume": "Lechința", "judet": "Bistrița-Năsăud", "adrese": ["primarialechinta.ro"], "sigur": 1},
+"34173": {"nume": "Petru Rareș", "judet": "Bistrița-Năsăud", "adrese": ["primaria-petrurares.ro"], "sigur": 1},
+"34262": {"nume": "Rebra", "judet": "Bistrița-Năsăud", "adrese": ["primariarebra.ro"], "sigur": 1},
+"32633": {"nume": "Bistrița Bârgăului", "judet": "Bistrița-Năsăud", "adrese": ["primariabistritabirgaului.ro"], "sigur": 1},
+"53210": {"nume": "Marga", "judet": "Caraș-Severin", "adrese": ["comuna-marga.ro"], "sigur": 1},
+"55776": {"nume": "Așchileu", "judet": "Cluj", "adrese": ["comunaaschileu.ro"], "sigur": 1},
+"56461": {"nume": "Călățele", "judet": "Cluj", "adrese": ["primariacalatele.ro"], "sigur": 1},
+"56568": {"nume": "Căpușu Mare", "judet": "Cluj", "adrese": ["primaria-capusumare.ro"], "sigur": 1},
+"57083": {"nume": "Chiuiești", "judet": "Cluj", "adrese": ["primariachiuiesti.ro"], "sigur": 1},
+"55062": {"nume": "Cuzdrioara", "judet": "Cluj", "adrese": ["primaria-cuzdrioara.ro"], "sigur": 1},
+"58856": {"nume": "Panticeu", "judet": "Cluj", "adrese": ["primaria-panticeu.ro"], "sigur": 1},
+"59942": {"nume": "Vad", "judet": "Cluj", "adrese": ["primariavad.ro"], "sigur": 1},
+"56666": {"nume": "Cășeiu", "judet": "Cluj", "adrese": ["caseiu.ro"], "sigur": 1},
+"57644": {"nume": "Fizeșu Gherlii", "judet": "Cluj", "adrese": ["fizesu-gherlii.ro"], "sigur": 1},
+"64425": {"nume": "Ilieni", "judet": "Covasna", "adrese": ["ilieni.ro"], "sigur": 1},
+"67327": {"nume": "Dragodana", "judet": "Dâmbovița", "adrese": ["primariadragodana.ro"], "sigur": 1},
+"67595": {"nume": "Gura Ocniței", "judet": "Dâmbovița", "adrese": ["primariaguraocnitei.ro"], "sigur": 1},
+"68529": {"nume": "Produlești", "judet": "Dâmbovița", "adrese": ["primariaprodulesti.ro"], "sigur": 1},
+"70726": {"nume": "Apele VII", "judet": "Dolj", "adrese": ["primaria-apelevii.ro"], "sigur": 1},
+"71885": {"nume": "Coșoveni", "judet": "Dolj", "adrese": ["cosoveni.ro"], "sigur": 1},
+"73709": {"nume": "Plenița", "judet": "Dolj", "adrese": ["plenita.ro"], "sigur": 1},
+"78604": {"nume": "Aninoasa", "judet": "Gorj", "adrese": ["aninoasa-gorj.ro"], "sigur": 1},
+"83847": {"nume": "Avrămești", "judet": "Harghita", "adrese": ["szentabrahamkozseg.ro"], "sigur": 1},
+"84175": {"nume": "Corund", "judet": "Harghita", "adrese": ["comunacorund.ro"], "sigur": 1},
+"84380": {"nume": "Dârjiu", "judet": "Harghita", "adrese": ["comunadarjiu.ro"], "sigur": 1},
+"84344": {"nume": "Ditrău", "judet": "Harghita", "adrese": ["gyergyoditro.ro"], "sigur": 1},
+"85984": {"nume": "Șimonești", "judet": "Harghita", "adrese": ["comunasimonesti.ro"], "sigur": 1},
+"89428": {"nume": "Dobra", "judet": "Hunedoara", "adrese": ["dobrahd.ro"], "sigur": 1},
+"90066": {"nume": "Lelese", "judet": "Hunedoara", "adrese": ["comunalelese.ro"], "sigur": 1},
+"90431": {"nume": "Pestișu Mic", "judet": "Hunedoara", "adrese": ["primariapestisumic.ro"], "sigur": 1},
+"94161": {"nume": "Perieți", "judet": "Ialomița", "adrese": ["primaria-perieti.ro"], "sigur": 1},
+"107582": {"nume": "Cernești", "judet": "Maramureș", "adrese": ["comunacernesti.ro"], "sigur": 1},
+"108035": {"nume": "Dumbrăvița", "judet": "Maramureș", "adrese": ["primariadumbravitamm.ro"], "sigur": 1},
+"106363": {"nume": "Groși", "judet": "Maramureș", "adrese": ["primariagrosi.ro"], "sigur": 1},
+"108222": {"nume": "Lăpuș", "judet": "Maramureș", "adrese": ["primaria-lapus.ro"], "sigur": 1},
+"108552": {"nume": "Remeți", "judet": "Maramureș", "adrese": ["comunaremeti.ro"], "sigur": 1},
+"108598": {"nume": "Repedea", "judet": "Maramureș", "adrese": ["comunarepedea.ro"], "sigur": 1},
+"108696": {"nume": "Ruscova", "judet": "Maramureș", "adrese": ["primariaruscova.ro"], "sigur": 1},
+"109041": {"nume": "Suciu de Sus", "judet": "Maramureș", "adrese": ["primariasuciudesus.ro"], "sigur": 1},
+"109504": {"nume": "Vișeu de Jos", "judet": "Maramureș", "adrese": ["primaria-viseudejos.ro"], "sigur": 1},
+"121466": {"nume": "Bârgăuani", "judet": "Neamț", "adrese": ["comunabargauani.ro"], "sigur": 1},
+"126825": {"nume": "Dobrun", "judet": "Olt", "adrese": ["primariadobrun.judetulolt.ro"], "sigur": 1},
+"134899": {"nume": "Provița de Sus", "judet": "Prahova", "adrese": ["primariaprovitadesus.ro"], "sigur": 1},
+"135654": {"nume": "Talea", "judet": "Prahova", "adrese": ["comunatalea.ro"], "sigur": 1},
+"140823": {"nume": "Crișeni", "judet": "Sălaj", "adrese": ["primariacriseni.ro"], "sigur": 1},
+"141081": {"nume": "Fildu de Jos", "judet": "Sălaj", "adrese": ["primariafildudejos.ro"], "sigur": 1},
+"141447": {"nume": "Hida", "judet": "Sălaj", "adrese": ["comunahida.ro"], "sigur": 1},
+"136553": {"nume": "Căpleni", "judet": "Satu Mare", "adrese": ["capleni.ro"], "sigur": 1},
+"137540": {"nume": "Culciu", "judet": "Satu Mare", "adrese": ["primariaculciu.ro"], "sigur": 1},
+"137844": {"nume": "Hodod", "judet": "Satu Mare", "adrese": ["comunahodod.ro"], "sigur": 1},
+"138164": {"nume": "Micula", "judet": "Satu Mare", "adrese": ["comunamicula.ro"], "sigur": 1},
+"138574": {"nume": "Pișcolt", "judet": "Satu Mare", "adrese": ["primariapiscolt.ro"], "sigur": 1},
+"138618": {"nume": "Pomi", "judet": "Satu Mare", "adrese": ["primariapomi.ro"], "sigur": 1},
+"180028": {"nume": "Porumbești", "judet": "Satu Mare", "adrese": ["primariaporumbesti.ro"], "sigur": 1},
+"138869": {"nume": "Socond", "judet": "Satu Mare", "adrese": ["primaria-socond.ro"], "sigur": 1},
+"138921": {"nume": "Supur", "judet": "Satu Mare", "adrese": ["comunasupur.ro"], "sigur": 1},
+"139143": {"nume": "Târșolț", "judet": "Satu Mare", "adrese": ["primaria-tarsolt.ro"], "sigur": 1},
+"139214": {"nume": "Turulung", "judet": "Satu Mare", "adrese": ["primariaturulung.ro"], "sigur": 1},
+"153696": {"nume": "Poeni", "judet": "Teleorman", "adrese": ["primarie-poeni.ro"], "sigur": 1},
+"155127": {"nume": "Frăsinet", "judet": "Teleorman", "adrese": ["primariafrasinettr.ro"], "sigur": 1},
+"153589": {"nume": "Pietroșani", "judet": "Teleorman", "adrese": ["primariapietrosanitr.ro"], "sigur": 1},
+"153124": {"nume": "Lisa", "judet": "Teleorman", "adrese": ["primarialisa.ro"], "sigur": 1},
+"152234": {"nume": "Bragadiru", "judet": "Teleorman", "adrese": ["primariabragadiruteleorman.ro"], "sigur": 1},
+"152662": {"nume": "Crângu", "judet": "Teleorman", "adrese": ["comunacrangu.ro"], "sigur": 1},
+"168755": {"nume": "Boișoara", "judet": "Vâlcea", "adrese": ["primaria-boisoara.ro"], "sigur": 1},
+"169119": {"nume": "Câineni", "judet": "Vâlcea", "adrese": ["comunacaineni.ro"], "sigur": 1},
+"171469": {"nume": "Milcoiu", "judet": "Vâlcea", "adrese": ["milcoiu.ro"], "sigur": 1},
+"173374": {"nume": "Stoilești", "judet": "Vâlcea", "adrese": ["stoilesti.ro"], "sigur": 1},
+"174218": {"nume": "Voicești", "judet": "Vâlcea", "adrese": ["voicesti.ro"], "sigur": 1},
+"170220": {"nume": "Golești", "judet": "Vâlcea", "adrese": ["comunagolesti.ro"], "sigur": 1},
+"15313": {"nume": "Cepari", "judet": "Argeș", "adrese": ["primariacepari.ro"], "sigur": 1},
+"18938": {"nume": "Stolnici", "judet": "Argeș", "adrese": ["comunastolnici.ro"], "sigur": 1},
+"11398": {"nume": "Macea", "judet": "Arad", "adrese": ["macea.ro"], "sigur": 1},
+"9333": {"nume": "Livada", "judet": "Arad", "adrese": ["livada-arad.ro"], "sigur": 1},
+"27070": {"nume": "Abram", "judet": "Bihor", "adrese": ["abram.ro"], "sigur": 1},
+"59130": {"nume": "Recea-Cristur", "judet": "Cluj", "adrese": ["recea-cristur.ro"], "sigur": 1},
+"179622": {"nume": "Groșii Țibleșului", "judet": "Maramureș", "adrese": ["grosiitiblesului.ro"], "sigur": 1},
+"108892": {"nume": "Săliștea de Sus", "judet": "Maramureș", "adrese": ["salisteadesus.ro"], "sigur": 1},
+"108918": {"nume": "Sălsig", "judet": "Maramureș", "adrese": ["salsig.ro"], "sigur": 1},
+"116867": {"nume": "Gălești", "judet": "Mureș", "adrese": ["galesti.ro"], "sigur": 1},
+"117042": {"nume": "Ghindari", "judet": "Mureș", "adrese": ["ghindari.ro"], "sigur": 1},
+"120138": {"nume": "Vătava", "judet": "Mureș", "adrese": ["vatava.ro"], "sigur": 1},
+"120316": {"nume": "Voivodeni", "judet": "Mureș", "adrese": ["voivodeni.ro"], "sigur": 1},
+"133964": {"nume": "Lipănești", "judet": "Prahova", "adrese": ["lipanesti.ro"], "sigur": 1},
+"142676": {"nume": "Sânmihaiu Almașului", "judet": "Sălaj", "adrese": ["sinmihaiualmasului.ro"], "sigur": 1},
+"137504": {"nume": "Crucișor", "judet": "Satu Mare", "adrese": ["crucisor.ro"], "sigur": 1},
+"139330": {"nume": "Vama", "judet": "Satu Mare", "adrese": ["vama-sm.ro"], "sigur": 1},
+"34235": {"nume": "Prundu Bârgăului", "judet": "Bistrița-Năsăud", "adrese": ["prundubargaului.ro"], "sigur": 1},
+"75114": {"nume": "Șendreni", "judet": "Galați", "adrese": ["comunasendreni.ro"], "sigur": 1},
+"29467": {"nume": "Girișu de Criș", "judet": "Bihor", "adrese": ["girisudecris.ro"], "sigur": 1},
+"31921": {"nume": "Uileacu de Beiuș", "judet": "Bihor", "adrese": ["uileacudebeius.ro"], "sigur": 1},
+"85412": {"nume": "Remetea", "judet": "Harghita", "adrese": ["gyergyoremete.ro"], "sigur": 1},
+"125846": {"nume": "Bârza", "judet": "Olt", "adrese": ["primariabirzaolt.ro"], "sigur": 1},
+"127064": {"nume": "Găneasa", "judet": "Olt", "adrese": ["primariaganeasa.ro"], "sigur": 1},
+"129040": {"nume": "Sprâncenata", "judet": "Olt", "adrese": ["primariasprincenata.ro"], "sigur": 1},
+"126406": {"nume": "Crâmpoia", "judet": "Olt", "adrese": ["primariacrimpoia.ro"], "sigur": 1},
+"126228": {"nume": "Colonești", "judet": "Olt", "adrese": ["primariacolonesti.ro"], "sigur": 1},
+"84629": {"nume": "Lueta", "judet": "Harghita", "adrese": ["lovetekozseg.ro"], "sigur": 1},
+"33248": {"nume": "Feldru", "judet": "Bistrița-Năsăud", "adrese": ["feldru.ro"], "sigur": 1},
+"34360": {"nume": "Romuli", "judet": "Bistrița-Năsăud", "adrese": ["primariaromuli.ro"], "sigur": 1},
+"35054": {"nume": "Telciu", "judet": "Bistrița-Năsăud", "adrese": ["telciu.ro"], "sigur": 1},
+"84558": {"nume": "Joseni", "judet": "Harghita", "adrese": ["gyergyoalfalu.ro"], "sigur": 1},
+"86461": {"nume": "Ciceu", "judet": "Harghita", "adrese": ["csikcsicso.ro"], "sigur": 1},
+"9930": {"nume": "Beliu", "judet": "Arad", "adrese": ["beliu.ro"], "sigur": 1},
+"10195": {"nume": "Bocsig", "judet": "Arad", "adrese": ["bocsig.ro"], "sigur": 1},
+"12144": {"nume": "Șagu", "judet": "Arad", "adrese": ["primariasagu.ro"], "sigur": 1},
+"12055": {"nume": "Sintea Mare", "judet": "Arad", "adrese": ["sintea-mare.ro"], "sigur": 1},
+"12368": {"nume": "Șiria", "judet": "Arad", "adrese": ["primariasiria.ro"], "sigur": 1},
+"12938": {"nume": "Zădăreni", "judet": "Arad", "adrese": ["primariazadareni.ro"], "sigur": 1},
+"12912": {"nume": "Dorobanți", "judet": "Arad", "adrese": ["comuna-dorobanti.ro"], "sigur": 1},
+"39694": {"nume": "Vârfu Câmpului", "judet": "Botoșani", "adrese": ["primariavarfucampului.ro"], "sigur": 1},
+"46803": {"nume": "Gherăseni", "judet": "Buzău", "adrese": ["primariagheraseni.ro"], "sigur": 1},
+"49313": {"nume": "Scorțoasa", "judet": "Buzău", "adrese": ["scortoasa.ro"], "sigur": 1},
+"45753": {"nume": "Calvini", "judet": "Buzău", "adrese": ["primariacalvini.ro"], "sigur": 1},
+"46313": {"nume": "Cislău", "judet": "Buzău", "adrese": ["primariacislau.ro"], "sigur": 1},
+"60570": {"nume": "Agigea", "judet": "Constanța", "adrese": ["primaria-agigea.ro"], "sigur": 1},
+"61005": {"nume": "Aliman", "judet": "Constanța", "adrese": ["primaria-aliman.ro"], "sigur": 1},
+"63198": {"nume": "Amzacea", "judet": "Constanța", "adrese": ["primaria-amzacea.ro"], "sigur": 1},
+"61121": {"nume": "Castelu", "judet": "Constanța", "adrese": ["primariacomuneicastelu.ro"], "sigur": 1},
+"61559": {"nume": "Crucea", "judet": "Constanța", "adrese": ["primaria-crucea.ro"], "sigur": 1},
+"62020": {"nume": "Istria", "judet": "Constanța", "adrese": ["primaria-istria.ro"], "sigur": 1},
+"62253": {"nume": "Mihai Viteazu", "judet": "Constanța", "adrese": ["primaria-mihaiviteazu.ro"], "sigur": 1},
+"62538": {"nume": "Ostrov", "judet": "Constanța", "adrese": ["primaria-ostrov.ro"], "sigur": 1},
+"62672": {"nume": "Pecineaga", "judet": "Constanța", "adrese": ["primaria-pecineaga.ro"], "sigur": 1},
+"63189": {"nume": "Tortoman", "judet": "Constanța", "adrese": ["primaria-tortoman.ro"], "sigur": 1},
+"62280": {"nume": "Mircea Vodă", "judet": "Constanța", "adrese": ["primaria-mirceavoda.ro"], "sigur": 1},
+"70673": {"nume": "Amărăștii de Sus", "judet": "Dolj", "adrese": ["comunaamarastiidesus.ro"], "sigur": 1},
+"70897": {"nume": "Bistreț", "judet": "Dolj", "adrese": ["primariabistret.ro"], "sigur": 1},
+"71340": {"nume": "Bulzești", "judet": "Dolj", "adrese": ["primariabulzesti.ro"], "sigur": 1},
+"72221": {"nume": "Drănic", "judet": "Dolj", "adrese": ["primariadranic.ro"], "sigur": 1},
+"72819": {"nume": "Grecești", "judet": "Dolj", "adrese": ["comunagrecesti.ro"], "sigur": 1},
+"73567": {"nume": "Ostroveni", "judet": "Dolj", "adrese": ["comunaostroveni.ro"], "sigur": 1},
+"73736": {"nume": "Poiana Mare", "judet": "Dolj", "adrese": ["poianamare.ro"], "sigur": 1},
+"74322": {"nume": "Teasc", "judet": "Dolj", "adrese": ["comuna-teasc.ro"], "sigur": 1},
+"95159": {"nume": "Holboca", "judet": "Iași", "adrese": ["comunaholboca.ro"], "sigur": 1},
+"102160": {"nume": "Corbeanca", "judet": "Ilfov", "adrese": ["primariacorbeanca.ro"], "sigur": 1},
+"112030": {"nume": "Gruia", "judet": "Mehedinți", "adrese": ["comunagruia.ro"], "sigur": 1},
+"112548": {"nume": "Jiana", "judet": "Mehedinți", "adrese": ["primariajiana.ro"], "sigur": 1},
+"114355": {"nume": "Cristești", "judet": "Mureș", "adrese": ["primariacomuneicristesti.ro"], "sigur": 1},
+"124153": {"nume": "Sagna", "judet": "Neamț", "adrese": ["primariasagna.ro"], "sigur": 1},
+"127563": {"nume": "Milcov", "judet": "Olt", "adrese": ["primariamilcov.ro"], "sigur": 1},
+"88868": {"nume": "Bucureșci", "judet": "Hunedoara", "adrese": ["primariabucuresci.ro"], "sigur": 1},
+"133722": {"nume": "Iordăcheanu", "judet": "Prahova", "adrese": ["primariaiordacheanu.ro"], "sigur": 1},
+"135315": {"nume": "Starchiojd", "judet": "Prahova", "adrese": ["primariastarchiojd.ro"], "sigur": 1},
+"132752": {"nume": "Colceag", "judet": "Prahova", "adrese": ["comunacolceag.ro"], "sigur": 1},
+"155092": {"nume": "Beuca", "judet": "Teleorman", "adrese": ["primariabeuca.ro"], "sigur": 1},
+"152083": {"nume": "Blejești", "judet": "Teleorman", "adrese": ["primariablejesti.ro"], "sigur": 1},
+"152332": {"nume": "Buzescu", "judet": "Teleorman", "adrese": ["primaria-buzescu.ro"], "sigur": 1},
+"152582": {"nume": "Cosmești", "judet": "Teleorman", "adrese": ["primariacosmesti.ro"], "sigur": 1},
+"152724": {"nume": "Didești", "judet": "Teleorman", "adrese": ["primariadidesti.ro"], "sigur": 1},
+"152993": {"nume": "Frumoasa", "judet": "Teleorman", "adrese": ["comunafrumoasa.ro"], "sigur": 1},
+"152948": {"nume": "Furculești", "judet": "Teleorman", "adrese": ["primaria-furculesti.ro"], "sigur": 1},
+"153151": {"nume": "Lunca", "judet": "Teleorman", "adrese": ["primarialuncatr.ro"], "sigur": 1},
+"153277": {"nume": "Măldăeni", "judet": "Teleorman", "adrese": ["primariamaldaeni.ro"], "sigur": 1},
+"153204": {"nume": "Mavrodin", "judet": "Teleorman", "adrese": ["primariamavrodin.ro"], "sigur": 1},
+"153384": {"nume": "Moșteni", "judet": "Teleorman", "adrese": ["comunamosteni.ro"], "sigur": 1},
+"151816": {"nume": "Nanov", "judet": "Teleorman", "adrese": ["primaria-nanov.ro"], "sigur": 1},
+"153400": {"nume": "Năsturelu", "judet": "Teleorman", "adrese": ["primaria-nasturelu.ro"], "sigur": 1},
+"153623": {"nume": "Plopii-Slăvitești", "judet": "Teleorman", "adrese": ["primariaplopiislavitesti.ro"], "sigur": 1},
+"153605": {"nume": "Plosca", "judet": "Teleorman", "adrese": ["comunaplosca.ro"], "sigur": 1},
+"153909": {"nume": "Răsmirești", "judet": "Teleorman", "adrese": ["primariarasmiresti.ro"], "sigur": 1},
+"154068": {"nume": "Scurtu Mare", "judet": "Teleorman", "adrese": ["primariascurtumare.ro"], "sigur": 1},
+"154344": {"nume": "Slobozia Mândra", "judet": "Teleorman", "adrese": ["slobozia-mandra.ro"], "sigur": 1},
+"154521": {"nume": "Talpa", "judet": "Teleorman", "adrese": ["comuna-talpa.ro"], "sigur": 1},
+"154585": {"nume": "Tătărăștii de Jos", "judet": "Teleorman", "adrese": ["primariatatarastiidejos.ro"], "sigur": 1},
+"153776": {"nume": "Vitănești", "judet": "Teleorman", "adrese": ["primariavitanesti.ro"], "sigur": 1},
+"154978": {"nume": "Zâmbreasca", "judet": "Teleorman", "adrese": ["primariazambreasca.ro"], "sigur": 1},
+"153561": {"nume": "Piatra", "judet": "Teleorman", "adrese": ["primariapiatra.ro"], "sigur": 1},
+"64602": {"nume": "Ojdula", "judet": "Covasna", "adrese": ["comunaojdula.ro"], "sigur": 1},
+"91054": {"nume": "Sarmizegetusa", "judet": "Hunedoara", "adrese": ["comuna-sarmizegetusa.ro"], "sigur": 1},
+"175466": {"nume": "Broșteni", "judet": "Vrancea", "adrese": ["brosteni.primarievn.ro"], "sigur": 1},
+"175938": {"nume": "Dumbrăveni", "judet": "Vrancea", "adrese": ["dumbraveni.primarievn.ro"], "sigur": 1},
+"178046": {"nume": "Tâmboești", "judet": "Vrancea", "adrese": ["tamboesti.primarievn.ro"], "sigur": 1},
+"178910": {"nume": "Păulești", "judet": "Vrancea", "adrese": ["paulesti.primarievn.ro"], "sigur": 1},
+"4366": {"nume": "Galda de Jos", "judet": "Alba", "adrese": ["galda.ro"], "sigur": 1},
+"159384": {"nume": "Dudeștii Noi", "judet": "Timiș", "adrese": ["pcdn.ro"], "sigur": 1},
+"93085": {"nume": "Ciocănești", "judet": "Călărași", "adrese": ["primaria-ciocanesti.ro"], "sigur": 1},
+"174496": {"nume": "Titești", "judet": "Vâlcea", "adrese": ["titesti.ro"], "sigur": 1},
+"172812": {"nume": "Runcu", "judet": "Vâlcea", "adrese": ["comuna-runcu.ro"], "sigur": 1},
+"156712": {"nume": "Dudeștii Vechi", "judet": "Timiș", "adrese": ["dudestii-vechi.ro"], "sigur": 1},
+"28335": {"nume": "Ceica", "judet": "Bihor", "adrese": ["ceica.ro"], "sigur": 1},
+"28415": {"nume": "Cetariu", "judet": "Bihor", "adrese": ["cetariu.ro"], "sigur": 1},
+"31609": {"nume": "Tărcaia", "judet": "Bihor", "adrese": ["tarcaia.ro"], "sigur": 1},
+"66198": {"nume": "Băleni", "judet": "Dâmbovița", "adrese": ["primariabaleni.ro"], "sigur": 1},
+"80613": {"nume": "Jupânești", "judet": "Gorj", "adrese": ["primariajupinesti.ro"], "de_confirmat": 1},
+"78089": {"nume": "Turcinești", "judet": "Gorj", "adrese": ["turcinesti.ro"], "de_confirmat": 1},
+"72640": {"nume": "Goicea", "judet": "Dolj", "adrese": ["comunagoicea.ro"], "de_confirmat": 1},
+"77126": {"nume": "Scânteiești", "judet": "Galați", "adrese": ["scinteiesti.ro"], "de_confirmat": 1},
+"77595": {"nume": "Cuza Vodă", "judet": "Galați", "adrese": ["cuzavoda-galati.ro"], "de_confirmat": 1},
+"117505": {"nume": "Hodoșa", "judet": "Mureș", "adrese": ["hodosa.ro"], "de_confirmat": 1},
+"120370": {"nume": "Zau de Câmpie", "judet": "Mureș", "adrese": ["zaudecimpie.ro"], "de_confirmat": 1},
+"118995": {"nume": "Râciu", "judet": "Mureș", "adrese": ["comunariciu.ro"], "de_confirmat": 1},
+"114453": {"nume": "Sântana de Mureș", "judet": "Mureș", "adrese": ["marosszentanna.ro"], "de_confirmat": 1},
+"120254": {"nume": "Vânători", "judet": "Mureș", "adrese": ["comunavinatori.ro"], "de_confirmat": 1},
+"120218": {"nume": "Viișoara", "judet": "Mureș", "adrese": ["viisoarams.ro"], "de_confirmat": 1},
+"116126": {"nume": "Chiheru de Jos", "judet": "Mureș", "adrese": ["primariachiheru.ro"], "de_confirmat": 1},
+"107154": {"nume": "Băiuț", "judet": "Maramureș", "adrese": ["comunabaiut.ro"], "de_confirmat": 1},
+"107314": {"nume": "Bârsana", "judet": "Maramureș", "adrese": ["primaria-birsana.ro"], "de_confirmat": 1},
+"135020": {"nume": "Râfov", "judet": "Prahova", "adrese": ["primariarifov.ro"], "de_confirmat": 1},
+"136198": {"nume": "Vâlcănești", "judet": "Prahova", "adrese": ["comunavilcanesti.ro"], "de_confirmat": 1},
+"133330": {"nume": "Florești", "judet": "Prahova", "adrese": ["florestiprahova.ro"], "de_confirmat": 1},
+"133018": {"nume": "Drăgănești", "judet": "Prahova", "adrese": ["primariadraganesti.ro"], "de_confirmat": 1},
+"144535": {"nume": "Cârțișoara", "judet": "Sibiu", "adrese": ["comunacirtisoara-sibiu.ro"], "de_confirmat": 1},
+"144599": {"nume": "Gura Râului", "judet": "Sibiu", "adrese": ["primariagurariului.ro"], "de_confirmat": 1},
+"145382": {"nume": "Râu Sadului", "judet": "Sibiu", "adrese": ["riusadului.ro"], "de_confirmat": 1},
+"143646": {"nume": "Târnava", "judet": "Sibiu", "adrese": ["tarnava.ro", "primariatirnava.ro"], "de_confirmat": 1},
+"145042": {"nume": "Mihăileni", "judet": "Sibiu", "adrese": ["comunamihailenisb.ro"], "de_confirmat": 1},
+"175670": {"nume": "Câmpuri", "judet": "Vrancea", "adrese": ["primariacimpurivn.ro"], "de_confirmat": 1},
+"176445": {"nume": "Homocea", "judet": "Vrancea", "adrese": ["homocea.primarievn.ro"], "de_confirmat": 1},
+"50022": {"nume": "Valea Râmnicului", "judet": "Buzău", "adrese": ["comunavalearimnicului.ro"], "de_confirmat": 1},
+"49625": {"nume": "Stâlpu", "judet": "Buzău", "adrese": ["primaria-stilpu.ro"], "de_confirmat": 1},
+"113929": {"nume": "Vlădaia", "judet": "Mehedinți", "adrese": ["primariavladaia.ro"], "de_confirmat": 1},
+"142373": {"nume": "Poiana Blenchii", "judet": "Sălaj", "adrese": ["poiana-blenchii.ro"], "de_confirmat": 1},
+"160172": {"nume": "Chilia Veche", "judet": "Tulcea", "adrese": ["chiliaveche.ro"], "de_confirmat": 1},
+"63580": {"nume": "Întorsura Buzăului", "judet": "Covasna", "adrese": ["intorsura.ro"], "de_confirmat": 1},
+"64194": {"nume": "Cernat", "judet": "Covasna", "adrese": ["csernaton.ro"], "de_confirmat": 1},
+"64130": {"nume": "Catalina", "judet": "Covasna", "adrese": ["szentkatolna.ro"], "de_confirmat": 1},
+"17254": {"nume": "Mihăești", "judet": "Argeș", "adrese": ["primaria-mihaesti-ag.ro"], "de_confirmat": 1},
+"13999": {"nume": "Aninoasa", "judet": "Argeș", "adrese": ["aninoasaag.ro"], "de_confirmat": 1},
+"14450": {"nume": "Bârla", "judet": "Argeș", "adrese": ["birla.ro"], "de_confirmat": 1},
+"14726": {"nume": "Boțești", "judet": "Argeș", "adrese": ["primariabotesti-ag.ro"], "de_confirmat": 1},
+"19560": {"nume": "Ungheni", "judet": "Argeș", "adrese": ["primaria-ungheni.ro"], "de_confirmat": 1},
+"18162": {"nume": "Popești", "judet": "Argeș", "adrese": ["primariapopestiag.ro"], "de_confirmat": 1},
+"173793": {"nume": "Șușani", "judet": "Vâlcea", "adrese": ["comuna-susani.ro"], "de_confirmat": 1},
+"171628": {"nume": "Nicolae Bălcescu", "judet": "Vâlcea", "adrese": ["nicolae-balcescu.ro"], "de_confirmat": 1},
+"62440": {"nume": "Nicolae Bălcescu", "judet": "Constanța", "adrese": ["nicolae-balcescu.ro"], "de_confirmat": 1},
+"67121": {"nume": "Costeștii din Vale", "judet": "Dâmbovița", "adrese": ["costestiidinvale.ro"], "de_confirmat": 1},
+"65869": {"nume": "Iedera", "judet": "Dâmbovița", "adrese": ["primariaiedera.ro"], "de_confirmat": 1},
+"86479": {"nume": "Leliceni", "judet": "Harghita", "adrese": ["csikszentlelek.ro"], "de_confirmat": 1},
+"83981": {"nume": "Ciucsângeorgiu", "judet": "Harghita", "adrese": ["ciucsangeorgiu.ro", "csikszentgyorgy.ro"], "de_confirmat": 1},
+"84754": {"nume": "Lunca de Sus", "judet": "Harghita", "adrese": ["gyimesfelsolok.ro"], "de_confirmat": 1},
+"86495": {"nume": "Racu", "judet": "Harghita", "adrese": ["csikrakos.ro"], "de_confirmat": 1},
+"85680": {"nume": "Sâncrăieni", "judet": "Harghita", "adrese": ["sancraieni.ro"], "de_confirmat": 1},
+"85840": {"nume": "Sânsimion", "judet": "Harghita", "adrese": ["csikszentsimon.ro"], "de_confirmat": 1},
+"85626": {"nume": "Siculeni", "judet": "Harghita", "adrese": ["madefalva.ro"], "de_confirmat": 1},
+"85243": {"nume": "Ocland", "judet": "Harghita", "adrese": ["okland.ro"], "de_confirmat": 1},
+"84086": {"nume": "Ciumani", "judet": "Harghita", "adrese": ["ciumani.ro"], "de_confirmat": 1},
+"83428": {"nume": "Băile Tușnad", "judet": "Harghita", "adrese": ["primariabailetusnad.ro"], "de_confirmat": 1},
+"86519": {"nume": "Sântimbru", "judet": "Harghita", "adrese": ["santimbru.ro"], "de_confirmat": 1},
+"85582": {"nume": "Secuieni", "judet": "Harghita", "adrese": ["comunasecuieni.ro"], "de_confirmat": 1},
+"130062": {"nume": "Voineasa", "judet": "Olt", "adrese": ["primaria-voineasa.ro"], "de_confirmat": 1},
+"137764": {"nume": "Halmeu", "judet": "Satu Mare", "adrese": ["halmeu.ro"], "de_confirmat": 1},
+"154228": {"nume": "Siliștea", "judet": "Teleorman", "adrese": ["silistea.ro"], "de_confirmat": 1},
+"154166": {"nume": "Sfințești", "judet": "Teleorman", "adrese": ["sfintesti.ro"], "de_confirmat": 1},
+"153936": {"nume": "Salcia", "judet": "Teleorman", "adrese": ["comunasalcia.ro"], "de_confirmat": 1},
+"152127": {"nume": "Bogdana", "judet": "Teleorman", "adrese": ["comuna-bogdana.ro"], "de_confirmat": 1},
+"74931": {"nume": "Pleșoi", "judet": "Dolj", "adrese": ["primariaplesoi.ro"], "de_confirmat": 1},
+"158699": {"nume": "Sânmihaiu Român", "judet": "Timiș", "adrese": ["sanmihaiuroman.ro"], "de_confirmat": 1},
+"158449": {"nume": "Sacoșu Turcesc", "judet": "Timiș", "adrese": ["sacosuturcesc.ro"], "de_confirmat": 1},
+"159491": {"nume": "Livezile", "judet": "Timiș", "adrese": ["comunalivezile.ro"], "de_confirmat": 1},
+"159446": {"nume": "Pădureni", "judet": "Timiș", "adrese": ["primaria-padureni.ro"], "de_confirmat": 1},
+"93575": {"nume": "Făcăeni", "judet": "Ialomița", "adrese": ["comunafacaeni.ro"], "de_confirmat": 1},
+"126772": {"nume": "Dobroteasa", "judet": "Olt", "adrese": ["primariadobroteasa.ro"], "de_confirmat": 1},
+"11352": {"nume": "Iratoșu", "judet": "Arad", "adrese": ["primariairatosu.ro"], "de_confirmat": 1},
+"12242": {"nume": "Șicula", "judet": "Arad", "adrese": ["primariasicula.ro"], "de_confirmat": 1},
+"60062": {"nume": "Viișoara", "judet": "Cluj", "adrese": ["comunaviisoara.ro"], "de_confirmat": 1},
+"154709": {"nume": "Toporu", "judet": "Giurgiu", "adrese": ["primariatoporu.ro"], "de_confirmat": 1},
+"104118": {"nume": "Mihai Bravu", "judet": "Giurgiu", "adrese": ["primariamihaibravu.ro"], "de_confirmat": 1},
+"107546": {"nume": "Călinești", "judet": "Maramureș", "adrese": ["calinesti.ro"], "de_confirmat": 1}
 }

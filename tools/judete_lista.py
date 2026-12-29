@@ -363,14 +363,22 @@ def unul(u, judet, W):
             f, t, st = pagina("https:" + site[5:])
         if f and gazda(f) not in nu and not NU_SITE.search(f) and not alt_judet(t, judet) and e_primaria(t, u["nume"], judet, strict=False) and (oficial(t) or ADRESA_OFICIALA.match(gazda(f))):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
-    # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum)
-    for h in ADRESE.get(u["siruta"], {}).get("adrese", []):
-        for p in ("https://", "http://"):
+    # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum).
+    # „sigur”: confirmată de o probă sau de pagina județului; rămâne și dacă azi nu răspunde. „de_confirmat”: doar dacă pagina o arată limpede.
+    E = ADRESE.get(u["siruta"], {})
+    sigur, incert = E.get("sigur"), E.get("de_confirmat")
+    for h in E.get("adrese", []):
+        for p in ("https://", "https://www.", "http://"):
             f, t, st = pagina(p + h)
-            if f and not PARCARE.search(t[:60000]) and (e_primaria(t, u["nume"], judet, strict=False) or re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I)):
+            if f and (PARCARE.search(t[:60000]) or OCUPAT.search(t[:60000]) or alt_judet(t, judet) or NU_SITE.search(f)):
+                break
+            if f and (e_primaria(t, u["nume"], judet, strict=bool(incert)) or not incert and re.search(r"captcha|imunify|one moment|just a moment", t[:20000], re.I)):
                 return dict(u, site=f, sursa_site="adresă știută, verificată")
-            if st == 403:
+            if st == 403 and not incert:
                 return dict(u, site=p + h + "/", sursa_site="adresă știută; pagina refuză citirea automată")
+        else:
+            if sigur:
+                return dict(u, site="https://" + h + "/", sursa_site="adresă știută; acum nu a putut fi citită")
     for h in candidate(u["nume"], u["tip"], judet):
         for p in ("https://www.", "https://", "http://www."):
             f, t, st = pagina(p + h)

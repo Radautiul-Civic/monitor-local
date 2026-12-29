@@ -52,3 +52,20 @@ def test_domeniu_ocupat():
     p = "<p>Primăria Nucșoara, județul Argeș, hotărâri 544 declarații de avere</p>"
     assert jl.e_primaria("<title>Primăria Nucșoara</title>" + p, "Nucșoara", "Argeș") and not jl.e_primaria("<title>Zinx Casino site oficial</title>" + p, "Nucșoara", "Argeș")
     assert jl.e_primaria("<p>COMUNA B&#194;RS&#258;U, primăria, județul Satu Mare</p>", "Bârsău", "Satu Mare")
+
+
+def test_adresele_stiute(monkeypatch):
+    u = {"siruta": "9", "slug": "x", "nume": "X", "tip": "comună", "site": None}
+    pag = {}
+    monkeypatch.setattr(jl, "pagina", lambda url: pag.get(url.split("//")[1].split("/")[0].replace("www.", ""), (None, "", "ConnectTimeout")))
+    monkeypatch.setattr(jl, "ADRESE", {"9": {"adrese": ["bun.ro"], "sigur": 1}})
+    assert jl.unul(dict(u), "Alba", {})["site"] == "https://bun.ro/"   # nu răspunde azi, dar e confirmată
+    pag["bun.ro"] = ("https://bun.ro/", "<title>Royal Casino</title> primăria X județul Alba", 200)
+    assert jl.unul(dict(u), "Alba", {})["site"] is None
+    monkeypatch.setattr(jl, "ADRESE", {"9": {"adrese": ["bun.ro"], "de_confirmat": 1}})
+    pag["bun.ro"] = (None, "", 403)
+    assert jl.unul(dict(u), "Alba", {})["site"] is None
+    pag["bun.ro"] = ("https://bun.ro/", "Primăria X", 200)
+    assert jl.unul(dict(u), "Alba", {})["site"] is None
+    pag["bun.ro"] = ("https://bun.ro/", "Primăria X, județul Alba", 200)
+    assert jl.unul(dict(u), "Alba", {})["site"] == "https://bun.ro/"
