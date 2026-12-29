@@ -324,7 +324,7 @@ def gazda(u):
 
 
 ADRESA_OFICIALA = re.compile(r"^(primari[ae]|comuna|municipiul|oras(ul)?)[\w-]*\.", re.I)
-NU_SITE = re.compile(r"primariaonline\.ro|ghidulprimariilor|sitex\.ro|accounts\.google|facebook\.com|cjc\.ro/Info", re.I)   # cataloage și pagini de vânzare
+NU_SITE = re.compile(r"primariaonline\.ro|e-primarii\.ro|ghidulprimariilor|sitex\.ro|accounts\.google|facebook\.com|cjc\.ro/Info", re.I)   # cataloage și pagini de vânzare
 
 
 def cu_hotarari(j):
@@ -357,6 +357,9 @@ def unul(u, judet, W):
     nu = {u.pop("scos", None)} | set(u.get("nu_site") or [])
     if u["siruta"].startswith("cj-"):
         return consiliu(u)
+    E = ADRESE.get(u["siruta"], {})
+    sigur, incert = E.get("sigur"), E.get("de_confirmat")
+    W = {} if sigur else W   # la câteva comune, Wikidata dă un catalog comun mai multor primării
     for site, q in W.get(u["siruta"], []):
         f, t, st = pagina(site)
         if not f and site.startswith("http:"):
@@ -365,8 +368,6 @@ def unul(u, judet, W):
             return dict(u, site=f, sursa_site="wikidata", wikidata=q)
     # adresele știute, puse de mână: le verificăm; cele care cer o verificare anti-robot rămân (există, dar nu le putem citi acum).
     # „sigur”: confirmată de o probă sau de pagina județului; rămâne și dacă azi nu răspunde. „de_confirmat”: doar dacă pagina o arată limpede.
-    E = ADRESE.get(u["siruta"], {})
-    sigur, incert = E.get("sigur"), E.get("de_confirmat")
     for h in E.get("adrese", []):
         for p in ("https://", "https://www.", "http://"):
             f, t, st = pagina(p + h)
