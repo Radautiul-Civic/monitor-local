@@ -294,7 +294,7 @@ def incearca(u, h):
                  "nume": any(jl.curat(n) in c for n in (u["nume"], u["nume"].replace("â", "î").replace("Â", "Î")))}
             if ANTIROBOT.search(t[:20000]) and len(c) < 1500:
                 return dict(r, verdict="anti-robot")
-            if jl.PARCARE.search(t[:60000]):
+            if jl.PARCARE.search(t[:60000]) or jl.OCUPAT.search(t[:60000]):
                 return dict(r, verdict="de vânzare")
             for m in list(dict.fromkeys(re.findall(r"href=[\"']([^\"'#]*(?:contact|despre|prezentare|kapcsolat)[^\"'#]*)[\"']", t, re.I)))[:2]:
                 if jl.gazda(urljoin(f, m)) == jl.gazda(f):

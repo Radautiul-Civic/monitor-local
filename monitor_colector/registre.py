@@ -5,6 +5,10 @@ Legătura se urmează doar dacă e pe site-ul oficial al primăriei. robots.txt 
 
   regista.ro        registrul hotărârilor, cu tabelul pe care îl cere pagina (JSON public): număr, titlu, data adoptării
   regis-online.ro   tabel pe pagini: număr, data, titlu, fișier
+  hirama            site-urile făcute de Hirama Tech (Nuxt), cu monitorul oficial chiar în site: lista pe care o cere pagina (JSON public, robots.txt permite)
+  mol-uat.ro        monitorul oficial mai vechi al aceleiași firme: lista pe care o cere pagina
+
+softpublic.ro (multe comune din Vrancea) își cere lista cu o cheie de acces pusă în scriptul paginii: nu o folosim.
 
 Nu permit citirea automată (27.12.2026) și sunt lăsate în pace: emol.ro (403), citymanager.online (robots.txt).
 """
@@ -20,13 +24,19 @@ import requests
 from .parse import norm
 
 BUC = ZoneInfo("Europe/Bucharest")
-R_DESCHIS = re.compile(r"https?://([\w-]+)\.(regista|regis-online)\.ro(?=[/\"'?\s#]|$)", re.I)
+R_DESCHIS = re.compile(r"https?://([\w-]+)\.(regista|regis-online|mol-uat)\.ro(?=[/\"'?\s#]|$)", re.I)
 R_INCHIS = re.compile(r"https?://(?:www\.)?(?:(emol\.ro)/[a-z][\w-]*[a-z]/?|(?:app\.)?(citymanager\.online)/_Extern/lista\w+\.aspx\?ID=[\w-]+)", re.I)
+R_HIRAMA = re.compile(r'"@type":"WebSite"[^{}]*?"url":"(https?://[^"/]+)')
+API_HIRAMA = "https://apiprimarii.hirama.ro/api"
 MAX_RANDURI = 1500
 
 
 def cauta(h, gasite, inchise):
     """Din HTML-ul unei pagini a primăriei: adresele registrelor de pe alte site-uri."""
+    h = h.replace("\\u002F", "/").replace("\\/", "/")   # meniul site-urilor cu JavaScript stă în datele paginii
+    m = R_HIRAMA.search(h) if "apiprimarii.hirama.ro" in h else None
+    if m:
+        gasite.setdefault(m.group(1).lower(), "hirama")
     for m in R_DESCHIS.finditer(h):
         if m.group(1).lower() not in ("www", "app", "api", "cdn", "static"):
             gasite.setdefault(m.group(0).lower().replace("http://", "https://"), m.group(2).lower())
@@ -181,4 +191,88 @@ def regis_online(ses, adresa, permis, azi, hotarare, pana, nume):
     return out
 
 
-CITITORI = {"regista": regista, "regis-online": regis_online}
+def rand_mol(nr, zi, t, adresa, azi, hotarare):
+    """Un rând din registrul hotărârilor, cu numărul și data în coloanele lor. Titlul are întâietate doar dacă are același număr."""
+    t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", t or "")).replace("_", " ").split())
+    m = re.match(r"\D{0,8}0*(\d{1,3})(?!\d)", str(nr or ""))
+    if not t or not m or not int(m.group(1)) or re.search(r"^\W*anexa|proces\w*[- ]verbal|^\W*proiect", norm(t)[:60]):
+        return None
+    n, d = int(m.group(1)), hotarare((t,))
+    if d and d[0] == n:
+        an, data = d[1], d[2] or (zi if (zi or "")[:4] == str(d[1]) else None)
+    elif zi and zi <= azi:
+        an, data = int(zi[:4]), zi
+    else:
+        return None
+    return [n, an, data if not data or data <= azi else None, t, adresa]
+
+
+def _json(ses, url, antete=None, **p):
+    time.sleep(max(ses.delay, 0.8))
+    r = ses.s.get(url, params=p, headers={"Accept": "application/json", **(antete or {})}, timeout=40)
+    r.raise_for_status()
+    return r.json()
+
+
+def _pagini(ia, pana, cate=100):
+    """Toate rândurile unei liste pe pagini: {"items": [...], "pagination": {"total": n}}."""
+    out, vazute = [], set()
+    for pag in range(1, MAX_RANDURI // cate + 1):
+        if time.time() > pana:
+            break
+        try:
+            D = ia(pag).get("items") or []
+        except (requests.RequestException, ValueError, AttributeError):
+            if pag == 1:
+                raise
+            break
+        noi = [x for x in D if isinstance(x, dict) and x.get("id") not in vazute]
+        vazute |= {x.get("id") for x in noi}
+        out += noi
+        if not noi or len(D) < 10:   # sub zece rânduri: ultima pagină, oricâte ar da serverul pe pagină
+            break
+    return out
+
+
+def hirama(ses, adresa, permis, azi, hotarare, pana, nume):
+    """Registrul din site-urile Hirama. Cererile sunt cele ale paginii, cu tot cu filtrul ei: doar ce arată site-ul oricărui vizitator."""
+    if not permis(API_HIRAMA + "/mol-categories") or not permis(adresa + "/mol/main-menu/client"):
+        return []
+    A, out = {"x-tenant": urlparse(adresa).hostname}, []
+    C = _json(ses, API_HIRAMA + "/mol-categories", A, sort="-created_at", itemsPerPage=15, page=1).get("items") or []
+    for c in [c for c in C if "hotar" in norm(f"{c.get('key')} {c.get('name')}")][:2]:
+        for g in _json(ses, f"{API_HIRAMA}/mol-registries/{int(c['id'])}", A, sort="order", itemsPerPage=15, page=1).get("items") or []:
+            if g.get("table_type") != "hotarari" or "proiect" in norm(g.get("name") or ""):
+                continue
+            baza = f"{adresa}/mol/client/{c.get('key')}/{g.get('key')}"
+            for x in _pagini(lambda pag, i=int(g["id"]): _json(ses, API_HIRAMA + "/mol-documents", A, **{"sort": "", "filter[show_on_home]": 1, "itemsPerPage": 100, "page": pag, "mol_registry_id": i}), pana):
+                f = next((y.get("src") for y in x.get("gallery") or [] if isinstance(y, dict) and str(y.get("src") or "").startswith("http")), None)
+                r = rand_mol(x.get("number"), (x.get("date") or "")[:10] or None, x.get("title"), f, azi, hotarare)
+                if r:
+                    r[4] = r[4] or f"{baza}#hcl-{r[0]}-{r[1]}"
+                    out.append(r)
+    return out
+
+
+def mol_uat(ses, adresa, permis, azi, hotarare, pana, nume):
+    slug = "registrul-pentru-evidenta-hotararilor-autoritatii-deliberative"
+    if not permis(adresa + "/api/records/1") or not permis(adresa + "/assets/registru"):
+        return []
+    if not al_localitatii(" ".join(str(c.get("name")) for c in _json(ses, adresa + "/api/categories")), nume):
+        raise ValueError("registrul altei localități")
+    out = []
+    for g in _json(ses, f"{adresa}/api/registries/{slug}")[:1]:
+        for x in _pagini(lambda pag: _json(ses, f"{adresa}/api/records/{int(g['id'])}", page=pag, itemsPerPage=100, searchQuery="", filterQuery="{}"), pana):
+            zi = None
+            try:   # „2025-06-25T21:00:00Z” e 26 iunie, ora României
+                zi = datetime.fromisoformat((x.get("display_date") or "").replace("Z", "+00:00")).astimezone(BUC).date().isoformat()
+            except ValueError:
+                pass
+            r = None if "respins" in norm(x.get("state") or "") else rand_mol(x.get("number"), zi, x.get("name"), x.get("src"), azi, hotarare)
+            if r:
+                r[4] = r[4] if str(r[4] or "").startswith("http") else f"{adresa}/assets/registru?slug={slug}#hcl-{r[0]}-{r[1]}"
+                out.append(r)
+    return out
+
+
+CITITORI = {"regista": regista, "regis-online": regis_online, "hirama": hirama, "mol-uat": mol_uat}

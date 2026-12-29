@@ -79,3 +79,54 @@ def test_numele_localitatii_si_registrul():
 def test_registrul_e_al_localitatii():
     h = "<h2>Registrele Publice pentru Roznov</h2><script>Cândești</script>"
     assert R.al_localitatii(h, "Roznov") and not R.al_localitatii(h, "Cândești") and not R.al_localitatii(h, "Roz")
+def test_registrul_hirama_se_vede_in_datele_paginii():
+    g, i = {}, {}
+    R.cauta('<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Comuna Hida","url":"https://comunahida.ro"}</script>'
+            '<script id="__NUXT_DATA__">["https:\\u002F\\u002Fhida.regista.ro\\u002Fmonitorul-oficial-local","https:\\u002F\\u002Femol.ro\\u002Fhida-sj\\u002Fregistru-dp\\u002F","https:\\u002F\\u002Fhida.mol-uat.ro\\u002Fassets"]</script> apiprimarii.hirama.ro', g, i)
+    assert g == {"https://comunahida.ro": "hirama", "https://hida.regista.ro": "regista", "https://hida.mol-uat.ro": "mol-uat"} and i == {"emol.ro": "https://emol.ro/hida-sj/"}
+
+
+def test_rand_mol():
+    h = N.hotarare
+    assert R.rand_mol("125", "2026-10-30", "HCL_125_30.10.2026 privind aprobarea contractului", "f", "2026-12-29", h) == [125, 2026, "2026-10-30", "HCL 125 30.10.2026 privind aprobarea contractului", "f"]
+    assert R.rand_mol(20, "2025-05-29", "privind salubrizarea", "f", "2026-12-29", h)[:3] == [20, 2025, "2025-05-29"]
+    assert R.rand_mol(3, "2026-01-12", "Hotărârea nr. 3 din 30.01.2025 privind bugetul", "f", "2026-12-29", h)[:3] == [3, 2025, "2025-01-30"]
+    assert R.rand_mol("7", "2026-02-01", "Proiect de hotărâre privind bugetul", "f", "2026-12-29", h) is None
+    assert R.rand_mol("7", "2027-02-01", "privind bugetul", "f", "2026-12-29", h) is None and R.rand_mol("", "2026-02-01", "privind bugetul", "f", "2026-12-29", h) is None
+
+
+class _Ses:
+    """Un server fals: adresă (fără parametri) -> pagini de răspuns."""
+    delay = 0
+
+    def __init__(self, D):
+        self.D, self.s, self.cerut = D, self, []
+
+    def get(self, url, params=None, headers=None, timeout=0):
+        self.cerut.append((url, params or {}, headers or {}))
+        L = self.D[url]
+        L = L[min((params or {}).get("page", 1), len(L)) - 1] if isinstance(L, tuple) else L
+        return type("R", (), {"raise_for_status": lambda s: None, "json": lambda s: L})()
+
+
+def test_hirama_si_mol_uat(monkeypatch):
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    a = R.API_HIRAMA
+    rand = lambda i: {"id": i, "number": str(i), "date": "2026-10-30", "title": f"HCL {i} privind drumul", "gallery": [{"src": f"https://c.net/{i}.pdf"}]}   # noqa: E731
+    s = _Ses({a + "/mol-categories": {"items": [{"id": 3, "key": "hotararile", "name": "Hotărârile Consiliului Local"}, {"id": 4, "key": "dispozitii", "name": "Dispozițiile primarului"}]},
+              a + "/mol-registries/3": {"items": [{"id": 4, "key": "p", "name": "Proiecte de hotărâri", "table_type": "proiecteDeHotarari"}, {"id": 5, "key": "h", "name": "Registrul hotărârilor", "table_type": "hotarari"}]},
+              a + "/mol-documents": ({"items": [rand(i) for i in range(1, 11)]}, {"items": [rand(11)]})})
+    L = R.hirama(s, "https://x.ro", lambda u: True, "2026-12-29", N.hotarare, 9e12, "X")
+    assert len(L) == 11 and L[0][:3] == [1, 2026, "2026-10-30"] and L[0][4] == "https://c.net/1.pdf"
+    assert all(h["x-tenant"] == "x.ro" for _, _, h in s.cerut) and all(p["filter[show_on_home]"] == 1 for u, p, _ in s.cerut if u.endswith("documents"))
+    assert R.hirama(s, "https://x.ro", lambda u: False, "2026-12-29", N.hotarare, 9e12, "X") == []
+    b = "https://remeti.mol-uat.ro"
+    s = _Ses({b + "/api/categories": [{"name": "Statutul Comunei Remeți"}], b + "/api/registries/registrul-pentru-evidenta-hotararilor-autoritatii-deliberative": [{"id": 5}],
+              b + "/api/records/5": {"items": [{"id": 1, "number": 22, "display_date": "2025-06-25T21:00:00.000000Z", "state": "Aprobată", "name": "privind cariera", "src": "https://f/22.pdf"},
+                                               {"id": 2, "number": 23, "display_date": "2025-06-25T21:00:00.000000Z", "state": "Respinsă", "name": "privind drumul", "src": "https://f/23.pdf"}]}})
+    assert R.mol_uat(s, b, lambda u: True, "2026-12-29", N.hotarare, 9e12, "Remeți") == [[22, 2025, "2025-06-26", "privind cariera", "https://f/22.pdf"]]
+    try:
+        R.mol_uat(s, b, lambda u: True, "2026-12-29", N.hotarare, 9e12, "Bocicoiu Mare")
+        assert False
+    except ValueError:
+        pass

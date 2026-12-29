@@ -46,3 +46,9 @@ def test_lista_pastreaza_nu_site():
         assert jl.unul(dict(u), "Alba", {})["site"] is None
     finally:
         jl.pagina = vechi
+
+
+def test_domeniu_ocupat():
+    p = "<p>Primăria Nucșoara, județul Argeș, hotărâri 544 declarații de avere</p>"
+    assert jl.e_primaria("<title>Primăria Nucșoara</title>" + p, "Nucșoara", "Argeș") and not jl.e_primaria("<title>Zinx Casino site oficial</title>" + p, "Nucșoara", "Argeș")
+    assert jl.e_primaria("<p>COMUNA B&#194;RS&#258;U, primăria, județul Satu Mare</p>", "Bârsău", "Satu Mare")

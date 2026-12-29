@@ -11,6 +11,7 @@ primăria, numele localității și județul. Județul Suceava are lista verific
 import argparse
 import csv
 import concurrent.futures as cf
+import html
 import json
 import os
 import re
@@ -159,19 +160,21 @@ def pagina(url):
         if r.status_code >= 400:
             return None, "", r.status_code
         r.encoding = "utf-8" if not r.encoding or r.encoding.lower() == "iso-8859-1" else r.encoding
-        return r.url, r.text[:400000], r.status_code
+        return r.url, r.text[:2000000], r.status_code
     except requests.RequestException as e:
         return None, "", type(e).__name__
 
 
 PARCARE = re.compile(r"domain (is )?for sale|domeniu (de vanzare|parcat)|parkingcrew|sedoparking|this domain|buy this domain", re.I)
+# domenii de primării expirate, cumpărate de altcineva și umplute cu reclame la jocuri de noroc (29.12.2026: primarianucsoara.ro)
+OCUPAT = re.compile(r"<title[^>]*>[^<]*(?:casino|cazino|\bslots?\b|pariuri|betting|poker|jackpot|viagra)", re.I)
 
 
 def e_primaria(t, nume, judet, strict=True):
     """Pagina pomenește primăria și numele; pentru adresele ghicite, și județul (multe comune din țară au același nume)."""
-    if PARCARE.search(t[:60000]):
+    if PARCARE.search(t[:60000]) or OCUPAT.search(t[:60000]):
         return False
-    c = curat(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I))
+    c = text_simplu(t)
     n = curat(nume)
     if n not in c or not re.search(r"\bprimari|\bconsiliul? local|\bcomuna\b", c):
         return False
@@ -264,7 +267,7 @@ def verifica_judetul(u, judet, rivali=()):
 
 
 def text_simplu(t):
-    return curat(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I))
+    return curat(html.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I)))
 
 
 def oficial(t):
