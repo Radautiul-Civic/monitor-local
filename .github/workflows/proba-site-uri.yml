@@ -4,12 +4,30 @@ name: Probă - localitățile fără site găsit
 # nu schimbă nicio listă. Ce se confirmă se trece în surse/judete/adrese-de-verificat.json, apoi se pornește „Județe - site-urile primăriilor”.
 on:
   workflow_dispatch:
+    inputs:
+      verifica:
+        description: "doar verifică județul site-urilor deja trecute în listă: judet/localitate, separate prin spațiu"
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
+  verifica:
+    if: inputs.verifica != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - env:
+          L: ${{ inputs.verifica }}
+        run: python tools/cauta_site.py verifica $L
   surse:
+    if: inputs.verifica == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

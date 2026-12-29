@@ -344,8 +344,20 @@ def proba(dosar, parte):
     print("total:", V.most_common())
 
 
+def verifica(chei):
+    """Site-urile deja trecute în listă la localitățile numite: numesc județul lor? (nume care se repetă în țară)"""
+    for k in chei:
+        j, s = k.split("/")
+        with open(os.path.join(jl.DIR, j + ".json"), encoding="utf-8") as f:
+            u = next((dict(x, js=j) for x in json.load(f)["uat"] if x["slug"] == s), None)
+        r = incearca(u, re.sub(r"^https?://(www\.)?", "", u["site"]).rstrip("/")) if u and u.get("site") else None
+        print(k, (u or {}).get("site"), json.dumps({x: (r or {}).get(x) for x in ("verdict", "titlu", "judete", "jud", "semne")}, ensure_ascii=False), flush=True)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "surse":
+    if sys.argv[1] == "verifica":
+        verifica(sys.argv[2:])
+    elif sys.argv[1] == "surse":
         surse(sys.argv[2])
     else:
         proba(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "1/1")
