@@ -25,7 +25,7 @@ Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei ru
 
 O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe date că se poate și cât de exact iese; sub 9 exemple corecte din 10, funcția nu apare pe site, iar cauza se notează aici.
 
-- [ ] „Taxele pe 2027”: a votat consiliul tău taxele pentru anul viitor? Hotărârea sau proiectul, cu legătura la document și data votului; ce înseamnă, până când se poate vota, ce se întâmplă dacă nu se votează (cu temei). Cifre din document doar unde se citesc sigur. E de sezon: se face prima.
+- [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal în forma în vigoare (art. 462, 467, 472). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
 - [ ] Pagina „Ce poți influența acum”: proiectele care primesc propuneri, pe județ, cu zilele rămase. Zilele rămase se arată doar unde anunțul spune termenul; se spune cum trimiți o propunere, cu temei din Legea 52/2003.
 - [ ] Explicarea termenilor chiar în lista de hotărâri (GLOSAR din app.js).
 - [ ] Calendar abonabil pentru fiecare localitate (textele din cetateni.py, rss() și ics(), spun „Rădăuți”).
@@ -45,6 +45,7 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 
 ## Făcute
 
+- [x] „Taxele pe 2027” (29.12.2026): hotărârea sau proiectul fiecărei localități, cu documentul, ce să cauți în el și regulile din OUG 52/2026 (monitor.accessinfo.ro/taxe/, EDUCATIE.md).
 - [x] Cele 13 municipii aprobate la 24.12.2026, pe public.
 - [x] Exemplele din „Învață pe viu”, verificate pe 25 de localități reale (fluxul „Învață pe viu - proba exemplelor”).
 - [x] „Localitatea mea”: anul în cartonașe, cinci misiuni după profil, pașaport, diplomă, afiș cu cod QR (LOCALITATI.md).
@@ -73,3 +74,4 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 29.12.2026: a doua citire, adâncă, a site-urilor din județul Suceava (84 din 113 au răspuns). Adrese îndreptate: Cârlibaba și Grămești (domenii expirate, scoase din listă), Șaru Dornei (site găsit).
 - 29.12.2026, dimineața: grupa (b). Localități fără site găsit: 141, față de 474. Adresele vin din lista publică a domeniilor .ro, Wikipedia, OpenStreetMap și paginile județelor, iar la numele care se repetă s-a verificat județul. Localități cu hotărâri: 2.218, față de 2.099 (+119, cu tot cu colectarea de noapte); din 2026: 1.502, față de 1.401 (+101); în căutarea națională: 99.050 de hotărâri din 1.609 localități, față de 89.887 din 1.531. O parte din câștig vine din două registre noi (site-urile Hirama și mol-uat.ro) și din legăturile ascunse în datele paginilor cu JavaScript. Citirea a pornit la 941 de localități: 410 nu au răspuns sau au cerut verificare anti-robot și le-am lăsat pentru rândul lor. În browser: 12 din 12 fără probleme.
 - 29.12.2026: o localitate al cărei site tocmai se aflase, dar refuza citirea, rămânea cu „fără site oficial găsit”. Reparat: pagina ei dă acum legătura către site. Boțești (Argeș): adresa găsită avea telefoane din Teleorman și a fost scoasă.
+- 29.12.2026, la prânz: „Taxele pe 2027”. Pagina spune la fiecare localitate dacă am găsit hotărârea (194 de localități), doar proiectul (242) sau nimic, cu legătura la document. Proba: titlurile celor aproximativ 190 de localități cu vot, citite toate, plus 60 de proiecte la întâmplare; greșelile găsite (taxa pe camioane, hotărâri revocate, un proiect trecut printre hotărâri, măsuri de încasare) au fost reparate și sunt în teste. Documentele originale nu s-au putut deschide din sesiune: control la duminică. Legile, după textul OUG 52/2026 de pe anaf.ro; legislatie.just.ro nu a răspuns.
