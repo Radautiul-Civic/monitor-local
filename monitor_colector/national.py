@@ -960,7 +960,7 @@ def imbina(vechi, nou):
     """Ce s-a găsit înainte nu se pierde dacă azi site-ul a răspuns doar parțial."""
     if not isinstance(vechi, dict):
         return nou
-    if refuzat(nou) and vechi.get("site") and not refuzat(vechi) and vechi.get("stare") and vechi["stare"] != "necitit":   # azi site-ul nu ne-a răspuns: rămâne tot ce știam, și unde e registrul
+    if refuzat(nou) and not refuzat(vechi) and vechi.get("stare") and vechi["stare"] != "necitit" and "fără site" not in vechi["stare"]:   # azi site-ul nu ne-a răspuns: rămâne tot ce știam, și unde e registrul
         return dict(vechi if vechi.get("v") == nou.get("v") else reciteste(vechi), incercat=nou.get("actualizat"))
     if vechi.get("v") != nou.get("v"):
         if nou.get("hcl"):
