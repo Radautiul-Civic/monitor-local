@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil” sau „stadiu”"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil”, „stadiu” sau „taxe”"
         default: "10"
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   proba:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -27,4 +27,10 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
-        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; else python tools/proba_invata.py $LOCALITATI; fi
+        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; elif [ "$LOCALITATI" = taxe ]; then python tools/proba_taxe.py taxe; else python tools/proba_invata.py $LOCALITATI; fi
+      - uses: actions/upload-artifact@v4
+        if: inputs.localitati == 'taxe'
+        with:
+          name: taxe
+          path: taxe/
+          retention-days: 3
