@@ -24,3 +24,10 @@ for u in sys.argv[1:]:
             print("   js:", " ".join(x[max(0, m.start() - 60):m.end() + 200].split())[:260])
             break
     print("  scripturi:", [urljoin(u, x) for x in re.findall(r"<script[^>]+src=[\"']([^\"']+)", h) if not re.search(r"jquery|bootstrap|google|popper", x)][:8])
+    # ce e în pagină: textul, legăturile, unde își ține datele
+    curat = re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", h, flags=re.S | re.I)
+    print("  generator:", re.findall(r"<meta[^>]+generator[^>]+content=[\"']([^\"']+)", h, re.I)[:2], "| antete:", {k: v[:60] for k, v in r.headers.items() if k.lower() in ("server", "x-powered-by", "x-generator")})
+    print("  text:", " ".join(curat.split())[:700])
+    print("  legături:", len(re.findall(r"<a\s", h, re.I)), list(dict.fromkeys(re.findall(r"<a\s[^>]*href=[\"']([^\"']+)", h, re.I)))[:45])
+    print("  adrese în scripturi:", list(dict.fromkeys(re.findall(r"[\"'`](/(?:api|_next/data|wp-json|storage|uploads|documente?|hotarari)[^\"'`\s]{0,100})", h)))[:20], list(dict.fromkeys(re.findall(r"https?://[a-z0-9.\-]+", h)))[:15])
+    print("  scripturile, pe scurt:", [(len(x), " ".join(x.split())[:160]) for x in re.findall(r"<script[^>]*>(.*?)</script>", h, re.S) if len(x) > 40][:8])
