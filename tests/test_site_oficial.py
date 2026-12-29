@@ -78,3 +78,9 @@ def test_site_aflat_dar_necitit():
     U = [{"slug": "a", "nume": "A"}, {"slug": "b", "nume": "B"}]
     s, sch = n.corecteaza(U, {"a": {"site": "https://a.ro/"}, "b": {"site": None}})
     assert s == ["a"] and sch and U[0]["site"] == "https://a.ro/" and "site" not in U[1]
+
+
+def test_fisa_cu_site_aflat():
+    r, c = {"site": None, "stare": "fără site oficial găsit", "hcl": []}, {"site": "https://a.ro/", "stare": "site-ul nu a răspuns (HTTPError)", "hcl": [], "actualizat": "2026-12-29"}
+    assert not n.site_aflat(dict(r), c, {"site": None}) and not n.site_aflat(dict(r, stare="ok"), c, {"site": "https://a.ro/"})
+    assert n.site_aflat(r, c, {"site": "https://a.ro/"}) and r["site"] == "https://a.ro/" and r["stare"].startswith("site-ul nu a răspuns")

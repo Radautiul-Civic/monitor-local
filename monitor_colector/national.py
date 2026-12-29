@@ -925,7 +925,7 @@ def refa_refuzate(dosar):
     """Localitățile la care ultima citire a fost un refuz și a scris peste ce știam (starea, registrul de pe alt site): se pune la loc citirea bună
     din dosarul unei recitiri dinainte. Nu deschide niciun site."""
     from .intern_ftp import Intern
-    n = 0
+    n = aflate = 0
     with Intern() as I:
         for j in sorted(x for x in os.listdir(dosar) if os.path.isdir(os.path.join(dosar, x))):
             b, sursa = f"accessinfo/judete/date/{j}", {u["slug"]: u for u in lista(j)["uat"]}
@@ -937,6 +937,10 @@ def refa_refuzate(dosar):
                 with open(f, encoding="utf-8") as g:
                     bun = json.load(g)
                 r = I.json(f"{b}/loc/{x['slug']}.json", None)
+                if r and site_aflat(r, bun, sursa[x["slug"]]):
+                    I.scrie(f"{b}/loc/{x['slug']}.json", r)
+                    aflate += 1
+                    continue
                 if not r or not refuzat(dict(r, hcl=[])) or refuzat(dict(bun, hcl=[])) or not acelasi_site(bun, r):
                     continue
                 r.update({c: bun[c] for c in ("stare", "registru", "pagini_citite", "wp_documente", "din_registru") if bun.get(c) is not None}, incercat=r.get("actualizat"), actualizat=bun.get("actualizat"))
@@ -948,7 +952,15 @@ def refa_refuzate(dosar):
             if k:
                 I.scrie(f"{b}/judet.json", J)
                 n += k
-    print("puse la loc:", n, "localități")
+    print("puse la loc:", n, "localități; cu site aflat între timp:", aflate)
+
+
+def site_aflat(r, citire, u):
+    """Fișa spune „fără site oficial găsit”, dar site-ul s-a aflat și a refuzat citirea: pagina localității dă legătura și motivul."""
+    if "fără site" not in (r.get("stare") or "") or not u.get("site") or not acelasi_site(citire, u) or not refuzat(citire):
+        return False
+    r.update(site=u["site"], stare=citire["stare"], incercat=citire.get("actualizat"))
+    return True
 
 
 def refuzat(r):
