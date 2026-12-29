@@ -43,8 +43,3 @@ jobs:
           name: candidate
           path: gasite
       - run: python tools/cauta_site.py proba gasite ${{ matrix.parte }}/4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: proba-${{ matrix.parte }}
-          path: gasite/proba-*.json
-          retention-days: 5

@@ -1,7 +1,7 @@
 """Localitățile fără site oficial în surse/judete/: chiar nu au, sau nu l-am găsit? (docs/PLAN.md, grupa b)
 
     python tools/cauta_site.py surse <dosar>            # adresele posibile, din surse deschise -> <dosar>/candidate.json
-    python tools/cauta_site.py proba <dosar> [parte/total]   # le încearcă pe rând -> <dosar>/proba-<parte>.json
+    python tools/cauta_site.py proba <dosar> [parte/total]   # le încearcă pe rând -> jurnalul, un rând „@@{...}” pe localitate
 
 Sursele: domeniile .ro văzute de Common Crawl (graful public al domeniilor), legăturile din articolele Wikipedia în română și maghiară,
 primăriile din OpenStreetMap (site-ul), legăturile din paginile consiliilor județene și ale prefecturilor, adresele obișnuite.
@@ -29,6 +29,10 @@ ANTIROBOT = re.compile(r"captcha|imunify|one moment|just a moment|cf-chl", re.I)
 STRAINE = re.compile(r"(^|\.)(wikipedia|wikimedia|wikidata|facebook|youtube|google|archive|geonames|insse|roaep|edu|gov|bing|openstreetmap|instagram|twitter|x|jupanu|citypopulation|webcitation|nepszamlalas|kia|varga|adatbank)\.\w+$")
 
 
+PLATFORME = {"vrancea": ["{}.primarievn.ro"], "olt": ["primaria{}.judetulolt.ro", "{}.judetulolt.ro"], "constanta": ["{}.judetul-constanta.ro"], "teleorman": ["{}.teleorman.org"]}
+PAGINA_CJ = {jl.gazda("http://" + h) for x in jl.SITE_CJ.values() for h in x.split(",")} | {"csjbacau.ro", "github.com", "ghidulprimariilor.ro"}
+
+
 def fara_site():
     out = []
     with open(os.path.join(jl.DIR, "index.json"), encoding="utf-8") as f:
@@ -43,15 +47,26 @@ def lipit(s):
     return jl.curat(s).replace(" ", "")
 
 
+def forme(nume):
+    """Numele lipit, și în scrierea veche: „Bârla” și „birla”."""
+    return list(dict.fromkeys(lipit(x) for x in (nume, nume.replace("â", "î").replace("Â", "Î"))))
+
+
 def se_potriveste(gazda, nume, js):
     """Adresa poartă numele localității: „primarialivada-ar.ro”, „corbeanca.ro”, „primaria-gura-raului.ro”; nu „livadacuvisini.ro”."""
-    g, n = re.sub(r"[^a-z0-9]", "", re.sub(r"\.[a-z]+$", "", gazda.lower())), lipit(nume)
+    return any(_potrivit(gazda, n, js) for n in forme(nume))
+
+
+def _potrivit(gazda, n, js):
+    g = re.sub(r"[^a-z0-9]", "", re.sub(r"\.[a-z]+$", "", gazda.lower()))
     ab, j = jl.AUTO.get(js, ""), js.replace("-", "")
     if n not in g:
         return False
     rest = g.replace(n, "", 1)
     rest = re.sub(r"primariacomunei|primariaorasului|primaria|primarie|comunei|comuna|orasului|orasul|oras|municipiul|consiliullocal|consiliul|ecomuna|judetul|judet|online|site|web|www|" + j, "", rest, count=3)
-    return rest in ("", ab, "jud" + ab, "ro", "e", "cl", "uat")
+    if rest in ("", ab, "jud" + ab, "ro", "e", "cl", "uat"):
+        return True
+    return len(n) >= 9 or len(n) >= 5 and len(rest) <= 4 and bool(re.search(r"primari|comuna", g))
 
 
 def domenii_ro():
@@ -118,6 +133,22 @@ def wiki(sirute):
     return out
 
 
+def maghiare(sirute):
+    out = {}
+    for i in range(0, len(sirute), 200):
+        q = 'SELECT ?s ?l WHERE { VALUES ?s { %s } ?u wdt:P843 ?s ; rdfs:label ?l FILTER(lang(?l) = "hu") }' % " ".join(f'"{x}"' for x in sirute[i:i + 200])
+        try:
+            r = requests.post("https://query.wikidata.org/sparql", data={"query": q, "format": "json"}, headers=H, timeout=90)
+            r.raise_for_status()
+            for b in r.json()["results"]["bindings"]:
+                n = lipit(re.sub(r"\(.*|\b(község|commune)\b", "", b["l"]["value"]))
+                if len(n) > 3:
+                    out[b["s"]["value"]] = n
+        except (requests.RequestException, ValueError) as e:
+            print("  nume maghiare:", type(e).__name__)
+    return out
+
+
 def osm():
     """[(nume, site)] ale primăriilor și hotarelor administrative din România, din OpenStreetMap."""
     q = """[out:json][timeout:170];area["ISO3166-1"="RO"][admin_level=2]->.r;(nwr(area.r)[amenity=townhall][~"^(website|contact:website|url)$"~"."];rel(area.r)[boundary=administrative][~"^(website|contact:website|url)$"~"."];);out tags;"""
@@ -163,6 +194,13 @@ def din_judet(js, U):
                     out[nume[eticheta]].setdefault(g + urlparse(u).path, "pagina județului")
                 if g == jl.gazda(f) and re.search(r"primari|localitat|comune|unitati administrativ|\buat\b|orase|asezari|link", txt) and len(coada) < 25 and not re.search(r"\.(pdf|docx?|xlsx?|jpe?g|zip)$", u, re.I):
                     coada.append(u)
+        for s in list(out):   # pagina despre comună de pe site-ul județului: de obicei dă și adresa ei
+            for c in [c for c in out[s] if "/" in c and jl.gazda(c.partition("/")[0]) == jl.gazda(p0)][:2]:
+                f, t, st = jl.pagina("https://" + c)
+                for g in {jl.gazda(x) for x in re.findall(r"href=[\"'](https?://[^\"'#\s]+)|((?:www\.)[a-z0-9\-]+\.ro)\b", t or "", re.I) for x in x if x}:
+                    n = next(k for k, v in nume.items() if v == s)
+                    if n[:5] in lipit(g) and jl.gazda(p0) != g and not STRAINE.search(g):
+                        out[s].setdefault(g, "pagina județului")
         print("  ", js, p0, "pagini:", n, "| legături:", sum(len(x) for x in out.values()), flush=True)
     return out
 
@@ -177,14 +215,22 @@ def surse(dosar):
 
     def pune(s, g, de):
         g = re.sub(r"^www\.", "", g.strip().lower().split(":")[0] if "/" not in g else g.strip()).rstrip("/")
-        if g and "." in g:
-            C[s].setdefault(g, de)
+        if g and "." in g and de not in C[s].setdefault(g, []):
+            C[s][g].append(de)
     D = domenii_ro()
     for u in U:
-        for d in (x for x in D if lipit(u["nume"]) in re.sub(r"[^a-z0-9]", "", x)):
+        for d in (x for x in D if any(n in re.sub(r"[^a-z0-9]", "", x) for n in forme(u["nume"]))):
             if se_potriveste(d, u["nume"], u["js"]):
                 pune(u["siruta"], d, "common crawl")
     print("după Common Crawl:", sum(1 for x in C.values() if x), flush=True)
+    HU = maghiare([u["siruta"] for u in U])   # „csikszentkiraly.ro”, „gyergyoremete.ro”
+    print("nume maghiare:", len(HU), flush=True)
+    G2 = collections.defaultdict(list)
+    for d in D:
+        G2[re.sub(r"^(primaria|comuna|polgarmesterihivatal)|(kozseg|varos)$", "", re.sub(r"[^a-z0-9]", "", d.rsplit(".", 1)[0]))].append(d)
+    for s, n in HU.items():
+        for d in G2.get(n, []):
+            pune(s, d, "nume maghiar")
     O = osm()
     print("OpenStreetMap:", len(O), "cu site", flush=True)
     for nume, g in O:
@@ -202,12 +248,15 @@ def surse(dosar):
                 for g, de in G.items():
                     pune(s, g, de)
     for u in U:
-        for h in jl.candidate(u["nume"], u["tip"], u["judet"]):
-            pune(u["siruta"], h, "adresă obișnuită")
+        for n in dict.fromkeys((u["nume"], u["nume"].replace("â", "î").replace("Â", "Î"))):
+            for h in jl.candidate(n, u["tip"], u["judet"]):
+                pune(u["siruta"], h, "adresă obișnuită")
+            for h in PLATFORME.get(u["js"], []):   # site-urile făcute de județ pentru comunele lui
+                pune(u["siruta"], h.format(lipit(n)), "platforma județului")
     os.makedirs(dosar, exist_ok=True)
     with open(os.path.join(dosar, "candidate.json"), "w", encoding="utf-8") as f:
         json.dump(C, f, ensure_ascii=False)
-    print("adrese de la surse:", collections.Counter(d for x in C.values() for d in x.values()).most_common())
+    print("adrese de la surse:", collections.Counter(d for x in C.values() for d in x.values() for d in d).most_common())
 
 
 def exista(h):
@@ -220,32 +269,48 @@ def exista(h):
     return None
 
 
+def urmeaza(f, t):
+    """Pagina goală care trimite altundeva: cadru, reîmprospătare, JavaScript."""
+    m = re.search(r"<frame[^>]+src=[\"']?([^\"' >]+)|http-equiv=[\"']?refresh[^>]+url=[\"']?([^\"'>]+)|location(?:\.href)?\s*=\s*[\"']([^\"']+)", t, re.I)
+    return urljoin(f, next(x for x in m.groups() if x)) if m else None
+
+
 def incearca(u, h):
-    """(verdict, adresa, dovezi) pentru o adresă posibilă."""
+    """Ce se vede la o adresă posibilă: verdictul și dovezile lui."""
     g, _, cale = h.partition("/")
-    x = exista(g)
-    if not x:
+    if g in PAGINA_CJ or not exista(g):
         return None
     ultim = None
     for p in ("https://www.", "https://", "http://www.", "http://"):
         f, t, st = jl.pagina(p + g + ("/" + cale if cale else ""))
         if f and t:
-            c = jl.text_simplu(t)
-            r = {"adresa": f, "titlu": jl.text_simplu((re.findall(r"<title[^>]*>(.*?)</title>", t, re.S | re.I) or [""])[0])[:90], "car": len(c), "semne": sum(1 for s in jl.SEMNE if s.search(c)),
-                 "nume": jl.curat(u["nume"]) in c, "judete": dict(jl.judete_pomenite(t).most_common(3))}
+            if jl.gazda(f) in PAGINA_CJ or jl.NU_SITE.search(f):
+                return None
+            if len(jl.text_simplu(t)) < 600 and urmeaza(f, t):
+                f2, t2, _ = jl.pagina(urmeaza(f, t))
+                f, t = (f2, t2) if f2 and t2 else (f, t)
+            c, tot = jl.text_simplu(t), t
+            r = {"adresa": f, "titlu": jl.text_simplu((re.findall(r"<title[^>]*>(.*?)</title>", t, re.S | re.I) or [""])[0])[:80], "car": len(c), "semne": sum(1 for s in jl.SEMNE if s.search(c)),
+                 "nume": any(jl.curat(n) in c for n in (u["nume"], u["nume"].replace("â", "î").replace("Â", "Î")))}
             if ANTIROBOT.search(t[:20000]) and len(c) < 1500:
                 return dict(r, verdict="anti-robot")
             if jl.PARCARE.search(t[:60000]):
                 return dict(r, verdict="de vânzare")
-            if jl.NU_SITE.search(f) or jl.gazda(f) in (u.get("nu_site") or []):
+            for m in list(dict.fromkeys(re.findall(r"href=[\"']([^\"'#]*(?:contact|despre|prezentare|kapcsolat)[^\"'#]*)[\"']", t, re.I)))[:2]:
+                if jl.gazda(urljoin(f, m)) == jl.gazda(f):
+                    tot += " " + jl.pagina(urljoin(f, m))[1]
+            J = jl.judete_pomenite(tot)
+            r["judete"], r["jud"] = dict(J.most_common(3)), jl.curat(u["judet"]) in jl.text_simplu(tot)
+            alt = jl.alt_judet(tot, u["judet"])
+            if len(c) < 600:
+                r["text"] = c[:160]
+            if jl.gazda(f) in (u.get("nu_site") or []):
                 return dict(r, verdict="respinsă înainte")
-            alt = jl.alt_judet(t, u["judet"])
             if alt:
                 return dict(r, verdict="alt județ: " + alt)
-            if jl.e_primaria(t, u["nume"], u["judet"]) and (jl.oficial(t) or jl.ADRESA_OFICIALA.match(g)):
-                return dict(r, verdict="bun")
-            if jl.e_primaria(t, u["nume"], u["judet"], strict=False) and (jl.oficial(t) or jl.ADRESA_OFICIALA.match(g)):
-                return dict(r, verdict="fără județ pe pagină")
+            primarie = r["nume"] and jl.e_primaria(t, u["nume"], u["judet"], strict=False) or r["nume"] and r["semne"] >= 3
+            if primarie and (jl.oficial(t) or jl.ADRESA_OFICIALA.match(g)):
+                return dict(r, verdict="bun" if J[u["js"]] >= 2 else "fără dovada județului" if r["jud"] else "fără județ")
             return dict(r, verdict="puțin text" if len(c) < 600 else "nu pare primărie")
         ultim = {"adresa": p + g, "verdict": "refuz %s" % st if isinstance(st, int) else str(st)}
         if st in (403, 429):
@@ -257,29 +322,25 @@ def proba(dosar, parte):
     a, b = map(int, parte.split("/"))
     with open(os.path.join(dosar, "candidate.json"), encoding="utf-8") as f:
         C = json.load(f)
-    U = fara_site()[a - 1::b]
-    ORD = {"bun": 0, "fără județ pe pagină": 1}
+    U, O = fara_site()[a - 1::b], jl.omonime()
 
     def una(u):
         R, t0 = [], time.time()
-        for h, de in C.get(u["siruta"], {}).items():
+        for h, de in sorted(C.get(u["siruta"], {}).items(), key=lambda x: x[1] == ["adresă obișnuită"]):
             if time.time() - t0 > 400:
                 break
             r = incearca(u, h)
-            if r:
-                R.append(dict(r, sursa=de, h=h))
+            if r and r["adresa"] not in [x["adresa"] for x in R]:
+                R.append(dict(r, sursa=de))
                 if r["verdict"] == "bun":
                     break
-        return u, sorted(R, key=lambda r: ORD.get(r["verdict"], 5))
-    out, V = [], collections.Counter()
+        return u, R
+    V = collections.Counter()
     with cf.ThreadPoolExecutor(16) as ex:
         for u, R in ex.map(una, U):
-            out.append({"k": u["js"] + "/" + u["slug"], "siruta": u["siruta"], "nume": u["nume"], "judet": u["judet"], "incercate": len(C.get(u["siruta"], {})), "gasite": R})
-            v = R[0]["verdict"] if R else "niciun domeniu"
-            V[v if v in ORD or not R else "altele"] += 1
-            print(out[-1]["k"], "|", " ; ".join(f"{r['verdict']} {r['adresa']} [{r['sursa']}]" for r in R[:5]) or "niciun domeniu", flush=True)
-    with open(os.path.join(dosar, f"proba-{a}.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=0)
+            V[next((v for v in ("bun", "fără dovada județului", "fără județ", "refuz 403", "anti-robot") if v in [r["verdict"] for r in R]), "altele")] += 1
+            # un rând pe localitate, de citit cu un script: rezultatele (adrese publice) rămân în jurnal
+            print("@@" + json.dumps({"k": u["js"] + "/" + u["slug"], "s": u["siruta"], "omonim": jl.curat(u["nume"]) in O, "r": R}, ensure_ascii=False, separators=(",", ":")), flush=True)
     print("total:", V.most_common())
 
 
