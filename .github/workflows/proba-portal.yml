@@ -6,7 +6,7 @@ on:
         description: "adresele, despărțite prin spațiu"
         required: true
       nuxt:
-        description: "da = datele paginilor făcute cu Nuxt; cereri = ce cere pagina de la server, văzută în browser"
+        description: "da = datele paginilor făcute cu Nuxt; cereri = ce cere pagina de la server, văzută în browser; forma = pagini cu hotărâri din care nu scoatem nimic"
         default: "nu"
 permissions:
   contents: read
@@ -24,4 +24,4 @@ jobs:
       - env:
           A: ${{ inputs.adrese }}
           NUXT: ${{ inputs.nuxt }}
-        run: if [ "$NUXT" = da ]; then python tools/proba_nuxt.py $A; elif [ "$NUXT" = cereri ]; then pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null && python tools/proba_cereri.py $A; else python tools/proba_portal.py $A; fi
+        run: if [ "$NUXT" = da ]; then python tools/proba_nuxt.py $A; elif [ "$NUXT" = forma ]; then python tools/proba_forma.py $A; elif [ "$NUXT" = cereri ]; then pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null && python tools/proba_cereri.py $A; else python tools/proba_portal.py $A; fi
