@@ -18,6 +18,8 @@ Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei ru
   Cele care refuză citirea automată (anti-robot, robots.txt) rămân în pace. Cifrele: fluxul „Învață pe viu - proba exemplelor”, cu „stadiu”.
 - [ ] **Verificatorul de transparență greșește prea des cu „nu am găsit”.** La 29.12.2026, site-urile din Suceava au fost citite a doua oară, mult mai adânc (`tools/a_doua_citire.js`): cam un sfert din „nu am găsit” erau, de fapt, pe site (documente fără text pe legătură, pagini după primele 80, monitorul oficial ținut pe altă platformă, butoane care deschid pagina prin JavaScript). De făcut: citirea adâncă devine a doua treaptă a verificatorului, iar nota se schimbă doar după ea; până atunci, „nu am găsit” se arată ca atare, niciodată ca „lipsește”.
 - [ ] **Domenii expirate.** Cârlibaba și Grămești aveau în listă adrese scoase la vânzare (la 29.12 s-au găsit site-urile noi ale amândurora). primarianucsoara.ro (Argeș) e ocupat de o reclamă la cazinou; de azi asemenea pagini nu mai sunt acceptate la căutare, dar lista veche nu a fost trecută prin regula nouă. La 30.12 s-au găsit întâmplător încă șapte (Curtea de Argeș și Heleșteni duceau la cazinouri) și au primit adresele bune. De căutat în toată țara: pagini care duc la vânzători de domenii (nameshift, sedo, afternic, dan.com, „buy this domain”), și scoase din legături.
+- [ ] Localitățile care publică anunțuri de consultare (87 la 30.12, lista e în `judete/date/<județ>/propuneri.json`): de recitit mai des de o dată pe săptămână, doar pagina lor cu proiecte. Un termen
+  e de obicei de 10 zile, deci unele anunțuri se închid înainte să le vedem.
 - [ ] La comune, textele spun „orașul tău” și „banii orașului” (monitoarele Bilca, Frătăuții Noi, Frătăuții Vechi): „comuna ta”, „banii comunei”.
 - [ ] Orașele de reîncercat: Motru, Urziceni, Salonta, Calafat (`_de_reincercat` din sectiuni.json).
 - [ ] Cititoare pentru registrele cu JavaScript: Craiova, Brașov, Constanța, Galați, apoi restul.
@@ -29,7 +31,8 @@ Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei ru
 O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe date că se poate și cât de exact iese; sub 9 exemple corecte din 10, funcția nu apare pe site, iar cauza se notează aici.
 
 - [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal în forma în vigoare (art. 462, 467, 472). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
-- [ ] Pagina „Ce poți influența acum”: proiectele care primesc propuneri, pe județ, cu zilele rămase. Zilele rămase se arată doar unde anunțul spune termenul; se spune cum trimiți o propunere, cu temei din Legea 52/2003.
+- [ ] „Ce poți influența acum”, continuarea (pagina e publică din 30.12.2026, rândul funcțiilor noi trece mai departe): anunțurile puse ca pagină, nu ca document, nu intră încă; la anunțurile fără subiect în titlu (Iernut,
+  Isaccea) obiectul se citește la prima deschidere reușită; textul din „Învață pe viu” despre propuneri să ducă la /participa/.
 - [ ] Explicarea termenilor chiar în lista de hotărâri (GLOSAR din app.js).
 - [ ] Calendar abonabil pentru fiecare localitate (textele din cetateni.py, rss() și ics(), spun „Rădăuți”).
 - [ ] Banii atrași, câte o adresă pentru fiecare localitate (de exemplu /bani/suceava/bilca/), cu titlu și rezumat scrise de server: așa apare fiecare localitate pe Google și în previzualizarea de pe WhatsApp.
@@ -48,6 +51,8 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 
 ## Făcute
 
+- [x] „Ce poți influența acum” (30.12.2026): proiectele care primesc propuneri, până când, modelul de propunere și cererea de a primi proiectele (monitor.accessinfo.ro/participa/, EDUCATIE.md, fluxul
+  propuneri.yml, zilnic; proba: proba-localitate.yml cu „participa”).
 - [x] „Taxele pe 2027” (29.12.2026): hotărârea sau proiectul fiecărei localități, cu documentul, ce să cauți în el și regulile din OUG 52/2026 (monitor.accessinfo.ro/taxe/, EDUCATIE.md).
 - [x] Cele 13 municipii aprobate la 24.12.2026, pe public.
 - [x] Exemplele din „Învață pe viu”, verificate pe 25 de localități reale (fluxul „Învață pe viu - proba exemplelor”).
@@ -83,3 +88,9 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 30.12.2026: robots.txt cu un semn invizibil în față nu era recunoscut, deci s-au citit și pagini care nu voiau (de exemplu registrul din Vețel). Reparat peste tot; acolo rămâne doar legătura.
 - 30.12.2026: colectarea de noapte a pornit singură o rundă în plus, fiindcă site-ul nu a răspuns la întrebarea „ce județe au date”. Reparat și verificat: runda următoare s-a oprit singură.
 - 30.12.2026, de văzut la controlul de duminică: în „Ce s-a hotărât prin vecini” apare, la Rădăuți, un titlu care e al unui proces-verbal de afișare („Proces verbal afișare HCL 234 - 236 ...”).
+- 30.12.2026, la prânz: „Ce poți influența acum”. Proba: 1.015 documente din 306 localități; 182 spuneau termenul, citite toate cu ochiul, unul singur greșit (reparat, în teste). Azi: 13 proiecte deschise în
+  7 localități. La Sebeș, anunțul taxelor primea propuneri până pe 4 ianuarie, dar taxele erau votate pe 21 decembrie: asemenea proiecte trec acum la „Par deja votate”. Pagina, văzută publicată la 390 și
+  1280 px; ultima variantă, verificată cu datele publicate prin proba din depozit (25 de pagini din 25), fiindcă găzduirea a cerut verificare anti-robot la a doua captură.
+- 30.12.2026: la prima citire de probă au răspuns aproape toate site-urile; la a doua, o oră mai târziu, 218 din 306 au refuzat mașina GitHub. Nu s-a insistat: s-au păstrat termenele citite prima dată, iar
+  fluxul zilnic (04:23 UTC) reia. Când refuză peste 40%, refuzul nu se trece în contul site-urilor.
+- 30.12.2026: legislatie.just.ro nu a răspuns nici azi. Legea nr. 52/2003 și Normele ei au fost citite din copiile publicate de două primării; de confruntat cu forma consolidată.
