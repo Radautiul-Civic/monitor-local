@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil”, „stadiu” sau „taxe”"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil”, „stadiu”, „taxe” sau „proiecte”"
         default: "10"
 
 permissions:
@@ -27,4 +27,4 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
-        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; elif [ "$LOCALITATI" = taxe ]; then python tools/proba_taxe.py; else python tools/proba_invata.py $LOCALITATI; fi
+        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; elif [ "$LOCALITATI" = taxe ]; then python tools/proba_taxe.py; elif [ "$LOCALITATI" = proiecte ]; then python tools/proba_proiecte.py; else python tools/proba_invata.py $LOCALITATI; fi
