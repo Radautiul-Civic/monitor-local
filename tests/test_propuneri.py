@@ -98,3 +98,42 @@ def test_pagina_ramane_ascunsa():
     with open(os.path.join(RAD, "site_accessinfo", "participa", "index.html"), encoding="utf-8") as f:
         p = f.read()
     assert '<meta name="robots" content="noindex">' in p and "—" not in p
+
+
+def test_drumul_intreg_fara_retea(monkeypatch, capsys):
+    from monitor_colector import intern_ftp, subiecte
+    b = "accessinfo/judete/"
+    D = {b + "date/alba/judet.json": {"slug": "alba", "uat": [{"slug": "sebes", "nume": "Sebeș", "proiecte": 2, "hcl": 1}, {"slug": "refuz", "nume": "Refuz", "proiecte": 1}]},
+         b + "date/alba/loc/sebes.json": {"proiecte": [[P.AZI, "Anunț regulament parcări", "https://x.ro/1.pdf"], [P.AZI, "Anunț taxe și impozite locale 2027", "https://x.ro/2.pdf"]], "hcl": [[9, 2026, P.AZI, "privind impozitele și taxele locale", "https://x.ro/h.pdf"]]},
+         b + "date/alba/loc/refuz.json": {"proiecte": [[P.AZI, "Anunț regulament", "https://refuz.ro/1.pdf"]]}}
+    peste = (P.date.fromisoformat(P.AZI) + P.timedelta(days=9)).strftime("%d.%m.%Y")
+
+    class Fals:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def json(self, p, implicit=None):
+            return D.get(p, implicit)
+
+        def scrie(self, p, x):
+            D[p] = json.loads(json.dumps(x))
+
+    def texte(self, u, adanc=True):
+        if "refuz" in u:
+            raise subiecte.Refuz("stare 403")
+        yield "Propuneri, sugestii și opinii cu valoare de recomandare privind proiectul de act normativ se pot depune până la data de " + peste
+    monkeypatch.setattr(intern_ftp, "Intern", Fals)
+    monkeypatch.setattr(subiecte.Cititor, "texte", texte)
+    monkeypatch.setattr(subiecte, "_cuvinte", lambda I: None)
+    monkeypatch.setattr(P, "_judetele", lambda cerute=(): ["alba"])
+    P.aduna()
+    T = D[b + "propuneri.json"]
+    assert [x[4] for x in T["r"]] == ["Anunț regulament parcări"] and T["anunturi"] == 2
+    assert [bool(x[6]) for x in D[b + "date/alba/propuneri.json"]["loc"]["sebes"]].count(True) == 1
+    citite = D[b + "propuneri-citite.json"]
+    assert citite["_refuz"] == {} and citite["https://x.ro/1.pdf"]["s"] == "termen"   # jumătate au refuzat: ziua mașinii, nu a site-ului
+    P.aduna(minute=0)   # „aseaza”: din ce s-a citit
+    assert D[b + "propuneri.json"]["r"] == T["r"]

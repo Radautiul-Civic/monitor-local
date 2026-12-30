@@ -358,7 +358,7 @@ def aduna(cerute=(), minute=75):
                 if y["s"] != "eroare" or (X.get(u) or {}).get("s") not in ("termen", "zile"):   # un site căzut azi nu șterge ce știam
                     X[u] = y
                 cifre[y["s"]] = cifre.get(y["s"], 0) + 1
-    azi_ = {x[2] for _, L in F.values() for x in L}
+    azi_ = {x[2] for v in F.values() for x in v[1]}
     veche = (date.today() - timedelta(days=90)).isoformat()
     R = {k: d for k, d in (X.pop("_refuz", None) or {}).items() if d >= pauza}
     if len(refuzuri) <= 0.4 * len(ordine):   # când refuză mai toate deodată, refuzul e al mașinii GitHub din ziua aceea, nu al site-ului
