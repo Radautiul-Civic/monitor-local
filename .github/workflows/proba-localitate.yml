@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, sau un număr (atâtea din fiecare profil, la întâmplare)"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea din fiecare profil, la întâmplare) sau „participa”"
         default: "10"
       poze:
         description: "capturi pentru primele atâtea localități din fiecare profil"
@@ -32,7 +32,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
           POZE: ${{ inputs.poze }}
-        run: python tools/proba_localitate.py $LOCALITATI --poze "$POZE"
+        run: if [ "${LOCALITATI%% *}" = participa ]; then python tools/proba_participa.py ${LOCALITATI#participa} --poze "$POZE"; else python tools/proba_localitate.py $LOCALITATI --poze "$POZE"; fi
       - if: always() && inputs.poze != '0'
         run: |
           git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"

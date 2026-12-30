@@ -65,6 +65,8 @@ propuneri” (propuneri.yml, zilnic): `judete/propuneri.json` (ce e deschis în 
 - Se deschid documentele din ultimele 45 de zile, întâi anunțurile, și se păstrează doar termenul, obiectul și e-mailul primăriei. Documentul nu se păstrează.
 - Zilele rămase se arată doar când anunțul spune data. „10 zile de la publicare” se arată ca atare, cu ziua publicării, fără socoteală în locul primăriei.
 - Dacă anunțul spune două termene, se ia cel mai apropiat. Termenele de vot, de plată, de dezbatere sau de consultare a documentului nu sunt termene de propuneri.
+- Un proiect după care găsim o hotărâre asemănătoare, adoptată de la publicarea lui încoace, trece la „Par deja votate”, cu legătura la ea, chiar dacă termenul din anunț nu a trecut
+  (Sebeș: anunț până pe 4 ianuarie 2027, taxele votate pe 21 decembrie 2026). Unde hotărârile unei localități sunt doar cu număr, asta nu se poate vedea.
 - Un proiect care privește o persoană sau o locuință nu apare. O adresă de e-mail care pare a unui om nu se preia.
 - „Nu am găsit” nu devine niciodată „primăria nu a publicat”.
 - Un site care refuză e lăsat în pace 7 zile. Dacă într-o zi refuză peste 40% dintre site-uri, refuzul e al mașinii GitHub și nu se notează.
