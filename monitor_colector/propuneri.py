@@ -37,10 +37,10 @@ LUNA = r"(?:" + "|".join(N.LUNI_T) + r")"
 DATA = r"(?<!\d)(?:\d{1,2} ?[./-] ?\d{1,2} ?[./-] ?20\d\d|\d{1,2} " + LUNA + r",? (?:anul )?20\d\d)(?!\d)"
 R_DATA = re.compile(DATA)
 R_PANA = re.compile(r"(?:\bpana|\btermen\w*(?: (?:limita|final|maxim))?|cel tarziu|data limita)\b(?: (?:cel tarziu|cel mult|inclusiv|la|in|pe|de|data|ziua|ora|orele|h|limita|este|pentru|a|al|cel|\d{1,2}(?:[:.,]\d\d)?|luni|marti|miercuri|joi|vineri|sambata|duminica)|[ :,.=-])*$")
-R_TERMEN_P = re.compile(r"\btermen\w*(?: limita)?[^.;]{0,30}(?:depuner|transmiter|trimiter|primir|formular|propuner|sugest|opini)[^.;:]{0,150}(?::| este| -| la| pana)(?: (?:la|in|data|de|pana|este|cel|tarziu))*[ :]*$")
-R_INTERVAL = re.compile(r"(?:\bperioada|\bintre|\bintervalul|\bincepand cu)(?: (?:de|datele|zilele|data|consultarii|cuprinsa|cuprins|intre))*[ :]*" + DATA + r"(?: ?- ?| si | pana (?:la|in)(?: data)?(?: de)? | ?/ ?)$")
+R_TERMEN_P = re.compile(r"\btermen\w*[ -]?(?:limita)?[^.;]{0,90}(?:depuner|transmiter|trimiter|primir|formular|propuner|sugest|opini)[^.;:]{0,150}(?::| este| -| la| pana)(?: (?:la|in|data|de|pana|este|cel|tarziu))*[ :]*$")
+R_INTERVAL = re.compile(r"(?:\bperioada|\bintre|\bintervalul|\bincepand cu)(?: (?:de|datele|zilele|data|consultarii|cuprinsa|cuprins|intre))*(?: de (?:transmitere|depunere|primire)[^.;:]{0,170} este)?[ :]*" + DATA + r"(?: ?- ?| si | pana (?:la|in)(?: data)?(?: de)? | ?/ ?)$")
 R_PROPUNERI = re.compile(r"\bpropuner|\bsugesti|\bopini[ie]|\brecomandar|\bobservati|\bpunct\w* de vedere")
-R_ALT_TERMEN = re.compile(r"\bplat[aei]\b|plateste|\bachit|scadent|bonificati|\bdepun\w* (?:ofert|declarati|cerer|dosar)|inscrier|ofertel|dezbater\w* public\w* (?:va avea loc|se va|are loc|din data)|va avea loc|sedint\w* (?:va|din|se)|valabil|\bin vigoare|executi\w* (?:lucr|contr)|contract\w* de|prelungi")
+R_ALT_TERMEN = re.compile(r"\bplat[aei]\b|plateste|\bachit|scadent|bonificati|\bdepun\w* (?:ofert|declarati|cerer|dosar)|inscrier|ofertel|dezbater\w* public\w* (?:va avea loc|se va|are loc|din data)|va avea loc|sedint\w* (?:va|din|se)|valabil|\bin vigoare|executi\w* (?:lucr|contr)|contract\w* de|prelungi|trebuie adopt|se adopt|\bconsultat|\brespinger")
 R_ZILE = re.compile(r"(?:\btermen\w*|\btimp|\bintervalul?|\bin|\bperioada) (?:de |limita )*(?:cel putin |cel mult |maxim(?:um)? )?(\d{1,2}) ?(?:\([a-z ]{2,20}\) ?)?(?:de )?zile(?: lucratoare| calendaristice)?,? (?:de la|incepand|din|socotit)[a-z ]{0,30}(?:public|afis|anunt|postar|aduc)")
 R_MAIL = re.compile(r"[\w.+-]+ ?@ ?[\w-]+(?: ?\. ?[\w-]+)+")
 R_MAIL_BUN = re.compile(r"prim[a-z]*r|comun|oras|municip|registr|secret|contact|office|consili|transparen|urbanism|juridic|relatii|dezbater|propuneri|\bcl[._-]|\bps\d")
@@ -69,7 +69,7 @@ def termen(text, postat, azi=AZI):
         if not d or not de_la <= d <= pana:
             continue
         scurt, lung = t[max(0, i - 90):i], t[max(0, i - 260):i]
-        if not (R_PANA.search(scurt) or R_INTERVAL.search(scurt) or R_TERMEN_P.search(lung)):
+        if not (R_PANA.search(scurt) or R_INTERVAL.search(lung) or R_TERMEN_P.search(lung)):
             continue
         dupa = t[m.end():m.end() + 160]
         if not R_PROPUNERI.search(lung) and not R_PROPUNERI.search(dupa):
@@ -101,6 +101,38 @@ def email(text, u=""):
                 and (re.search(r"primar|comun|oras|municip|\.gov\.ro|yahoo|gmail", dom) or gazda and gazda in dom):
             return a
     return None
+
+
+R_OBIECT = re.compile(r"\bproiect\w*(?: de)?(?: hotar[ai]r\w*| act\w* normativ\w*| phcl\b| h\.?c\.?l\b)[^.;:]{0,70}?[ ,:\u201e\u201d\"]+(privind|pentru|cu privire la|referito[a-z]* la) (?=[a-z\u201e\"])")
+R_CAPAT = re.compile(r"[;\u201d\"]|\.(?= |$)|\b(?:in conformitate|in temeiul|in baza|potrivit|proiect\w* de|proiectul|documentati[ae] (?:aferent\w*|poate|de fundam\w*)|propuneri|romania|avand in vedere|initiat|supus|care (?:urmeaz|are)|primari[ae]|primarul|se poate|poate fi|anunt|art\.|nr\. ?inreg|referat|raport|expuner|temeiul|consiliul local al .{3,40} intrunit|judetul \w+ (?:comuna|orasul)|hotaraste|cu urmatoarele|precum si (?:proiect|raport|referat))\b")
+R_GOL = re.compile(r"\b(?:anunt\w*|proiect\w*|hotar[ai]r\w*|p?\.?h\.?c?\.?l?|de|la|nr|din|privind|pentru|referitor|elaborare\w*|initiere\w*|consultare|dezbatere|public\w*|transparent\w*|decizional\w*|procedur\w*|deschider\w*|act\w*|normativ\w*|anex\w*|referat\w*|raport\w*|aprobare|specialitate|document\w*|pdf|docx?|previzualizare|vizualiz\w*|descarc\w*|vezi|detalii|format|si|a|al|unui|in|semnat|redacted)\b|\d+|[^a-z]+")
+
+
+def obiect(text):
+    """„privind aprobarea ...”, din anunț; None dacă nu se vede limpede sau dacă numește o persoană."""
+    t = " ".join(re.sub(r"(\w)[-\u00ad]\s*\n\s*(?=[a-zăâîșț])", r"\1", text or "").split())
+    p = S.plat(t)
+    for m in list(R_OBIECT.finditer(p))[:4]:
+        c = R_CAPAT.search(p, m.end() + 12)
+        o = t[m.start(1):min(c.start() if c else len(t), m.end() + 330)].strip(" .,:-–„”\"")
+        if len(o) > 230:
+            o = o[:230].rsplit(" ", 1)[0].rstrip(" ,-")
+            o = o + "..."
+        if len(re.sub(r"[\W\d_]", "", o)) < 24:
+            continue
+        if S.persoana(o) or S.prea_stricat(o):
+            return None
+        return o[0].lower() + (S.fara_majuscule(o)[1:] if o[12:].isupper() else o[1:])
+    return None
+
+
+def titlu(t, o=None):
+    """Titlul de pe site, dacă spune despre ce e vorba; altfel obiectul citit din document; altfel nimic (pagina scrie „Anunț de consultare publică”)."""
+    t = re.sub(r"\.(?:pdf|docx?|odt|rtf)\b", "", t or "", flags=re.I)
+    t = re.sub(r"^\s*(?:vizualizare|previzualizare|descarc[aă]|vezi)\s*(?:pdf)?[\s:-]*", "", " ".join(re.sub(r"_+", " ", t).split()), flags=re.I)
+    if len(R_GOL.sub("", norm(t))) >= 12:
+        return t[:260]
+    return "Proiect de hotărâre " + o if o else ""
 
 
 def _luna(u):
@@ -138,7 +170,7 @@ def candidati(r, consultari=(), azi=AZI):
 
 
 def citeste(C, x, arata=None):
-    """Ce spune documentul: {"t": termen, "n": zile de la publicare, "e": e-mail, "s": "termen" | "zile" | "fara" | "gol"}."""
+    """Ce spune documentul: {"t": termen, "n": zile de la publicare, "e": e-mail, "o": obiectul, "s": "termen" | "zile" | "fara" | "gol"}."""
     d, _, u, _ = x
     e, vazut = {"s": "gol", "v": VERSIUNE, "d": AZI}, 0
     for txt in C.texte(u):
@@ -146,6 +178,8 @@ def citeste(C, x, arata=None):
             continue
         e["s"] = "fara" if e["s"] == "gol" else e["s"]
         e.setdefault("e", email(txt, u))
+        if not e.get("o"):
+            e["o"] = obiect(txt)
         t, i = termen(txt, d)
         if arata:
             arata(u, txt, t, i)
@@ -159,9 +193,7 @@ def citeste(C, x, arata=None):
         vazut += 1
         if vazut >= 2:
             break
-    if not e.get("e"):
-        e.pop("e", None)
-    return e
+    return {k: v for k, v in e.items() if v}
 
 
 def localitatea(L, stiute, pana, arata=None):
@@ -240,12 +272,88 @@ def proba(cerute):
                 y = e.get(u)
                 if y:
                     cifre[y["s"]] = cifre.get(y["s"], 0) + 1
-                    print(f"   {y['s']} | {d} | {y.get('t')} | {y.get('n')} | {'e-mail' if y.get('e') else '-'} | {t[:110]} | {u}", flush=True)
+                    print(f"   {y['s']} | {d} | {y.get('t')} | {y.get('n')} | {y.get('e') or '-'} | {titlu(t, y.get('o'))[:230]} | {t[:60]} | {u}", flush=True)
                     for a, b in X.get(u) or []:
                         print("       ", a or "-", ":", b)
     print(dict(cifre))
 
 
+def aranjeaza(F, X, azi=AZI):
+    """Ce ajunge pe site. F: {(județ, slug): (nume, candidați)}; X: {document: ce s-a citit}.
+    Întoarce {județ: {slug: [[termen, titlu, document, e-mail, publicat, zile]]}}: anunțurile cu termen (și cele încheiate de curând, ca să se vadă că primăria le
+    face) și cele care spun doar „N zile de la publicare”, cu ziua publicării știută. Același proiect, urcat de două ori, apare o dată."""
+    out = {}
+    for (j, s), (_, L) in sorted(F.items()):
+        R, vazut = [], set()
+        for d, t, u, _ in L:
+            e = X.get(u) or {}
+            if e.get("s") not in ("termen", "zile") or e["s"] == "zile" and not d:
+                continue
+            tt = titlu(t, e.get("o"))
+            if N.numeste_persoana(tt):
+                continue
+            k = (e.get("t"), re.sub(r"\W+", "", re.sub(r"^\W*(?:anunt\w*|proiect\w*|de|hotar\w*|privind|phcl|nr|\d+|[-. ])+", "", norm(tt)))[:60] or u)
+            if k in vazut:
+                continue
+            vazut.add(k)
+            R.append([e.get("t"), tt, u, e.get("e"), d, e.get("n") if e["s"] == "zile" else None])
+        if R:
+            out.setdefault(j, {})[s] = sorted(R, key=lambda x: x[0] or x[4], reverse=True)[:12]
+    return out
+
+
+def tara(P, nume, azi=AZI):
+    """judete/propuneri.json: ce e deschis azi (cu termen, sau cu zilele de la publicare netrecute), cel mai apropiat termen întâi."""
+    R = [[x[0], j, s, nume[(j, s)], x[1], x[2], x[3], x[4], x[5]] for j, L in P.items() for s, V in L.items() for x in V
+         if (x[0] and x[0] >= azi) or (not x[0] and (date.fromisoformat(x[4]) + timedelta(days=x[5])).isoformat() >= azi)]
+    R.sort(key=lambda x: (x[0] or "9", x[1], x[2]))
+    return {"actualizat": azi, "anunturi": sum(len(V) for L in P.values() for V in L.values()), "localitati": sum(len(L) for L in P.values()), "r": R}
+
+
+def aduna(cerute=(), minute=75):
+    from .intern_ftp import Intern
+    b, pana = "accessinfo/judete/", time.time() + minute * 60
+    J = _judetele(cerute)
+    with Intern() as I:
+        S._cuvinte(I)
+        X = I.json(b + "propuneri-citite.json", None) or {}
+    F, cifre, refuzuri = _toate(J), {}, 0
+    if not F:
+        sys.exit("nicio localitate cu proiecte: datele județelor nu s-au putut citi")
+    print(len(F), "localități,", sum(len(x[1]) for x in F.values()), "documente recente,", len(X), "citite înainte", flush=True)
+
+    def una(k):
+        return localitatea(F[k][1], X, pana)
+    with ThreadPoolExecutor(12) as ex:
+        for e, refuz in ex.map(una, sorted(F, key=lambda k: k[1])):
+            refuzuri += bool(refuz)
+            for u, y in e.items():
+                X[u] = y
+                cifre[y["s"]] = cifre.get(y["s"], 0) + 1
+    azi_ = {x[2] for _, L in F.values() for x in L}
+    veche = (date.today() - timedelta(days=90)).isoformat()
+    X = {u: e for u, e in X.items() if u in azi_ or e["d"] >= veche}
+    P = aranjeaza(F, X)
+    T = tara(P, {k: v[0] for k, v in F.items()})
+    with Intern() as I:
+        I.scrie(b + "propuneri-citite.json", X)
+        for j in J:
+            I.scrie(f"{b}date/{j}/propuneri.json", {"actualizat": AZI, "loc": P.get(j) or {}})
+        if not cerute:
+            I.scrie(b + "propuneri.json", T)
+    print("citite azi:", cifre, "| refuzuri:", refuzuri, "| anunțuri cu termen sau zile:", T["anunturi"], "din", T["localitati"], "localități | deschise azi:", len(T["r"]))
+    azi_citite = {u for u, e in X.items() if e["d"] == AZI}
+    for j, L in P.items():   # de citit cu ochiul: ce s-a adăugat azi
+        for s, V in L.items():
+            for x in V:
+                if x[2] in azi_citite:
+                    print("   +", x[0] or f"{x[5]} zile", f"{j}/{s}", "|", x[1] or "-", "|", x[3] or "-")
+    for x in T["r"]:
+        print("  ", x[0] or f"{x[8]} zile de la {x[7]}", f"{x[1]}/{x[2]}", "|", x[4] or "-", "|", x[6] or "-", "|", x[5])
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["proba"]:
         proba([x for y in sys.argv[2:] for x in y.split()])
+    elif sys.argv[1:2] == ["aduna"]:
+        aduna([x for y in sys.argv[2:] for x in y.split()])
