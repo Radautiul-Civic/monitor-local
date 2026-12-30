@@ -33,6 +33,8 @@ def una(ses, rob, u, meniu):
     t = " ".join(H.unescape(re.sub(r"<(script|style|nav|header|footer)\b.*?</\1>|<[^>]+>", " ", h, flags=re.S | re.I)).split())
     m = [x.start() for x in re.finditer(r"hot[aă]r[aâ]r|\bHCL\b", t, re.I)]
     print("   text:", len(t), "|", curat(t[:200]), "| ...", curat(t[max(0, m[len(m) // 2] - 250):m[len(m) // 2] + 450]) if m else "")
+    if len(h) < 3000:
+        print("   toată pagina:", curat(" ".join(h.split())))
     k = [x for x in L if re.search(r"hot|hcl|20[12]\d|nr|document|desc", n.norm(x[1] + " " + unquote(x[0])))] or L
     for x in k[:8] + k[len(k) // 2:len(k) // 2 + 4] + k[-2:]:
         print("     ", curat(x[1])[:90], "~", curat(x[3])[:120], "| s:", curat(x[2])[:50], ">", curat(unquote(x[0]))[-140:])
