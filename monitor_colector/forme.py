@@ -63,6 +63,8 @@ def nuxt(h, u):
                 out.setdefault(urljoin(u, f"/articles/{quote(s)}"), str(t or s))
         elif isinstance(x, str) and re.search(r"^(?:https?://[\w.\-]+)?/ro/monitor-oficial(?:/hot[^/]*)?$", x, re.I):
             out.setdefault(urljoin(u, quote(unquote(x), safe=":/")), "Monitorul oficial local" if x.endswith("oficial") else "Hotărârile autorității deliberative")
+    if L and re.search(r"https?://influx\.", h) and not any("/monitor-oficial" in a for a in out):   # aceeași platformă, când meniul nu e în datele primei pagini
+        out[urljoin(u, "/ro/monitor-oficial/hotararile-autoritatii-deliberative")] = "Hotărârile autorității deliberative"
     return list(out.items())
 
 
