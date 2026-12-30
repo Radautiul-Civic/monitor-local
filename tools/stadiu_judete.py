@@ -15,7 +15,9 @@ from monitor_colector.national import AN_VAZUT  # noqa: E402
 
 def motiv(s, http):
     s = s or ""
-    m = re.search(r"publicate pe (\S+), care nu permite", s)
+    m = re.search(r"publicate pe (\S+), care (?:nu permite|își arată)", s)
+    if m and "cheie" in s:
+        return "hotărârile sunt pe " + m.group(1) + ", cu cheie de acces"
     if m:
         return "hotărârile sunt pe " + m.group(1) + ", care nu permite citirea automată"
     for k, m in (("fără site", "fără site oficial găsit"), ("anti-robot", "verificare anti-robot"), ("robots", "robots.txt"), ("nu a răspuns", "site-ul nu a răspuns"), ("necitit", "necitit încă")):

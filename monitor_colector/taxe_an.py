@@ -158,7 +158,7 @@ def judet(J, rezultate, liste=None, azi=None):
             x["cg"] = 1
         elif not x["s"]:   # de ce nu știm: registrul e pe alt site, site-ul nu s-a lăsat citit ori nu îl avem
             stare = r.get("stare") or ""
-            if r.get("registru") and "nu permite" in stare:
+            if r.get("registru") and re.search(r"nu permite|cheie de acces", stare):
                 x["x"], x["w"] = "registru", r["registru"]
             elif not u.get("site"):
                 x["x"] = "fara"

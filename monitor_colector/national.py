@@ -25,7 +25,7 @@ from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 
 import requests
 
-from . import config, registre
+from . import config, forme, registre
 from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din
 from .parse import norm
 
@@ -134,13 +134,17 @@ R_SCURT = re.compile(r"^H(?:C[JL])?_?0*(\d{1,3})_(20[0-2]\d)(0[1-9]|1[0-2])([0-2
 # emitent.ro: „filep.php?g=1751&fis=HCL+13+din+31-03-2026.docx&an=2026”; site-urile cu fișierele la cbn-aplicatie-comune: „/download/ServeFile?blobKey=...”
 R_PARAM = re.compile(r"[?&](?:fis|file|fisier|filename|document|doc)=([^&#]+\.(?:pdf|docx?|odt|rtf))(?=&|#|$)", re.I)
 R_SERVEFILE = re.compile(r"/download/ServeFile\?blobKey=", re.I)
+# site-urile Pancarpatica (Iași, Vaslui, Galați): „ari_afisare_document.php?document=77594” e chiar documentul
+R_ARI = re.compile(r"/ari_afisare_document\.php\?document=\d+", re.I)
+# fișierele ținute în contul primăriei de pe alt serviciu; se iau doar dacă textul legăturii spune limpede ce hotărâre e („HCL 73 din 27.04.2026”)
+R_NOR = re.compile(r"https?://(?:drive\.google\.com/(?:file|open)|docs\.google\.com/document|[\w-]+\.sharepoint\.com/|1drv\.ms/|onedrive\.live\.com/|(?:www\.)?dropbox\.com/)", re.I)
 
 
 class _Doc:
     """Adresa unui document: terminație de fișier, fișier numit într-un parametru ori adresă Liferay."""
     @staticmethod
     def search(u):
-        return DOC_.search(u) or R_LIFERAY.search(u) or R_PARAM.search(u) or R_SERVEFILE.search(u)
+        return DOC_.search(u) or R_LIFERAY.search(u) or R_PARAM.search(u) or R_SERVEFILE.search(u) or R_ARI.search(u)
 
 
 DOC = _Doc
@@ -150,7 +154,7 @@ def nume_fisier(u):
     m = R_PARAM.search(u)
     if m:
         return re.sub(r"\.(pdf|docx?|odt|rtf)$", "", unquote_plus(m.group(1)).rsplit("/", 1)[-1], flags=re.I)
-    if R_SERVEFILE.search(u):
+    if R_SERVEFILE.search(u) or R_ARI.search(u):
         return ""   # doar o cheie: numele fișierului nu apare
     m = R_LIFERAY.search(urlparse(u).path)
     f = re.sub(r"\.(pdf|docx?|odt|rtf)$", "", unquote(m.group(1) if m else urlparse(u).path.rsplit("/", 1)[-1]), flags=re.I)
@@ -190,6 +194,7 @@ NU_CJ = re.compile(NU_CL.pattern.replace("|consiliului judetean", "|consiliului 
 
 
 R_ELECT = re.compile(r"\badm\w*\W+candi|\badmitere\w* candid|candidatur\w* (?:domn|doamn|la functia)|birou\w* electoral|circumscripti\w* electoral|\bb\.?e\.?c\.?c?\b|\bbe?sv\b")
+R_ALEGERI = re.compile(R_ELECT.pattern + r"|^\W*alegeri\w*\b")   # titlul paginii sau al secțiunii: hotărârile de acolo sunt ale birourilor electorale
 R_SUBIECT = re.compile(r"^\W*(?:hot\w*|h\.?c\.?\w*)\W[^a-z]*(?:nr|numarul)?[^a-z]*\d[^a-z]*(?:din[^a-z]*\d[^a-z]*)?(?=privind|pentru|referito|cu privire|prin care|de )")
 
 
@@ -589,8 +594,12 @@ class Colectare:
     def link(self, u, t, s, rand, pag="", an_pag=None, din_lista=False):
         """Un link: document (sau pagina unui document) de păstrat, ori pagină de citit."""
         fis, doc = nume_fisier(u), bool(DOC.search(u))
+        if not doc and R_NOR.match(u):
+            if not R_INCEPUT.match(norm(t)):
+                return 0
+            fis, doc = "", True
         tot = norm(" ".join((t, rand, fis)))
-        if PERSONALE.search(tot) or doc and R_GOV.search(fis):
+        if PERSONALE.search(tot) or doc and (R_GOV.search(fis) or R_ALEGERI.search(norm(pag)) or R_ALEGERI.search(norm(s))):
             return 0
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
         param = doc and bool(R_PARAM.search(u) or R_SERVEFILE.search(u))   # documentul nu se numește în adresă: rândul din tabel spune care e
@@ -616,6 +625,11 @@ class Colectare:
             h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param, "/hotarari/" in u.lower()) if doc else None
             if din_rand and (not h or h[0] == din_rand[0] and not h[2]):
                 h = din_rand
+            if h and not doc and len(t) <= 12:   # „31/01/2020 HCL nr.11”, cu documentul pe pagina hotărârii: ziua e a publicării, deci rămâne doar anul
+                m = re.match(r"\W*(\d{1,2}[./\-](\d{1,2})[./\-](20\d\d))\W+h", norm(rand_scurt)) if din_lista and re.fullmatch(r"\W*h\.?c\.?l\.?\W*(?:nr\W*)?\d{1,3}\W*", norm(t)) else None
+                h = (h[0], int(m.group(3)), None) if m and an_valid(int(m.group(3))) and (int(m.group(2)) > 1 or h[0] <= 15) else None
+                T = [f"HCL {h[0]}/{h[1]}"] if h else T
+                t = f"Hotărârea nr. {h[0]}/{h[1]}" if h else t
             if h and (doc or len(t) > 12):
                 nr, an, zi = h
                 k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
@@ -703,6 +717,30 @@ class Colectare:
                     self.sedinte[c[0]] = {"ora": c[1], "titlu": fara_rest(x)[:200], "url": u}
                 return
 
+    def forme_ascunse(self, r, u, tit, an_pag):
+        """O pagină cu hotărâri, fără legături către ele: tabelul cerut de la server, lista din „/api/documente” ori numele fișierelor din script (forme.py)."""
+        if re.search(r"proiect|dispozit", norm(tit + " " + unquote(urlparse(u).path)).rsplit("/", 1)[-1]):
+            return 0
+        n = 0
+        try:
+            for a, t, zi in forme.randuri_tabel_cerut(self.ses, r, u, self.permis):
+                an = an_din(zi)   # data din coloană poate fi a publicării: din ea rămâne doar anul, dacă titlul nu spune mai mult
+                n += self.link(a, forme.cu_an(t, an), "", "", tit, an or an_pag, True)
+            if not n and not DOC.search(u) and "/hotarari" in u and re.search(r"<table", r, re.I) and len(re.findall(r"<tr", r, re.I)) <= 2:
+                for a, t, an in forme.randuri_api_documente(self.ses, r, u, self.permis):
+                    n += self.link(a, forme.cu_an(t, an), "", "", tit, an, True)
+        except (requests.RequestException, ValueError, AttributeError, TypeError):
+            pass
+        if not n and re.search(r"hotar|\bhcl\b", norm(tit + " " + unquote(u))):
+            F = forme.fisiere_in_script(r, u)
+            for a, t in F if len(F) > 2 else []:
+                t = forme.cu_an(" ".join(re.sub(r"[_\-]+", " ", t).split()), an_pag)
+                h = hotarare((t,), an_pag, self.cj)
+                if h and (h[1], h[0]) not in self.hcl and not PERSONALE.search(norm(t)):
+                    self.hcl[(h[1], h[0])] = {"nr": h[0], "an": h[1], "data": h[2], "titlu": titlu_bun(t, "", "") or f"Hotărârea nr. {h[0]}/{h[1]}", "url": a, "doc": True, "k": a, "sigur": True}
+                    n += 1
+        return n
+
     def wordpress(self):
         """Toate documentele încărcate (wp-json/wp/v2/media), dacă site-ul are interfața deschisă."""
         baza = urljoin(self.site, "/wp-json/wp/v2/media")
@@ -760,6 +798,8 @@ class Colectare:
             if prima and re.search(r"wp-content|wp-json|wp-includes", r):
                 wp = self.wordpress()
             L = citeste(r, u) if len(r) < 6_000_000 else []
+            if prima and len(r) < 3000 and forme.mutare(r, u):   # prima pagină doar trimite mai departe („/ro/”)
+                self.pune(forme.mutare(r, u), 99)
             if prima and not L:
                 stare = "site-ul cere o verificare anti-robot" if re.search(r"captcha|imunify|one moment|just a moment|checking your browser|bot protection", r[:20000], re.I) else "pagina de start nu se poate citi fără JavaScript"
             prima = False
@@ -769,6 +809,10 @@ class Colectare:
             lista = bool(re.search(r"hotar|hcl|monitor.*oficial|consili", norm(tit + " " + unquote(u))))
             inainte = len(self.hcl)
             gasite = sum(self.link(v, t, s, rd, tit, an_pag, lista) for v, t, s, rd in L)
+            for v, t in forme.butoane(r, u) + forme.nuxt(r, u):
+                self.link(v, t, "", "", tit, an_pag, lista)
+            if lista and len(self.hcl) == inainte:
+                gasite += self.forme_ascunse(r, u, tit, an_pag)
             if gasite and len(self.hcl) > inainte:
                 self.bune += 1
                 for v, t, s, rd in L:   # paginarea și anii de pe o pagină cu hotărâri
@@ -779,7 +823,8 @@ class Colectare:
         scurt = re.sub(r"[^a-z]", "", norm(self.u.get("nume") or ""))
         self.inchise = {g: a for g, a in self.inchise.items() if g != "emol.ro" or re.sub(r"[^a-z]", "", a.rsplit("emol.ro/", 1)[-1].rsplit("-", 1)[0].lower()) in (scurt, "comuna" + scurt, "oras" + scurt)}
         if not self.hcl and self.inchise and stare == "ok":
-            stare = f"hotărârile sunt publicate pe {next(iter(self.inchise))}, care nu permite citirea automată"
+            g = next(iter(self.inchise))
+            stare = f"hotărârile sunt publicate pe {g}, care nu permite citirea automată" if g not in registre.CU_CHEIE else f"hotărârile sunt publicate pe {g}, care își arată lista doar cu o cheie de acces"
         hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))
         # un an cu un singur număr mare și nimic altceva vine de obicei dintr-o citare: îl lăsăm, dar numerele peste 600 nu
         hcl = [x for x in hcl if x["nr"] <= 600 or self.cj]
