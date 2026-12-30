@@ -291,7 +291,7 @@
   function participa(slug, nume) {
     var e = document.getElementById("participa"); if (!e) return;
     get("propuneri.json").then(function (T) {
-      var V = [], L = T.loc || {}; Object.keys(L).forEach(function (k) { if (!slug || k === slug) L[k].forEach(function (x) { if (x[0] && x[0] >= AZI) V.push([x[0], k]); }); });
+      var V = [], L = T.loc || {}; Object.keys(L).forEach(function (k) { if (!slug || k === slug) L[k].forEach(function (x) { if (x[0] && x[0] >= AZI && !x[6]) V.push([x[0], k]); }); });
       if (!V.length) return; V.sort(); var k = V[0][1], u = slug || k;
       e.href = "https://monitor.accessinfo.ro/participa/" + (slug || V.every(function (x) { return x[1] === k; }) ? "?judet=" + encodeURIComponent(JUD) + "&loc=" + encodeURIComponent(u) : "#toate");
       e.innerHTML = "<span><b>" + (V.length === 1 ? "Un proiect așteaptă părerea ta" : pl(V.length, "proiect", "proiecte") + " așteaptă părerea ta") + "</b><span>" + (V.length === 1 ? "Propunerile se primesc până pe " : "Primul termen este ") + zi(V[0][0]) + ". Vezi " + (V.length === 1 ? "proiectul" : "proiectele") + (slug ? " din " + esc(nume) : "") + ' și trimite o propunere.</span></span><i aria-hidden="true">→</i>'; e.hidden = false;

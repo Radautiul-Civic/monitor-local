@@ -58,7 +58,7 @@ def test_candidatii():
 
 def test_ce_ajunge_pe_site():
     F = {("alba", "sebes"): ("Sebeș", [["2026-12-20", "Anunț proiect taxe locale", "https://x/1", None], [None, "Proiect de hotărâre taxe locale", "https://x/2", None], ["2026-12-28", "Anunț PUZ strada Mare", "https://x/3", None],
-                                       [None, "Anunț PUZ fără zi", "https://x/4", None], ["2026-12-01", "Anunț vechi regulament", "https://x/5", None]])}
+                                       [None, "Anunț PUZ fără zi", "https://x/4", None], ["2026-12-01", "Anunț vechi regulament", "https://x/5", None]], [])}
     X = {"https://x/1": {"s": "termen", "t": "2027-01-04", "e": "a@primaria.ro"}, "https://x/2": {"s": "termen", "t": "2027-01-04"}, "https://x/3": {"s": "zile", "n": 10}, "https://x/4": {"s": "zile", "n": 10}, "https://x/5": {"s": "termen", "t": "2026-12-11"}}
     L = P.aranjeaza(F, X, AZI)
     assert [x[2][-1] for x in L["alba"]["sebes"]] == ["1", "3", "5"]   # același proiect o dată; „10 zile” doar când știm ziua publicării
@@ -67,18 +67,30 @@ def test_ce_ajunge_pe_site():
     assert [x[5][-1] for x in P.tara(L, {("alba", "sebes"): "Sebeș"}, "2027-01-05")["r"]] == ["3"]
 
 
+def test_proiectul_deja_votat():
+    # Sebeș, 30.12.2026: anunțul primea propuneri până pe 4 ianuarie, dar taxele erau votate pe 21 decembrie
+    H = [[290, 2026, "2026-12-21", "privind stabilirea impozitelor și taxelor locale pentru anul 2027", "https://x/h"], [291, 2026, "2026-12-21", "privind aprobarea organigramei", "https://x/o"]]
+    T_ = "Proiect de hotărâre privind nivelurile pentru valorile impozabile, impozitele și taxele locale aplicabile în anul fiscal 2027"
+    assert P.votat(T_, "2026-12-01", H) == ["2026-12-21", "https://x/h"] and P.votat(T_, "2026-12-22", H) is None
+    assert P.votat("Proiect de hotărâre privind aprobarea Strategiei Integrate de Dezvoltare Urbană", "2026-12-01", H) is None
+    F = {("alba", "sebes"): ("Sebeș", [[None, T_, "https://x/uploads/2026/12/1.pdf", None]], H)}
+    L = P.aranjeaza(F, {"https://x/uploads/2026/12/1.pdf": {"s": "termen", "t": "2027-01-04"}}, AZI)
+    assert L["alba"]["sebes"][0][6][0] == "2026-12-21" and P.tara(L, {("alba", "sebes"): "Sebeș"}, AZI)["r"] == []
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="fără node")
 def test_ce_spune_pagina():
     js = """global.window={};global.document={addEventListener(){},getElementById(){return null}};const A=%s;for(const f of ['titlu','civic','participa'])require(A+f+'.js');
     const W=window.Participa,x=(d,t,u,p,n)=>[d,t||'Proiect de hotărâre privind taxele',u||'https://x/1.pdf','a@primaria.ro',p||null,n||null],r=(V,z,w)=>W.raspuns('Bilca',V,z||'2026-12-30',w).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');
-    console.log(JSON.stringify([r([x('2027-01-11'),x('2026-12-20')]),r([x('2026-12-30')]),r([x('2026-12-20')]),r([],0,'https://bilca.ro'),r([x(null,'PUZ','https://x','2026-12-28',10)]),r([x(null,'PUZ','https://x','2026-12-10',10)]),W.raspuns('<b>x',[x('2027-01-11','<img src=x>','javascript:alert(1)')],'2026-12-30'),W.model('Bilca',x('2027-01-11','PHCL 5 PRIVIND TAXELE LOCALE')),W.cerere('Bilca')]))""" % json.dumps(os.path.join(RAD, "site", "assets", ""))
-    da, azi, trecut, gol, puz, puz_vechi, xss, model, cerere = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    console.log(JSON.stringify([r([x('2027-01-11'),x('2026-12-20')]),r([x('2026-12-30')]),r([x('2026-12-20')]),r([],0,'https://bilca.ro'),r([x(null,'PUZ','https://x','2026-12-28',10)]),r([x(null,'PUZ','https://x','2026-12-10',10)]),r([x('2027-01-04').concat([['2026-12-21','https://x/h']])]),W.raspuns('<b>x',[x('2027-01-11','<img src=x>','javascript:alert(1)')],'2026-12-30'),W.model('Bilca',x('2027-01-11','PHCL 5 PRIVIND TAXELE LOCALE')),W.cerere('Bilca')]))""" % json.dumps(os.path.join(RAD, "site", "assets", ""))
+    da, azi, trecut, gol, puz, puz_vechi, votat, xss, model, cerere = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert "Da, poți scrie la un proiect" in da and "mai sunt 12 zile" in da and "până pe 11 ianuarie 2027" in da and "Încheiate de curând" in da
     assert "azi, ultima zi" in azi and "Nu am găsit acum un anunț deschis" in trecut and "20 decembrie 2026" in trecut
     assert "nu înseamnă că primăria nu a publicat" in gol and "10 zile de la publicare" in puz and "mai sunt" not in puz and "Nu am găsit" in puz_vechi
+    assert "Par deja votate" in votat and "din 21 decembrie 2026" in votat and "până pe 4 ianuarie 2027" in votat and "Da, poți scrie" not in votat
     assert "<img" not in xss and "javascript:" not in xss and "<b>x" not in xss
     assert "Proiect de hotărâre 5 privind taxele locale" in model and "art. 12 alin. (3)" in model and "art. 7 alin. (1)" in cerere
-    for y in (da, azi, trecut, gol, puz, model, cerere):
+    for y in (da, azi, trecut, gol, puz, votat, model, cerere):
         assert "—" not in y and "vina" not in y
 
 

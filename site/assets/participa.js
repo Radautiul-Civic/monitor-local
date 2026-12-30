@@ -8,10 +8,11 @@
   function azi() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function plus(z, n) { var p = z.split("-"), d = new Date(Date.UTC(+p[0], p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
   function zile(a, b) { var f = function (x) { var p = x.split("-"); return Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5; }; return f(b) - f(a); }
+  function leg(t, u) { return url(u) ? '<a href="' + url(u) + '" rel="noopener nofollow" target="_blank">' + esc(t) + "</a>" : esc(t); }
   function cate(n, unu, multe) { return n === 1 ? unu : C.cate(n, multe); }
 
-  /* un rând: [termen, titlu, document, e-mail, publicat, zile de la publicare] */
-  function deschis(x, z) { return x[0] ? x[0] >= z : !!(x[4] && x[5] && plus(x[4], x[5]) >= z); }
+  /* un rând: [termen, titlu, document, e-mail, publicat, zile de la publicare, hotărârea care pare să-l fi votat: data, document] */
+  function deschis(x, z) { return x[6] ? false : x[0] ? x[0] >= z : !!(x[4] && x[5] && plus(x[4], x[5]) >= z); }
   function titlu(x) {
     var t = String(x[1] || "").replace(/\s+/g, " ").trim().replace(/^\W+/, "").replace(/[\s.;,\u2013-]+$/, ""), L = t.replace(/[^A-Za-zĂÂÎȘȚăâîșțŞŢşţ]/g, "");
     if (!t) return "Anunț de consultare publică";
@@ -41,10 +42,11 @@
   }
   /* răspunsul pentru o localitate: V = rândurile ei din date/<județ>/propuneri.json, w = site-ul primăriei */
   function raspuns(nume, V, z, w) {
-    var D = V.filter(function (x) { return deschis(x, z); }).sort(function (a, b) { return (a[0] || "9") < (b[0] || "9") ? -1 : 1; }), T = V.filter(function (x) { return x[0] && x[0] < z; }).slice(0, 4), o;
+    var D = V.filter(function (x) { return deschis(x, z); }).sort(function (a, b) { return (a[0] || "9") < (b[0] || "9") ? -1 : 1; }), T = V.filter(function (x) { return !x[6] && x[0] && x[0] < z; }).slice(0, 4), W = V.filter(function (x) { return x[6]; }).slice(0, 4), o;
     if (D.length) o = '<h2 class="mare" tabindex="-1">Da, poți scrie la ' + cate(D.length, "un proiect", "proiecte") + '</h2><p class="mare2">Sunt proiecte din ' + esc(nume) + ' pentru care anunțul primăriei e încă deschis.</p><ul class="pl">' + D.map(function (x) { return card(x, z, "", V.indexOf(x)); }).join("") + "</ul>";
     else o = '<h2 class="mare" tabindex="-1">Nu am găsit acum un anunț deschis</h2><p class="mare2">' + (T.length ? "Ultimul termen pe care îl știm în " + esc(nume) + " a trecut pe " + C.zi(T[0][0]) + "." : "Asta nu înseamnă că primăria nu a publicat: poate nu am reușit noi să citim anunțul.") + ' Caută pe site-ul primăriei la „Transparență decizională” sau cere să primești proiectele pe e-mail.</p><div class="act" style="margin-top:16px"><a class="bt pr" href="#cerere">Cere proiectele</a>' + (url(w) ? '<a class="bt" href="' + url(w) + '" rel="noopener nofollow" target="_blank">Deschide site-ul primăriei</a>' : "") + "</div>";
-    if (T.length) o += '<div class="vechi"><h3>Încheiate de curând</h3><ul>' + T.map(function (x) { return "<li>" + (url(x[2]) ? '<a href="' + url(x[2]) + '" rel="noopener nofollow" target="_blank">' + esc(titlu(x)) + "</a>" : esc(titlu(x))) + ", propuneri până pe " + C.zi(x[0]) + "</li>"; }).join("") + "</ul></div>";
+    if (T.length) o += '<div class="vechi"><h3>Încheiate de curând</h3><ul>' + T.map(function (x) { return "<li>" + leg(titlu(x), x[2]) + ", propuneri până pe " + C.zi(x[0]) + "</li>"; }).join("") + "</ul></div>";
+    if (W.length) o += '<div class="vechi"><h3>Par deja votate</h3><ul>' + W.map(function (x) { return "<li>" + leg(titlu(x), x[2]) + ". Am găsit " + leg("o hotărâre asemănătoare", x[6][1]) + ", din " + C.zi(x[6][0]) + (x[0] && x[0] >= z ? ", deși anunțul primește propuneri până pe " + C.zi(x[0]) + ". Întreabă la primărie dacă mai poți scrie" : "") + ".</li>"; }).join("") + "</ul></div>";
     return o;
   }
 

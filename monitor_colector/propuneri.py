@@ -22,6 +22,8 @@ from urllib.parse import unquote, urlparse
 
 from . import national as N
 from . import subiecte as S
+from . import taxe_an
+from .cetateni import _cuvinte
 from .parse import norm
 
 VERSIUNE = 1   # se mărește când se schimbă citirea termenului: documentele se citesc încă o dată
@@ -236,13 +238,15 @@ def _un_judet(j):
         for u in (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("uat") or []:
             if not (u.get("proiecte") or u.get("inrolat")):
                 continue
-            c = []
+            c, H_ = [], []
             if u.get("inrolat"):
-                c = (I.json(("" if u["inrolat"] == "radauti" else f"accessinfo/uat/{u['inrolat']}/") + "date/sedinte.json", None) or {}).get("consultare") or []
-            r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) if not c else None
+                b = "date/" if u["inrolat"] == "radauti" else f"accessinfo/uat/{u['inrolat']}/date/"
+                c = (I.json(b + "sedinte.json", None) or {}).get("consultare") or []
+                H_ = [[h.get("nr"), h.get("an"), (h.get("data") or "")[:10], h.get("titlu"), h.get("pagina") or h.get("pdf")] for h in (I.json(b + "liste.json", None) or {}).get("hcl") or [] if c]
+            r = {} if c else I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) or {}
             L = candidati(r, c)
             if L:
-                out[(j, u["slug"])] = (u["nume"], L)
+                out[(j, u["slug"])] = (u["nume"], L, [h for h in H_ or r.get("hcl") or [] if (h[2] or "") >= (date.today() - timedelta(days=ZILE + 31)).isoformat()])
     return out
 
 
@@ -283,12 +287,27 @@ def proba(cerute):
     print(dict(cifre))
 
 
+def votat(t, de_la, hcl):
+    """[data, documentul] hotărârii care pare să fi votat proiectul: adoptată după publicarea lui și cu un titlu asemănător. Unde știm doar luna urcării, hotărârea poate
+    fi și dinainte: pagina spune „pare deja votat”, nu mai îl arată printre cele deschise și trimite omul la document."""
+    A, taxe, best = _cuvinte(t), taxe_an.fel(t) == "toate", None
+    for h in hcl or []:
+        zi_, tit = h[2], h[3] or ""
+        if not zi_ or zi_ < de_la:
+            continue
+        B = _cuvinte(tit)
+        n = len(A & B)
+        if (taxe and taxe_an.fel(tit, h[4]) == "toate" or n >= 3 and n / min(len(A), len(B)) >= 0.7) and (not best or zi_ > best[0]):
+            best = [zi_, h[4]]
+    return best
+
+
 def aranjeaza(F, X, azi=AZI):
-    """Ce ajunge pe site. F: {(județ, slug): (nume, candidați)}; X: {document: ce s-a citit}.
-    Întoarce {județ: {slug: [[termen, titlu, document, e-mail, publicat, zile]]}}: anunțurile cu termen (și cele încheiate de curând, ca să se vadă că primăria le
+    """Ce ajunge pe site. F: {(județ, slug): (nume, candidați, hotărâri)}; X: {document: ce s-a citit}.
+    Întoarce {județ: {slug: [[termen, titlu, document, e-mail, publicat, zile, votat]]}}: anunțurile cu termen (și cele încheiate de curând, ca să se vadă că primăria le
     face) și cele care spun doar „N zile de la publicare”, cu ziua publicării știută. Același proiect, urcat de două ori, apare o dată."""
     out = {}
-    for (j, s), (_, L) in sorted(F.items()):
+    for (j, s), (_, L, H) in sorted(F.items()):
         R, vazut = [], set()
         for d, t, u, _ in L:
             e = X.get(u) or {}
@@ -301,7 +320,7 @@ def aranjeaza(F, X, azi=AZI):
             if k in vazut:
                 continue
             vazut.add(k)
-            R.append([e.get("t"), tt, u, e.get("e"), d, e.get("n") if e["s"] == "zile" else None])
+            R.append([e.get("t"), tt, u, e.get("e"), d, e.get("n") if e["s"] == "zile" else None, votat(tt, d or _luna(u) or azi, H)])
         if R:
             out.setdefault(j, {})[s] = sorted(R, key=lambda x: x[0] or x[4], reverse=True)[:12]
     return out
@@ -310,7 +329,7 @@ def aranjeaza(F, X, azi=AZI):
 def tara(P, nume, azi=AZI):
     """judete/propuneri.json: ce e deschis azi (cu termen, sau cu zilele de la publicare netrecute), cel mai apropiat termen întâi."""
     R = [[x[0], j, s, nume[(j, s)], x[1], x[2], x[3], x[4], x[5]] for j, L in P.items() for s, V in L.items() for x in V
-         if (x[0] and x[0] >= azi) or (not x[0] and (date.fromisoformat(x[4]) + timedelta(days=x[5])).isoformat() >= azi)]
+         if not x[6] and ((x[0] and x[0] >= azi) or (not x[0] and (date.fromisoformat(x[4]) + timedelta(days=x[5])).isoformat() >= azi))]
     R.sort(key=lambda x: (x[0] or "9", x[1], x[2]))
     return {"actualizat": azi, "anunturi": sum(len(V) for L in P.values() for V in L.values()), "localitati": sum(len(L) for L in P.values()), "r": R}
 
@@ -362,7 +381,15 @@ def aduna(cerute=(), minute=75):
             for x in V:
                 if x[2] in azi_citite:
                     print("   +", x[0] or f"{x[5]} zile", f"{j}/{s}", "|", x[1] or "-", "|", x[3] or "-")
+    for j, L in P.items():
+        for s, V in L.items():
+            for x in V:
+                if x[6] and (x[0] or AZI) >= AZI:
+                    h = next(h for h in F[(j, s)][2] if h[4] == x[6][1] and h[2] == x[6][0])
+                    print("   votat?", x[0], f"{j}/{s}", "|", x[1], "|", x[4], "|", h[2], "[cu nume]" if S.persoana(h[3] or "") else h[3], x[6][1])
     for x in T["r"]:
+        k = [h for h in F[(x[1], x[2])][2] if h[2] >= (x[7] or _luna(x[5]) or AZI)]
+        print("      hotărâri de atunci:", len(k), [S.mascat(h[3] or "")[:70] for h in k[:12]])
         print("  ", x[0] or f"{x[8]} zile de la {x[7]}", f"{x[1]}/{x[2]}", "|", x[4] or "-", "|", x[6] or "-", "|", x[5])
 
 
