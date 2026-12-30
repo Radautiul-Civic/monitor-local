@@ -90,7 +90,7 @@ def test_api_documente():
                                           {"titlu": "Hotărâre a Consiliului Local nr. 65 din 25.11.2026 privind bugetul", "an": 2026, "document": "HCL_65.pdf"}]}})
     c = col(ses=s)
     c.permis = lambda a: True
-    assert c.forme_ascunse("<table><tr><th>Nr</th></tr></table>", u, "X", None) == 2
+    assert c.forme_ascunse("<h3>Hotarâri ale Consiliului Local - Ultimele documente încărcate</h3><table><tr><th>Nr</th></tr></table>", u, "X", None) == 2
     assert c.hcl[(2023, 98)]["url"] == "https://x.ro/Documente/2023/hotarari-consiliu-local/HCL_98_01.pdf" and c.hcl[(2026, 65)]["data"] == "2026-11-25"
 
 
@@ -124,9 +124,9 @@ def test_adresele_noi():
     R.cauta("""<iframe src="https://primarii.aqpa.ro/hcl/formulare/list1.php?ic=GY~A6iw"></iframe><a href="https://sag.cityon.ro/MonitorulOficialLocal/DispozitiileAutoritatiiExecutive">d</a>
         <iframe src="https://app.primaria-v.ro/_Extern/listaHotarari.aspx?ID=899b-3"></iframe><iframe src="https://app.citymanager.online/_Extern/listaHotarari.aspx?ID=1-2"></iframe>
         <iframe src="https://www.emitent.ro/imitucitiu/site_shared/module.php?mod=monitor_hcl&amp;pag=hcl&amp;n=primaria_m&amp;an=2026&amp;g=15&amp;t=1"></iframe><a href="https://mol.edigitalizare.ro/TazlauNT">m</a>""", g, i)
-    assert g == {"https://primarii.aqpa.ro/hcl/formulare/list1.php?ic=GY~A6iw": "aqpa", "https://sag.cityon.ro": "cityon", "https://app.primaria-v.ro/_Extern/listaHotarari.aspx?ID=899b-3": "citymanager",
+    assert g == {"https://primarii.aqpa.ro/hcl/formulare/list1.php?ic=GY~A6iw": "aqpa", "https://sag.cityon.ro": "cityon",
                  "https://www.emitent.ro/imitucitiu/site_shared/module.php?mod=monitor_hcl&pag=hcl&n=primaria_m&g=15": "emitent"}
-    assert i == {"citymanager.online": "https://app.citymanager.online/_Extern/listaHotarari.aspx?ID=1-2", "mol.edigitalizare.ro": "https://mol.edigitalizare.ro/TazlauNT"}
+    assert i == {"app.primaria-v.ro": "https://app.primaria-v.ro/_Extern/listaHotarari.aspx?ID=899b-3", "citymanager.online": "https://app.citymanager.online/_Extern/listaHotarari.aspx?ID=1-2", "mol.edigitalizare.ro": "https://mol.edigitalizare.ro/TazlauNT"}
 
 
 def test_aqpa():
@@ -143,15 +143,12 @@ def test_aqpa():
         pass
 
 
-def test_cityon_si_citymanager():
+def test_cityon():
     x = {"titlu": "HCL 8/20.03.2026 privind însușirea", "numar": 8, "data": "2026-03-20T00:00:00", "stareDocumentText": "Nespecificat"}
     s = Ses({"RegistruHotarari": lambda p: {"result": {"items": [x] if p and p["an"] == "2026" else []}} if p else "<p>x</p>"})
     b = "https://strugari.cityon.ro/MonitorulOficialLocal/RegistruHotarari"
     assert R.cityon(s, "https://strugari.cityon.ro", lambda u: True, "2026-12-30", N.hotarare, 9e12, "Strugari") == [[8, 2026, "2026-03-20", "HCL 8/20.03.2026 privind însușirea", b + "#hcl-8-2026"]]
     assert R.rand_cityon(dict(x, stareDocumentText="Respins"), b, "2026-12-30") is None
-    h = "<tr><td>Titlu hotarare</td><td>Nr. hotarare</td></tr><tr><td>privind modificarea Anexei nr. 9 la Hotărârea nr. 40/07.05.2026</td><td>102 / 2026</td><td>2026</td><td>18.12.2026</td><td>Descarca (2 desc.)</td></tr>"
-    a = "https://app.primaria-vetel-hd.ro/_Extern/listaHotarari.aspx?ID=1"
-    assert R.citymanager(Ses({"lista": h}), a, lambda u: True, "2026-12-30", N.hotarare, 9e12, "Vețel") == [[102, 2026, "2026-12-18", "Hotărârea nr. 102/2026 privind modificarea Anexei nr. 9 la Hotărârea nr. 40/07.05.2026", a + "#hcl-102-2026"]]
 
 
 def test_emitent():
@@ -179,3 +176,14 @@ def test_titlurile_curate():
     assert c.hcl[(2020, 49)]["data"] is None and c.hcl[(2020, 49)]["titlu"] == "hotararea nr 49 din 2020" and "Acas" not in c.hcl[(2020, 5)]["titlu"]
     p = "<h3>Ședință ordinară <i>21 Decembrie 2020</i></h3><a href='../doc/a.pdf'>H.C.L. nr. 1</a><br><b>„HCL 62 impozite‟</b><p><a href='../doc/b.pdf'>H.C.L. nr. 81</a><br><b>„HCL 81 privind documentația‟ |#| Pag. 1 ... 5 , 6</b>"
     assert R.randuri_aqpa(p, "https://primarii.aqpa.ro/hcl/formulare/hcl.php", "2026-12-30") == [[81, 2020, "2020-12-21", "Hotărârea nr. 81/2020 privind documentația", "https://primarii.aqpa.ro/hcl/doc/b.pdf"]]
+
+
+def test_robots_cu_semn_invizibil():
+    """app.primaria-vetel-hd.ro (30.12.2026): „User-agent: *, Disallow: /”, dar cu BOM în față; interdicția se pierdea."""
+    from urllib.robotparser import RobotFileParser
+    from monitor_colector.alte_orase import randuri_robots
+    for t in ("\ufeffUser-agent: *\nDisallow: /", "ï»¿User-agent: *\r\nDisallow: /", "User-agent: *\nDisallow: /"):
+        rb = RobotFileParser()
+        rb.parse(randuri_robots(t))
+        assert not rb.can_fetch("X", "https://x.ro/_Extern/lista.aspx"), t
+    assert randuri_robots("<!doctype html><html>nu există</html>") == [] == randuri_robots(None)

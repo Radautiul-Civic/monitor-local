@@ -78,6 +78,11 @@ def data_din(text):
     return None
 
 
+def randuri_robots(t):
+    """Rândurile din robots.txt. Unele fișiere încep cu un semn invizibil (BOM), din cauza căruia „User-agent: *” nu era recunoscut, iar interdicția se pierdea."""
+    return re.sub(r"^(?:\ufeff|ï»¿|\s)+", "", t or "").splitlines() if "<html" not in (t or "")[:500].lower() else []
+
+
 class Sesiune:
     def __init__(self, delay=config.REQUEST_DELAY):
         self.s = requests.Session()

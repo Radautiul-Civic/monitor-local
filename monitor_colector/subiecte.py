@@ -33,7 +33,7 @@ import requests
 
 from . import config
 from . import national as N
-from .alte_orase import PERSONALE, Sesiune
+from .alte_orase import PERSONALE, Sesiune, randuri_robots
 from .documents import din_pagina, text_office
 from .parse import norm
 
@@ -357,7 +357,7 @@ class Cititor:
             R = urllib.robotparser.RobotFileParser()
             try:
                 r = self.ses.s.get(k + "/robots.txt", timeout=15)
-                R.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+                R.parse(randuri_robots(r.text) if r.status_code == 200 else [])
             except requests.RequestException:
                 R.parse([])
             self.robots[k] = R

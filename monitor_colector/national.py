@@ -26,7 +26,7 @@ from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 import requests
 
 from . import config, forme, registre
-from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din
+from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din, randuri_robots
 from .parse import norm
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -542,7 +542,7 @@ class Colectare:
             rb = self._robots_altii[g] = urllib.robotparser.RobotFileParser()
             try:
                 r = self.ses.s.get(urljoin(url, "/robots.txt"), timeout=15)
-                rb.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+                rb.parse(randuri_robots(r.text) if r.status_code == 200 else [])
             except requests.RequestException:
                 rb.parse([])
         return self._robots_altii[g].can_fetch(config.USER_AGENT, url)
@@ -576,11 +576,11 @@ class Colectare:
                     t = self.ses.html(urljoin(self.site, "/robots.txt"))
                 except (requests.RequestException, ValueError):
                     t = ""
-                self.robots.parse(t.splitlines() if "<html" not in t[:500].lower() else [])
+                self.robots.parse(randuri_robots(t))
                 return self.robots.can_fetch(config.USER_AGENT, url)
             try:
                 r = self.ses.s.get(urljoin(self.site, "/robots.txt"), timeout=15)
-                self.robots.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+                self.robots.parse(randuri_robots(r.text) if r.status_code == 200 else [])
             except requests.RequestException:
                 self.robots.parse([])
         return self.robots.can_fetch(config.USER_AGENT, url)
@@ -737,7 +737,7 @@ class Colectare:
         try:
             for a, t in forme.randuri_tabel_cerut(self.ses, r, u, self.permis):
                 n += self.link(a, t, "", "", tit, an_pag, True)
-            if not n and not DOC.search(u) and "/hotarari" in u and re.search(r"<table", r, re.I) and len(re.findall(r"<tr", r, re.I)) <= 2:
+            if not n and "/hotarari" in u and "ultimele documente incarcate" in norm(r):   # doar platforma care scrie așa deasupra tabelului gol
                 for a, t, an in forme.randuri_api_documente(self.ses, r, u, self.permis):
                     n += self.link(a, forme.cu_an(t, an), "", "", tit, an, True)
         except (requests.RequestException, ValueError, AttributeError, TypeError):

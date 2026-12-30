@@ -10,7 +10,7 @@ import urllib.robotparser
 from urllib.parse import unquote, urljoin, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from monitor_colector import config, national as n, registre   # noqa: E402
+from monitor_colector import config, national as n   # noqa: E402
 
 R_FIS = re.compile(r"[\"'(=]([^\"'()\s<>]{3,300}?\.(?:pdf|docx?|odt|rtf)[^\"'()\s<>]{0,80})", re.I)
 
@@ -56,9 +56,6 @@ def una(ses, rob, u, meniu):
             except Exception as e:   # noqa: BLE001
                 print("   ", type(e).__name__)
         print("   rutele aplicației:", sorted(R)[:80])
-    if "_Extern/" in u or "tabel" in os.environ.get("CE", ""):
-        for C, A in [x for x in registre.randuri_tabel(h, u) if x[0]][:6]:
-            print("   rând:", [curat(c)[:70] for c in C], len(A))
     if "__NUXT_DATA__" in h or "window.__NUXT__" in h:
         S = [x.replace("\\u002F", "/") for x in re.findall(r'"((?:[^"\\]|\\.){3,200})"', h[h.find("__NUXT"):])]
         print("   nuxt:", [curat(x) for x in S if re.search(r"hotar|hcl|monitor", n.norm(x))][:40])
@@ -72,7 +69,7 @@ for g, A in grup.items():
     baza = f"{urlparse(A[0]).scheme}://{g}/"
     try:
         r = ses.s.get(urljoin(baza, "/robots.txt"), timeout=15)
-        rob.parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+        rob.parse(n.randuri_robots(r.text) if r.status_code == 200 else [])
     except Exception:   # noqa: BLE001
         rob.parse([])
     meniu = set()

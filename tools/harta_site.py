@@ -17,6 +17,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from monitor_colector import config   # noqa: E402
 from monitor_colector.national import ALTELE, DOC, PERSONALE, Sesiune, citeste, fara_rest   # noqa: E402
+from monitor_colector.alte_orase import randuri_robots   # noqa: E402
 from monitor_colector.parse import norm   # noqa: E402
 
 # secțiunea -> ce o recunoaște în textul sau adresa legăturii
@@ -52,7 +53,7 @@ class Harta:
         self.rob = urllib.robotparser.RobotFileParser()
         try:
             r = self.ses.s.get(urljoin(baza, "/robots.txt"), timeout=15)
-            L = r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else []
+            L = randuri_robots(r.text) if r.status_code == 200 else []
         except requests.RequestException:
             L = []
         self.rob.parse(L)

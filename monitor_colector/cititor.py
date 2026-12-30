@@ -36,6 +36,7 @@ from urllib.parse import urlparse
 import requests
 
 from . import config
+from .alte_orase import randuri_robots
 from .national import AN, DOC, LUNI_T, R_GENERIC, citeste, data_text, fara_rest, hotarare, nume_fisier
 from .parse import norm
 
@@ -276,7 +277,7 @@ def permis(ses, url):
         R[g.netloc] = urllib.robotparser.RobotFileParser()
         try:
             r = ses.s.get(f"{g.scheme}://{g.netloc}/robots.txt", timeout=20)
-            R[g.netloc].parse(r.text.splitlines() if r.status_code == 200 and "<html" not in r.text[:500].lower() else [])
+            R[g.netloc].parse(randuri_robots(r.text) if r.status_code == 200 else [])
         except requests.RequestException:
             R[g.netloc].parse([])
     return R[g.netloc].can_fetch(config.USER_AGENT, url)

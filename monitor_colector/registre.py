@@ -10,13 +10,13 @@ Legătura se urmează doar dacă e pe site-ul oficial al primăriei. robots.txt 
 
   aqpa              registrul multor comune din Bihor, pus într-un cadru pe pagina primăriei: lista pe ședințe, pe care o cere cadrul
   cityon            <comuna>.cityon.ro: registrul hotărârilor, pe ani (numărul, data, titlul)
-  citymanager       aplicația CityManager ținută pe domeniul primăriei, când robots.txt de acolo permite: primul tabel (celelalte pagini cer un formular)
   emitent           lista emitent.ro pusă într-un cadru, pe ani
 
 softpublic.ro (multe comune din Vrancea) și mol.edigitalizare.ro (câteva din Suceava, Neamț, Botoșani) își cer lista cu o cheie de acces pusă în
 pagină: nu o folosim. La a doua, pagina localității dă legătura către registru.
 
-Nu permit citirea automată (27.12.2026) și sunt lăsate în pace: emol.ro (403), citymanager.online (robots.txt).
+Nu permit citirea automată (27.12.2026) și sunt lăsate în pace: emol.ro (403), citymanager.online și aceeași aplicație
+ținută pe domeniul primăriei, app.<primărie>.ro/_Extern/ (robots.txt).
 """
 import html as H
 import re
@@ -59,7 +59,7 @@ def cauta(h, gasite, inchise):
         if m.group(1).lower() not in ("www", "app", "api"):
             gasite.setdefault(f"https://{m.group(1).lower()}.cityon.ro", "cityon")
     for m in R_CITYMANAGER.finditer(h):
-        gasite.setdefault(m.group(0), "citymanager")
+        inchise.setdefault(urlparse(m.group(0)).hostname, m.group(0))
     for m in R_EMITENT.finditer(H.unescape(h)):
         a = re.sub(r"&(?:t|an|m_extins)=[^&]*", "", m.group(0))
         if "proiect" not in a:
@@ -381,29 +381,6 @@ def cityon(ses, adresa, permis, azi, hotarare, pana, nume):
     return out
 
 
-def rand_citymanager(C, adresa, azi):
-    """„privind ... | 102 / 2026 | 2026 | 18.12.2026 | Descarcă”."""
-    k = next((i for i, c in enumerate(C) if re.fullmatch(r"0*\d{1,3} ?/ ?20\d\d", c)), None)
-    T = [c for c in C[:k or 0] if len(re.sub(r"[\W\d]+", "", c)) > 5]
-    if not T:
-        return None
-    nr, an = (int(x) for x in C[k].split("/"))
-    zi = next((_luna(c) for c in C[k + 1:] if re.fullmatch(r"\d{1,2}\.\d{1,2}\.20\d\d", c)), None)
-    if not nr or zi and zi > azi:
-        return None
-    t = max(T, key=len)
-    return [nr, an, zi if (zi or "")[:4] == str(an) else None, t if re.match(r"\W*hot", norm(t)) else f"Hotărârea nr. {nr}/{an} {t}", f"{adresa}#hcl-{nr}-{an}"]
-
-
-def citymanager(ses, adresa, permis, azi, hotarare, pana, nume):
-    if not permis(adresa):
-        return []
-    h = ses.html(adresa)
-    if re.sub(r"[^a-z]", "", norm(nume))[:6] not in re.sub(r"[^a-z]", "", urlparse(adresa).hostname) and not al_localitatii(h, nume):
-        raise ValueError("registrul altei localități")
-    return [x for x in (rand_citymanager(C, adresa, azi) for C, _ in randuri_tabel(h, adresa)) if x]
-
-
 def emitent(ses, adresa, permis, azi, hotarare, pana, nume):
     from .national import DOC, citeste, nume_fisier
     out, vazute = [], set()
@@ -425,4 +402,4 @@ def emitent(ses, adresa, permis, azi, hotarare, pana, nume):
     return out
 
 
-CITITORI = {"aqpa": aqpa, "cityon": cityon, "citymanager": citymanager, "emitent": emitent, "regista": regista, "regis-online": regis_online, "hirama": hirama, "mol-uat": mol_uat}
+CITITORI = {"aqpa": aqpa, "cityon": cityon, "emitent": emitent, "regista": regista, "regis-online": regis_online, "hirama": hirama, "mol-uat": mol_uat}

@@ -39,7 +39,7 @@ function descarca_robots($u, $dir) {
         $R[$b] = array(); $x = descarca_una($b . '/robots.txt', $dir . '/robots.tmp');
         if (($x['stare'] ?? 0) === 200) {
             $eu = false; $dupa = false;
-            foreach (preg_split('/\R/', (string)file_get_contents($dir . '/robots.tmp', false, null, 0, 200000)) as $l) {
+            foreach (preg_split('/\R/', preg_replace('/^\xEF\xBB\xBF/', '', (string)file_get_contents($dir . '/robots.tmp', false, null, 0, 200000))) as $l) {
                 if (!preg_match('/^\s*(user-agent|allow|disallow)\s*:\s*([^#]*)/i', $l, $m)) continue;
                 $k = strtolower($m[1]); $v = trim($m[2]);
                 if ($k === 'user-agent') { if ($dupa) $eu = false; $dupa = false; if ($v === '*') $eu = true; } else { $dupa = true; if ($eu && $v !== '') $R[$b][] = array($v, $k === 'allow'); }
