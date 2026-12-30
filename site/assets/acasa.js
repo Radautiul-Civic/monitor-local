@@ -87,6 +87,11 @@
     b.addEventListener("click", function () { merge = !merge; sta = false; pune(); }); if (lat.addEventListener) lat.addEventListener("change", pune); pune();
     (function pas(t) { if (copie && merge && !sta && !document.hidden) { if (Math.abs(r.scrollTop - poz) > 3) poz = r.scrollTop; var i = copie.offsetTop - r.firstChild.offsetTop; poz += Math.min(60, (t || 0) - (t0 || t || 0)) * 0.022; if (poz >= i) poz -= i; r.scrollTop = poz; } else poz = r.scrollTop; t0 = t; requestAnimationFrame(pas); })();
   }
+  // proiectele care primesc acum propuneri (judete/propuneri.json); fără date, rămâne textul general
+  if (document.getElementById("par-p")) get("judete/propuneri.json").then(function (T) {
+    var R = T.r.filter(function (x) { return !x[0] || x[0] >= AZI; }), n = R.length; if (!n) return;
+    document.getElementById("par-p").innerHTML = (n === 1 ? "<b>Un proiect primește</b>" : "<b>" + nr(n) + (n % 100 > 19 || n % 100 === 0 ? " de" : "") + " proiecte primesc</b>") + " acum propuneri de la locuitori." + (R[0][0] ? " Primul termen: <b>" + dt(R[0][0]).getDate() + " " + LUNI[dt(R[0][0]).getMonth()] + "</b>, în " + esc(R[0][3]) + "." : "") + " Vezi la ce mai poți scrie și până când.";
+  }).catch(function () {});
   // taxele pe anul următor: din noiembrie până în aprilie
   (function () { var d = new Date(), l = d.getMonth(), e = document.getElementById("tax"); if (!e) return; e.hidden = l > 3 && l < 10; document.getElementById("tax-an").textContent = d.getFullYear() + (l > 3 ? 1 : 0); })();
 })();

@@ -2,10 +2,12 @@ name: Județe - proiectele care primesc propuneri
 
 # „Ce poți influența acum”: termenul din anunțurile de consultare publică (monitor_colector/propuneri.py). Fiecare document se citește o singură dată și nu se păstrează.
 on:
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       ce:
-        description: "proba (doar arată) sau aduna"
+        description: "proba (doar arată), aduna sau aseaza (din ce s-a citit deja)"
         default: proba
       anume:
         description: "județe, separate prin spațiu (gol = toate)"
