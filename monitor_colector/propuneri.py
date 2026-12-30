@@ -287,17 +287,22 @@ def proba(cerute):
     print(dict(cifre))
 
 
-def votat(t, de_la, hcl):
+OBISNUITE = frozenset("""regulamentului regulament organizare functionare organizarea functionarea stabilirea stabilire actualizarea anului anul pentru unor unui consiliului hotararea hotararii
+comunei orasului municipiului judetul judetului cadrul nivelul aferent elaborarea proiectului normativ referitor consultare publica dezbatere transparenta decizionala""".split())
+
+
+def votat(t, de_la, hcl, nume=""):
     """[data, documentul] hotărârii care pare să fi votat proiectul: adoptată după publicarea lui și cu un titlu asemănător. Unde știm doar luna urcării, hotărârea poate
     fi și dinainte: pagina spune „pare deja votat”, nu mai îl arată printre cele deschise și trimite omul la document."""
-    A, taxe, best = _cuvinte(t), taxe_an.fel(t) == "toate", None
+    fara = OBISNUITE | _cuvinte(nume)
+    A, taxe, best = _cuvinte(t) - fara, taxe_an.fel(t) == "toate", None
     for h in hcl or []:
         zi_, tit = h[2], h[3] or ""
         if not zi_ or zi_ < de_la:
             continue
-        B = _cuvinte(tit)
+        B = _cuvinte(tit) - fara
         n = len(A & B)
-        if (taxe and taxe_an.fel(tit, h[4]) == "toate" or n >= 3 and n / min(len(A), len(B)) >= 0.7) and (not best or zi_ > best[0]):
+        if (taxe and taxe_an.fel(tit, h[4]) == "toate" or n >= 2 and n / min(len(A), len(B)) >= 0.7 and n / max(len(A), len(B)) >= 0.35) and (not best or zi_ > best[0]):
             best = [zi_, h[4]]
     return best
 
@@ -307,7 +312,7 @@ def aranjeaza(F, X, azi=AZI):
     Întoarce {județ: {slug: [[termen, titlu, document, e-mail, publicat, zile, votat]]}}: anunțurile cu termen (și cele încheiate de curând, ca să se vadă că primăria le
     face) și cele care spun doar „N zile de la publicare”, cu ziua publicării știută. Același proiect, urcat de două ori, apare o dată."""
     out = {}
-    for (j, s), (_, L, H) in sorted(F.items()):
+    for (j, s), (nume, L, H) in sorted(F.items()):
         R, vazut = [], set()
         for d, t, u, _ in L:
             e = X.get(u) or {}
@@ -320,7 +325,7 @@ def aranjeaza(F, X, azi=AZI):
             if k in vazut:
                 continue
             vazut.add(k)
-            R.append([e.get("t"), tt, u, e.get("e"), d, e.get("n") if e["s"] == "zile" else None, votat(tt, d or _luna(u) or azi, H)])
+            R.append([e.get("t"), tt, u, e.get("e"), d, e.get("n") if e["s"] == "zile" else None, votat(tt, d or _luna(u) or azi, H, nume)])
         if R:
             out.setdefault(j, {})[s] = sorted(R, key=lambda x: x[0] or x[4], reverse=True)[:12]
     return out
@@ -388,8 +393,6 @@ def aduna(cerute=(), minute=75):
                     h = next(h for h in F[(j, s)][2] if h[4] == x[6][1] and h[2] == x[6][0])
                     print("   votat?", x[0], f"{j}/{s}", "|", x[1], "|", x[4], "|", h[2], "[cu nume]" if S.persoana(h[3] or "") else h[3], x[6][1])
     for x in T["r"]:
-        k = [h for h in F[(x[1], x[2])][2] if h[2] >= (x[7] or _luna(x[5]) or AZI)]
-        print("      hotărâri de atunci:", len(k), [S.mascat(h[3] or "")[:70] for h in k[:12]])
         print("  ", x[0] or f"{x[8]} zile de la {x[7]}", f"{x[1]}/{x[2]}", "|", x[4] or "-", "|", x[6] or "-", "|", x[5])
 
 

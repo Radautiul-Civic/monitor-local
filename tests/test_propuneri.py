@@ -73,6 +73,10 @@ def test_proiectul_deja_votat():
     T_ = "Proiect de hotărâre privind nivelurile pentru valorile impozabile, impozitele și taxele locale aplicabile în anul fiscal 2027"
     assert P.votat(T_, "2026-12-01", H) == ["2026-12-21", "https://x/h"] and P.votat(T_, "2026-12-22", H) is None
     assert P.votat("Proiect de hotărâre privind aprobarea Strategiei Integrate de Dezvoltare Urbană", "2026-12-01", H) is None
+    R_ = "Proiect de hotărâre privind aprobarea Regulamentului de Organizare și Funcționare a%s Municipiului Sebeș"
+    C_ = [[343, 2026, "2026-12-21", "Hotărârea Nr.343/2026 a Consiliului Local al Municipiului Sebeș privind aprobarea Regulamentului de Organizare și Funcționare al serviciului social Centrul de Informare și Consiliere Socială", "https://x/c"]]
+    assert P.votat(R_ % " Consiliului Local al", "2026-12-01", C_, "Sebeș") is None   # alt regulament, cu aceleași cuvinte obișnuite
+    assert P.votat("Proiect de hotărâre privind aprobarea Regulamentului serviciului social Centru de Informare și Consiliere Socială Sebeș", "2026-12-01", C_, "Sebeș")
     F = {("alba", "sebes"): ("Sebeș", [[None, T_, "https://x/uploads/2026/12/1.pdf", None]], H)}
     L = P.aranjeaza(F, {"https://x/uploads/2026/12/1.pdf": {"s": "termen", "t": "2027-01-04"}}, AZI)
     assert L["alba"]["sebes"][0][6][0] == "2026-12-21" and P.tara(L, {("alba", "sebes"): "Sebeș"}, AZI)["r"] == []
