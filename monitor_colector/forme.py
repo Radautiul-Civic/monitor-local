@@ -34,7 +34,7 @@ def butoane(h, u):
     for x in R_BUTON.findall(h):
         a = urljoin(u, x)
         if a.startswith("http"):
-            out.setdefault(a, " ".join(re.sub(r"[_\-]+", " ", re.sub(r"\.\w{3,4}$", "", unquote(urlparse(a).path).rsplit("/", 1)[-1])).split()))
+            out.setdefault(a, " ".join(re.sub(r"[_\-]+", " ", re.sub(r"\.\w{3,4}$|^ari\d_\d+-", "", unquote(urlparse(a).path).rsplit("/", 1)[-1])).split()))
     return list(out.items())
 
 
@@ -85,7 +85,7 @@ def _cere(ses, a, **p):
 
 
 def randuri_tabel_cerut(ses, h, u, permis, cat=5):
-    """[(adresa documentului, titlul, data)] din tabelul pe care pagina îl cere de la server, dacă e al hotărârilor."""
+    """[(adresa documentului, titlul)] din tabelul pe care pagina îl cere de la server, dacă e al hotărârilor."""
     m = R_TABEL.search(h) if re.search(r"\"serverSide\"\s*:\s*true", h) else None
     if not m:
         return []
@@ -102,8 +102,10 @@ def randuri_tabel_cerut(ses, h, u, permis, cat=5):
         for x in R:
             t = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", str(x.get("title") or x.get("name") or ""))).split()) if isinstance(x, dict) else ""
             f = str(x.get("file") or "") if t else ""
-            if t and f and not re.search(r"proiect|dispozit", norm(str(x.get("category") or ""))):
-                out.append((urljoin(u, f), t, str(x.get("date") or "").replace("-", ".")))
+            m = re.search(r"href=[\"']?([^\"'>\s]+)", f)
+            f = re.sub(r"^(https?):/(?=\w)", r"\1://", m.group(1)) if m else f
+            if t and f and not re.search(r"proiect|dispozit", norm(str(x.get("category") or ""))):   # coloana cu data e, la unele, a urcării: nu o luăm
+                out.append((urljoin(u, f), t))
         if len(R) < 100:
             break
     return out

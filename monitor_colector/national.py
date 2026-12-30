@@ -237,6 +237,10 @@ def din_dosar(url, text=""):
     return nr, an, zi if not zi or zi <= AZI else None
 
 
+# anul altui act citat în titlu („Legii nr. 416/2001”, „modificarea HCL nr. 12 din 2019”) nu e anul hotărârii
+R_ALT_ACT = re.compile(r"\b(?:leg(?:ea|ii|e)|l\.|o\.? ?u\.? ?g\.?|o\.? ?g\.?|h\.? ?g\.?|ordonant\w*(?: de urgenta)?|ordin\w*|h\.? ?c\.? ?l\.?|hotarar\w*(?: consiliului local)?|hot\.?)[\s._\-]*(?:nr|numarul)?[\s._\-]*\d{1,5}\s*(?:/|\.|din|-)\s*(?:\d{1,2}[./\- ]\w{1,10}[./\- ])?20\d\d(?!\d)")
+
+
 def hotarare(texte, an_pagina=None, cj=False):
     """(nr, an, data) din primul text care are număr de hotărâre; None dacă nu e o hotărâre a consiliului local."""
     fara_an = None   # numărul din primul text care nu spune și anul; următoarele îl pot completa doar dacă au același număr
@@ -253,7 +257,7 @@ def hotarare(texte, an_pagina=None, cj=False):
         if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
             continue
         inainte = n[max(0, m.start() - 45):m.start()].replace("_", " ")
-        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|revoc\w*|anexa|conform|baza|guvern|judet\w*\s*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
+        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|revoc\w*|anexa|conform|baza|guvern|judet\w*\s*$|\bregistru\w*\W*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
         cu_nr = re.search(r"\bnr|numar", m.group(0))
@@ -261,13 +265,15 @@ def hotarare(texte, an_pagina=None, cj=False):
             continue
         if re.search(r"hotarari", m.group(0)) and re.match(r"\s*[-\u2013,]\s*\d{1,3}\b(?!\s*[-./]\s*\d)", dupa):   # „hotărârile 369-400”: un interval, nu o hotărâre
             continue
+        if re.match(r"-(\d{1,3}) 20\d\d(?!\d)", dupa) and int(re.match(r"-(\d+)", dupa).group(1)) > nr:   # „HCL 1-10 2016”: un interval
+            continue
         ma = R_NR_AN.match(dupa)
         # data doar lipită de număr („nr. 12 din 28.02.2025”, „28.02.2025 - HCL 12”); restul titlului citează alte acte,
         # iar în „hcl-12-noiembrie-2026” 12 e numărul, nu ziua
         zi = data_text(dupa[:30]) or data_text(n[max(0, m.start() - 24):m.start()])
         an = int(ma.group(1)) if ma else int(zi[:4]) if zi else None
         if an is None:
-            a = [int(x) for x in R_AN.findall(n) if an_valid(int(x))]
+            a = [int(x) for x in R_AN.findall(R_ALT_ACT.sub(" ", n[:m.start()] + " " + dupa)) if an_valid(int(x))]
             an = a[0] if len(set(a)) == 1 else an_pagina
         if an and an_valid(an):
             if zi and (int(zi[:4]) != an or zi > AZI):
@@ -352,6 +358,7 @@ def titlu_bun(t, rand, fis):
     """Titlul cel mai lămuritor: textul linkului, altfel rândul din tabel, altfel numele fișierului."""
     t, rand = " ".join((t or "").split()), " ".join((rand or "").split())
     fis = " ".join(re.sub(r"[_\-+]+", " ", fis or "").split())
+    t = re.sub(r"(?<=\w)\s*\.(?:pdf|docx?|odt)$", "", t, flags=re.I)
     if t and " " not in t:   # titluri rămase ca nume de fișier: „hcl-12-noiembrie-2026”
         t = " ".join(re.sub(r"[_\-+]+", " ", t).split())
     if len(t) >= 25 and not R_GENERIC.match(norm(t)):
@@ -595,13 +602,18 @@ class Colectare:
         """Un link: document (sau pagina unui document) de păstrat, ori pagină de citit."""
         fis, doc = nume_fisier(u), bool(DOC.search(u))
         if not doc and R_NOR.match(u):
-            if not R_INCEPUT.match(norm(t)):
+            r_ = re.sub(r"(?<=20\d\d)\s+\d\d\.\d\d\.20\d\d$", "", rand)
+            if len(rand) <= 330 and R_INCEPUT.match(norm(r_)):   # rândul spune care e; textul legăturii poate fi „click aici” sau actul modificat
+                t, rand = r_, ""
+            elif not R_INCEPUT.match(norm(t)):
                 return 0
             fis, doc = "", True
         tot = norm(" ".join((t, rand, fis)))
         if PERSONALE.search(tot) or doc and (R_GOV.search(fis) or R_ALEGERI.search(norm(pag)) or R_ALEGERI.search(norm(s))):
             return 0
         e_doc = doc or (self.al_nostru(u) and not ALTELE.search(u))
+        if rand.startswith("ÎnapoiAcasă") or re.match(r"\d{1,4}\s+\d\d\.\d\d\.20\d\d\s", rand) and hotarare((t,), None, self.cj):   # rândul e pagina întreagă ori începe cu numărul curent și ziua publicării
+            rand = ""
         param = doc and bool(R_PARAM.search(u) or R_SERVEFILE.search(u))   # documentul nu se numește în adresă: rândul din tabel spune care e
         self.convocare(u, t, rand if len(rand) <= 330 else "", fis)
         rand_scurt = rand if len(rand) <= 330 else rand[:330] if param and R_INCEPUT.match(norm(rand)) or doc and R_DATA_NR.match(norm(rand)) else ""
@@ -723,9 +735,8 @@ class Colectare:
             return 0
         n = 0
         try:
-            for a, t, zi in forme.randuri_tabel_cerut(self.ses, r, u, self.permis):
-                an = an_din(zi)   # data din coloană poate fi a publicării: din ea rămâne doar anul, dacă titlul nu spune mai mult
-                n += self.link(a, forme.cu_an(t, an), "", "", tit, an or an_pag, True)
+            for a, t in forme.randuri_tabel_cerut(self.ses, r, u, self.permis):
+                n += self.link(a, t, "", "", tit, an_pag, True)
             if not n and not DOC.search(u) and "/hotarari" in u and re.search(r"<table", r, re.I) and len(re.findall(r"<tr", r, re.I)) <= 2:
                 for a, t, an in forme.randuri_api_documente(self.ses, r, u, self.permis):
                     n += self.link(a, forme.cu_an(t, an), "", "", tit, an, True)

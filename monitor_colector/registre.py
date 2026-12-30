@@ -314,7 +314,11 @@ def randuri_aqpa(h, baza, azi):
             if not zi or zi > azi or not m or not int(m.group(1)):
                 continue
             nr, an = int(m.group(1)), int(zi[:4])
-            ob = re.sub(r"^\W*(?:h\.?\s?c\.?\s?l\.?|hot[aă]r[aâ]re\w?)\W*(?:nr\W*\d+\W*)?(?=privind|pentru|referit|cu privire)", "", dupa.strip(" „”‟\"“"), flags=re.I)
+            ob = re.split(r"‟|\|#\||↳", dupa.strip(" „”‟\"“"))[0].strip()   # după ghilimeaua de încheiere vin săgețile și paginarea
+            c = re.match(r"\W*(?:h\.?\s?c\.?\s?l\.?|hot[aăâ]r[aâă]re\w?)\W*(?:nr\W*)?0*(\d{1,3})(?!\d)(?:\s*(?:/|din)\s*[\d./\-]+)?\W*", ob, re.I)
+            if c and int(c.group(1)) != nr:   # titlul numește alt număr decât registrul: nu știm care e bun
+                continue
+            ob = ob[c.end():] if c else re.sub(r"^\W*(?:h\.?\s?c\.?\s?l\.?|hot[aă]r[aâ]re\w?)\W*(?=privind|pentru|referit|cu privire)", "", ob, flags=re.I)
             out.append([nr, an, zi, f"Hotărârea nr. {nr}/{an} {ob}".strip(), urljoin(baza, a)])
     return out
 
@@ -339,12 +343,16 @@ def aqpa(ses, adresa, permis, azi, hotarare, pana, nume):
     return out
 
 
-def rand_cityon(x, baza, azi):
+def rand_cityon(x, baza, azi, hotarare=lambda T: None):
     t, zi = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", str(x.get("titlu") or ""))).split()), str(x.get("data") or "")[:10]
     m = re.match(r"0*(\d{1,3})(?!\d)", str(x.get("numar") or ""))
     if not t or not m or not int(m.group(1)) or not re.fullmatch(r"20\d\d-\d\d-\d\d", zi) or zi > azi or re.search(r"respins|retras|anulat|initiat", norm(str(x.get("stareDocumentText") or ""))):
         return None
-    nr, an = int(m.group(1)), int(zi[:4])
+    nr, an, d = int(m.group(1)), int(zi[:4]), hotarare((t,))
+    if d and d[0] != nr:   # titlul numește alt număr decât registrul
+        return None
+    if d and d[1:] != (an, zi):   # „Hotărârea nr. 26 din 31.05.2022”, trecută în registru la altă dată
+        an, zi = d[1], d[2]
     return [nr, an, zi, fara_proiect(t, nr, an), f"{baza}#hcl-{nr}-{an}"]
 
 
@@ -367,7 +375,7 @@ def cityon(ses, adresa, permis, azi, hotarare, pana, nume):
             r = ses.s.post(api, json={"filter": "", "deLaData": None, "panaLaData": None, "an": str(an), "idCategorieDocument": 6, "maxResultCount": 100, "skipCount": start}, headers=ant, timeout=40)
             r.raise_for_status()
             D = (r.json().get("result") or {}).get("items") or []
-            out += [x for x in (rand_cityon(y, baza, azi) for y in D) if x]
+            out += [x for x in (rand_cityon(y, baza, azi, hotarare) for y in D) if x]
             if len(D) < 100:
                 break
     return out

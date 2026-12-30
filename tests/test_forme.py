@@ -45,7 +45,7 @@ def test_mutarea_si_butoanele():
     h = '<html><head><meta http-equiv="refresh" content="0; url=/ro/"></head><p><a href="/ro/">Despre comună</a></p></html>'
     assert F.mutare(h, "https://x.ro/") == "https://x.ro/ro/" and F.mutare("<meta charset=utf-8>", "https://x.ro/") is None
     h = """<div onclick="window.location.href='ari2_5311-hotarari_consiliul_local_x_iasi_2024.html';">Vezi</div><button onclick="location.href = &quot;/contact&quot;">c</button>"""
-    assert F.butoane(h, "https://x.ro/ari1_347.html")[0] == ("https://x.ro/ari2_5311-hotarari_consiliul_local_x_iasi_2024.html", "ari2 5311 hotarari consiliul local x iasi 2024")
+    assert F.butoane(h, "https://x.ro/ari1_347.html")[0] == ("https://x.ro/ari2_5311-hotarari_consiliul_local_x_iasi_2024.html", "hotarari consiliul local x iasi 2024")
     c = col()
     for a, t in F.butoane(h, "https://x.ro/ari1_347.html"):
         c.link(a, t, "", "", "Hotărâri", None, True)
@@ -74,13 +74,13 @@ def test_datele_paginii_nuxt():
 def test_tabelul_cerut_de_pagina():
     u = "https://x.ro/consiliul-local/hotarari-consiliu"
     h = '<table></table><script>$("#t").DataTable({"serverSide":true,"ajax":{"url":"https:\\/\\/x.ro\\/consiliul-local\\/hotarari-consiliu","type":"GET"},"columns":[{"data":"id"},{"data":"title"}]})</script>'
-    s = Ses({"/consiliul-local/": {"data": [{"title": "HOTARAREA NR. 37 din 22.10.2026 - privind aprobarea Regulamentului", "file": "/storage/a.pdf", "date": "22-10-2026", "category": "Hotărâri ale Consiliului Local"},
+    s = Ses({"/consiliul-local/": {"data": [{"title": "HOTARAREA NR. 37 din 22.10.2026 - privind aprobarea Regulamentului", "file": '<a href="https:/x.ro/storage/a.pdf">a</a>', "date": "22-10-2026", "category": "Hotărâri ale Consiliului Local"},
                                             {"title": "Hotararea nr. 4 privind bugetul", "file": "/storage/b.pdf", "date": "11-02-2025", "category": "Hotărâri"},
                                             {"title": "Hotararea nr. 9 din 1.02.2025", "file": "/storage/c.pdf", "date": "01-02-2025", "category": "Proiecte de hotărâri"}]}})
     c = col(ses=s)
     c.permis = lambda a: True
-    assert c.forme_ascunse(h, u, "X", None) == 2
-    assert {k: (x["data"], x["url"]) for k, x in c.hcl.items()} == {(2026, 37): ("2026-10-22", "https://x.ro/storage/a.pdf"), (2025, 4): (None, "https://x.ro/storage/b.pdf")}
+    assert c.forme_ascunse(h, u, "X", None) == 1   # „nr. 4”, fără an în titlu: coloana cu data poate fi a urcării
+    assert {k: (x["data"], x["url"]) for k, x in c.hcl.items()} == {(2026, 37): ("2026-10-22", "https://x.ro/storage/a.pdf")}
     assert F.randuri_tabel_cerut(s, h.replace("x.ro", "y.ro"), u, lambda a: True) == []   # doar de pe același site
 
 
@@ -104,11 +104,12 @@ def test_lista_din_script():
 def test_legaturile_din_alt_cont_si_hcl_scurt():
     c = col()
     c.link("https://rasnovbv-my.sharepoint.com/:b:/g/personal/x", "HCL 73 din 27.04.2026", "", "HCL 73 din 27.04.2026 08.05.2026", "Hotărâri", None, True)
+    c.link("https://drive.google.com/file/d/a/view", "HCL 53 din 18.12.2018", "", "HCL Nr. 44 / 29.08.2019 privind modificarea HCL 53 din 18.12.2018", "Hotărâri", None, True)
     c.link("https://drive.google.com/file/d/abc/view", "click aici", "", "click aici pentru HCL 5 din 2.03.2026", "Hotărâri", None, True)
     c.link("https://x.ro/hcl/hcl-nr11", "HCL nr.11", "", "31/01/2020 HCL nr.11", "Hotărâri", None, True)
     c.link("https://x.ro/hcl/hcl-nr12", "HCL nr.12", "", "17/02/2020 HCL nr.12", "Hotărâri", None, True)
     c.link("https://x.ro/hcl/hcl-nr80", "HCL nr.80", "", "10/01/2021 HCL nr.80", "Hotărâri", None, True)   # urcată în ianuarie: poate fi din decembrie
-    assert {k: x["data"] for k, x in c.hcl.items()} == {(2026, 73): "2026-04-27", (2020, 11): None, (2020, 12): None}
+    assert {k: x["data"] for k, x in c.hcl.items()} == {(2026, 73): "2026-04-27", (2019, 44): "2019-08-29", (2020, 11): None, (2020, 12): None}
 
 
 def test_hotararile_biroului_electoral_nu_intra():
@@ -159,3 +160,22 @@ def test_emitent():
     a = "https://www.emitent.ro/imitucitiu/site_shared/module.php?mod=monitor_hcl&n=primaria_mahmudia"
     L = R.emitent(Ses({"an=2026": h, "an=": "<p></p>"}), a, lambda u: True, "2026-12-30", N.hotarare, 9e12, "Mahmudia")
     assert L == [[66, 2026, "2026-12-08", "HCL 66/08-12-2026 privind aprobarea Devizului general", "https://www.emitent.ro/filep.php?g=1&fis=HCL+DEVIZ.pdf&aan=2026"]]
+
+
+def test_anul_altui_act_nu_e_al_hotararii():
+    h = N.hotarare
+    assert h(("HCL 4 privind aprobarea planului de lucrări în aplicarea Legii nr.416.2001",), 2020) == (4, 2020, None)
+    assert h(("Hotararea nr. 8 pentru modificarea Anexei la HCL nr. 12 din 2019",)) is None
+    assert h(("Hotărârea nr. 8 privind bugetul pe anul 2024",)) == (8, 2024, None)
+    assert h(("Registrul HCL nr.21-27/28.05.2026",)) is None and h(("HCL 1-10 2016",)) is None
+    assert h(("HCL 13-30.04.2026",)) == (13, 2026, "2026-04-30")
+
+
+def test_titlurile_curate():
+    assert N.titlu_bun("Hotărârea nr. 37-2026- privind rectificare de buget.pdf", "", "") == "Hotărârea nr. 37-2026- privind rectificare de buget"
+    c = col()
+    c.link("https://x.ro/get-file?id=1", "hotararea-nr-49-din-2020", "", "49 31.08.2020 hotararea-nr-49-din-2020", "Hotărâri", None, True)
+    c.link("https://d.net/HCL-5.pdf", "HCL 5/2020", "", "ÎnapoiAcasă Hotărâri Consiliul Local 16 ianuarie 2020 1 min citire", "Hotărâri", None, True)
+    assert c.hcl[(2020, 49)]["data"] is None and c.hcl[(2020, 49)]["titlu"] == "hotararea nr 49 din 2020" and "Acas" not in c.hcl[(2020, 5)]["titlu"]
+    p = "<h3>Ședință ordinară <i>21 Decembrie 2020</i></h3><a href='../doc/a.pdf'>H.C.L. nr. 1</a><br><b>„HCL 62 impozite‟</b><p><a href='../doc/b.pdf'>H.C.L. nr. 81</a><br><b>„HCL 81 privind documentația‟ |#| Pag. 1 ... 5 , 6</b>"
+    assert R.randuri_aqpa(p, "https://primarii.aqpa.ro/hcl/formulare/hcl.php", "2026-12-30") == [[81, 2020, "2020-12-21", "Hotărârea nr. 81/2020 privind documentația", "https://primarii.aqpa.ro/hcl/doc/b.pdf"]]
