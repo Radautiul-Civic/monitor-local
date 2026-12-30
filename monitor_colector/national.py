@@ -1519,6 +1519,20 @@ def stadiu(toate, ses=None):
     return d
 
 
+def stadiu_ftp():
+    """Același rezumat, prin FTP, când site-ul cere serverului GitHub o verificare. Fără răspuns, întoarce {}."""
+    from .intern_ftp import Intern
+    os.environ["MC_FTP_INCERCARI"] = "2"
+    try:
+        with Intern() as I:
+            return (I.json("accessinfo/judete/date/index.json", None) or {}).get("judete") or {}
+    except Exception as e:   # noqa: BLE001 - nici FTP nu răspunde: rămâne grupul după numărul rulării
+        print(f"::warning::nici prin FTP: {type(e).__name__}")
+        return {}
+    finally:
+        os.environ.pop("MC_FTP_INCERCARI", None)
+
+
 def alege(n, cerute=""):
     """Județele de colectat acum: cele cerute, altfel cele fără date, apoi cele mai vechi. Scrie matricea pentru GitHub Actions."""
     with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
@@ -1527,14 +1541,17 @@ def alege(n, cerute=""):
         A = [x for x in re.split(r"[\s,]+", cerute.strip().lower()) if x in toate]
         ramase = 0
     else:
-        d = stadiu(toate)
+        d = stadiu(toate) or stadiu_ftp()
         prim = [CONSILII, "suceava", "ilfov", "botosani", "iasi", "neamt", "cluj", "bucuresti"]   # la prima trecere, în ordinea asta
         cheie = lambda j: ((d.get(j) or {}).get("actualizat") or "", prim.index(j) if j in prim else 99, j)   # noqa: E731
         A = sorted(toate, key=cheie)[:n]
         if not d:   # nu știm ce s-a strâns: pe rând, ca să nu se reia mereu aceleași
             k = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) * n % len(toate)
             A = (toate[k:] + toate[:k])[:n]
-        ramase = sum(1 for j in toate if not (d.get(j) or {}).get("actualizat") and j not in A)
+        # „fără date” doar dacă știm sigur: la 30.12.2026 site-ul n-a răspuns, toate păreau fără date, iar lanțul pornea singur încă o rundă, degeaba
+        ramase = sum(1 for j in toate if not (d.get(j) or {}).get("actualizat") and j not in A) if d else 0
+        if d and int(os.environ.get("TURA") or 1) > 1 and all((d.get(j) or {}).get("actualizat") for j in toate):   # pornită de lanț, dar nu mai e nimic de adăugat
+            A = []
     parti = 8
     with open(os.environ.get("GITHUB_OUTPUT", "/dev/stdout"), "a", encoding="utf-8") as f:
         f.write("judete=" + json.dumps(A) + "\n")
