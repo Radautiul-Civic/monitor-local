@@ -56,3 +56,33 @@ Pagina: `monitor.accessinfo.ro/taxe/` (site_accessinfo/taxe/, site/assets/taxe.j
 
 De verificat, deci nescrise pe pagină: ce se aplică la casă, teren și mașină dacă nu există niciun vot (ordonanța nu spune); termenele de plată și reducerea pentru plata din timp
 în 2027 (Codul fiscal, art. 462, 467, 472). La 29.12.2026, legislatie.just.ro nu a răspuns.
+
+## „Ce poți influența acum” (30.12.2026)
+
+Pagina: `monitor.accessinfo.ro/participa/` (site_accessinfo/participa/, site/assets/participa.js), cu noindex. Datele: `monitor_colector/propuneri.py`, fluxul „Județe - proiectele care primesc
+propuneri” (propuneri.yml, zilnic): `judete/propuneri.json` (ce e deschis în țară) și `date/<județ>/propuneri.json`. Intrări: meniul, prima pagină, pagina județului și a localității (cardul apare doar când e ceva deschis).
+
+- Se deschid documentele din ultimele 45 de zile, întâi anunțurile, și se păstrează doar termenul, obiectul și e-mailul primăriei. Documentul nu se păstrează.
+- Zilele rămase se arată doar când anunțul spune data. „10 zile de la publicare” se arată ca atare, cu ziua publicării, fără socoteală în locul primăriei.
+- Dacă anunțul spune două termene, se ia cel mai apropiat. Termenele de vot, de plată, de dezbatere sau de consultare a documentului nu sunt termene de propuneri.
+- Un proiect care privește o persoană sau o locuință nu apare. O adresă de e-mail care pare a unui om nu se preia.
+- „Nu am găsit” nu devine niciodată „primăria nu a publicat”.
+- Un site care refuză e lăsat în pace 7 zile. Dacă într-o zi refuză peste 40% dintre site-uri, refuzul e al mașinii GitHub și nu se notează.
+- Ce scrie omul în modelul de propunere nu pleacă din pagină; „Deschide în e-mail” folosește programul lui de e-mail.
+- Proba, 30.12.2026: 1.015 documente din 306 localități (comune, orașe, municipii). 182 cu termen, citite toate cu ochiul: unul singur greșit (termenul de vot al taxelor), reparat și pus în teste.
+- Proba se reia cu `ce: proba`; `ce: aseaza` scrie din nou paginile din ce s-a citit deja, fără să deschidă vreun site.
+
+| Regula (verificată la 30.12.2026) | Temeiul |
+|---|---|
+| Primăria trimite proiectele de acte normative tuturor celor care au depus o cerere pentru asta | Legea nr. 52/2003, art. 7 alin. (1) |
+| Cel puțin 10 zile calendaristice pentru propuneri scrise | art. 7 alin. (4) |
+| Propunerile se trec într-un registru; se spun articolul, data și datele de contact | art. 7 alin. (5), (6); Normele aprobate prin HG nr. 831/2022, art. 8 |
+| Registrul propunerilor e public | Norme, art. 4 alin. (1) lit. i), art. 10 alin. (2) |
+| Dezbatere publică, la cererea scrisă a unei asociații legal constituite sau a altei autorități | art. 7 alin. (9) |
+| Toate recomandările se analizează; au valoare de recomandare | art. 7 alin. (12), art. 3 lit. d) |
+| În situații urgente, procedura e mai scurtă | art. 7 alin. (13) |
+| Nepreluarea recomandărilor scrise se justifică în scris | art. 12 alin. (3) |
+| Actul normativ are aplicabilitate generală: hotărârile despre o singură persoană nu intră aici | art. 3 lit. a) |
+
+Sursa: textul republicat (M. Of. 749/2013), cu modificarea din OUG nr. 16/2022, și Normele, din copiile publicate de primăriile Caracal și Cernătești. legislatie.just.ro nu a răspuns la
+30.12.2026: de confruntat cu forma consolidată la verificarea de la începutul lunii. Anunțurile primăriilor din decembrie 2026 citează aceleași reguli.

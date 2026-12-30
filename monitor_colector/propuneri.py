@@ -322,11 +322,6 @@ def aduna(cerute=(), minute=75):
     with Intern() as I:
         S._cuvinte(I)
         X = I.json(b + "propuneri-citite.json", None) or {}
-    f = os.path.join(N.RAD, "surse", "propuneri-30.12.2026.json")   # TEMPORAR: termenele citite la proba din 30.12.2026
-    if os.path.isfile(f):
-        with open(f, encoding="utf-8") as g:
-            for u, e in json.load(g).items():
-                X.setdefault(u, e)
     F, cifre, refuzuri = _toate(J), {}, {}
     pauza = (date.today() - timedelta(days=PAUZA)).isoformat()
     if not F:
