@@ -40,6 +40,20 @@ def una(ses, rob, u, meniu):
     print("   fișiere în sursă:", len(F), [curat(unquote(x))[-120:] for x in F[:5] + F[len(F) // 2:len(F) // 2 + 2]])
     print("   cadre:", [x[:160] for x in re.findall(r"<(?:iframe|embed|object)[^>]+(?:src|data)=[\"']([^\"']+)", h, re.I)][:5], "| data-*:", list(dict.fromkeys(re.findall(r"\s(data-[\w-]*(?:url|src|file|href|pdf|id)[\w-]*=[\"'][^\"']{8,120})", h, re.I)))[:6],
           "| onclick:", list(dict.fromkeys(re.findall(r"onclick=[\"']([^\"']{5,140})", h, re.I)))[:4])
+    c = re.sub(r"<(script|style|nav|header|footer)\b.*?</\1>", " ", h, flags=re.S | re.I)
+    P = [x.start() for x in re.finditer(r"hot[aă]r[aâ]r\w*[^<>]{0,40}\d|\bHCL\W{0,4}(?:nr)?\W{0,3}\d|\d{1,3}\s*/\s*20[12]\d", c, re.I)]
+    for i in ([P[len(P) // 3], P[2 * len(P) // 3]] if len(P) > 2 else P):   # sursa din jurul unei hotărâri, dacă nu numește pe cineva
+        s = " ".join(c[max(0, i - 350):i + 650].split())
+        print("   html:", s if curat(re.sub(r"<[^>]+>", " ", s)) != "[omis]" else re.sub(r">[^<]{3,}<", ">...<", s))
+    J = [urljoin(u, x) for x in re.findall(r"<script[^>]+src=[\"']([^\"']+)", h) if "/_nuxt/" in x] + [urljoin(u, x) for x in re.findall(r"href=[\"']([^\"']*/_nuxt/[^\"']+\.js)", h)]
+    if J:
+        R = set()
+        for x in list(dict.fromkeys(J))[:4]:
+            try:
+                R |= set(re.findall(r"path:[\"'`](/[^\"'`]{0,60})[\"'`]", ses.html(x)))
+            except Exception as e:   # noqa: BLE001
+                print("   ", type(e).__name__)
+        print("   rutele aplicației:", sorted(R)[:80])
     if "__NUXT_DATA__" in h or "window.__NUXT__" in h:
         S = [x.replace("\\u002F", "/") for x in re.findall(r'"((?:[^"\\]|\\.){3,200})"', h[h.find("__NUXT"):])]
         print("   nuxt:", [curat(x) for x in S if re.search(r"hotar|hcl|monitor", n.norm(x))][:40])
