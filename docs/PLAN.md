@@ -112,7 +112,7 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 31.12.2026: două rulări de ieri eșuaseră. Pagina AccessInfo: legătura FTP căzuse în timpul citirii; acum se deschide din nou singură, o dată. Propunerile: o greșeală de cod, reparată chiar ieri.
 - 31.12.2026, la prânz: „Ce înseamnă”. 73 de cuvinte și expresii (deviz general, mandat special, excedent, PUZ), explicate sub titlul hotărârii. Proba: 6.400 de titluri din 1.818 localități; vreo 60%
   au cel puțin un cuvânt explicat. După reparațiile primei citiri (servitutea „de trecere”, AGA la asociații, PUG în loc de PUZ, plângeri respinse), 110 titluri la întâmplare din 110 localități și încă
-  vreo 220 de pe paginile a 22 de localități: toate potrivite. Fișierele de pe hosting, comparate prin FTP cu cele din depozit: la fel; paginile, probate în browser cu datele publicate: 26 din 26 bune.
+  vreo 220 de pe paginile a 22 de localități: toate potrivite. Fișierele de pe hosting, comparate prin FTP cu cele din depozit: la fel; paginile, probate în browser cu datele publicate (28 de localități, telefon și calculator): fără probleme.
 - 31.12.2026: pagina vie nu s-a putut fotografia: găzduirea a cerut verificare anti-robot la capturi. Nu s-a insistat.
 - 31.12.2026: două titluri cu nume de persoane („DL.” lipit de nume, „numita, X”) treceau de filtru și se găseau în căutarea națională. Filtrul e strâns; ies din căutare la următoarele noutăți zilnice. Două
   jurnale ale probelor de azi, care scriseseră titluri cu nume, au fost șterse, iar proba nu le mai scrie.
