@@ -104,6 +104,6 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   dbmol (Beriu), „hotarare-2026-0001” (Sacu), „H 01 ...” (Eremitu). Citirea a pornit la 1.417 localități; 314 au refuzat sau nu au răspuns și au păstrat ce știam.
 - 31.12.2026: documentele cu mai multe hotărâri la un loc sau fără număr în titlu apar pe pagina localității, la „Alte documente cu hotărâri” (de exemplu Fărăgău, Mureș). 17 localități
   fără nicio hotărâre numărată din 2026 au asemenea documente; cartonașul anului din „Localitatea mea” spune asta în loc de „Nicio hotărâre”. Nu se numără și nu intră în căutare.
-- 31.12.2026, verificat: din 25 de documente deschise (Beriu, Sacu, Eremitu), niciunul nu are alt număr decât pagina; „Localitatea mea”, în browser: 18 din 18 fără probleme. Paginile publicate au
+- 31.12.2026, verificat: 25 de documente deschise (Beriu, Sacu, Eremitu); la 3 antetul nu s-a putut citi, la celelalte numărul e cel de pe pagină; „Localitatea mea”, în browser: 14 localități din 14 fără probleme. Paginile publicate au
   fost văzute o dată; după ultima schimbare de text, găzduirea a cerut verificare anti-robot, deci varianta finală e verificată doar cu proba din depozit, pe datele publicate.
 - 31.12.2026: două rulări de ieri eșuaseră. Pagina AccessInfo: legătura FTP căzuse în timpul citirii; acum se deschide din nou singură, o dată. Propunerile: o greșeală de cod, reparată chiar ieri.
