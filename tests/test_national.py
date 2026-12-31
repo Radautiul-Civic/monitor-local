@@ -100,3 +100,25 @@ def test_titlul_fara_resturi():
     assert R == ["Aprobarea Metodologiei de calcul al pretului masei lemnoase", "Aprobarea documentației „branșamente la rețeaua de apă”", "Rectificarea bugetului local pe anul 2026.",
                  "Aprobarea execuției bugetului la data de 30.06.2026", "Bugetul local detaliat pe anul 2026 – Rectificare", "Aprobarea modificării anexei la HCL nr. 53/2025 privind taxele locale", "Aprobarea contului de execuție – actualizare PAAP", "Rectificarea bugetului local pe anul 2026",
                  "", "Rectificarea bugetului local", "Aprobarea indicatorilor tehnico-economici", "Modificarea Organigramei", "Acasă la noi, program cultural pentru copii"]
+
+
+def test_titlul_afisat():
+    """Numărul rămas în față, textul paginii în loc de titlu, litera „Î” de la început; numele de persoane, recunoscute la fel în JS și în Python."""
+    import json, os, shutil, subprocess
+    if not shutil.which("node"):
+        return
+    from monitor_colector.national import PRENUME, numeste_persoana
+    T = {"Înființarea serviciului public de salubrizare": None, "HCL – 156 / 2025 Privind stabilirea taxelor locale": "Stabilirea taxelor locale", "Hot. nr.40 din 29 .07.2021 privind rectificarea bugetului": "Rectificarea bugetului",
+         "HCL acordarea mandatului special în adunarea generală": "Acordarea mandatului special în adunarea generală", "Hotarrea nr.106 din 14.12.2026 privind aprobarea Planului de achiziții": "Aprobarea Planului de achiziții",
+         "Hotarare alocarea sumei de 45.000 lei pentru biserica din sat": "Alocarea sumei de 45.000 lei pentru biserica din sat", "37/27.11.2026 hotarare privind transformarea unor funcții": "Transformarea unor funcții",
+         "Open Copy Link 2026-08-18 18 august 2026 2026-08-18": "", "R1XImE9FTkksIEhDTCAxOCBESU4gMTYuMDQuMjAyNg== GUȘOENI": "", "Hotărâre CL nr. 25 din 2026": "", "HCL Cuzdrioara 51 2021": "", "HCL nr. 34 – 38 din 29.08.2019 – luna august 2019": "",
+         "HOTÃRÂREA Nr. 33 Privind modificarea organigramei": "Modificarea organigramei", "Aprobarea vânzării către Popescu Ion a unui teren": ""}
+    P = ["Aprobarea vânzării către Popescu Ion a unui teren", "acordarea unui ajutor dlui. Xulescu", "Școala Gimnazială „Ion Creangă” Suceava", "strada Mihai Eminescu nr. 5", "Încheierea contractului cu numita Xuleasca", "expert evaluator Robu Doruț",
+         "Aprobarea Planului Urbanistic Zonal", "amenajarea Parcului Nicolae Titulescu", "încetarea mandatului domnului consilier", "Ștefan Ion Xulescu, cetățean de onoare", "Consiliul Local Ștefan cel Mare", "Aprobarea rețelei școlare din comuna Mihai Eminescu"]
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "titlu.js")
+    js = "global.window={};require(%s);console.log(JSON.stringify([%s.map(x=>window.Titlu.curat(x,1)),%s.map(x=>window.Titlu.nume(x))]))" % (json.dumps(p), json.dumps(list(T)), json.dumps(P))
+    a, b = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert a == [k if v is None else v for k, v in T.items()]
+    assert b == [numeste_persoana(x) for x in P] and b[0] and b[1] and not b[-1] and not b[3]
+    with open(p, encoding="utf-8") as f:
+        assert " ".join(sorted(PRENUME)) in f.read()   # aceeași listă de prenume

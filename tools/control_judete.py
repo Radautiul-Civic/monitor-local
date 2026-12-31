@@ -21,6 +21,7 @@ from monitor_colector.parse import norm  # noqa: E402
 SEMNE = [("meniul site-ului", re.compile(r"\bacas[aă]\b|\bfacebook\b|\bcontact\b.*\bcontact\b|\bmeniu\b|cookie", re.I)),
          ("numărul în titlu", re.compile(r"^\W*(h\s?o\s?t|hcl|nr\.?\s*\d)|^(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s+20\d\d", re.I)),
          ("începe cu „a ședinței”", re.compile(r"^a (ședinței|sedintei|consiliului)", re.I)),
+         ("litera de la început pierdută", re.compile(r"^(Nfiin|Nsu[sș]|Ntoc|Ntre|Nchi|Nche|Ncad|Ncet|Edin[tț]|Coal|Colar)")),
          ("text stricat", re.compile(r"\ufffd|Ã|Ä|&\w+;|<\w+|\bundefined\b|\bnull\b")),
          ("cuvinte lipite sau adresă", re.compile(r"\w{36,}|https?://|\.(pdf|docx?)\b", re.I))]
 
