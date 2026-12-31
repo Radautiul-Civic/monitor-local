@@ -14,6 +14,12 @@
     $("tip").onclick = function () { window.print(); };
   });
   arata();
+  var Tm = window.Termeni;
+  if (Tm) {   // cuvintele grele, toate la un loc
+    $("cu-l").innerHTML = Tm.lista();
+    $("cu-q").addEventListener("input", function () { var q = Tm.simplu(this.value).trim(), n = 0; Array.prototype.forEach.call(document.querySelectorAll(".cu-i"), function (d) { d.hidden = !!q && d.getAttribute("data-c").indexOf(q) < 0; if (!d.hidden) n++; }); $("cu-g").hidden = n > 0; });
+    if (/^#cu(vinte$|-)/.test(location.hash)) { var tinta = document.getElementById(location.hash.slice(1)); if (tinta) tinta.scrollIntoView(); }
+  }
   window.Alege.porneste(function (R, j, l) {
     D = C.date(R); ADR = "monitor.accessinfo.ro/judete/" + j + "/" + l + "/"; $("foaie").hidden = true;
     $("st").innerHTML = (D.H.length ? "Exemplele de mai jos sunt din " + esc(D.nume) + "." : "Pentru " + esc(D.nume) + " nu avem încă hotărâri recente cu subiectul clar, așa că vezi mai mult regulile.") + ' <a href="../localitatea-mea/?judet=' + j + "&amp;loc=" + l + '">Anul localității și cele cinci misiuni</a>';

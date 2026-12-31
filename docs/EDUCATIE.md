@@ -88,3 +88,34 @@ propuneri” (propuneri.yml, zilnic): `judete/propuneri.json` (ce e deschis în 
 
 Sursa: textul republicat (M. Of. 749/2013), cu modificarea din OUG nr. 16/2022, și Normele, din copiile publicate de primăriile Caracal și Cernătești. legislatie.just.ro nu a răspuns la
 30.12.2026: de confruntat cu forma consolidată la verificarea de la începutul lunii. Anunțurile primăriilor din decembrie 2026 citează aceleași reguli.
+
+## „Ce înseamnă”: cuvintele grele, lângă hotărâre (31.12.2026)
+
+Sub titlul unei hotărâri sau al unui proiect apar cel mult două cuvinte de atins, cu explicația, ce poate face omul și temeiul. Locuri: pagina localității („Ultimele decizii”, „Proiecte”, „Toate
+documentele”), pagina județului, căutarea națională; toate la un loc, cu căutare: `monitor.accessinfo.ro/invata/#cuvinte`. Dicționarul și regulile: `site/assets/termeni.js`; stilul: `civic.css`.
+Monitoarele de oraș au deocamdată doar GLOSAR din app.js, scris pentru Rădăuți.
+
+- Explicația are cel mult 230 de semne și se potrivește oricărei localități. Spune ce înseamnă cuvântul, nu dacă hotărârea e bună sau rea.
+- Orice regulă de lege are temei citit. Unde legea nu a putut fi citită, rămâne doar sensul cuvântului, fără „trebuie”, termene sau procente (de exemplu carte funciară, registrul agricol, taxă specială).
+- Ordinea din dicționar hotărăște ce două cuvinte se arată: întâi cele mai greu de ghicit. Explicația largă o acoperă pe cea îngustă (`ACOPERA`).
+- `nu` ține cazurile confundate la probă: servitutea „de trecere” nu e trecerea între domenii, AGA unei asociații nu e a unei societăți, o plângere respinsă nu revocă nimic, „fără licitație”.
+- Un cuvânt nou: întâi titlurile reale (`proba-invata.yml` cu „termeni”), apoi cel puțin nouă perechi bune din zece la proba în browser (`proba-localitate.yml` cu „termeni 12”), apoi un rând în teste.
+- Proba, 31.12.2026: 6.400 de titluri din 1.818 localități; aproximativ 60% au cel puțin un cuvânt explicat. Citite cu ochiul: peste 500 de perechi la prima formă (vreo zece greșite, reparate și puse
+  în teste), apoi 110 titluri la întâmplare din 110 localități, toate potrivite.
+
+| Ce spune explicația (verificat la 31.12.2026) | Temeiul | Citit în |
+|---|---|---|
+| Indicatorii: valoarea totală, ce se realizează, durata în luni; SF compară cel puțin două variante; DALI pornește de la expertiza construcției; devizul e pe capitole și se actualizează; nota conceptuală, tema, proiectul tehnic | HG nr. 907/2016, art. 3, 4, 7, 9, 10, 12 | copia Ordinului Arhitecților, versiunea din 23.11.2023 |
+| Președintele de ședință: ales dintre consilieri, cel mult 3 luni, conduce ședința și anunță votul | Codul administrativ, art. 123 alin. (1), (4) | textul de pe anaf.ro (forma din 2019) |
+| Aparatul de specialitate nu îl cuprinde pe primar și pe viceprimar; organigrama; ADI; UAT | art. 5 lit. g), i), ff), pp), art. 89, 132 | anaf.ro |
+| Statul de funcții îl aprobă consiliul | art. 129 alin. (3) lit. c) | anaf.ro |
+| Domeniul public și privat, trecerea între ele, inventarul anual, darea în administrare, folosința gratuită, concesiunea cu redevență | art. 286, 289, 296, 297, 303, 306, 349, 354, 355, 361 | anaf.ro |
+| Expropriere doar cu despăgubire prealabilă | Constituția, art. 44 alin. (3) | cncd.ro |
+| Delegarea gestiunii unui serviciu către un operator | Legea nr. 51/2006, art. 2 | legeaz.net (formă mai veche) |
+| PUG pentru toată localitatea; PUZ pentru o zonă; PUD pentru o parcelă față de vecini | Legea nr. 350/2001, art. 46, 47, 48 | copia Ordinului Arhitecților, versiunea din 10.06.2023 |
+| Planul de riscuri: ce cuprinde, actualizat anual | Legea nr. 307/2006, art. 1, art. 4 alin. (2) | copia Universității din Bacău (31.01.2022) |
+| Venitul minim de incluziune; lucrările lunare de interes local | Legea nr. 196/2016, art. 1, art. 59 alin. (1) | copia Primăriei Târnăveni (2026) |
+| Asistentul personal | Legea nr. 448/2006, art. 5 | copie publicată de Primăria Întregalde (2019) |
+| Accesoriile: dobânzi, penalități, majorări | Codul de procedură fiscală, art. 1 pct. 12, 29 | forma consolidată la 14.12.2026 |
+
+legislatie.just.ro nu a răspuns nici la 31.12.2026. De confruntat cu forma consolidată la verificarea lunară, întâi Codul administrativ, Legea nr. 51/2006 și Legea nr. 448/2006, citite în forme mai vechi.

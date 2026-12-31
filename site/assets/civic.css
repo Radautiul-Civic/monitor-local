@@ -25,3 +25,12 @@
 .cvsc h2{margin-bottom:4px}.cvsc>p{margin:0 0 14px;color:var(--ink-2)}.cvsc .cv-n{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}.cvsc .cv-n a{font-weight:700;padding:6px 0}
 @media (max-width:640px){.cv-c{padding:0 16px 16px}.cvt{padding:18px 16px}.cvt-q{font-size:1.15rem}}
 @media (prefers-reduced-motion:reduce){.cv>details>summary::after{transition:none}}
+/* „Ce înseamnă” (termeni.js): cuvintele grele dintr-un titlu, sub el, și lista lor din invata/#cuvinte */
+.tm-r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:6px;font-size:.9rem;color:var(--muted)}
+.tm-r button{font:inherit;font-weight:700;min-height:36px;padding:4px 2px;border:0;background:none;color:var(--accent);cursor:pointer;text-align:left;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}
+.tm-r button:hover,.tm-r button[aria-expanded=true]{text-decoration-style:solid}.tm-r button:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-radius:6px}
+.tm-x{margin-top:4px;padding:12px 14px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:.97rem;line-height:1.5}
+.tm-x p{margin:0 0 6px!important;max-width:68ch;font-size:inherit!important;line-height:inherit!important}.tm-x p:last-child{margin:0!important}.tm-x b{display:inline!important;font-family:inherit!important;white-space:normal!important}.tm-x .tm-t{color:var(--soft-ink);font-size:.86rem!important}
+.cu-q{width:100%;max-width:460px;height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.05rem}.cu-q:focus{outline:none;border-color:var(--accent)}
+.cu{margin:16px 0 0;columns:2;column-gap:36px}.cu-i{break-inside:avoid;padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:16px}.cu-i[hidden]{display:none}.cu dt{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.05rem}.cu dd{margin:3px 0 0}.cu .cu-f{font-weight:700;color:var(--ink)}.cu small{display:block;margin-top:4px;color:var(--muted);font-size:.85rem}.cu-g{color:var(--ink-2)}
+@media (max-width:760px){.cu{columns:1}}

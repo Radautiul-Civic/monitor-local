@@ -243,6 +243,7 @@
   // deciziile: D = [[data, slug, nr, an, titlu, adresa]]
   var TEME = [["Bani și buget", /buget|rectific|excedent|credit|imprumut|cont\w* de executie|finantar/], ["Taxe", /impozit|\btax|tarif|scutir/], ["Străzi și lucrări", /strad|strazi|drum|trotuar|\bpod|parcar|iluminat|canaliz|\bapa\b|asfalt|modernizar|reabilit|investit|tehnico/], ["Școli", /scoal|scolar|gradinit|cres[ae]|liceu|invatamant|burs/], ["Terenuri și clădiri", /teren|imobil|concesi|inchiri|vanzar|licitat|domeni|patrimoni|dezmembr|apartament|locuint/], ["Urbanism", /urbanism|\bpuz\b|\bpud\b|\bpug\b/], ["Social și sănătate", /social|sanatat|spital|ajutor|asistent|indemniz/]];
   var curat = window.Titlu.curat;   // assets/titlu.js
+  function cuvinte(t) { return window.Termeni ? window.Termeni.rand(t) : ""; }   // „Ce înseamnă”: cuvintele grele din titlu, explicate sub el (termeni.js)
   function deciziiHtml(titlu, nota) { return '<section id="decizii">' + capS("dec", 1, titlu) + (nota ? '<p class="note" style="margin:-4px 0 12px">' + nota + "</p>" : "") + '<div class="fil" role="group" aria-label="Alege tema"></div><div class="dec"></div><button class="alt-l" type="button" hidden></button></section>'; }
   function decizii(D, nume) {
     var S = document.getElementById("decizii"); if (!S) return; if (!D.length) return S.remove();
@@ -256,7 +257,7 @@
       var L = tema < 0 ? D : D.filter(function (d) { return TEME[tema][1].test(d.k); });
       l.innerHTML = L.slice(0, cate).map(function (d) {
         var x = d.x, c = (x[1].length * 7 + x[1].charCodeAt(0)) % 6 + 1;
-        return '<a class="dz' + (d.t ? "" : " scurt") + '" style="--t:var(--t' + c + ");--i:var(--i" + c + ')" href="' + url(x[5]) + '" rel="noopener nofollow" target="_blank"><span class="cn">' + (nume ? "<b>" + esc(nume[x[1]] || x[1]) + "</b>" : "") + "<span>Hotărârea " + x[2] + "/" + x[3] + "</span>" + (x[0] ? "<span>" + cand(x[0]) + "</span>" : "") + (d.t ? "" : "<span>subiectul e în document</span>") + "</span>" + (d.t ? "<p>" + esc(d.t) + "</p>" : "") + "</a>";
+        return '<article class="dz' + (d.t ? "" : " scurt") + '" style="--t:var(--t' + c + ");--i:var(--i" + c + ')"><a class="dz-a" href="' + url(x[5]) + '" rel="noopener nofollow" target="_blank"><span class="cn">' + (nume ? "<b>" + esc(nume[x[1]] || x[1]) + "</b>" : "") + "<span>Hotărârea " + x[2] + "/" + x[3] + "</span>" + (x[0] ? "<span>" + cand(x[0]) + "</span>" : "") + (d.t ? "" : "<span>subiectul e în document</span>") + "</span>" + (d.t ? "<p>" + esc(d.t) + "</p>" : "") + "</a>" + cuvinte(d.t) + "</article>";
       }).join("");
       b.hidden = L.length <= cate; b.textContent = "Arată mai multe decizii";
     }
@@ -264,7 +265,7 @@
     b.addEventListener("click", function () { cate += 14; arata(); }); arata();
   }
   function proiecteHtml(P, nume) {
-    return !P.length ? "" : '<section id="proiecte">' + capS("pro", 3, "Proiecte publicate de curând") + '<ul class="lst">' + P.slice(0, 6).map(function (x) { return '<li><a href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + cand(x[0]).replace(/^(\d+) (\S{3})\S*/, "$1 $2.") + "</b><span>" + esc(x[2]) + (nume ? "<small>" + esc(nume[x[1]] || "") + "</small>" : "") + "</span></a></li>"; }).join("") + "</ul></section>";
+    return !P.length ? "" : '<section id="proiecte">' + capS("pro", 3, "Proiecte publicate de curând") + '<ul class="lst">' + P.slice(0, 6).map(function (x) { return '<li><a href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + cand(x[0]).replace(/^(\d+) (\S{3})\S*/, "$1 $2.") + "</b><span>" + esc(x[2]) + (nume ? "<small>" + esc(nume[x[1]] || "") + "</small>" : "") + "</span></a>" + cuvinte(x[2]) + "</li>"; }).join("") + "</ul></section>";
   }
 
   // cele cinci misiuni (monitor.accessinfo.ro/localitatea-mea/#misiuni): localitatea se alege chiar aici
@@ -443,7 +444,7 @@
       else L = (R[tab] || []).filter(function (x) { return !s || cheie(x[1]).indexOf(s) >= 0; }).map(function (x) { return { k: zi(x[0]) || (tab === "grupe" ? String(x[3]) : "fără dată"), d: "", t: x[1], u: x[2] }; });
       if (tab === "grupe") vechi = '<p class="note" style="margin:0 0 14px">Fiecare rând e un document în care primăria a pus mai multe hotărâri la un loc sau o hotărâre fără număr în titlu. Ce s-a votat afli deschizând documentul.</p>';
       if (!document.getElementById("lista")) corp.innerHTML = '<div class="ord"><div class="cauta" style="flex:1 1 260px"><input id="f" type="search" aria-label="Caută în titluri" placeholder="Caută în titluri"></div>' + (A.length > 1 ? '<label for="an">Anul</label><select id="an"><option value="">toți</option>' + A.map(function (a) { return "<option>" + a + "</option>"; }).join("") + "</select>" : "") + '</div><div id="lista"></div>';
-      document.getElementById("lista").innerHTML = vechi + (L.length ? '<ul class="lst">' + L.slice(0, arat).map(function (x) { return '<li><a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"><b>' + esc(x.k) + "</b><span>" + esc(x.t) + (x.d ? "<small>" + zi(x.d) + "</small>" : "") + (x.p ? "<small>" + esc(x.p) + "</small>" : "") + "</span></a></li>"; }).join("") + "</ul>" +
+      document.getElementById("lista").innerHTML = vechi + (L.length ? '<ul class="lst">' + L.slice(0, arat).map(function (x) { return '<li><a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"><b>' + esc(x.k) + "</b><span>" + esc(x.t) + (x.d ? "<small>" + zi(x.d) + "</small>" : "") + (x.p ? "<small>" + esc(x.p) + "</small>" : "") + "</span></a>" + (tab === "hcl" || tab === "proiecte" ? cuvinte(x.t) : "") + "</li>"; }).join("") + "</ul>" +
         (L.length > arat ? '<button class="btn mai" type="button" id="mai" style="border:0;font:inherit;font-weight:700;cursor:pointer">Mai multe (' + nr(L.length - arat) + ")</button>" : "") + (tab === "stiri" ? '<p class="note" style="margin-top:12px">Titluri din presa locală, adunate automat; articolul e pe site-ul publicației. Nu preluăm accidente, infracțiuni sau decese.</p>' : "") : '<p class="empty">Nimic cu aceste cuvinte.</p>');
       var f = document.getElementById("f"), a = document.getElementById("an"), m = document.getElementById("mai");
       f.oninput = function () { s = cheie(f.value).trim(); arat = 100; arata(); }; if (a) a.onchange = function () { an = a.value; arat = 100; arata(); }; if (m) m.onclick = function () { arat += 300; arata(); };
