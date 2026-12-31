@@ -14,6 +14,7 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 31.12: controlul celor șase județe (`control-judete.yml`): titluri curățate, nume de persoane scoase din paginile publice, registrele care numără rândurile (Câțcău) îndreptate.
 - [ ] 1.01, runda de dimineață: domeniile expirate, întâi în Suceava și în cele șase județe; apoi începe citirea adâncă a verificatorului (punctul de mai jos).
 - [ ] 1.01, runda de prânz: **fără funcție nouă**. „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe câte patru localități din fiecare dintre cele șase județe; se repară ce iese greșit. Apoi textele „orașul tău” la comune.
+- [ ] 1.01, chatul: monitoarele complete din județele care se lansează (Slatina) arată încă titluri cu nume de persoane (app.js nu trece prin titlu.js); de hotărât același filtru, probat și pentru Rădăuți.
 - [ ] 1.01, chatul: noutățile rulate cu regulile noi; controlul titlurilor, încă o dată; paginile văzute în browser.
 - [ ] 2.01, runda de dimineață: citirea adâncă a verificatorului pentru cele șase județe.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
@@ -138,5 +139,5 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 31.12.2026, după-amiaza: sprintul de lansare. Controlul pe Bacău, Buzău, Vâlcea, Cluj, Botoșani și Olt: din aproximativ 13.000 de titluri afișate, vreo 630 aveau resturi (numărul în față, textul paginii,
   nume de fișier codate) și vreo 210 numeau o persoană; după reparații au rămas câteva zeci, respectiv 4, reparate și ele. În toată țara, titlurile care începeau cu „Î” sau „Ș” își pierdeau prima literă
   („Nființarea”): reparat. Titlul care numește o persoană nu se mai scrie pe paginile județelor și ale localităților; rămâne legătura la document.
-- 31.12.2026: 58 de documente originale din cele șase județe, comparate cu ce arătăm: 52 la fel. Celelalte șase: la două documentul ne dă dreptate (Poduri, Pâncești; textul se recunoscuse greșit), la Câțcău
-  arătam numărul rândului din registru (reparat), la Mădulari ziua era alta decât a ședinței, la Mihai Eminescu era o hotărâre a biroului electoral, iar la Panticeu documentul nu a fost încă deschis.
+- 31.12.2026: 58 de documente originale din cele șase județe, comparate cu ce arătăm: 55 bune (la trei, Poduri, Pâncești și Panticeu, cititorul automat recunoscuse greșit textul, iar documentul deschis ne
+  dă dreptate). Trei greșite: la Câțcău arătam numărul rândului din registru (reparat), la Mădulari altă zi decât a ședinței, la Mihai Eminescu o hotărâre a biroului electoral.
