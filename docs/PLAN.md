@@ -4,6 +4,25 @@ Promisiunea: în două minute afli ce s-a hotărât la tine, ce înseamnă și c
 
 Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei runde automate (cerute de Luca la 29.12.2026: „programează-ți sarcini constant, vreau ca acest portal să fie the best, cu scop de informare și educație civică”). Fiecare rundă ia primul punct nebifat din partea ei; rundele nu se suprapun.
 
+## Sprintul până pe 3 ianuarie 2027 (cerut de Luca la 31.12.2026: „plan accelerat”)
+
+Are întâietate față de restul planului. Ținta: la 2 ianuarie seara, șase județe pot fi găsite pe Google (Bacău, Buzău, Vâlcea, Cluj, Botoșani, Olt, aprobate de Luca la 31.12); la 3 ianuarie portalul e
+gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hotărăște Luca. **Lista din lansare.php o schimbă doar chatul cu Luca, nu rundele automate.**
+
+- [x] 31.12: proba subdomeniilor nu mai socotește bună o pagină ținută de protecția găzduirii (toate cele 75 de adrese erau nevăzute, nu bune).
+- [x] 31.12: pagina „Despre”: cine îl face, cum lucrăm, ce poate lipsi, datele personale, formularul de contact; legături din toate paginile. Clasamentul spune cât de sigur e.
+- [x] 31.12: controlul celor șase județe (`control-judete.yml`): titluri curățate, nume de persoane scoase din paginile publice, registrele care numără rândurile (Câțcău) îndreptate.
+- [ ] 1.01, runda de dimineață: domeniile expirate, întâi în Suceava și în cele șase județe; apoi începe citirea adâncă a verificatorului (punctul de mai jos).
+- [ ] 1.01, runda de prânz: **fără funcție nouă**. „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe câte patru localități din fiecare dintre cele șase județe; se repară ce iese greșit. Apoi textele „orașul tău” la comune.
+- [ ] 1.01, chatul: noutățile rulate cu regulile noi; controlul titlurilor, încă o dată; paginile văzute în browser.
+- [ ] 2.01, runda de dimineață: citirea adâncă a verificatorului pentru cele șase județe.
+- [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
+- [ ] 2.01 seara, chatul: poarta de lansare, apoi cele șase județe în lansare.php.
+- [ ] 3.01, chatul: controlul final și textul anunțului, arătat lui Luca. Seara, controlul de duminică.
+
+**Poarta de lansare**, toate patru: (1) robots.txt și sitemap.xml se văd din afară, fără pagina „One moment, please...” (excepția de la Romarg, cerută de Luca); (2) resturi în cel mult 1% din titlurile
+afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 documente originale au același număr și aceeași dată; (4) testele trec. Dacă lipsește prima, județele rămân pregătite și nu se deschid.
+
 ## Dimineața: datele (05:26, zilnic)
 
 - [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 31.12: 2.421 din 3.186 de localități au hotărâri (2.407 ieri), 1.720 au din 2026 (1.622 ieri), 2.483 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
@@ -116,3 +135,8 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 31.12.2026: pagina vie nu s-a putut fotografia: găzduirea a cerut verificare anti-robot la capturi. Nu s-a insistat.
 - 31.12.2026: două titluri cu nume de persoane („DL.” lipit de nume, „numita, X”) treceau de filtru și se găseau în căutarea națională. Filtrul e strâns; ies din căutare la următoarele noutăți zilnice. Două
   jurnale ale probelor de azi, care scriseseră titluri cu nume, au fost șterse, iar proba nu le mai scrie.
+- 31.12.2026, după-amiaza: sprintul de lansare. Controlul pe Bacău, Buzău, Vâlcea, Cluj, Botoșani și Olt: din aproximativ 13.000 de titluri afișate, vreo 630 aveau resturi (numărul în față, textul paginii,
+  nume de fișier codate) și vreo 210 numeau o persoană; după reparații au rămas câteva zeci, respectiv 4, reparate și ele. În toată țara, titlurile care începeau cu „Î” sau „Ș” își pierdeau prima literă
+  („Nființarea”): reparat. Titlul care numește o persoană nu se mai scrie pe paginile județelor și ale localităților; rămâne legătura la document.
+- 31.12.2026: 58 de documente originale din cele șase județe, comparate cu ce arătăm: 52 la fel. Celelalte șase: la două documentul ne dă dreptate (Poduri, Pâncești; textul se recunoscuse greșit), la Câțcău
+  arătam numărul rândului din registru (reparat), la Mădulari ziua era alta decât a ședinței, la Mihai Eminescu era o hotărâre a biroului electoral, iar la Panticeu documentul nu a fost încă deschis.

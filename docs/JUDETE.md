@@ -44,6 +44,10 @@
   hotărârilor, nu ale proiectelor sau dispozițiilor; „02-04-2026 20 privind ...” cu fișierul „/hotarari/hcl/2026/020.pdf” (Beriu); „hotarare-2026-0001.pdf” (Sacu); „H 01 ...” sub
   titlul „Hotărâri 2026” (Eremitu); numele prescurtat al comunei între „HCL” și număr („hcl-gh-doja-nr-21-...”). Licența regista.ro a expirat la multe primării (410), iar la altele
   registrul e deschis, dar nu arată niciun rând vizitatorilor (Răcari, Victoria): acolo nu e nimic de citit.
+- **Registre care numără rândurile** (31.12.2026, `numar_din_titlu`): la Câțcău (mol-uat.ro) rândul 48 e „HCL nr. 45/22.12.2026”, iar data e a urcării. Când într-un an cel puțin trei titluri încep cu alt număr
+  decât rândul, anul acela ia numărul și data din titlu, iar rândurile fără număr în titlu ies.
+- **Titlul afișat** (31.12.2026): îl curăță doar `site/assets/titlu.js`, același pe toate paginile. Un titlu care numește o persoană (`Titlu.nume`, aceeași regulă ca `numeste_persoana`) nu se scrie pe pagină:
+  paginile județelor lansate se găsesc pe Google. Controlul unui județ înainte de lansare: fluxul „Județe - controlul dinaintea lansării” (`tools/control_judete.py`).
 - **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot), uneori o mașină întreagă, de la prima cerere. Nu ocolim
   refuzul și nu repornim rularea ca să nimerim altă mașină: se reîncearcă la rândul săptămânal. Din 28.12.2026 un refuz nu mai scrie peste ce știam (`imbina`): rămân
   starea, hotărârile și legătura către registru, iar ziua încercării e în `incercat`. Ce s-a șters înainte de regulă se pune la loc cu `judete-reluare.yml`, `ce: refa`.
