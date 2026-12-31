@@ -398,6 +398,7 @@
     H.forEach(function (x) { if (x[2]) { EV[x[2]] = EV[x[2]] || { d: x[2], s: "", n: 0 }; EV[x[2]].n++; } });
     (R.pv || []).forEach(function (x) { if (x[0] && x[0] <= AZI) { EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].pv = x[2]; } });
     (R.sedinte || []).forEach(function (x) { EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].ora = x[1]; EV[x[0]].u = x[3]; });
+    (R.grupe || []).forEach(function (x) { if (x[0] && x[0] <= AZI && !EV[x[0]]) EV[x[0]] = { d: x[0], s: "", n: 0, u: x[2] }; });   // hotărârile unei ședințe, toate într-un document
     EV = Object.keys(EV).map(function (k) { return EV[k]; });
     DL = H.slice().sort(function (x, y) { return (y[2] || y[1] + "") < (x[2] || x[1] + "") ? -1 : (y[2] || y[1] + "") > (x[2] || x[1] + "") ? 1 : y[0] - x[0]; }).slice(0, 80).map(function (x) { return [x[2], LOC || JUD, x[0], x[1], x[3], x[4]]; });
     var NJ = {}; ((J && J.uat) || []).forEach(function (x) { NJ[x.slug] = x.nume; });

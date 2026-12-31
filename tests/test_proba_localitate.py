@@ -39,3 +39,19 @@ def test_cele_patru_profiluri(tmp_path):
     r = subprocess.run([sys.executable, os.path.join(RAD, "tools", "proba_localitate.py"), "--dosar", str(tmp_path)] + [f"cluj/{s}" for s in L], capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
     assert [x.split(" | ")[2].split()[0] for x in r.stdout.splitlines() if x.startswith("##")] == ["vedere", "jumatate", "numere", "nevazuta"]
+
+
+def test_hotararile_la_gramada(tmp_path):
+    """Localitatea cu documente din anul în curs care au mai multe hotărâri la un loc: cartonașul spune asta, nu „nicio hotărâre”."""
+    azi = date.today()
+    an = azi.year - 1 if azi.month < 3 else azi.year
+    d = tmp_path / "accessinfo" / "judete" / "date" / "cluj"
+    (d / "loc").mkdir(parents=True)
+    (d / "loc" / "la-un-loc.json").write_text(json.dumps({"nume": "Laolaltă", "tip": "comună", "judet": "Cluj", "consiliu_2024": [["A", 6, 55], ["B", 5, 45]], "stare": "ok", "inrolat": "", "hcl": [],
+        "grupe": [[f"{an}-01-30", f"HCL ședința 30.01.{an}", "https://x.ro/1.pdf", an], [None, f"HCL mai {an}", "https://x.ro/2.pdf", an], [None, "HCL 2020", "https://x.ro/3.pdf", 2020]]}), encoding="utf-8")
+    (d / "judet.json").write_text(json.dumps({"uat": [{"slug": "la-un-loc", "nume": "Laolaltă", "ani": {}}, {"slug": "alta", "nume": "Alta", "ani": {str(an): 3}}]}), encoding="utf-8")
+    (tmp_path / "accessinfo" / "judete" / "localitati.json").write_text(json.dumps([["cluj", "Cluj", [["Laolaltă", "la-un-loc", "c", 1000]]]]), encoding="utf-8")
+    r = subprocess.run([sys.executable, os.path.join(RAD, "tools", "proba_localitate.py"), "--dosar", str(tmp_path), "cluj/la-un-loc"], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert f"Hotărâri la grămadă 2 documente din {an}" in " ".join(r.stdout.split()), r.stdout
+    assert "Nicio hotărâre" not in r.stdout
