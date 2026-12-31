@@ -27,6 +27,7 @@ TITLURI = [   # titluri reale, scurtate, din proba de la 31.12.2026: ce trebuie 
     ("Aprobarea unui împrumut din excedentul anului 2024", ["excedent"]),
     ("vânzarea fără licitație publică a unui teren", []),
     ("Reabilitarea bisericii SF. Gheorghe", []),
+    ("aprob. Organigrama si SF pentru anul 2024", ["organigrama"]),   # SF: aici, stat de funcții
     ("privind modernizarea drumurilor de interes local în comuna Smârdan", []),
 ]
 

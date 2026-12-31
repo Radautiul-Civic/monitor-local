@@ -38,7 +38,8 @@ O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe d
 - [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal în forma în vigoare (art. 462, 467, 472). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
 - [ ] „Ce poți influența acum”, continuarea (pagina e publică din 30.12.2026, rândul funcțiilor noi trece mai departe): anunțurile puse ca pagină, nu ca document, nu intră încă; la anunțurile fără subiect în titlu (Iernut,
   Isaccea) obiectul se citește la prima deschidere reușită; textul din „Învață pe viu” despre propuneri să ducă la /participa/.
-- [ ] Explicarea termenilor chiar în lista de hotărâri (GLOSAR din app.js).
+- [ ] „Ce înseamnă”, continuarea (publică din 31.12.2026, rândul funcțiilor noi trece mai departe): și în listele monitoarelor de oraș (app.js are GLOSAR-ul lui, scris pentru Rădăuți: „Municipiul Rădăuți”,
+  „orașul”; de probat și pentru Rădăuți); cuvinte noi, pe măsură ce apar; confruntarea temeiurilor cu forma consolidată, când răspunde legislatie.just.ro.
 - [ ] Calendar abonabil pentru fiecare localitate (textele din cetateni.py, rss() și ics(), spun „Rădăuți”).
 - [ ] Banii atrași, câte o adresă pentru fiecare localitate (de exemplu /bani/suceava/bilca/), cu titlu și rezumat scrise de server: așa apare fiecare localitate pe Google și în previzualizarea de pe WhatsApp.
 - [ ] Întrebarea zilei: o hotărâre reală pe zi, cu răspuns a doua zi, aceeași pentru tot județul.
@@ -56,6 +57,8 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 
 ## Făcute
 
+- [x] „Ce înseamnă” (31.12.2026): cuvintele grele din titlurile hotărârilor, explicate chiar sub ele, cu ce poți face și temeiul: pe pagina localității, a județului și în căutarea națională; toate la un loc în
+  monitor.accessinfo.ro/invata/#cuvinte (EDUCATIE.md; proba: proba-localitate.yml cu „termeni 12”).
 - [x] „Ce poți influența acum” (30.12.2026): proiectele care primesc propuneri, până când, modelul de propunere și cererea de a primi proiectele (monitor.accessinfo.ro/participa/, EDUCATIE.md, fluxul
   propuneri.yml, zilnic; proba: proba-localitate.yml cu „participa”).
 - [x] „Taxele pe 2027” (29.12.2026): hotărârea sau proiectul fiecărei localități, cu documentul, ce să cauți în el și regulile din OUG 52/2026 (monitor.accessinfo.ro/taxe/, EDUCATIE.md).
@@ -107,3 +110,9 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 31.12.2026, verificat: 25 de documente deschise (Beriu, Sacu, Eremitu); la 3 antetul nu s-a putut citi, la celelalte numărul e cel de pe pagină; „Localitatea mea”, în browser: 14 localități din 14 fără probleme. Paginile publicate au
   fost văzute o dată; după ultima schimbare de text, găzduirea a cerut verificare anti-robot, deci varianta finală e verificată doar cu proba din depozit, pe datele publicate.
 - 31.12.2026: două rulări de ieri eșuaseră. Pagina AccessInfo: legătura FTP căzuse în timpul citirii; acum se deschide din nou singură, o dată. Propunerile: o greșeală de cod, reparată chiar ieri.
+- 31.12.2026, la prânz: „Ce înseamnă”. 73 de cuvinte și expresii (deviz general, mandat special, excedent, PUZ), explicate sub titlul hotărârii. Proba: 6.400 de titluri din 1.818 localități; vreo 60%
+  au cel puțin un cuvânt explicat. După reparațiile primei citiri (servitutea „de trecere”, AGA la asociații, PUG în loc de PUZ, plângeri respinse), 110 titluri la întâmplare din 110 localități și încă
+  vreo 220 de pe paginile a 22 de localități: toate potrivite. Fișierele de pe hosting, comparate prin FTP cu cele din depozit: la fel; paginile, probate în browser cu datele publicate: 26 din 26 bune.
+- 31.12.2026: pagina vie nu s-a putut fotografia: găzduirea a cerut verificare anti-robot la capturi. Nu s-a insistat.
+- 31.12.2026: două titluri cu nume de persoane („DL.” lipit de nume, „numita, X”) treceau de filtru și se găseau în căutarea națională. Filtrul e strâns; ies din căutare la următoarele noutăți zilnice. Două
+  jurnale ale probelor de azi, care scriseseră titluri cu nume, au fost șterse, iar proba nu le mai scrie.
