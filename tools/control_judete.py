@@ -71,15 +71,16 @@ def titluri(j, R, azi):
 
 def documente(j, R, cate):
     from monitor_colector.subiecte import Cititor, Refuz
-    S, bune, rele, nesig = [s for s, r in R.items() if any(h[2] and h[4] for h in (r.get("hcl") or [])[:15])], 0, 0, 0
+    S, bune, rele, nesig, refuz = [s for s, r in R.items() if any(h[2] and h[4] for h in (r.get("hcl") or [])[:15])], 0, 0, 0, 0
     random.shuffle(S)
     for s in S:
-        if bune + rele >= cate:
+        if bune + rele >= cate or refuz >= 25:   # o mașină refuzată peste tot nu insistă
             break
         h = random.choice([h for h in R[s]["hcl"][:15] if h[2] and h[4]])
         try:
             e = Cititor().hotararea([h[0], h[1], None, h[3], h[4]], R[s].get("nume") or "")
         except Refuz as x:
+            refuz += 1
             print("   refuzat, sărit |", s, "|", x)
             continue
         except Exception as x:   # noqa: BLE001 - un document care nu se deschide nu spune nimic despre datele noastre
