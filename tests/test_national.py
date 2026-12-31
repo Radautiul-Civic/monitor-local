@@ -112,7 +112,9 @@ def test_titlul_afisat():
          "HCL acordarea mandatului special în adunarea generală": "Acordarea mandatului special în adunarea generală", "Hotarrea nr.106 din 14.12.2026 privind aprobarea Planului de achiziții": "Aprobarea Planului de achiziții",
          "Hotarare alocarea sumei de 45.000 lei pentru biserica din sat": "Alocarea sumei de 45.000 lei pentru biserica din sat", "37/27.11.2026 hotarare privind transformarea unor funcții": "Transformarea unor funcții",
          "Open Copy Link 2026-08-18 18 august 2026 2026-08-18": "", "R1XImE9FTkksIEhDTCAxOCBESU4gMTYuMDQuMjAyNg== GUȘOENI": "", "Hotărâre CL nr. 25 din 2026": "", "HCL Cuzdrioara 51 2021": "", "HCL nr. 34 – 38 din 29.08.2019 – luna august 2019": "",
-         "HOTÃRÂREA Nr. 33 Privind modificarea organigramei": "Modificarea organigramei", "Aprobarea vânzării către Popescu Ion a unui teren": ""}
+         "HOTÃRÂREA Nr. 33 Privind modificarea organigramei": "Modificarea organigramei", "Aprobarea vânzării către Popescu Ion a unui teren": "",
+         "Hota\u0306ra\u0302rea nr 72 din 22.09.2026 privind aprobarea acordului": "Aprobarea acordului", "ează fișierul (08 - Aprobarea Planului de lucrări.pdf)": "Aprobarea Planului de lucrări",
+         "Nr 71/22.12.2025 - HCL privind adoptarea impozitelor": "Adoptarea impozitelor", "Hotărârea Nr.87 – privind alegerea președintelui de ședință. Vizualizeaza aici Share Article": "Alegerea președintelui de ședință"}
     P = ["Aprobarea vânzării către Popescu Ion a unui teren", "acordarea unui ajutor dlui. Xulescu", "Școala Gimnazială „Ion Creangă” Suceava", "strada Mihai Eminescu nr. 5", "Încheierea contractului cu numita Xuleasca", "expert evaluator Robu Doruț",
          "Aprobarea Planului Urbanistic Zonal", "amenajarea Parcului Nicolae Titulescu", "încetarea mandatului domnului consilier", "Ștefan Ion Xulescu, cetățean de onoare", "Consiliul Local Ștefan cel Mare", "Aprobarea rețelei școlare din comuna Mihai Eminescu"]
     p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "titlu.js")

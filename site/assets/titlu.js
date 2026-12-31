@@ -43,11 +43,12 @@
   }
 
   function curat(t, nr_) {
-    t = String(t || "").replace(/Ã(?=[A-ZĂÂÎȘȚ])|(?<=[A-ZĂÂÎȘȚ])Ã/g, "Ă").replace(/(?<=\p{L})ã|ã(?=\p{L})/gu, "ă");
+    t = String(t || "").normalize("NFC").replace(/Ã(?=[A-ZĂÂÎȘȚ])|(?<=[A-ZĂÂÎȘȚ])Ã/g, "Ă").replace(/(?<=\p{L})ã|ã(?=\p{L})/gu, "ă");
     if (/open copy link|posted on|sari la con[tț]inut|caut[aă] meniu|share on|pdf print|mdocs acas|autorit[aă][tț]ii deliberative|acas[aă] (informa|despre|institu|prim[aă]r)|prim[aă]riePrimar/i.test(t)) return "";   // textul paginii, nu titlul hotărârii
     if (/[A-Za-z0-9+\/]{30,}/.test(t) && !/privind|aprob/i.test(t)) return "";   // nume de fișier codat
     if ((t.match(/\bhot[aă]r\S*\s+(nr\.?\s*)?\d/gi) || []).length > 2 && !/privind|aprob|modific/i.test(t)) return "";   // lista mai multor hotărâri
     if (nume(t)) return "";
+    t = t.replace(/^(vizualiz)?eaz[aă] fi[sș]ierul\s*\(\s*(\d+\s*-\s*)?(.*?)(\.pdf)?\)\s*$/i, "$3").replace(/[.\s]*vizualizeaz[aă]( aici)?(\s+share article)?\s*$/i, "").replace(/^\W*nr\.?\s*\d+\s*(\/|din)\s*\d{1,2}\s?\.\d{1,2}\.20\d\d\s*[\u2013-]?\s*(hcl\s+)?(?=privind|pentru|referitoare)/i, "");
     t = t.replace(/\bPprivind\b/g, "privind").replace(/\s*-\s*\.pdf\s*$/i, "");
     if (!/\s/.test(t.trim()) && t.split("-").length > 4) t = t.replace(/-/g, " ");   // numele fișierului: „HCL-42-din-28.12.2017-aprobarea-retelei-...”
     t = baza(t.replace(/^\W*\d{1,3}\s*\/\s*\d{1,2}\.\d{1,2}\.20\d\d\s+(?=hot)/i, "").replace(/\s*\.pdf\s+\d{1,2}\/\d{1,2}\/20\d\d\s*$/i, ""), nr_);
