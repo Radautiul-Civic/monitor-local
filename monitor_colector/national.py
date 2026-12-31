@@ -25,7 +25,7 @@ from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 
 import requests
 
-from . import config, forme, registre
+from . import config, forme, grupe, registre
 from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din, randuri_robots
 from .parse import norm
 
@@ -47,6 +47,8 @@ R_NR_AN = re.compile(r"^" + SEP + r"(?:/|din|-|_|\s)" + SEP + r"(20\d\d)(?!\d)")
 R_AN = re.compile(r"(?<!\d)(20[0-2]\d)(?!\d)")
 # „HCL 2026 NR.17”: anul stă între „HCL” și număr; „HCL 2026 NR.15-16” e un interval și rămâne deoparte
 R_AN_NR = re.compile(r"((?<![a-z0-9])(?:h\.?\s?c\.?\s?l\.?|hotarar[a-z]*)[\s._\-]+)(20[0-2]\d)[\s._\-]+(?:nr|numarul)[\s._\-]*(\d{1,3})(?![\s._]*[\-\u2013,][\s._]*\d{1,3}(?!\d)|\d)")
+# „hotarare-2026-0001.pdf”: anul, apoi numărul scris cu patru cifre
+R_AN_NR0 = re.compile(r"((?<![a-z0-9])(?:h\.?\s?c\.?\s?l\.?|hotarar[a-z]*)[\s._\-]+)(20[0-2]\d)[\s._\-]+0(\d{3})(?!\d)")
 R_GENERIC = re.compile(r"^((descarc\w*\s*){2,}|vezi document\w*( oficial)?|descarc\w*|vizuali\w*|vezi\w*|deschide|citeste\w*( mai mult)?|detalii|document\w*|pdf|aici|click\w*|download|fisier|atasament|afiseaza( salveaza)?|salveaza|mai mult|\W*)( (documentul?|fisierul?|pdf|aici))?$")
 
 
@@ -220,11 +222,12 @@ def cresc(L):
     return bool(P) and sum((a[0] < b[0]) == (a[1] < b[1]) for a, b in P) >= 0.95 * len(P)
 
 
-R_DOSAR = re.compile(r"/hotarari(?:[_ -]\w+)?/(20\d\d)/(?:h\.?|hc[lj]\.?|hot\.?)?[ _-]*(\d{1,3})\.pdf$", re.I)
+R_DOSAR = re.compile(r"/hotarari(?:[_ -]\w+)?/(?:hcl/)?(20\d\d)/(?:h\.?|hc[lj]\.?|hot\.?)?[ _-]*(\d{1,3})\.pdf$", re.I)
 
 
-def din_dosar(url, text=""):
-    """(nr, an, data) la site-urile care pun hotărârea în dosarul anului: „/Hotarari/2026/405.pdf”, cu textul „405/23.12.”."""
+def din_dosar(url, text="", rand=""):
+    """(nr, an, data) la site-urile care pun hotărârea în dosarul anului: „/Hotarari/2026/405.pdf”, cu textul „405/23.12.”, sau
+    „/hotarari/hcl/2026/020.pdf”, în rândul „02-04-2026 20 privind ...”."""
     m = R_DOSAR.search(unquote(url))
     if not m or not an_valid(int(m.group(1))) or not int(m.group(2)):
         return None
@@ -232,6 +235,8 @@ def din_dosar(url, text=""):
     z = re.match(r"\s*%d\s*/\s*(\d{1,2})\.(\d{1,2})\.?\s*(?:%d)?\s*$" % (nr, an), text or "")
     try:
         zi = date(an, int(z.group(2)), int(z.group(1))).isoformat() if z else None
+        z = None if z else re.match(r"\W*(\d{1,2})[./\-](\d{1,2})[./\-]%d\s+0*%d\s+[a-z]" % (an, nr), norm(rand or ""))
+        zi = date(an, int(z.group(2)), int(z.group(1))).isoformat() if z else zi
     except ValueError:
         zi = None
     return nr, an, zi if not zi or zi <= AZI else None
@@ -248,7 +253,7 @@ def hotarare(texte, an_pagina=None, cj=False):
         n = norm(t or "")
         if not n:
             continue
-        n = R_AN_NR.sub(r"\1nr. \3/\2 ", n)
+        n = R_AN_NR0.sub(r"\1nr. \3/\2 ", R_AN_NR.sub(r"\1nr. \3/\2 ", n))
         if strain(n, cj):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
             return None
         m = (R_NR_CJ if cj else R_NR).search(n)
@@ -264,6 +269,9 @@ def hotarare(texte, an_pagina=None, cj=False):
         if not cu_nr and re.match(r"[.\s]*(" + "|".join(LUNI_T) + r")\w*[.\s]+(19|20)\d\d", dupa) and "_" not in t and "-" not in t[:m.end()]:   # „Hotărâri 1 august 2017”: data ședinței
             continue
         if re.search(r"hotarari", m.group(0)) and re.match(r"\s*[-\u2013,]\s*\d{1,3}\b(?!\s*[-./]\s*\d)", dupa):   # „hotărârile 369-400”: un interval, nu o hotărâre
+            continue
+        x = re.match(r"\s*[-\u2013]\s*(\d{1,3})\s+din\b", dupa)   # „HCL nr. 5-9 din 12.03.2026”: mai multe hotărâri într-un document (grupe.py)
+        if x and int(x.group(1)) > nr:
             continue
         if re.match(r"-(\d{1,3}) 20\d\d(?!\d)", dupa) and int(re.match(r"-(\d+)", dupa).group(1)) > nr:   # „HCL 1-10 2016”: un interval
             continue
@@ -293,6 +301,48 @@ R_INCEPUT = re.compile(r"\W*(?:[a-z\-]+ ){0,2}(?:h\.? ?c\.? ?l\.?|hotararea) ?(?
 
 
 R_DATA_NR = re.compile(r".{0,24}\bdata: ?\d{1,2} [a-z]+ (20\d\d)\.? nr\.? ?0*(\d{1,3})\.? hotarare\w* (?!nr|\d)")
+
+
+# „+ 76 18/12/2026 [Caracter normativ ] privind ...” (site-urile din Bacău); „2025 47 24-12-2025 normativ Privind ...” (Frăsinet)
+R_COL_CARACTER = re.compile(r"\W*0*(?P<n>\d{1,3})\s+(?P<z>\d{1,2}[./\-]\d{1,2}[./\-]20\d\d)\s+\[?caracter \w+\s*\]?\s*(?=[a-z])")
+R_COL_AN = re.compile(r"\W*(?:afiseaza )?(?P<a>20\d\d) 0*(?P<n>\d{1,3}) (?P<z>\d{1,2}[./\-]\d{1,2}[./\-]20\d\d) (?:normativ|individual) (?=[a-z])")
+R_NU_REGISTRU = re.compile(r"proiect|dispozi")
+
+
+def rand_coloane(rand, ctx):
+    """(nr, an, data, obiectul) dintr-un registru cu numărul, data și caracterul actului în coloane, pe o pagină a hotărârilor."""
+    n = norm(rand)
+    m = R_COL_CARACTER.match(n) or R_COL_AN.match(n)
+    if not m or not int(m.group("n")) or "hotar" not in ctx or R_NU_REGISTRU.search(ctx) or len(n) != len(rand):
+        return None
+    zi = data_text(re.sub(r"[/\-]", ".", m.group("z")))
+    if not zi or zi > AZI or not an_valid(int(zi[:4])) or m.groupdict().get("a", zi[:4]) != zi[:4]:
+        return None
+    return int(m.group("n")), int(zi[:4]), zi, rand[m.end():].strip()
+
+
+# „2026 32 Hotarare privind ...”, cu fișierul „hotarari/32_2026_1783931261.pdf” (Havârna): numărul și anul spuse de două ori; ziua din rând e a publicării
+R_NR_AN_FIS = re.compile(r"/hotarari/0*(\d{1,3})_(20\d\d)_\d+\.\w{3,4}$")
+# „25_HCL_aprobare contract_2026.pdf”, din dosarul „/2026/” (Leliceni)
+R_NR_HCL_AN = re.compile(r"0*(\d{1,3})[\s.]+(?:hcl|hotarare\w?)\s+(?!nr\b)[a-z].*\s(20\d\d)$")
+# „H 01 Utilizare excedent”, sub titlul „Hotărâri 2026” (Eremitu)
+R_H_NR = re.compile(r"h[\s.\-]*0*(\d{1,3})\s+[a-z]")
+
+
+def nr_din_loc(u, t, fis, rand, s):
+    """(nr, an) când numărul și anul stau în locuri diferite, dar fiecare e limpede."""
+    m = R_NR_AN_FIS.search(unquote(u))
+    if m and re.match(r"\W*%s 0*%s [a-z]" % (m.group(2), m.group(1)), norm(rand)):
+        return int(m.group(1)), int(m.group(2))
+    f = norm(re.sub(r"[_\-\s]+", " ", fis)).strip()
+    m = R_NR_HCL_AN.match(f)
+    if m and f"/{m.group(2)}/{fis}"[:60] in unquote(u) and not strain(f):
+        return int(m.group(1)), int(m.group(2))
+    a = re.fullmatch(r"\W*hotarari\w*(?: ale consiliului local)?(?: din)?(?: anul)? (20\d\d)\W*", norm(s or ""))
+    m = R_H_NR.match(norm(t)) if a else None
+    if m and re.match(r"h[\s.\-]*0*%s(?!\d)" % m.group(1), f):
+        return int(m.group(1)), int(a.group(1))
+    return None
 
 
 def rand_registru(rand, t, fis, param=False, din_hotarari=False):
@@ -520,6 +570,8 @@ class Colectare:
         self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
         self.recente = (str(AN), str(AN - 1))
         self.dosare = {}   # hotărâri fără an scris, dintr-un dosar pe an și lună („.../2026/12/HCL_260.pdf”): (an, nr) -> (luna, rândul)
+        self.grupe = {}   # documente cu mai multe hotărâri la un loc ori fără număr (grupe.py): adresa -> [data, titlul, adresa, anul]
+        self.registru_citit = None   # registrul de pe alt site din care chiar au venit hotărâri
         self.sedinte = {}   # convocările recente și viitoare, pentru calendar: zi -> {ora, titlu, url}
         self.coada, self.vazute, self.n, self.pagini, self.bune = [], set(), 0, 0, 0
         self.t0 = time.time()
@@ -527,7 +579,10 @@ class Colectare:
         self.initiale = linkuri or []
         self.cj = str(u.get("siruta") or "").startswith("cj-")
         self.registre, self.inchise, self._robots_altii = {}, {}, {}   # monitorul oficial local ținut pe alt site (registre.py)
-        n = re.sub(r"[^a-z]+", r"[\\s._\\-]+", norm(u.get("nume") or "").strip())
+        w = re.findall(r"[a-z]+", norm(u.get("nume") or ""))
+        n = r"[\s._\-]+".join(w)
+        if len(w) > 1 and len(w[-1]) > 3:   # și prescurtat: „hcl-gh-doja-nr-21-din-28-05-2026”
+            n = f"(?:{n}|[a-z]{{1,3}}[\\s._\\-]+{w[-1]})"
         self.r_nume = re.compile(r"((?:\bh\.?\s?c\.?\s?l\.?|\blocal|\bhotarare\w?)(?:[\s._\-]+(?:al|a|comunei|comuna|orasului|municipiului|com))*)[\s._\-]+" + n + r"(?=[\s._\-]+(?:nr|\d))") if len(n) > 2 else None
 
     def fara_nume(self, t):
@@ -559,6 +614,8 @@ class Colectare:
                 if self.registre.get(adresa) and ("altei" in str(e) or getattr(getattr(e, "response", None), "status_code", 0) in (404, 410)):   # sau registrul nu mai există
                     self.registre.pop(adresa)
                 continue
+            if R and not self.registru_citit:
+                self.registru_citit = adresa
             for nr, an, zi, t, u in R:
                 if PERSONALE.search(norm(t)) or not an_valid(an):
                     continue
@@ -592,7 +649,7 @@ class Colectare:
         k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
         if k in self.vazute or not self.al_nostru(u) or DOC.search(u) or ALTELE.search(u) or len(u) > 400:
             return
-        if re.search(r"replytocom|add-to-cart|/feed|share=|wp-login|/print/|[?&]print=|logout|calendar|/\.\.\.(?:/|$)", u):   # și „/.../”: legături greșite, care se învârt la nesfârșit
+        if re.search(r"replytocom|add-to-cart|/feed|share=|wp-login|/print/|[?&]print=|logout|calendar|/\.\.\.(?:/|$)|/get-file\?id=", u):   # și „/.../”: legături greșite, care se învârt la nesfârșit
             return
         self.vazute.add(k)
         self.n += 1
@@ -617,10 +674,10 @@ class Colectare:
         param = doc and bool(R_PARAM.search(u) or R_SERVEFILE.search(u))   # documentul nu se numește în adresă: rândul din tabel spune care e
         self.convocare(u, t, rand if len(rand) <= 330 else "", fis)
         rand_scurt = rand if len(rand) <= 330 else rand[:330] if param and R_INCEPUT.match(norm(rand)) or doc and R_DATA_NR.match(norm(rand)) else ""
-        dd = din_dosar(u, t) if doc and not re.search(r"proiect|anexa", tot) else None
+        dd = din_dosar(u, t, rand) if doc and not re.search(r"proiect|anexa", tot) else None
         if dd and dd[1::-1] not in self.hcl:
             nr, an, zi = dd
-            ti = titlu_bun(t, rand_scurt, fis)
+            ti = re.sub(r"^\W*\d{1,2}[./\-]\d{1,2}[./\-]20\d\d\s+0*%d\s+(?=\w)" % nr, f"Hotărârea nr. {nr}/{an} ", titlu_bun(t, rand_scurt, fis))
             self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi, "titlu": ti if ti and len(re.sub(r"[\W\d]+", "", ti)) > 14 and "descarca" not in norm(ti) else f"Hotărârea nr. {nr}/{an}",
                                   "url": u, "doc": True, "k": re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), "sigur": True}
             return 1
@@ -629,6 +686,13 @@ class Colectare:
                 return 0
             if self.r_nume and self.r_nume.search(norm(t + " " + rand_scurt)):   # „HCL Ulmeni nr. 106 din ...”: în titlu rămâne „HCL nr. 106 din ...”
                 t, rand_scurt = (re.sub(r"^(\W*(?:H\.?\s?C\.?\s?L\.?))\s+[A-ZĂÂÎȘȚŞŢ][\w\-]*(?:\s+(?:de|[A-ZĂÂÎȘȚŞŢ])[\w\-]*){0,3}\s+(?=[Nn]r\b)", r"\1 ", x) for x in (t, rand_scurt))
+            col = rand_coloane(rand[:330], norm(s + " " + pag)) if doc else None
+            if col and not re.search(r"\banexa", norm(fis)):
+                nr, an, zi, ob = col
+                v, k = self.hcl.get((an, nr)), re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
+                if not v or not v["data"]:
+                    self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi, "titlu": f"Hotărârea nr. {nr}/{an} {fara_rest(ob)}"[:260].strip(), "url": u, "doc": True, "k": k, "sigur": True}
+                return 1
             T = [self.fara_nume(x) for x in ((rand_scurt, fis, t) if param else (t, fis, rand_scurt))]
             if param:   # emitent.ro: după titlu vin data afișării și numele fișierelor
                 rand_scurt = re.sub(r"\s\d\d-\d\d-20\d\d(?:\s.*)?$", "", rand_scurt, flags=re.S) if R_INCEPUT.match(norm(rand_scurt)) else rand_scurt if "adaugat la data" in norm(rand_scurt) else ""
@@ -637,6 +701,11 @@ class Colectare:
             h, din_rand = hotarare(T, an_din(s) or an_pag, self.cj), rand_registru(rand_scurt, t, fis, param, "/hotarari/" in u.lower()) if doc else None
             if din_rand and (not h or h[0] == din_rand[0] and not h[2]):
                 h = din_rand
+            loc_ = nr_din_loc(u, t, fis, rand_scurt, s) if doc and not h and not re.search(r"proiect|anexa|dispozi", norm(f"{t} {fis} {s}")) else None
+            if loc_ and loc_[0] and an_valid(loc_[1]):
+                h = (*loc_, None)
+                t = f"Hotărârea nr. {h[0]}/{h[1]} " + re.sub(r"^\W*(?:(?:\d{1,3}[\s._\-]+)?(?:HCL|H)[\s._\-]*0*(?:%d(?!\d))?[\s._\-]*)" % h[0], "", re.sub(r"\.\w{3,4}$|\s*\([\d.,]+ [KM]b\)", "", t.replace("_", " "), flags=re.I), flags=re.I)
+                T = [f"HCL {h[0]}/{h[1]}"]
             if h and not doc and len(t) <= 12:   # „31/01/2020 HCL nr.11”, cu documentul pe pagina hotărârii: ziua e a publicării, deci rămâne doar anul
                 m = re.match(r"\W*(\d{1,2}[./\-](\d{1,2})[./\-](20\d\d))\W+h", norm(rand_scurt)) if din_lista and re.fullmatch(r"\W*h\.?c\.?l\.?\W*(?:nr\W*)?\d{1,3}\W*", norm(t)) else None
                 h = (h[0], int(m.group(3)), None) if m and an_valid(int(m.group(3))) and (int(m.group(2)) > 1 or h[0] <= 15) else None
@@ -663,6 +732,9 @@ class Colectare:
                 return 1
             if doc and not h:
                 self.in_dosar(u, t, fis, T, rand_scurt)
+                g = grupe.grupat((t, fis, rand_scurt), AZI, s + " " + pag) if u not in self.grupe and len(self.grupe) < 300 else None
+                if g and not numeste_persoana(g[2]):
+                    self.grupe[u] = [g[1], fara_rest(re.sub(r"\.(?:pdf|docx?|odt|rtf)\b", "", g[2], flags=re.I))[:200], u, g[0]]
         if doc:
             zi = data_din(t) or data_din(fis) or data_din(rand_scurt)
             if zi and zi > AZI:
@@ -845,11 +917,20 @@ class Colectare:
         ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
         return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
                 "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, **({"din_registru": din_registre} if din_registre else {}),
-                **({"registru": next(iter((list(self.registre) if din_registre else []) + list(self.inchise.values()) + list(self.registre)))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
+                **({"registru": next(iter(([self.registru_citit] if din_registre and self.registru_citit else []) + list(self.inchise.values()) + list(self.registre)))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
                 "hcl": [intregeste([x["nr"], x["an"], x["data"], x["titlu"], x["url"]]) for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
                 "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],
+                **({"grupe": randul_grupelor(self.grupe.values())} if self.grupe else {}),
                 "sedinte": [[d, x["ora"], x["titlu"], x["url"]] for d, x in sorted(self.sedinte.items(), reverse=True)[:30]]}
+
+
+def randul_grupelor(L):
+    """Documentele cu mai multe hotărâri: cele mai noi întâi, cel mult 200; același titlu (urcat de două ori) apare o singură dată."""
+    D = {}
+    for x in L:
+        D.setdefault((x[3], x[0], norm(x[1])), x)
+    return sorted(D.values(), key=lambda x: (x[0] or f"{x[3]}-00", x[1]), reverse=True)[:200]
 
 
 def lista(judet):
@@ -1045,6 +1126,8 @@ def imbina(vechi, nou):
         D = {x[2]: x for x in vechi.get(c) or []}
         D.update({x[2]: x for x in nou.get(c) or []})
         nou[c] = sorted(D.values(), key=lambda x: x[0] or "", reverse=True)[:300]
+    if vechi.get("grupe") or nou.get("grupe"):
+        nou["grupe"] = randul_grupelor({x[2]: x for x in (vechi.get("grupe") or []) + (nou.get("grupe") or [])}.values())
     D = {x[0]: x for x in vechi.get("sedinte") or [] if x[0] >= DE_LA_SED}
     D.update({x[0]: x for x in nou.get("sedinte") or []})
     nou["sedinte"] = [D[k] for k in sorted(D, reverse=True)][:30]
@@ -1079,6 +1162,9 @@ def rand(u, r, c):
         d = max((h[2] for h in r["hcl"] if h[2]), default=None)
         if d:
             x["ultima"] = d
+        g = sum(1 for y in r.get("grupe") or [] if y[3] == AN_VAZUT)
+        if g:
+            x["grupe"] = g   # documente din anul în curs cu mai multe hotărâri la un loc: se arată, nu se numără
     if r and not r["hcl"] and not re.match(r"ok$|fără site", r.get("stare") or ""):
         x["refuz"] = 1   # nu am putut citi site-ul: nu spunem că primăria nu publică
     if c and c.get("scor") is not None:

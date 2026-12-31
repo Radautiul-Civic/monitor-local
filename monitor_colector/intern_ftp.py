@@ -48,13 +48,24 @@ class Intern:
         return "/" + "/".join(x for x in (self.base, p.strip("/")) if x)
 
     def citeste(self, p):
-        """Conținutul unui fișier (bytes) sau None dacă nu există."""
-        buf = io.BytesIO()
-        try:
-            self.ftp.retrbinary("RETR " + self._cale(p), buf.write)
-        except ftplib.error_perm:
-            return None
-        return buf.getvalue()
+        """Conținutul unui fișier (bytes) sau None dacă nu există. Dacă legătura cade în timpul citirii (30.12.2026: „read operation timed out”),
+        se deschide alta și se citește din nou, o singură dată."""
+        for i in range(2):
+            buf = io.BytesIO()
+            try:
+                self.ftp.retrbinary("RETR " + self._cale(p), buf.write)
+                return buf.getvalue()
+            except ftplib.error_perm:
+                return None
+            except (OSError, EOFError) as e:
+                if i:
+                    raise
+                print(f"::warning::FTP: legătura a căzut la citire ({type(e).__name__}); o deschid din nou", flush=True)
+                try:
+                    self.ftp.close()
+                except OSError:
+                    pass
+                self.__enter__()
 
     def json(self, p, implicit=None):
         b = self.citeste(p)

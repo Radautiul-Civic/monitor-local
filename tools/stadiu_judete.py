@@ -59,6 +59,7 @@ def main():
                 for k, v in zip(("localități", "cu site", "cu hotărâri", "an", "cu notă"), a):
                     tot[k] += v
                 T += M
+                tot["fără hotărâri numărate din an, dar cu documente care au mai multe la un loc"] += sum(1 for u in U if u.get("grupe") and not (u.get("ani") or {}).get(str(an)))
                 for x in (c or {}).get("uat") or []:
                     if "scor" not in x:
                         E[re.sub(r"\d+", "#", str(x.get("eroare")))[:70]] += 1

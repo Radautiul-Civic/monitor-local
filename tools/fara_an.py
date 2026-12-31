@@ -88,7 +88,7 @@ def una(x):
         return {"k": cheie, "site": u["site"], "ultimul": ultimul, "stare": type(e).__name__, "ani": {}, "docs": [], "pag": [], "citite": len(P)}
     citite = {re.sub(r"^https?://(www\.)?", "", a).rstrip("/") for a, _ in P}
     return {"k": cheie, "site": u["site"], "ultimul": ultimul, "stare": r["stare"], "ani": r["hcl_pe_ani"], "registru": r.get("registru"), "wp": wp, "citite": len(P), "sec": int(time.time() - c.t0),
-            "coada": [(-p, a) for p, _, a in sorted(c.coada)[:40]], "nc": len(c.coada), "docs": [[a] + d for a, d in DOCS.items()],
+            "coada": [(-p, a) for p, _, a in sorted(c.coada)[:40]], "nc": len(c.coada), "grupe": r.get("grupe") or [], "ex": [h for h in r["hcl"] if str(h[1]) == AN], "docs": [[a] + d for a, d in DOCS.items()],
             "noi": [d[0] for d in r["pv"][:1] + r["proiecte"][:1]], "sed": [s[0] for s in r["sedinte"][:1]],
             "pag": [[t, a, re.sub(r"^https?://(www\.)?", "", a).rstrip("/") in citite] for a, t in PAG.items()][:80], "p": P[:70]}
 
@@ -96,6 +96,8 @@ def una(x):
 def fel(x):
     if x["ani"].get(AN):
         return "găsite acum"
+    if any(str(g[3]) == AN for g in x.get("grupe") or []):
+        return "hotărârile mai multor numere, la un loc"
     if x["stare"] != "ok" and not x["ani"]:
         return "nu se poate citi: " + re.sub(r"\(.*|\d+", "", x["stare"])[:60]
     if x.get("registru"):
@@ -114,6 +116,11 @@ def fel(x):
 def scrie(x):
     s, f = x["site"], x["fel"]
     print(f"## {x['k']} {s} [{f}] ultimul {x['ultimul']}; ani {dict(sorted(x['ani'].items())[-3:])}; citite {x['citite']} în {x.get('sec')}s, coada {x.get('nc')}; wp {x.get('wp')}; {x.get('registru') or ''}")
+    for g in [g for g in x.get("grupe") or [] if str(g[3]) == AN][:4]:
+        print(f"   la un loc | {g[0]} | {curat(g[1])[:110]} > {curat(unquote(g[2]))[-70:]}")
+    E = x.get("ex") or []
+    for h in (E[:2] + E[len(E) // 2:len(E) // 2 + 1] + E[-1:] if f == "găsite acum" else []):
+        print(f"   ex | {h[0]}/{h[1]} | {h[2]} | {curat(h[3])[:110]} > {curat(unquote(h[4]))[-70:]}")
     if f == "găsite acum":
         return
     D = sorted((d for d in x["docs"] if re.search(r"hotar|hcl|sedint", n.norm(" ".join(d)))), key=lambda d: not re.search(r"hotar|hcl", n.norm(" ".join(d))))
