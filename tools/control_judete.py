@@ -15,7 +15,7 @@ from datetime import date
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
 from monitor_colector.intern_ftp import Intern  # noqa: E402
-from monitor_colector.national import R_SOCIAL, numeste_persoana  # noqa: E402
+from monitor_colector.national import R_SOCIAL, numar_din_titlu, numeste_persoana  # noqa: E402
 from monitor_colector.parse import norm  # noqa: E402
 
 SEMNE = [("meniul site-ului", re.compile(r"\bacas[aă]\b|\bfacebook\b|\bcontact\b.*\bcontact\b|\bmeniu\b|cookie", re.I)),
@@ -40,6 +40,8 @@ def dublat(t):
 
 def titluri(j, R, azi):
     """R = {localitate: fișa ei}. Ce se vede greșit în titlurile celor mai noi 30 de hotărâri."""
+    for s, r in R.items():
+        numar_din_titlu(r.get("hcl") or [], lambda x, s=s: print("   de îndreptat |", j, s, "|", x))
     L = [(s, h) for s, r in R.items() for h in (r.get("hcl") or [])[:30]]
     C = curata([[h[3], h[0], h[1]] for _, h in L])
     N, ex = collections.Counter(), collections.defaultdict(list)

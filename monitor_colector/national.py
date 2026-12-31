@@ -469,13 +469,44 @@ R_DINAINTE = re.compile(r"\btaxe\w*|\bimpozit|retel\w* (?:de )?(?:invatamant|sco
 R_IN_AN = re.compile(r"\brectific|\bexecuti\w* (?:a )?buget|cont\w* de executi")   # se face doar în cursul anului: un dosar care are așa ceva e un dosar fix
 
 
+R_NR_TITLU = re.compile(r"\W*(?:h\.?\s?c\.?\s?l\.?|hot[a-z]*)\s*(?:nr\.?|numarul)?\s*0*(\d{1,3})\s*(?:/|-|din)\s*(?:din\s*)?(?:(\d{1,2})[./\-](\d{1,2})[./\-])?(20\d\d)(?!\d)")
+
+
+def numar_din_titlu(H, spune=None):
+    """Unele registre (mol-uat.ro, Câțcău) numără rândurile, nu hotărârile: rândul 48 e „HCL nr. 45/22.12.2026”, iar data e a urcării. Când într-un an cel puțin
+    trei titluri încep cu alt număr decât rândul, anul acela ia numărul și data din titlu; rândurile fără număr în titlu ies, fiindcă numărul lor nu se știe."""
+    T, alt = [], {}
+    for x in H:
+        m = R_NR_TITLU.match(norm(x[3]))
+        m = m if m and int(m.group(4)) == x[1] else None
+        T.append(m)
+        if m:
+            alt.setdefault(x[1], []).append(int(m.group(1)) != x[0])
+    ani = {a for a, v in alt.items() if sum(v) >= 3 and sum(v) > len(v) / 2}
+    if not ani:
+        return H
+    out = []
+    for x, m in zip(H, T):
+        if x[1] in ani:
+            if not m:
+                continue
+            zi = f"{m.group(4)}-{int(m.group(3)):02d}-{int(m.group(2)):02d}" if m.group(2) else None
+            if zi and not data_text(f"{m.group(2)}.{m.group(3)}.{m.group(4)}"):
+                zi = None
+            x = [int(m.group(1)), x[1], zi, x[3], x[4]]
+        out.append(x)
+    if spune:
+        spune(f"numerele din titlu, nu ale rândurilor, în {', '.join(map(str, sorted(ani)))}: {len(H)} -> {len(out)} hotărâri")
+    return out
+
+
 def indreapta(r, spune=None):
     """Hotărârile din decembrie despre anul următor („HCL 244, stabilire taxe și impozite 2026”, urcată în 2025/12) primeau anul despre care vorbesc. Se mută
     în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul (dacă dosarul nu ține și hotărâri sigur din anul acela) sau, la taxe,
     rețeaua școlară și masa lemnoasă, după număr, mult peste toate celelalte din an. Se poate rula de oricâte ori: pornește mereu de la anul citit din titlu."""
     H0 = r.get("hcl") or []
     H_, sigur, dosare, vagi = [], {}, set(), []
-    for x in H0:
+    for x in numar_din_titlu(H0, spune):
         nr, an, zi, t, u = x
         fis = nume_fisier(u or "")
         if R_CLSU.search(norm(t)) or R_CLSU.search(norm(fis)) or R_GOV.search(fis):

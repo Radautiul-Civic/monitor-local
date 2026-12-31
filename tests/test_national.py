@@ -122,3 +122,16 @@ def test_titlul_afisat():
     assert b == [numeste_persoana(x) for x in P] and b[0] and b[1] and not b[-1] and not b[3]
     with open(p, encoding="utf-8") as f:
         assert " ".join(sorted(PRENUME)) in f.read()   # aceeași listă de prenume
+
+
+def test_numarul_din_titlu():
+    """Registrul care numără rândurile (Câțcău): numărul și data sunt cele din titlu."""
+    from monitor_colector.national import indreapta
+    H = [[48, 2026, "2026-12-22", "HCL NR. 45/22.12.2026 privind aprobarea impozitelor", "a"], [47, 2026, "2026-12-22", "HCL NR. 44/16.12.2026 privind rectificarea bugetului", "b"],
+         [46, 2026, "2026-12-22", "HCL 43-16.12.2026 privind participarea", "c"], [41, 2026, "2026-11-03", "HCL NR. 38-2026 - PRIVIND ALEGEREA PREȘEDINTELUI", "d"], [30, 2026, "2026-06-01", "Regulament", "e"],
+         [12, 2025, "2025-05-05", "HCL 12/2025 privind bugetul", "f"]]
+    r = indreapta({"hcl": H})
+    assert [x[:3] for x in r["hcl"]] == [[45, 2026, "2026-12-22"], [44, 2026, "2026-12-16"], [43, 2026, "2026-12-16"], [38, 2026, None], [12, 2025, "2025-05-05"]]
+    assert indreapta(r) is r
+    B = [[n, 2026, None, f"HCL {n}/2026 privind taxele", str(n)] for n in range(5)] + [[9, 2026, None, "HCL 3/2026 modificată", "z"]]
+    assert len(indreapta({"hcl": B})["hcl"]) == 6

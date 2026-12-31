@@ -48,6 +48,8 @@
     if (/[A-Za-z0-9+\/]{30,}/.test(t) && !/privind|aprob/i.test(t)) return "";   // nume de fișier codat
     if ((t.match(/\bhot[aă]r\S*\s+(nr\.?\s*)?\d/gi) || []).length > 2 && !/privind|aprob|modific/i.test(t)) return "";   // lista mai multor hotărâri
     if (nume(t)) return "";
+    t = t.replace(/\bPprivind\b/g, "privind").replace(/\s*-\s*\.pdf\s*$/i, "");
+    if (!/\s/.test(t.trim()) && t.split("-").length > 4) t = t.replace(/-/g, " ");   // numele fișierului: „HCL-42-din-28.12.2017-aprobarea-retelei-...”
     t = baza(t.replace(/^\W*\d{1,3}\s*\/\s*\d{1,2}\.\d{1,2}\.20\d\d\s+(?=hot)/i, "").replace(/\s*\.pdf\s+\d{1,2}\/\d{1,2}\/20\d\d\s*$/i, ""), nr_);
     // numărul rămas în față: „HCL – 156 / 2025 Privind ...”, „Hot. nr.40 din 29 .07.2021 privind ...”, „HCL acordarea ...”, „HOTĂRÂRE cont de execuție”
     var c = t.replace(/^[^\p{L}\d]*(?:h\.?\s?c\.?\s?l\.?|hot[aăâ]?r\p{L}*|hot\.?)(?![\p{L}])(?:\s+(?:hot|hcl|cl|(?:a |ale )?consiliului local)(?![\p{L}]))*\s*[\u2013-]?\s*(?:nr\.?\s*)?(?:\d{1,3}(?!\d)(?:\s*[.\/\u2013-]?\s*20\d\d)?(?:\s*[\/\u2013-]?\s*(?:din\s*)?(?:data de\s*)?\d{1,2}\s?[.\/\s]\s?(?:\d{1,2}|\p{L}{3,10})\s?[.\/\s]\s?20\d\d)?)?[\s:;,.\u2013-]*/iu, "");
