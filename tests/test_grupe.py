@@ -11,6 +11,7 @@ AZI = "2026-12-31"
     ("Hotararile nr. 12-42 din 08.05.2026", 2026, "2026-05-08"),
     ("Hotarari NR. 43 – 48 din 2026", 2026, None),
     ("Craiesti – HCL de la nr. 39 la nr. 42 din 2025", 2025, None),
+    ("HCL 1-7 SEDINTA 15.01.2024", 2024, "2024-01-15"),
     ("Hotarari sedinta CL 21.09.2026", 2026, "2026-09-21"),
     ("hotarari sedinta 20.11.2026", 2026, "2026-11-20"),
     ("hcl sedinta 04.05.2026", 2026, "2026-05-04"),
@@ -40,6 +41,11 @@ def test_nu_e_la_un_loc(t):
 def test_fisierul_e_proces_verbal():
     assert grupe.grupat(("Hotarari Sedinta CL 13.07.2026", "PV-Sedinta-CL-13.07.2026", ""), AZI) is None
     assert grupe.grupat(("Vezi document", "SKM_C250i26072813560", "HCL IUNIE 2026 28 July 2026 Vezi document"), AZI) == (2026, None, "HCL IUNIE 2026")
+
+
+def test_intervalul_nu_e_o_hotarare():
+    assert n.hotarare(("HCL 1-7 SEDINTA 15.01.2024",)) is None and n.hotarare(("Hotărârile nr. 5-9 din 12.03.2026",)) is None
+    assert n.hotarare(("HCL 12-05.03.2026",)) == (12, 2026, "2026-03-05")
 
 
 def test_pagina_proiectelor():

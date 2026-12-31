@@ -15,7 +15,7 @@ MULTE = r"^\W*(?:[a-z]+ ?- ?)?(?:hotarar(?:i|ile)|h\.? ?c\.? ?l\.?(?:[ \-]*uri(?
 CUV = r"(?:[ ,.\-]+(?:ale?|adoptate|c\.? ?l\.?|consiliul(?:ui)?|local|in|de|la|din|data|sed|sedint\w*|ordinar\w*|extraordinar\w*|indata|publica|lunara?|luna))*"
 R_ZI = re.compile(MULTE + CUV + r"[ .\-]+(?:" + ZI + "|(?P<t>" + ZI_T + "))")
 R_LUNI = re.compile(MULTE + CUV + r"[ .\-]+" + LUNA + r"(?: ?[-,] ?" + LUNA + r"| si " + LUNA + r")*[ .\-]+(?P<a>20\d\d)(?!\d)")
-R_NUMERE = re.compile(MULTE + CUV + r"[ .\-]*(?:nr\.? ?)?(?P<n1>\d{1,3})(?: ?, ?\d{1,3})*(?: ?[-,] ?| si | (?:pana )?la )(?:nr\.? ?)?(?P<n2>\d{1,3})(?![\d./])\W*(?:din|/)\W*(?:data de )?(?:" + ZI + r"|(?P<an>20\d\d)(?!\d))")
+R_NUMERE = re.compile(MULTE + CUV + r"[ .\-]*(?:nr\.? ?)?(?P<n1>\d{1,3})(?: ?, ?\d{1,3})*(?: ?[-,] ?| si | (?:pana )?la )(?:nr\.? ?)?(?P<n2>\d{1,3})(?![\d./])\W*(?:sedint\w*(?: (?:din|\w*ordinar\w*))*|din|/)\W*(?:data de )?(?:" + ZI + r"|(?P<an>20\d\d)(?!\d))")
 R_UNA = re.compile(r"^\W*hotararea?(?: (?:a )?consiliului local)? din (?:data (?:de )?)?(?:" + ZI + "|(?P<t>" + ZI_T + "))")
 R_NU = re.compile(r"proiect|\bph?r?\.? ?hcl|proces\w*[- ]verbal|\bp\.? ?v\b|anunt|convoc|invitat|\banex|ordine\w* de zi|referat|raport|erata|regist|model|dispozi|\bcjsu|guvern|\bh\.?g\b|comunic|minut[ae]|adunar|\baga\b|electoral|asociat")
 

@@ -37,6 +37,13 @@
   (rămâne doar anul), rândul „33 18.08.2026 Se aprobă ...” cu linkul „Hotărâre” din dosarul hotărârilor. Hotărârile fără an, din dosare pe an și lună
   („.../2026/12/HCL_260.pdf”), primesc anul dosarului doar dacă numerele cresc odată cu lunile (cel puțin șase, din trei luni, fără ianuarie): o arhivă urcată târziu
   nu trece. Paginile cu anul în curs și cel dinainte se citesc înaintea arhivei. „gov_hotararea-nr-150-2024.pdf” e a Guvernului și nu intră.
+- **Documente cu mai multe hotărâri la un loc** (31.12.2026, `monitor_colector/grupe.py`): „Hotărâri CL nr. 80 - 81 din 02.11.2026”, „HCL ședința 04.05.2026”, „Hotărâri MARTIE 2026”
+  și hotărârile cu dată, dar fără număr. Nu știm ce numere sunt înăuntru, deci nu intră în lista hotărârilor și **nu se numără**: pagina localității le arată la „Alte documente cu
+  hotărâri” (`grupe` în fișa localității: data, titlul, adresa, anul). Anul se ia doar din titlu, niciodată din dosarul în care a fost urcat documentul („HCL Sedinta 16.03” rămâne afară).
+- **Registre cu coloane** (31.12.2026): „+ 76 18/12/2026 [Caracter normativ ] privind ...” (multe site-uri din Bacău) și „2025 47 24-12-2025 normativ Privind ...”, doar pe paginile
+  hotărârilor, nu ale proiectelor sau dispozițiilor; „02-04-2026 20 privind ...” cu fișierul „/hotarari/hcl/2026/020.pdf” (Beriu); „hotarare-2026-0001.pdf” (Sacu); „H 01 ...” sub
+  titlul „Hotărâri 2026” (Eremitu); numele prescurtat al comunei între „HCL” și număr („hcl-gh-doja-nr-21-...”). Licența regista.ro a expirat la multe primării (410), iar la altele
+  registrul e deschis, dar nu arată niciun rând vizitatorilor (Răcari, Victoria): acolo nu e nimic de citit.
 - **Site-uri care refuză**: unele găzduiri refuză din când în când calculatoarele GitHub (403 sau pagină anti-robot), uneori o mașină întreagă, de la prima cerere. Nu ocolim
   refuzul și nu repornim rularea ca să nimerim altă mașină: se reîncearcă la rândul săptămânal. Din 28.12.2026 un refuz nu mai scrie peste ce știam (`imbina`): rămân
   starea, hotărârile și legătura către registru, iar ziua încercării e în `incercat`. Ce s-a șters înainte de regulă se pune la loc cu `judete-reluare.yml`, `ce: refa`.

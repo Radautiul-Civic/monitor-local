@@ -270,7 +270,7 @@ def hotarare(texte, an_pagina=None, cj=False):
             continue
         if re.search(r"hotarari", m.group(0)) and re.match(r"\s*[-\u2013,]\s*\d{1,3}\b(?!\s*[-./]\s*\d)", dupa):   # „hotărârile 369-400”: un interval, nu o hotărâre
             continue
-        x = re.match(r"\s*[-\u2013]\s*(\d{1,3})\s+din\b", dupa)   # „HCL nr. 5-9 din 12.03.2026”: mai multe hotărâri într-un document (grupe.py)
+        x = re.match(r"\s*[-\u2013]\s*(\d{1,3})\s+(?:din|sedint\w*)\b", dupa)   # „HCL 1-7 SEDINTA 15.01.2024”, „HCL nr. 5-9 din 12.03.2026”: mai multe hotărâri într-un document (grupe.py)
         if x and int(x.group(1)) > nr:
             continue
         if re.match(r"-(\d{1,3}) 20\d\d(?!\d)", dupa) and int(re.match(r"-(\d+)", dupa).group(1)) > nr:   # „HCL 1-10 2016”: un interval
