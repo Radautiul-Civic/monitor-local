@@ -322,6 +322,8 @@ def pagina(copiaza=False):
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "taxe", "index.html"), "accessinfo/taxe/index.html")   # taxele pe anul viitor; datele le scrie taxe_an.py
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "participa", "index.html"), "accessinfo/participa/index.html")   # ce poți influența acum; datele le scrie propuneri.py
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "invata", "index.html"), "accessinfo/invata/index.html")   # educație civică pe datele localității
+        for n in ("index.html", "mesaj.php"):   # cine îl face, cum lucrăm, datele personale, formularul de contact
+            Z.urca(os.path.join(RADACINA, "site_accessinfo", "despre", n), f"accessinfo/despre/{n}")
         for n in VERIFICA:   # verificatorul de transparență (accessinfo/verifica/)
             Z.urca(os.path.join(RADACINA, "site_accessinfo", "verifica", n), f"accessinfo/verifica/{n}")
         I.sterge("accessinfo/verifica/fisier.php")   # o oră, la 26.12.2026; locul lui l-a luat descarca.php, care nu răspunde pe web
@@ -395,7 +397,7 @@ def pagina(copiaza=False):
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
             with open(os.path.join(RADACINA, "site_accessinfo", "index.html"), encoding="utf-8") as f:
                 t = f.read()
-            t = t.replace('"hotarari/', '"../hotarari/').replace('"invata/', '"../invata/').replace('"localitatea-mea/', '"../localitatea-mea/').replace('"bani/', '"../bani/').replace('"taxe/', '"../taxe/').replace('"participa/', '"../participa/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/')
+            t = t.replace('"hotarari/', '"../hotarari/').replace('"invata/', '"../invata/').replace('"localitatea-mea/', '"../localitatea-mea/').replace('"bani/', '"../bani/').replace('"taxe/', '"../taxe/').replace('"participa/', '"../participa/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/').replace('"despre/', '"../despre/')
             t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
                           'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
             I.scrie(f"{INTERN_AI}/index.html", t)

@@ -18,8 +18,9 @@ function scrie($f, $d) {
 function curat($s, $max) { $s = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', strval($s ?? ''))); return mb_substr($s, 0, $max); }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') iesire(405, ['eroare' => 'metodă nepermisă']);
+// MESAJ_ORIGINE o dă accessinfo/despre/mesaj.php, formularul portalului național
 $orig = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
-if (!preg_match('#^https://(www\.)?monitor\.radautiulcivic\.ro(/|$)#', $orig)) iesire(403, ['eroare' => 'cerere refuzată']);
+if (!preg_match(defined('MESAJ_ORIGINE') ? MESAJ_ORIGINE : '#^https://(www\.)?monitor\.radautiulcivic\.ro(/|$)#', $orig)) iesire(403, ['eroare' => 'cerere refuzată']);
 $raw = file_get_contents('php://input');
 if (strlen($raw) > 20000) iesire(413, ['eroare' => 'mesajul e prea lung']);
 $in = json_decode($raw, true);
