@@ -25,10 +25,15 @@ def grupat(texte, azi, context=""):
     from .national import an_valid, data_text
     if re.search(r"proiect|dispozi|adunar|electoral|\baga\b", norm(context)):
         return None
-    for t in texte:
-        t = " ".join(re.sub(r"[_\u2013\u2014]+", lambda m: " " if "_" in m.group(0) else "-", t or "").split())
+    gasit = None
+    for i, t0 in enumerate(texte):
+        t = " ".join(re.sub(r"[_\u2013\u2014]+", lambda m: " " if "_" in m.group(0) else "-", t0 or "").split())
         n = norm(t if " " in t else t.replace("-", " "))
-        if not n or R_NU.search(n):
+        if not n:
+            continue
+        if R_NU.search(n):
+            if i < len(texte) - 1:   # „Hotarari Sedinta CL 13.07.2026”, dar fișierul e „PV-Sedinta-CL-13.07.2026.pdf”
+                return None
             continue
         for r in (R_NUMERE, R_ZI, R_UNA, R_LUNI):
             m = r.search(n)
@@ -43,6 +48,8 @@ def grupat(texte, azi, context=""):
             elif g.get("t"):
                 zi = data_text(g["t"])
             an = int(zi[:4]) if zi else int(g.get("an") or (g.get("a") if r is R_LUNI else 0) or 0)
-            if an and an_valid(an) and (not zi or zi <= azi):
-                return an, zi, t
-    return None
+            if not gasit and an and an_valid(an) and (not zi or zi <= azi):
+                if len(n) == len(t) and re.match(r"\W+\d{1,2}[ ./]\w+[ ./]20\d\d", n[m.end():]):   # „HCL IUNIE 2026 28 July 2026 Vezi document”: data publicării
+                    t = t[:m.end()]
+                gasit = an, zi, t
+    return gasit

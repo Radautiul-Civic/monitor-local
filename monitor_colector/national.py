@@ -677,7 +677,7 @@ class Colectare:
         dd = din_dosar(u, t, rand) if doc and not re.search(r"proiect|anexa", tot) else None
         if dd and dd[1::-1] not in self.hcl:
             nr, an, zi = dd
-            ti = re.sub(r"^\W*\d{1,2}[./\-]\d{1,2}[./\-]20\d\d\s+0*%d\s+(?=\w)" % nr, f"Hotărârea nr. {nr}/{an} ", titlu_bun(t, rand_scurt, fis))
+            ti = re.sub(r"^\W*\d{1,2}[./\-]\d{1,2}[./\-]20\d\d\s+0*%d\s+(?=\w)" % nr, f"Hotărârea nr. {nr}/{an} ", re.sub(r"\s+primar$", "", titlu_bun(t, rand_scurt, fis)))
             self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi, "titlu": ti if ti and len(re.sub(r"[\W\d]+", "", ti)) > 14 and "descarca" not in norm(ti) else f"Hotărârea nr. {nr}/{an}",
                                   "url": u, "doc": True, "k": re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), "sigur": True}
             return 1
@@ -704,7 +704,7 @@ class Colectare:
             loc_ = nr_din_loc(u, t, fis, rand_scurt, s) if doc and not h and not re.search(r"proiect|anexa|dispozi", norm(f"{t} {fis} {s}")) else None
             if loc_ and loc_[0] and an_valid(loc_[1]):
                 h = (*loc_, None)
-                t = f"Hotărârea nr. {h[0]}/{h[1]} " + re.sub(r"^\W*(?:(?:\d{1,3}[\s._\-]+)?(?:HCL|H)[\s._\-]*0*(?:%d(?!\d))?[\s._\-]*)" % h[0], "", re.sub(r"\.\w{3,4}$|\s*\([\d.,]+ [KM]b\)", "", t.replace("_", " "), flags=re.I), flags=re.I)
+                t = f"Hotărârea nr. {h[0]}/{h[1]} " + re.sub(r"^\W*(?:(?:\d{1,3}[\s._\-]+)?(?:HCL|H(?=[\s._\-]*\d))[\s._\-]*0*(?:%d(?!\d))?[\s._\-]*|\W*Hot\w+\s+(?=privind|pentru|cu privire))" % h[0], "", re.sub(r"\.\w{3,4}$|\s*\([\d.,]+ [KM]b\)", "", t.replace("_", " "), flags=re.I), flags=re.I)
                 T = [f"HCL {h[0]}/{h[1]}"]
             if h and not doc and len(t) <= 12:   # „31/01/2020 HCL nr.11”, cu documentul pe pagina hotărârii: ziua e a publicării, deci rămâne doar anul
                 m = re.match(r"\W*(\d{1,2}[./\-](\d{1,2})[./\-](20\d\d))\W+h", norm(rand_scurt)) if din_lista and re.fullmatch(r"\W*h\.?c\.?l\.?\W*(?:nr\W*)?\d{1,3}\W*", norm(t)) else None

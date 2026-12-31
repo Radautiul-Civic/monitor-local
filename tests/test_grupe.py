@@ -37,6 +37,11 @@ def test_nu_e_la_un_loc(t):
     assert grupe.grupat((t,), AZI) is None
 
 
+def test_fisierul_e_proces_verbal():
+    assert grupe.grupat(("Hotarari Sedinta CL 13.07.2026", "PV-Sedinta-CL-13.07.2026", ""), AZI) is None
+    assert grupe.grupat(("Vezi document", "SKM_C250i26072813560", "HCL IUNIE 2026 28 July 2026 Vezi document"), AZI) == (2026, None, "HCL IUNIE 2026")
+
+
 def test_pagina_proiectelor():
     assert grupe.grupat(("HCL 30.07.2026",), AZI, "Proiecte de hotărâre") is None
 
@@ -79,6 +84,7 @@ def test_numarul_si_anul_in_locuri_diferite(col):
     c.link("https://x.ro/download/abc.pdf", "hotarare-2026-0010.pdf", "Fișiere", "hotarare-2026-0010.pdf", "Hotărâri 2026 | Primăria")
     assert set(c.hcl) == {(2026, 32), (2026, 25), (2026, 1), (2026, 10)}
     assert c.hcl[(2026, 1)]["titlu"] == "Hotărârea nr. 1/2026 Utilizare excedent"
+    assert c.hcl[(2026, 32)]["titlu"] == "Hotărârea nr. 32/2026 privind aprobarea decontarii navetei"
     assert "aprobare contract Caritas" in c.hcl[(2026, 25)]["titlu"]
     assert not any(x["data"] for x in c.hcl.values())
 
