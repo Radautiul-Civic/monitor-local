@@ -136,7 +136,12 @@ def pagini(D, cer, poze):
                 pg.on("console", lambda m: er.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
                 pg.route("**/*", ruta_paginii(D, S, J))
                 pg.goto(BAZA + adr, wait_until="load", timeout=90000)
-                pg.wait_for_timeout(1500)
+                gata = {"căutarea": "#rz .dz", "invata": ".cu-i"}.get(nume, "#corp *" if "/" in nume else "#cat, .tabs")   # prima citire a datelor durează
+                try:
+                    pg.wait_for_selector(gata, state="attached", timeout=60000)
+                except Exception:   # se vede mai jos, la „bine” sau „RĂU”
+                    er.append("pagina nu s-a umplut")
+                pg.wait_for_timeout(800)
                 if nume == "invata":
                     n = pg.locator(".cu-i").count()
                     pg.fill("#cu-q", "organigrama")
