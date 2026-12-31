@@ -6,15 +6,20 @@ Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei ru
 
 ## Dimineața: datele (05:26, zilnic)
 
-- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 30.12: 2.407 din 3.186 de localități au hotărâri (2.218 ieri), 1.622 au din 2026 (1.502 ieri), 2.440 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
+- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 31.12: 2.421 din 3.186 de localități au hotărâri (2.407 ieri), 1.720 au din 2026 (1.622 ieri), 2.483 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
   - (a) site-uri citite fără nicio hotărâre: făcută în trei părți (27.12, 29.12 și 30.12). Din 316 dimineața au rămas 220. Ce mai e de făcut acolo: moflocal.ro (Namoloasa,
     Văcăreni), Curtea de Argeș (site nou găsit, lista nu se vede în pagină), fișierele cu toate hotărârile unei luni sau ședințe (vezi c). O parte chiar nu au nimic publicat sau
     au pagina goală. Așteaptă hotărârea lui Luca: softpublic.ro (Vrancea) și mol.edigitalizare.ro (13 localități), unde lista vine cu o cheie de acces pusă în pagină. Pe
     emol.ro (209) și citymanager.online (64) nu avem voie să citim automat: rămân cu legătura;
   - (b) localități fără site oficial găsit: făcută la 29.12, completată la 30.12. Din 474 au rămas 121 (peste un sfert în Argeș); restul aveau site, dar la o adresă neobișnuită, cu scrierea veche
     („Rîmnicelu”) sau cu numele maghiar. Cele găsite azi care au refuzat citirea trec din nou la rândul lor săptămânal. Rămân de căutat, de om sau cu altă sursă, cele 121;
-  - (c) localități cu hotărâri, dar fără niciuna din 2026 (785 la 30.12): **următoarea**. Întâi recitirea lor cu formele învățate la 30.12 (`judete-reluare.yml`, `fara_an`). Prima parte făcută la 28.12 (778 dimineață, 698 seara). Din 320 luate la întâmplare: aproximativ un sfert își țin hotărârile pe emol.ro sau citymanager.online (nu avem voie să citim automat), restul fie nu publică pe site hotărâri din 2026, fie le pun fără număr. Multe au refuzat azi citirea; trec din nou la rândul lor săptămânal. De făcut: documentele cu toate hotărârile unei ședințe („HCL ședința 16.03”, „hotărâri ședința 20.11.2026”), arătate ca atare, fără să fie numărate;
-  - (d) 36 care nu au răspuns și 25 necitite.
+  - (c) localități cu hotărâri, dar fără niciuna din 2026: făcută în două părți (28.12 și 31.12). Din 771 dimineața au rămas 701, citite toate la probă. Din cele 771: 276 își țin
+    hotărârile pe emol.ro, citymanager.online sau edigitalizare.ro (nu avem voie să citim automat); vreo 40 au registrul pe regista.ro gol sau cu licența expirată; la restul
+    paginile se opresc, de cele mai multe ori, la 2024 sau 2025. Documentele cu mai multe hotărâri la un loc se arată acum pe pagina localității, fără să fie numărate. Rămase: arhivele
+    .zip pe ședințe (Zimnicea), articolele cu titlul „Hotărârile nr. 4 - 8 din ...” (Sâmbăta), hotărârile fără număr și fără dată, puse în dosarul anului (Chiochiș). Au refuzat
+    citirea azi, deși la probă răspunseseră, și trec la rândul lor săptămânal: Craiva, Costești (Argeș), Corbasca, Havârna, Păltiniș (Botoșani), Sânpetru (Brașov), Borșa (Cluj), Leliceni,
+    Ghindari, Suplac, Roznov, Fărcășele, Bogda;
+  - (d) **următoarea**: 106 care nu au răspuns, 23 care cer JavaScript la prima pagină, 5 necitite.
   Cele care refuză citirea automată (anti-robot, robots.txt) rămân în pace. Cifrele: fluxul „Învață pe viu - proba exemplelor”, cu „stadiu”.
 - [ ] **Verificatorul de transparență greșește prea des cu „nu am găsit”.** La 29.12.2026, site-urile din Suceava au fost citite a doua oară, mult mai adânc (`tools/a_doua_citire.js`): cam un sfert din „nu am găsit” erau, de fapt, pe site (documente fără text pe legătură, pagini după primele 80, monitorul oficial ținut pe altă platformă, butoane care deschid pagina prin JavaScript). De făcut: citirea adâncă devine a doua treaptă a verificatorului, iar nota se schimbă doar după ea; până atunci, „nu am găsit” se arată ca atare, niciodată ca „lipsește”.
 - [ ] **Domenii expirate.** Cârlibaba și Grămești aveau în listă adrese scoase la vânzare (la 29.12 s-au găsit site-urile noi ale amândurora). primarianucsoara.ro (Argeș) e ocupat de o reclamă la cazinou; de azi asemenea pagini nu mai sunt acceptate la căutare, dar lista veche nu a fost trecută prin regula nouă. La 30.12 s-au găsit întâmplător încă șapte (Curtea de Argeș și Heleșteni duceau la cazinouri) și au primit adresele bune. De căutat în toată țara: pagini care duc la vânzători de domenii (nameshift, sedo, afternic, dan.com, „buy this domain”), și scoase din legături.
@@ -94,3 +99,11 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 30.12.2026: la prima citire de probă au răspuns aproape toate site-urile; la a doua, o oră mai târziu, 218 din 306 au refuzat mașina GitHub. Nu s-a insistat: s-au păstrat termenele citite prima dată, iar
   fluxul zilnic (04:23 UTC) reia. Când refuză peste 40%, refuzul nu se trece în contul site-urilor.
 - 30.12.2026: legislatie.just.ro nu a răspuns nici azi. Legea nr. 52/2003 și Normele ei au fost citite din copiile publicate de două primării; de confruntat cu forma consolidată.
+- 31.12.2026, dimineața: grupa (c), partea a doua. Localități cu hotărâri din 2026: 1.720, față de 1.622 ieri (1.643 înainte de lucru); cu hotărâri: 2.421, față de 2.407 (2.414 înainte); în
+  căutarea națională: 123.778 de hotărâri din 1.818 localități, față de 112.060 din 1.740. Forme noi: registrele cu numărul, data și caracterul în coloane (multe site-uri din Bacău), dosarul
+  dbmol (Beriu), „hotarare-2026-0001” (Sacu), „H 01 ...” (Eremitu). Citirea a pornit la 1.417 localități; 314 au refuzat sau nu au răspuns și au păstrat ce știam.
+- 31.12.2026: documentele cu mai multe hotărâri la un loc sau fără număr în titlu apar pe pagina localității, la „Alte documente cu hotărâri” (de exemplu Fărăgău, Mureș). 17 localități
+  fără nicio hotărâre numărată din 2026 au asemenea documente; cartonașul anului din „Localitatea mea” spune asta în loc de „Nicio hotărâre”. Nu se numără și nu intră în căutare.
+- 31.12.2026, verificat: din 25 de documente deschise (Beriu, Sacu, Eremitu), niciunul nu are alt număr decât pagina; „Localitatea mea”, în browser: 18 din 18 fără probleme. Paginile publicate au
+  fost văzute o dată; după ultima schimbare de text, găzduirea a cerut verificare anti-robot, deci varianta finală e verificată doar cu proba din depozit, pe datele publicate.
+- 31.12.2026: două rulări de ieri eșuaseră. Pagina AccessInfo: legătura FTP căzuse în timpul citirii; acum se deschide din nou singură, o dată. Propunerile: o greșeală de cod, reparată chiar ieri.
