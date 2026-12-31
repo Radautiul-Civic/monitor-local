@@ -1,4 +1,5 @@
-"""Toate subdomeniile de județ și de sector răspund cu https valid și cu pagina lor?"""
+"""Toate subdomeniile de județ și de sector răspund cu https valid și cu pagina lor?
+O pagină ținută de protecția găzduirii („One moment, please...”) nu e nici bună, nici rea: nu s-a văzut. La fel robots.txt și harta site-ului."""
 import json
 import os
 import re
@@ -21,14 +22,20 @@ for s in S:
             rele.append(f"{s}: {r.status_code} {t and t[1][:60]}")
     except requests.RequestException as e:
         rele.append(f"{s}: {type(e).__name__} {str(e)[-90:]}")
-print(len(S) - len(rele), "din", len(S), "bune")
+print("văzute și bune:", len(S) - len(rele) - len(verif), "din", len(S), "| cu probleme:", len(rele), "| nevăzute, ținute de protecția găzduirii (certificatul e valid):", len(verif))
 print("\n".join(rele))
-print("https valid, dar cu verificarea găzduirii:", " ".join(verif))
+print("nevăzute:", " ".join(verif))
 print("pot fi găsite pe Google (județele lansate):", " ".join(gasibile))
-r = requests.get("https://suceava.accessinfo.ro/sitemap.xml", timeout=30, headers={"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"})
-print("harta site-ului, Suceava:", r.status_code, r.text.count("<loc>"), "pagini")
-for c in ("", "bani/", "hotarari/", "invata/", "localitatea-mea/", "verifica/", "robots.txt"):   # paginile naționale: ce spun motoarelor de căutare
-    r = requests.get("https://monitor.accessinfo.ro/" + c, timeout=30, headers={"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"})
+UA = {"User-Agent": "MonitorLocal/1.0 (+https://monitor.accessinfo.ro)"}
+ascuns = len(verif)
+for u in ("https://suceava.accessinfo.ro/robots.txt", "https://suceava.accessinfo.ro/sitemap.xml") + tuple("https://monitor.accessinfo.ro/" + c for c in ("", "bani/", "hotarari/", "invata/", "localitatea-mea/", "participa/", "taxe/", "despre/", "verifica/")):
+    r = requests.get(u, timeout=30, headers=UA)
+    if "One moment" in r.text[:3000]:
+        ascuns += 1
+        print(u, r.status_code, "| NEVĂZUT: pagina de verificare a găzduirii")
+        continue
     m = re.search(r'name="robots" content="([^"]*)"', r.text)
-    print("pagina națională /" + c, r.status_code, "|", m and m[1], "| antet:", r.headers.get("X-Robots-Tag"), "|", repr(r.text[:80]) if c == "robots.txt" else "")
-sys.exit(0)
+    print(u, r.status_code, "|", f"{r.text.count('<loc>')} pagini" if u.endswith(".xml") else repr(r.text[:80]) if u.endswith(".txt") else m and m[1], "| antet:", r.headers.get("X-Robots-Tag"))
+if ascuns:
+    print(f"::warning::{ascuns} pagini nu s-au putut vedea: protecția găzduirii (Romarg) cere verificare cititorilor automați")
+sys.exit(1 if rele else 0)

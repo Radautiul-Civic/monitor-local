@@ -1,0 +1,38 @@
+name: Județe - controlul dinaintea lansării
+
+# Titlurile afișate și câteva documente originale ale unui județ, pe datele publicate (tools/control_judete.py). Nu schimbă nimic.
+on:
+  workflow_dispatch:
+    inputs:
+      judete:
+        description: "județele, separate prin spațiu"
+        default: "bacau buzau valcea cluj botosani olt"
+      documente:
+        description: "câte documente originale se deschid pentru fiecare județ (0 = doar titlurile)"
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          [ "$DOCUMENTE" = 0 ] || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null)
+          pip install -q -r requirements.txt
+        env:
+          DOCUMENTE: ${{ inputs.documente }}
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          JUDETE: ${{ inputs.judete }}
+          DOCUMENTE: ${{ inputs.documente }}
+        run: python tools/control_judete.py $JUDETE --documente "$DOCUMENTE"
