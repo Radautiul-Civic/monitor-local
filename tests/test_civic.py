@@ -48,6 +48,7 @@ def test_numele_de_persoane():
     assert f("aprobarea Raportului întocmit de către Expert Evaluator Robu Doruț") and f("contract cu avocatul Xulescu Zamfirel")
     assert not f("reabilitarea Liceului Arhitect Duiliu Marcu") and not f("contracte ale Primarului Comunei Gârbou")
     assert f("atribuirea unui teren către POPESCU ION") and f("privind acordarea unui ajutor numitului Ionescu V.")
+    assert f("contractului de închiriere încheiat cu DL.XULEA OLIVIA-ALINA") and f("respingerea cererii depuse de numita, Xulescu A-C") and not f("aplicarea DL nr. 118/1990")
     assert not f("modernizarea străzii Mihai Eminescu din municipiul Turda") and not f("reabilitarea Școlii Gimnaziale Ion Creangă")
     assert not f("rectificarea bugetului local al Municipiului Turda pe anul 2026")
     with open(os.path.join(RAD, "site", "assets", "civic.js"), encoding="utf-8") as g:

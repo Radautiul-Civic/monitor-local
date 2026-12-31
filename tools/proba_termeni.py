@@ -2,7 +2,8 @@
    python tools/proba_termeni.py 4                          titluri reale din căutarea națională (cel mult 4 de localitate) și cele mai dese expresii, pentru reguli
    python tools/proba_termeni.py pagini 12                  paginile a 12 localități din județe diferite, în browser: apasă pe fiecare cuvânt și scrie titlul lângă explicație
    python tools/proba_termeni.py pagini cluj/turda ...      localitățile numite; --dosar D: datele dintr-un dosar local; --poze N: capturi pentru primele N
-Perechile titlu - explicație se citesc cu ochiul: sub 9 bune din 10, regula se strânge sau cuvântul se scoate. Doar date publice; nu deschide niciun site."""
+Perechile titlu - explicație se citesc cu ochiul: sub 9 bune din 10, regula se strânge sau cuvântul se scoate. Doar date publice; nu deschide niciun site.
+Jurnalul e public: titlurile care numesc o persoană nu se scriu. La „pagini” se compară întâi fișierele de pe hosting cu cele din depozit."""
 import argparse
 import collections
 import json
@@ -15,10 +16,12 @@ from urllib.parse import parse_qs, urlparse
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [RAD, os.path.join(RAD, "tools")]
 from monitor_colector.intern_ftp import Intern  # noqa: E402
+from monitor_colector.national import numeste_persoana  # noqa: E402
 from monitor_colector.parse import norm  # noqa: E402
 from proba_localitate import BAZA, STRICAT, Dosar, ruta  # noqa: E402
 
 DAT = "accessinfo/judete/hotarari.dat"
+PUBLICATE = ["site/assets/" + x for x in ("termeni.js", "judet.js", "hotarari.js", "invata.js", "civic.css")] + ["site_accessinfo/" + x for x in ("judete/judet.html", "judete/index.php", "hotarari/index.html", "invata/index.html")]
 
 
 def randuri(D):
@@ -37,6 +40,7 @@ def titluri(cate):
     print("##N" + json.dumps(N.most_common(9000), ensure_ascii=False, separators=(",", ":")))
     random.seed(31)
     for k in sorted(G):
+        G[k] = [x for x in G[k] if not numeste_persoana(x[6])]
         for x in random.sample(G[k], min(cate, len(G[k]))):
             print("@@" + json.dumps([x[1], x[2], x[3], int(x[4] or 0), x[0], x[6]], ensure_ascii=False, separators=(",", ":")))
 
@@ -99,6 +103,17 @@ def apasa(pg, cate):
     return V, rau
 
 
+def publicate(D):
+    """Fișierele de pe hosting sunt chiar cele din depozit?"""
+    alt = 0
+    for f in PUBLICATE:
+        with open(os.path.join(RAD, f), "rb") as g:
+            la_fel = g.read() == D.citeste("accessinfo/" + f.split("/", 1)[1])
+        alt += not la_fel
+        print("publicat la fel" if la_fel else "RĂU: altul pe hosting", f, flush=True)
+    return alt
+
+
 def pagini(D, cer, poze):
     from playwright.sync_api import sync_playwright
     with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
@@ -135,7 +150,7 @@ def pagini(D, cer, poze):
                 tot, rele = tot + 1, rele + bool(rau or er)
                 print("RĂU" if rau or er else "bine", nume, w, "|", len(V), "cuvinte |", "; ".join(rau + er), flush=True)
                 for t, c, x in V if w < 500 else []:
-                    print(f"   {c} | {t[:260]}")
+                    print(f"   {c} | {'[titlu care numește o persoană]' if numeste_persoana(t) else t[:260]}")
                 if poze > i or i >= len(cer) and poze:
                     for z in ("decizii", "corp", "sr", "cuvinte"):
                         L = pg.locator("#" + z)
@@ -157,7 +172,8 @@ def main():
     if a.ce[0] != "pagini":
         return titluri(int(a.ce[0]))
     with (Dosar(a.dosar) if a.dosar else Intern()) as D:
-        return pagini(D, a.ce[1:] or ["12"], a.poze)
+        alt = 0 if a.dosar else publicate(D)
+        return pagini(D, a.ce[1:] or ["12"], a.poze) or int(alt > 0)
 
 
 if __name__ == "__main__":
