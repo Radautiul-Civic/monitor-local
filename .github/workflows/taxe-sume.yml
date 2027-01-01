@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - if: inputs.ce == 'sterge'
-        run: for i in 1 2 3 4 5 6 7 8 9 10 11 12; do git push origin --delete previzualizare-taxe-$i || true; done
+        run: for r in $(git ls-remote --heads origin 'previzualizare-taxe-*' | sed 's#.*refs/heads/##'); do git push origin --delete "$r" || true; done
       - uses: actions/setup-python@v6
         if: inputs.ce != 'sterge'
         with:
@@ -59,7 +59,7 @@ jobs:
         if: inputs.ce == 'texte' && !cancelled()
         env:
           CHEIE: ${{ inputs.cheie }}
-          P: ${{ matrix.parte }}
+          P: ${{ github.run_id }}-${{ matrix.parte }}
         run: |
           printf '%s' "$CHEIE" > /tmp/cheie.pem
           tar -C /tmp -cJf /tmp/t.tar.xz texte
