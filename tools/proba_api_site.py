@@ -52,6 +52,9 @@ for cheie in sys.argv[1:]:
         print("   verificare anti-robot: ne oprim aici")
         continue
     print("   pagina:", len(h), "car.")
+    print("   scripturi:", re.findall(r'<script[^>]*src="([^"]+)"', h)[:8], "| platforma:", sorted(set(re.findall(r"[\w.\-]*softpublic[\w.\-/]*", h)))[:5], re.findall(r'<meta name="(?:generator|author|application-name)"[^>]*>', h)[:3])
+    if "api" not in h:
+        continue
     txt = h.replace("\\/", "/")
     print("   adresele din pagină:", sorted({x for x in re.findall(r'"([\w.\-]+":\s*"[^"]{1,90})"', txt) if re.search(r"articl|page|mol|media|categor|attach|registr|record", x)})[:60])
     a = ia((re.findall(r'src="([^"]+/app\.js[^"]*)"', h) or ["/js/app.js"])[0])

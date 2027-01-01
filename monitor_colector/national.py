@@ -900,6 +900,23 @@ class Colectare:
                     n += 1
         return n
 
+    def din_lista_publica(self):
+        """Site-ul vine gol și își cere documentele, ca JSON, de la el însuși (forme.py, „lista publică”)."""
+        def ia(cale):
+            u = urljoin(self.site, cale)
+            if not self.permis(u):
+                return None
+            self.pagini += 1
+            try:
+                x = json.loads(self.ses.html(u))
+            except (requests.RequestException, ValueError):   # eroare sau o verificare anti-robot: nu insistăm
+                return None
+            return x if isinstance(x, dict) else None
+        L, text = forme.lista_publica(ia, self.site, lambda: time.time() - self.t0 > MAX_SECUNDE - 10)
+        registre.cauta(text, self.registre, self.inchise)
+        for u, t, tit, ctx in L:
+            self.link(u, t, ctx, "", tit, an_din(tit), True)
+
     def wordpress(self):
         """Toate documentele încărcate (wp-json/wp/v2/media), dacă site-ul are interfața deschisă."""
         baza = urljoin(self.site, "/wp-json/wp/v2/media")
@@ -957,6 +974,8 @@ class Colectare:
                 stare, pierdut = PIERDUT, 1
                 break
             registre.cauta(r, self.registre, self.inchise)
+            if prima and forme.are_lista_publica(r):
+                self.din_lista_publica()
             if prima and re.search(r"wp-content|wp-json|wp-includes", r):
                 wp = self.wordpress()
             L = citeste(r, u) if len(r) < 6_000_000 else []
@@ -981,6 +1000,8 @@ class Colectare:
                     if not DOC.search(v):
                         self.link(v, t, s, rd, tit, an_pag, True)
         din_registre = self.din_registre() if self.registre else 0
+        if self.hcl and stare.startswith("pagina de start"):   # venea goală, dar lista publică a dat documentele
+            stare = "ok"
         self.din_dosare()
         scurt = re.sub(r"[^a-z]", "", norm(self.u.get("nume") or ""))
         self.inchise = {g: a for g, a in self.inchise.items() if g != "emol.ro" or re.sub(r"[^a-z]", "", a.rsplit("emol.ro/", 1)[-1].rsplit("-", 1)[0].lower()) in (scurt, "comuna" + scurt, "oras" + scurt)}

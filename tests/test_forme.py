@@ -187,3 +187,23 @@ def test_robots_cu_semn_invizibil():
         rb.parse(randuri_robots(t))
         assert not rb.can_fetch("X", "https://x.ro/_Extern/lista.aspx"), t
     assert randuri_robots("<!doctype html><html>nu există</html>") == [] == randuri_robots(None)
+
+
+def test_lista_publica_a_site_urilor_goale():
+    """Culciu, Ardud (1.01.2027): pagina vine goală și își cere documentele de la /api; intră hotărârile, nu anunțurile de căsătorie."""
+    from monitor_colector import forme
+    assert forme.are_lista_publica('<script>window.routes = {"articles.show":"api\\/articles\\/show"}</script>') and not forme.are_lista_publica("<a href='/hotarari'>")
+    cerute = []
+    R = {"/api/categories?float=left": {"categories": [{"slug": "primaria", "name": {"ro": "Primăria"}, "articles": [], "children": [{"slug": "stare-civila", "name": {"ro": "Stare civilă"}, "articles": [{"slug": "publicatie-x", "title": {"ro": "Publicație"}}]}]},
+                                                       {"slug": "consiliul-local", "name": {"ro": "Consiliul Local"}, "children": [{"slug": "hotarari-consiliul-local", "name": {"ro": "Hotărâri"}, "articles": [
+                                                           {"slug": "hotarari-2024", "title": {"ro": "Hotărâri 2024"}}, {"slug": "hotarari-2025", "title": {"ro": "Hotărâri 2025"}}]}]}]},
+         "/api/navigator-links": {"navLinks": [{"url": "https://x.mol-uat.ro/assets/registru"}]},
+         "/api/articles/show?slug=hotarari-2025": {"article": {"media": [{"id": 7, "name": "Hotărârea nr. 40 din 29.12.2025 privind impozitele", "file_name": "H 40.pdf", "custom_properties": {"number": 1}},
+                                                                        {"id": 8, "name": "Hotărârea nr. 39", "file_name": "H39.pdf", "custom_properties": {"original_id": 3}}]}}}
+
+    def ia(cale):
+        cerute.append(cale)
+        return R.get(cale)
+    L, text = forme.lista_publica(ia, "https://primaria.ro/", lambda: False)
+    assert [x[0] for x in L] == ["https://primaria.ro/storage/7/H%2040.pdf", "https://primaria.ro/storage/3/H39.pdf"] and L[0][2] == "Hotărâri 2025"
+    assert "mol-uat.ro" in text and not any("publicatie" in c for c in cerute) and cerute.index("/api/articles/show?slug=hotarari-2025") < cerute.index("/api/articles/show?slug=hotarari-2024")

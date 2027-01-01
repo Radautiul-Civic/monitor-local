@@ -4,6 +4,7 @@
   butoane              onclick="location.href='ari2_5311-hotarari_2024.html'" (site-urile Pancarpatica, multe în Iași, Vaslui și Galați)
   datele paginii       __NUXT_DATA__: categoriile și articolele site-urilor Hirama, „Monitorul oficial” al site-urilor din Olt (gis4terra)
   tabele cerute        DataTables cu „serverSide”: pagina își cere rândurile de la propria adresă, ca JSON; la fel „/api/documente/<pagina>”
+  lista publică        site-urile care vin goale și își cer conținutul de la /api/categories, /api/articles/show și /api/client/mol (1.01.2027: Culciu, Ardud, Cășeiu, Căpușu Mare...)
   liste în script      numele fișierelor stau într-un tablou din pagină, iar legăturile le face browserul
 
 Se cer doar adresele pe care le cere și browserul unui vizitator, pe site-ul primăriei, cu robots.txt respectat (`permis`).
@@ -26,6 +27,70 @@ R_DE_CITIT = re.compile(r"hotar|\bhc[lj]\b|monitor\w*[\s\-_]*oficial")
 def mutare(h, u):
     m = R_MUTARE.search(h[:5000])
     return urljoin(u, H.unescape(m.group(1)).strip()) if m else None
+
+
+R_DESPRE_HOTARARI = re.compile(r"hotar|\bhc[lj]\b|deliberativ|proces\w*[\s\-]*verbal|proiect\w*[\s\-]*(?:de[\s\-]*)?(?:hot|hcl|acte)|dezbateri|consultare")
+
+
+def are_lista_publica(h):
+    """Pagina goală își trece adresele cererilor chiar în ea: „"articles.show":"api/articles/show"”."""
+    return '"api/articles/show"' in (h or "").replace("\\/", "/")
+
+
+def _cu_fisier(x):
+    """Toate fișierele dintr-un răspuns, oriunde ar sta în el."""
+    if isinstance(x, dict):
+        if x.get("file_name") and x.get("id"):
+            yield x
+        else:
+            for v in x.values():
+                yield from _cu_fisier(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _cu_fisier(v)
+
+
+def _articole(x, parinte=""):
+    """(slug, titlu) ale paginilor despre hotărâri, proiecte și procese-verbale, din arborele de categorii; despre ce sunt spune titlul lor sau al categoriei."""
+    for c in x or []:
+        nume = norm(f"{c.get('slug')} {_ro(c.get('name'))}".replace("-", " "))
+        ctx = parinte + " " + nume if R_DESPRE_HOTARARI.search(nume) else parinte
+        for a in c.get("articles") or []:
+            if isinstance(a, dict) and a.get("slug") and R_DESPRE_HOTARARI.search(norm(f"{ctx} {a['slug']} {_ro(a.get('title'))}".replace("-", " "))):
+                yield a["slug"], _ro(a.get("title")) or a["slug"], ctx.strip()
+        yield from _articole(c.get("children"), ctx)
+
+
+def _ro(x):
+    return str((x.get("ro") or next(iter(x.values()), "")) if isinstance(x, dict) else x or "")
+
+
+def lista_publica(ia, site, pana, limita=45):
+    """[(adresa fișierului, numele lui, titlul paginii, despre ce e)] și textul răspunsurilor (pentru legăturile spre registre). ia(cale) -> JSON sau None, cu robots.txt respectat."""
+    K, N = ia("/api/categories?float=left") or {}, ia("/api/navigator-links") or {}
+    A, out = list(dict.fromkeys(_articole(K.get("categories")))), []
+    an = lambda x: max([int(y) for y in re.findall(r"20[012]\d", x[0] + " " + x[1])] or [0])   # noqa: E731
+    A.sort(key=lambda x: ("hotar" not in norm(x[2] + x[1]) or "proiect" in norm(x[1]), -an(x)))   # întâi hotărârile, de la anul cel mai nou
+    for slug, titlu, ctx in A[:limita]:
+        if pana():
+            break
+        for m in _cu_fisier(ia("/api/articles/show?slug=" + quote(slug)) or {}):
+            out.append((_fisier(m, site), str(m.get("name") or m["file_name"]), titlu, ctx))
+    M = ia("/api/client/mol?slug=hotararile-autoritatii-deliberative") or {} if not pana() else {}
+    for a in [x for x in ((M.get("category") or {}).get("articles") or []) if isinstance(x, dict) and x.get("slug")][:12]:
+        for pag in range(1, 30):
+            R = {} if pana() else ia(f"/api/client/mol/article/attachments?slug={quote(a['slug'])}&page={pag}") or {}
+            F = list(_cu_fisier(R))
+            noi = [x for x in ((_fisier(m, site), str(m.get("name") or m["file_name"]), _ro(a.get("title")), "hotarari") for m in F) if x not in out]
+            out += noi
+            if not noi:
+                break
+    return out, json.dumps([K.get("categories"), N], ensure_ascii=False)
+
+
+def _fisier(m, site):
+    c = m.get("custom_properties")
+    return urljoin(site, f"/storage/{(c.get('original_id') if isinstance(c, dict) else None) or m['id']}/{quote(m['file_name'])}")
 
 
 def butoane(h, u):
