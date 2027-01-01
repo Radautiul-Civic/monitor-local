@@ -70,6 +70,14 @@ def lista(judete):
         return [x for L in ex.map(unul, judete) for x in L]
 
 
+R_ROMANA = re.compile(r"\b(?:de|si|pentru|lei|sau|din|care|la|in|cu|pe|prin|art|nr|mp|taxa|alin|impozit\w*)\b")
+
+
+def limpede(t):
+    """Cât din text sunt cuvinte românești obișnuite: o pagină întoarsă dă aproape zero."""
+    return len(R_ROMANA.findall(norm(t))) / max(8, len(t.split()))
+
+
 def e_verificare(h):
     """Pagina e o verificare anti-robot, nu a primăriei? Un formular cu captcha într-o pagină obișnuită nu e o verificare."""
     n = len(re.findall(r"<a\s[^>]*href", h, re.I))
@@ -161,19 +169,48 @@ class Documente(Cititor):
                 P[i - 1] = self.pagina(f, i, d)
             return "\f".join(P), "lung" if len(slabe) > MAX_PAG else "scan" if len(slabe) > len(P) / 2 else "amestec"
 
+    rotire = 0   # cum era întoarsă ultima pagină: tabelele late stau de obicei toate la fel
+
+    def pagina(self, f, i, d):
+        """Recunoașterea unei pagini. Anexele late sunt des scanate pe lat: dacă nu iese text românesc, pagina se întoarce."""
+        p = os.path.join(d, f"p{i}.png")
+        try:
+            subprocess.run(["pdftoppm", "-r", "200", "-gray", "-f", str(i), "-l", str(i), "-singlefile", "-png", f, p[:-4]], check=True, capture_output=True, timeout=90)
+            ales = ("", -1.0)
+            for g in [self.rotire] + [x for x in (0, 270, 90, 180) if x != self.rotire]:
+                t = self._ocr(p, g)
+                s = limpede(t)
+                if s > ales[1]:
+                    ales = (t, s)
+                    bun = g
+                if s >= 0.09 or g == self.rotire and sum(c.isalpha() for c in t) < 60:
+                    break
+            if ales[1] >= 0.09:
+                self.rotire = bun
+            return ales[0]
+        except (subprocess.SubprocessError, OSError):
+            return ""
+        finally:
+            if os.path.exists(p):
+                os.remove(p)
+
     @staticmethod
-    def pagina(f, i, d):
-        p = os.path.join(d, f"p{i}")
+    def _ocr(p, g):
         with OCR:
+            q = p
+            if g:
+                from PIL import Image
+                q = p[:-4] + f"r{g}.png"
+                with Image.open(p) as im:
+                    im.rotate(g, expand=True).save(q, dpi=(200, 200))
             try:
-                subprocess.run(["pdftoppm", "-r", "200", "-gray", "-f", str(i), "-l", str(i), "-singlefile", "-png", f, p], check=True, capture_output=True, timeout=90)
-                return subprocess.run(["tesseract", p + ".png", "stdout", "-l", "ron", "--psm", "6", "-c", "preserve_interword_spaces=1"], check=True, capture_output=True, text=True,
+                return subprocess.run(["tesseract", q, "stdout", "-l", "ron", "--psm", "6", "-c", "preserve_interword_spaces=1"], check=True, capture_output=True, text=True,
                                       errors="replace", timeout=150, env=dict(os.environ, OMP_THREAD_LIMIT="1")).stdout
             except (subprocess.SubprocessError, OSError):
                 return ""
             finally:
-                if os.path.exists(p + ".png"):
-                    os.remove(p + ".png")
+                if q != p and os.path.exists(q):
+                    os.remove(q)
 
 
 def inventar():
