@@ -45,7 +45,7 @@ test("a doua treaptă găsește ce stă pe pagini fără nume limpede; robots.tx
   assert.strictEqual(st(await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI })), "negasit");
   const r = await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI, adanc: true });
   assert.strictEqual(st(r), "gasit");
-  assert.deepStrictEqual(r.adanc.gasite, ["pv", "bilant"]);
+  assert.deepStrictEqual(r.adanc.gasite, ["pv", "bilant", "concursuri"]);
   assert.strictEqual(r.indicatori.find((i) => i.id === "responsabil_544").stare, "negasit", "anunțul de angajare nu e numirea responsabilului");
   assert.strictEqual(r.indicatori.find((i) => i.id === "bilant").stare, "vechi", "la a doua treaptă, un document fără an nu face la zi unul vechi");
   assert.ok(!cerute.includes("/ascuns/"));

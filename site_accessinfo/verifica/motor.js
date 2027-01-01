@@ -166,7 +166,7 @@
   // La a doua treaptă intră mii de fișiere, deci o potrivire din context nu ajunge, iar câteva confuzii văzute la probă (1.01.2027) nu trec:
   // anunțul de angajare „relații cu publicul” nu numește un responsabil 544, finalizarea unui proiect european nu e consultare publică.
   var ANGAJARE = /concurs|recrut|angaj|post(ul|uri)? (vacant|temporar)|referent|inspector|selecti|examen|interviu|rezultat/;
-  var CONFUZII = { responsabil_544: ANGAJARE, lista_documente: ANGAJARE, conducere: ANGAJARE, organigrama: ANGAJARE, integritate: ANGAJARE, formular_cerere: ANGAJARE,
+  var CONFUZII = { responsabil_544: ANGAJARE, sectiune_544: ANGAJARE, sectiune_52: ANGAJARE, lista_documente: ANGAJARE, conducere: ANGAJARE, organigrama: ANGAJARE, integritate: ANGAJARE, formular_cerere: ANGAJARE,
     anunturi_52: /finalizar|implementar|finantar|fonduri|pnrr|\bpor\b|inceperea|selecti|concurs|licitati|inchirier|vanzare|mediu/, ordine_zi: /proces\w* verbal|\bpv\b|hotarare/, subordonate: /hotarar|\bhcl\b|voucher|proiect/,
     salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/ };
   function potrivesteStrict(ind, it) {
