@@ -147,6 +147,12 @@ jobs:
       - env:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python -m monitor_colector.national index | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Tabloul de bord al citirii (intern)
+        if: always()
+        continue-on-error: true
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python -m monitor_colector.stadiu_citire | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Următoarele județe
         if: always() && needs.alege.outputs.ramase != '0' && (inputs.continua || 'da') == 'da' && fromJSON(inputs.tura || '1') < 14
         env:

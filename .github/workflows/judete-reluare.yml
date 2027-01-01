@@ -74,4 +74,6 @@ jobs:
           github-token: ${{ github.token }}
       - run: python -m monitor_colector.national ${{ inputs.ce == 'refa' && 'refa' || 'scrie' }} reluate | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - run: python -m monitor_colector.national index | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python -m monitor_colector.stadiu_citire | tee -a "$GITHUB_STEP_SUMMARY"
+        continue-on-error: true
       - run: python -m monitor_colector.national cautare | tee -a "$GITHUB_STEP_SUMMARY"

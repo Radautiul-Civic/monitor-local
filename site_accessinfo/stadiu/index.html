@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<!-- Tabloul de bord al citirii: se urcă doar la monitor.accessinfo.ro/intern/stadiu/ (cu parolă). Datele: stadiu.json, scris de monitor_colector/stadiu_citire.py după fiecare colectare. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Stadiul citirii - AccessInfo, intern</title>
+<link rel="stylesheet" href="../../assets/stil.css?v=4">
+<style>
+:root{--zi:#0b4296;--urma:#7fa9dc;--nimic:#ffc21a}
+@media (prefers-color-scheme:dark){:root{--zi:#5f97ee;--urma:#31578f}}
+.sus{display:flex;gap:6px 20px;margin-left:auto}.sus a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
+body{padding-bottom:0!important}main{padding-bottom:80px}h1{margin:38px 0 10px;font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.04;max-width:19em}h2{margin:0;font-size:1.7rem;line-height:1.15}
+.spune{margin:0;max-width:44em;font-size:1.12rem}.note{color:var(--muted);margin:8px 0 0}
+.fasie{display:flex;gap:3px;height:54px;margin:28px 0 0}.fasie i{display:block;min-width:4px;border-radius:4px}
+.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 32px;margin:14px 0 0}
+.leg button{display:block;text-align:left;border:0;border-top:3px solid transparent;background:none;color:var(--ink);font:inherit;padding:8px 0 6px;cursor:pointer}.leg b{display:flex;align-items:center;gap:10px;font-size:1.9rem;font-weight:900;line-height:1.1}.leg b i{width:18px;height:18px;border-radius:4px;flex:none}.leg span{display:block;color:var(--ink-2)}.leg button:hover span{text-decoration:underline}.leg button[aria-pressed=true]{border-top-color:var(--ink)}
+.doi{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px clamp(28px,4vw,64px);margin-top:56px;align-items:start}
+.mot{list-style:none;margin:16px 0 0;padding:0}.mot button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 16px;width:100%;text-align:left;border:0;border-top:1px solid var(--linie);background:none;color:var(--ink);font:inherit;padding:13px 0 12px;cursor:pointer}.mot button:hover b{text-decoration:underline}.mot button[aria-pressed=true]{background:var(--soft);box-shadow:-12px 0 0 var(--soft),12px 0 0 var(--soft)}
+.mot em{font-style:normal;font-weight:900;font-size:1.5rem;line-height:1.15;text-align:right;font-variant-numeric:tabular-nums}.mot b{display:block;line-height:1.3;font-size:1.06rem}.mot span span{display:block;color:var(--ink-2);font-size:.97rem;line-height:1.4}.mot .cine{margin-top:3px;font-weight:700;color:var(--ink)}
+.mot i{display:block;height:6px;border-radius:3px;background:var(--nimic);margin:7px 0 6px;min-width:3px}
+#harta{position:sticky;top:16px}#harta svg{display:block;width:100%;height:auto;stroke:none}#harta path{stroke:var(--bg);stroke-width:4;cursor:pointer}#harta path:hover,#harta path.ales{stroke:var(--ink);stroke-width:7}#harta text{font:800 24px var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#ht{min-height:1.5em;margin:10px 0 0;text-align:center;font-weight:600}.sc{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:.95rem;color:var(--ink-2)}.sc i{display:inline-block;width:16px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+section.tb{margin-top:60px}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;font-weight:700;color:var(--ink-2);border-bottom:2px solid var(--ink);padding:8px 14px 6px 0;vertical-align:bottom}td{border-bottom:1px solid var(--linie);padding:10px 14px 8px 0;vertical-align:top}th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+th button{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:inherit}th button:hover{text-decoration:underline}th[aria-sort] button{color:var(--ink);font-weight:900}
+td button{border:0;background:none;padding:0;font:800 1rem var(--text);color:var(--accent);text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
+.bj{display:flex;gap:2px;height:16px;min-width:140px;margin-top:4px}.bj i{display:block;border-radius:2px}
+.fil{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:16px}.fil label{display:block;font-weight:700;font-size:.97rem}.fil .camp,.fil select{display:block;height:50px;margin-top:4px;padding:3px 12px 0;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);font:400 1.03rem var(--text);max-width:100%}.fil .camp{width:250px}
+#rez{margin:14px 0 0;font-weight:700}#lt b{font-size:1.05rem}#lt small{display:block;color:var(--ink-2);font-size:.95rem;line-height:1.35}#lt td:nth-child(3){max-width:420px}#lt a{overflow-wrap:anywhere}
+.btn2{cursor:pointer}
+@media (max-width:900px){.doi{grid-template-columns:minmax(0,1fr)}#harta{position:static}}
+@media (max-width:640px){.leg{grid-template-columns:minmax(0,1fr)}.leg button{padding:4px 0}.leg b{font-size:1.5rem}.fil>label{width:100%}.fil .camp,.fil select{width:100%}.fas,.cit{display:none}th,td{padding-right:9px}
+ #lt thead{display:none}#lt tr{display:block;border-bottom:1px solid var(--linie);padding:10px 0}#lt td{display:block;border:0;padding:1px 0;max-width:none!important}#lt td:empty{display:none}#lt td[data-e]::before{content:attr(data-e) ": ";color:var(--ink-2)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="5" fill="#0b4296"/><rect x="2.5" y="2.5" width="29" height="29" rx="3.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="15.500" cy="15.500" r="5.500" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 20l6 6" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/></svg><span>AccessInfo</span></a>
+  <nav class="sus" aria-label="Meniu"><a href="../">Zona internă</a><a href="../../">Portalul public</a></nav></div></header>
+<main><div class="wrap">
+  <h1 id="t">Stadiul citirii</h1><p class="spune" id="s">Se încarcă...</p>
+  <div id="tot" hidden>
+    <div class="fasie" id="f" aria-hidden="true"></div><div class="leg" id="l"></div>
+    <div class="doi"><section aria-labelledby="mh"><h2 id="mh"></h2><ul class="mot" id="m"></ul></section>
+      <div id="harta"></div></div>
+    <section class="tb" aria-labelledby="jh"><h2 id="jh">Pe județe</h2><p class="note">Fiecare județ se recitește o dată pe săptămână, noaptea. Apasă pe nume ca să vezi localitățile.</p><table id="jt"></table></section>
+    <section class="tb" id="loc" aria-labelledby="lh"><h2 id="lh">Localitățile</h2>
+      <div class="fil"><label>Caută<input class="camp" id="q" type="search" autocomplete="off" placeholder="numele localității"></label><label>Județul<select id="fj"></select></label><label>Starea<select id="fs"></select></label><button type="button" class="btn2" id="csv">Descarcă lista (CSV)</button></div>
+      <p id="rez" aria-live="polite"></p><table id="lt"><thead><tr><th>Localitatea</th><th>Site-ul</th><th>Ce avem</th><th>Citit la</th></tr></thead><tbody></tbody></table><p class="mai"><button type="button" class="btn2" id="mai" hidden>Arată mai multe</button></p></section>
+  </div>
+</div></main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, D, L = [], F = { j: "", s: "nimic", q: "" }, N = 60, ORD = { k: "nimic", d: -1 };
+  var LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function nr(n) { return n.toLocaleString("ro-RO"); }
+  function de(n) { return nr(n) + (n % 100 > 19 || n && n % 100 === 0 ? " de" : ""); }
+  function zi(d) { var p = (d || "").split("-"); return p.length === 3 ? +p[2] + " " + LUNI[p[1] - 1] + " " + p[0] : "niciodată"; }
+  function fara(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function stare(x) { return x[5] ? "zi" : x[4] ? "urma" : "nimic"; }
+  function bara(z, u, n, cls) { return '<div class="' + cls + '">' + [[z, "--zi"], [u, "--urma"], [n, "--nimic"]].map(function (x) { return x[0] ? '<i style="flex:' + x[0] + ' 0 0;background:var(' + x[1] + ')"></i>' : ""; }).join("") + "</div>"; }
+  function sare() { $("loc").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+
+  function numar(j) { var r = { nume: D.judete[j].nume, citit: D.judete[j].citit, tot: 0, zi: 0, urma: 0, nimic: 0 }; D.judete[j].uat.forEach(function (x) { r.tot++; r[stare(x)]++; }); r.pro = r.tot ? Math.round(100 * (r.tot - r.nimic) / r.tot) : 0; return r; }
+  function judete() {
+    var R = Object.keys(D.judete).map(function (j) { return Object.assign(numar(j), { s: j }); });
+    R.sort(function (a, b) { var x = a[ORD.k], y = b[ORD.k]; return (typeof x === "string" ? x.localeCompare(y, "ro") : x - y) * ORD.d || a.nume.localeCompare(b.nume, "ro"); });
+    $("jt").innerHTML = "<thead><tr>" + [["nume", "Județul", ""], ["citit", "Citit la", "cit"], ["pro", "Cu hotărâri", "n"], ["", "", "fas"], ["zi", "din " + D.an, "n"], ["urma", "mai vechi", "n"], ["nimic", "nimic", "n"]].map(function (c) { return '<th class="' + c[2] + '"' + (c[0] === ORD.k ? ' aria-sort="' + (ORD.d > 0 ? "ascending" : "descending") + '"' : "") + ">" + (c[0] ? '<button type="button" data-o="' + c[0] + '">' + c[1] + "</button>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      R.map(function (r) { return '<tr><td><button type="button" data-j="' + r.s + '">' + esc(r.nume) + '</button></td><td class="cit">' + esc(zi(r.citit).replace(/ \d{4}$/, "")) + '</td><td class="n">' + r.pro + '%</td><td class="fas">' + bara(r.zi, r.urma, r.nimic, "bj") + '</td><td class="n">' + r.zi + '</td><td class="n">' + r.urma + '</td><td class="n"><b>' + r.nimic + "</b></td></tr>"; }).join("") + "</tbody>";
+  }
+  function alese() {
+    var q = fara(F.q.trim());
+    return L.filter(function (y) { var x = y.x; return (!F.j || y.j === F.j) && (!F.s || F.s === stare(x) || F.s === "m:" + x[8]) && (!q || fara(x[1]).indexOf(q) >= 0); });
+  }
+  function ce(x) {
+    if (x[5]) return "<b>" + de(x[4]) + " hotărâri</b><small>" + nr(x[5]) + " din " + D.an + (x[6] ? "; ultima, " + zi(x[6]) : "") + "</small>";
+    if (x[4]) return "<b>" + de(x[4]) + " hotărâri, niciuna din " + D.an + "</b><small>" + (x[6] ? "ultima, " + zi(x[6]) : "fără dată la ultimele") + "</small>";
+    var m = D.motive[x[8]] || ["Nimic", "", ""]; return "<b>" + esc(m[0]) + "</b><small>" + (x[9] ? esc(x[9]) : x[8] === "gol" ? (x[10] === 1 ? "am deschis o singură pagină" : "am deschis " + de(x[10]) + " pagini") : "") + "</small>";
+  }
+  function lista() {
+    var A = alese();
+    $("rez").textContent = A.length === 1 ? "o localitate" : de(A.length) + " localități";
+    $("lt").tBodies[0].innerHTML = A.slice(0, N).map(function (y) { var x = y.x; return '<tr><td><b><a href="https://' + y.j + ".accessinfo.ro/" + x[0] + '/" target="_blank" rel="noopener">' + esc(x[1]) + "</a></b><small>" + esc(x[2]) + ", " + esc(D.judete[y.j].nume) + "</small></td><td>" + (/^https?:/.test(x[3]) ? '<a href="' + esc(x[3]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[3].replace(/^https?:\/\/(www\.)?|\/$/g, "")) + "</a>" : "nu îl știm") + "</td><td>" + ce(x) + '</td><td data-e="citit la">' + esc(zi(x[7])) + "</td></tr>"; }).join("");
+    $("mai").hidden = A.length <= N;
+    $("fj").value = F.j; $("fs").value = F.s;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-s]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-s") === F.s); });
+    Array.prototype.forEach.call(document.querySelectorAll("#harta path"), function (p) { p.setAttribute("class", p.getAttribute("data-j") === F.j ? "ales" : ""); });
+  }
+  function alege(k) { Object.assign(F, k); N = 60; lista(); }
+
+  function harta(H) {
+    // un singur ton, de la deschis (puține) la închis (aproape toate)
+    var T = [[95, "#0b4296", "#fff", "peste 95%"], [85, "#3a72c4", "#fff", "85-95%"], [75, "#7fa9dc", "#14213a", "75-85%"], [60, "#b9d3ef", "#14213a", "60-75%"], [0, "#ffe08a", "#14213a", "sub 60%"]];
+    function t(p) { return T.filter(function (x) { return p >= x[0]; })[0]; }
+    $("harta").innerHTML = '<h2>La câte localități avem hotărâri</h2><svg viewBox="-10 -10 ' + (H.l + 20) + " " + (H.h + 20) + '" role="img" aria-label="Harta județelor, după partea localităților la care avem hotărâri" style="margin-top:14px">' + H.judete.map(function (x) { return D.judete[x.s] ? '<path data-j="' + x.s + '" d="' + x.d + '" style="fill:' + t(numar(x.s).pro)[1] + '"/>' : ""; }).join("") +
+      H.judete.map(function (x) { var r = D.judete[x.s] && x.s !== "bucuresti" && numar(x.s); return r ? '<text x="' + x.c[0] + '" y="' + x.c[1] + '" style="fill:' + t(r.pro)[2] + '">' + r.pro + "</text>" : ""; }).join("") + '</svg><p id="ht">Cifra e procentul. Apasă pe un județ.</p><p class="sc">' + T.map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[3] + "</span>"; }).join("") + "</p>";
+    $("harta").addEventListener("mouseover", function (e) { var j = e.target.getAttribute && e.target.getAttribute("data-j"); if (j) { var r = numar(j); $("ht").textContent = r.nume + ": avem la " + (r.tot - r.nimic) + " din " + r.tot + ", lipsesc " + r.nimic; } });
+    $("harta").addEventListener("click", function (e) { var j = e.target.getAttribute && e.target.getAttribute("data-j"); if (j) { alege({ j: j, s: "nimic", q: "" }); sare(); } });
+  }
+
+  fetch("stadiu.json?v=" + Math.floor(Date.now() / 6e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    D = d; var T = D.total, Z = Object.keys(D.istoric || {}).sort(), ieri = Z.length > 1 ? D.istoric[Z[Z.length - 2]] : null, cu = T.la_zi + T.in_urma;
+    Object.keys(D.judete).forEach(function (j) { D.judete[j].uat.forEach(function (x) { L.push({ j: j, x: x }); }); });
+    L.sort(function (a, b) { return D.judete[a.j].nume.localeCompare(D.judete[b.j].nume, "ro") || a.x[1].localeCompare(b.x[1], "ro"); });
+    $("t").textContent = "Avem hotărâri la " + nr(cu) + " din " + de(T.localitati) + " localități";
+    $("s").innerHTML = "La " + nr(T.nimic) + " nu avem încă nimic. " + (ieri ? "Față de " + zi(Z[Z.length - 2]).replace(/ \d{4}$/, "") + ": " + (cu === ieri[0] ? "același număr" : (cu > ieri[0] ? "+" : "-") + Math.abs(cu - ieri[0]) + " localități") + ". " : "") + '<span style="color:var(--muted)">Actualizat la ' + zi(D.actualizat) + "; se scrie singur, după fiecare colectare.</span>";
+    $("f").outerHTML = bara(T.la_zi, T.in_urma, T.nimic, "fasie");
+    $("l").innerHTML = [["zi", T.la_zi, "au hotărâri din " + D.an], ["urma", T.in_urma, "au hotărâri, dar doar din anii dinainte"], ["nimic", T.nimic, "fără nicio hotărâre citită"]].map(function (x) { return '<button type="button" data-s="' + x[0] + '"><b><i style="background:var(--' + x[0] + ')"></i>' + nr(x[1]) + "</b><span>" + x[2] + "</span></button>"; }).join("");
+    var K = Object.keys(T.motive), max = Math.max.apply(null, K.map(function (k) { return T.motive[k]; }).concat(1));
+    $("mh").textContent = "De ce nu avem nimic la cele " + nr(T.nimic);
+    $("m").innerHTML = K.map(function (k) { var m = D.motive[k] || [k, "", "noi"]; return '<li><button type="button" data-s="m:' + k + '"><em>' + nr(T.motive[k]) + "</em><span><b>" + esc(m[0]) + '</b><i style="width:' + 100 * T.motive[k] / max + '%"></i><span>' + esc(m[1]) + '</span><span class="cine">' + esc(m[2]) + "</span></span></button></li>"; }).join("");
+    $("fj").innerHTML = '<option value="">toată țara</option>' + Object.keys(D.judete).sort(function (a, b) { return D.judete[a].nume.localeCompare(D.judete[b].nume, "ro"); }).map(function (j) { return '<option value="' + j + '">' + esc(D.judete[j].nume) + "</option>"; }).join("");
+    $("fs").innerHTML = '<option value="">toate</option><option value="zi">cu hotărâri din ' + D.an + '</option><option value="urma">doar mai vechi</option><option value="nimic">fără nicio hotărâre</option>' + K.map(function (k) { return '<option value="m:' + k + '">' + esc((D.motive[k] || [k])[0]) + "</option>"; }).join("");
+    $("tot").hidden = false; judete(); lista();
+    fetch("../../assets/harti/romania.json").then(function (r) { return r.json(); }).then(function (H) { harta(H); lista(); }).catch(function () { $("harta").remove(); });
+  }).catch(function () { $("s").textContent = "Datele nu s-au încărcat. Reîncarcă pagina; dacă tot nu apar, prima colectare de după instalare nu s-a încheiat încă."; });
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-s")) { alege({ s: b.getAttribute("data-s"), j: "", q: "" }); $("q").value = ""; sare(); }
+    if (b.hasAttribute("data-j")) { alege({ j: b.getAttribute("data-j"), s: "nimic", q: "" }); $("q").value = ""; sare(); }
+    if (b.hasAttribute("data-o")) { var k = b.getAttribute("data-o"); ORD = { k: k, d: ORD.k === k ? -ORD.d : k === "nume" || k === "citit" || k === "pro" ? 1 : -1 }; judete(); }
+    if (b.id === "mai") { N += 200; lista(); }
+    if (b.id === "csv") {
+      var c = function (s) { s = String(s == null ? "" : s); return '"' + (/^[=+\-@]/.test(s) ? "'" : "") + s.replace(/"/g, '""') + '"'; };
+      var t = "\ufeff" + [["Județ", "Localitate", "Tip", "Site", "Hotărâri", "Din " + D.an, "Ultima hotărâre", "Citit la", "De ce lipsesc", "Detaliu"]].concat(alese().map(function (y) { var x = y.x; return [D.judete[y.j].nume, x[1], x[2], x[3], x[4], x[5], x[6], x[7], (D.motive[x[8]] || [""])[0], x[9]]; })).map(function (r) { return r.map(c).join(";"); }).join("\r\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/csv;charset=utf-8" })); a.download = "stadiul citirii.csv"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }
+  });
+  $("q").addEventListener("input", function () { alege({ q: this.value, s: this.value ? "" : F.s }); });
+  $("fj").addEventListener("change", function () { alege({ j: this.value }); });
+  $("fs").addEventListener("change", function () { alege({ s: this.value }); });
+})();
+</script>
+</body></html>
