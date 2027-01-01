@@ -56,6 +56,11 @@ def test_reluarea(monkeypatch, tmp_path):
     monkeypatch.setattr(intern_ftp, "Intern", I)
     monkeypatch.setattr(N, "lista", lambda j: {"judet": "X", "uat": [{"slug": "a", "nume": "Alfa", "tip": "comună", "judet": "X", "siruta": "1", "site": "https://www.a.ro"}, {"slug": "b", "nume": "Beta", "tip": "comună", "judet": "X", "siruta": "2", "site": None}]})
     assert [u["slug"] for u in N.de_reluat("goale", "x", I())] == ["a", "b"]
+    assert [u["slug"] for u in N.de_reluat("necitite", "x", I())] == ["a", "b"]   # „a” nu are fișă: necitită; „b” și-a schimbat site-ul
+    F[b + "loc/a.json"] = {"stare": "hotărârile sunt publicate pe emol.ro, care nu permite citirea automată"}
+    assert [u["slug"] for u in N.de_reluat("necitite", "x", I())] == ["b"]
+    del F[b + "loc/a.json"]
+    assert N.acelasi_site({"site": "http://www.vechi.ro/"}, {"site": "https://nou.ro/", "alias": ["vechi.ro"]}) and not N.acelasi_site({"site": "http://vechi.ro/"}, {"site": "https://nou.ro/"})
     gol = {"v": N.VERSIUNE, "tip": "comună", "judet": "X", "actualizat": N.AZI, "pv": [], "proiecte": [], "sedinte": []}
     (tmp_path / "x").mkdir()
     (tmp_path / "x" / "a.loc.json").write_text(json.dumps(dict(gol, slug="a", nume="Alfa", site="https://www.a.ro", stare="ok", hcl_pe_ani={"2026": 1}, hcl=[[3, 2026, "2026-02-03", "HCL 3 privind bugetul", "https://a.ro/3.pdf"]])))

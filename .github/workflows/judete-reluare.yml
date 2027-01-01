@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ce:
-        description: "goale, fara_an sau refa (pune la loc, din altă recitire, ce a șters un refuz; nu deschide niciun site)"
+        description: "goale, fara_an, necitite (doar site-urile care nu au răspuns) sau refa (pune la loc, din altă recitire, ce a șters un refuz; nu deschide niciun site)"
         default: goale
       localitati:
         description: "doar acestea: judet/localitate, separate prin spațiu (gol = toate cele alese de „ce”)"
@@ -42,7 +42,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - env:
           LOCALITATI: ${{ inputs.localitati }}
-        run: python -m monitor_colector.national reia "${{ inputs.ce == 'fara_an' && 'fara_an' || 'goale' }}" --parte ${{ matrix.parte }}/8 --dosar reluate
+        run: python -m monitor_colector.national reia "${{ inputs.ce == 'fara_an' && 'fara_an' || inputs.ce == 'necitite' && 'necitite' || 'goale' }}" --parte ${{ matrix.parte }}/8 --dosar reluate
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1003,14 +1003,21 @@ def colecteaza(judet, parte, dosar):
 
 
 def de_reluat(ce, j, I):
-    """Localitățile unui județ de recitit în afara rândului: „goale” = cu site, fără nicio hotărâre; „fara_an” = fără hotărâri din anul în curs.
-    În ambele cazuri și cele al căror site s-a schimbat în listă de la ultima citire."""
+    """Localitățile unui județ de recitit în afara rândului: „goale” = cu site, fără nicio hotărâre; „fara_an” = fără hotărâri din anul în curs;
+    „necitite” = doar cele fără hotărâri al căror site nu a răspuns, a cerut o verificare sau nu s-a putut citi (nu și cele cu registrul pe un site care nu permite).
+    În toate cazuri și cele al căror site s-a schimbat în listă de la ultima citire."""
     J, out = {x["slug"]: x for x in (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("uat") or []}, []
     for u in lista(j)["uat"]:
         x = J.get(u["slug"]) or {}
         if u.get("inrolat") or x.get("inrolat"):
             continue
         schimbat = bool(x.get("site")) and not acelasi_site(x, u)
+        if ce == "necitite" and not schimbat:
+            if u.get("site") and not x.get("hcl"):
+                r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) or {}
+                if re.search(r"nu a răspuns|anti-robot|JavaScript|necitit|fără site|altceva", r.get("stare") or "necitit"):
+                    out.append(u)
+            continue
         if schimbat or u.get("site") and (not x.get("site") or not x.get("hcl") or ce == "fara_an" and not (x.get("ani") or {}).get(str(AN_VAZUT))):
             out.append(u)
     return out
@@ -1541,10 +1548,10 @@ def urca(judet, dosar):
 
 
 def acelasi_site(vechi, u):
-    """Hotărârile strânse de pe un site rămân cât timp el e site-ul localității din listă."""
+    """Hotărârile strânse de pe un site rămân cât timp el e site-ul localității din listă. „alias” = adresa veche a aceluiași site, care duce la cea nouă."""
     from .clasament import gazda
     a, b = gazda(vechi.get("site")), gazda(u.get("site"))
-    return not a or bool(b) and (a == b or a.endswith("." + b) or b.endswith("." + a))
+    return not a or bool(b) and (a == b or a in (u.get("alias") or []) or a.endswith("." + b) or b.endswith("." + a))
 
 
 def corecteaza(U, sursa):
