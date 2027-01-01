@@ -89,7 +89,7 @@ def ruta(D, pagini):
             return r.fulfill(status=200, content_type="application/json", body='{"pornit":false}')
         if c.startswith("assets/"):
             p = os.path.join(RAD, "site", c)
-        elif c.split("/")[0] in ("localitatea-mea", "participa"):
+        elif c.split("/")[0] in ("localitatea-mea", "participa", "taxe", "bani") and not c.endswith(".json"):
             p = os.path.join(RAD, "site_accessinfo", c.split("/")[0], "index.html")
         else:
             c = "date/" + (parse_qs(u.query).get("f") or [""])[0] if c == "date.php" else "accessinfo/" + re.sub(r"^judete/([a-z-]+)/date/", r"judete/date/\1/", c)   # date.php: datele Rădăuțiului; index.php duce județul la date/<județ>/

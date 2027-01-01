@@ -452,8 +452,11 @@ def intregeste(rand, azi=None):
     return [nr, an, zi, fara_persoane(t), u]
 
 
-R_AN_OBIECT = re.compile(r"\b(?:taxe\w*|impozit\w*)\b.*\b20\d\d|\b(?:anul|anului|pentru|pe|scolar)\W{1,3}20\d\d")
-R_URCAT = re.compile(r"/uploads/(20\d\d)/(\d\d)/")
+R_AN_OBIECT = re.compile(r"\b(?:tax[ae]\w*|impozit\w*)\b.*\b20\d\d|\b(?:anul|anului|pentru|pe|scolar)\W{1,3}20\d\d")
+R_URCAT = re.compile(r"/(?:uploads|atasamente)/(20\d\d)/(\d\d)/")
+R_POSTAT = re.compile(r"\b\d{1,2} (" + "|".join(LUNI_T) + r") (20\d\d)\W+vezi document\w*\W*$")   # lista care pune lângă titlu ziua urcării: „HCL 173 Aprobare taxe ... 15 ianuarie 2026 Vezi document” (Horezu)
+R_STABILIRE = re.compile(r"\b(?:stabili|aprob|index|nivel)\w*\b.{0,70}\bimpozit\w*.*\b(?:pentru|pe|aferente?|anul)\W{1,3}(?:anul (?:fiscal )?)?20\d\d")
+R_SCHIMBARE = re.compile(r"\bmodific|\bcomplet|\brectific|\brevoc|\babrog|\bindrept|\bexecut|\binlesnir|\bscuti")
 R_GOV = re.compile(r"^(?:gov|guvern\w*)[_\-\s]", re.I)   # „gov_hotararea-nr-150-2024-....pdf”: o hotărâre a Guvernului pusă pe site-ul primăriei
 R_CLSU = re.compile(r"\d\W*c\.?\s?l\.?\s?s\.?\s?u\b")   # „Hotărârea nr. 2 C.L.S.U.”: a comitetului pentru situații de urgență
 
@@ -512,6 +515,14 @@ def de_anul_trecut(nr, an, S, P):
     return nr > 30 * LUNA or nr > max(8, 0.6 * max(P)) and nr > 1.5 * max(S or [0]) + 5
 
 
+def urcata_prea_devreme(nr, an, zi, t, fis, P):
+    """Lista spune ziua în care a fost urcat documentul, iar numărul e prea mare pentru ea: „HCL 173 ... 15 ianuarie 2026 Vezi document” e din 2025. Pragul crește cu
+    numărul de hotărâri de anul trecut (P), fiindcă un municipiu mare trece ușor de 30 pe lună."""
+    m = None if zi or an_scris(nr, an, fis) else R_POSTAT.search(norm(t))
+    l = LUNI_T.index(m.group(1)) + 1 if m and int(m.group(2)) == an else 0   # noqa: E741
+    return 0 < l < 4 and nr > l * max(30, 0.25 * max(P or [0]))
+
+
 def indreapta(r, spune=None):
     """Hotărârile din decembrie despre anul următor („HCL 244, stabilire taxe și impozite 2026”, urcată în 2025/12) primeau anul despre care vorbesc. Se mută
     în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul (dacă dosarul nu ține și hotărâri sigur din anul acela) sau, la taxe,
@@ -521,6 +532,8 @@ def indreapta(r, spune=None):
     for x in numar_din_titlu(H0, spune):
         nr, an, zi, t, u = x
         fis = nume_fisier(u or "")
+        if zi and zi > AZI:   # o hotărâre nu poate fi din viitor: „HCL nr.3-15.01.2027-test.pdf”, urcată în decembrie (Huedin)
+            continue
         if R_CLSU.search(norm(t)) or R_CLSU.search(norm(fis)) or R_GOV.search(fis):
             continue
         n = re.sub(r"[_\-+]+", " ", norm(t + " " + fis))
@@ -540,10 +553,17 @@ def indreapta(r, spune=None):
     are, out = {(x[1], x[0]) for x in H_}, []
     for x, v in zip(H_, vagi):
         nr, an = x[:2]
-        if v:
+        if urcata_prea_devreme(nr, an, x[2], x[3], nume_fisier(x[4] or ""), sigur.get(an - 1)):
+            if (an - 1, nr) in are:
+                continue
+            are.add((an - 1, nr))
+            if spune:
+                spune(f"nr. {nr}: {an} -> {an - 1} (urcată la începutul lui {an}) {x[3][:110]}")
+            x = [nr, an - 1] + x[2:]
+        elif v:
             m, S = v[0], sigur.get(an) or []
             urcat = m and int(m.group(1)) == an - 1 and int(m.group(2)) >= 10 and (an, m.group(0)) not in dosare
-            if urcat or R_DINAINTE.search(v[1]) and len(S) >= 3 and nr > 1.5 * max(S) + 5 or de_anul_trecut(nr, an, S, sigur.get(an - 1)):
+            if urcat or R_DINAINTE.search(v[1]) and len(S) >= 3 and nr > 1.5 * max(S) + 5 or nr > 30 and R_STABILIRE.search(v[1]) and not R_SCHIMBARE.search(v[1]) and nr > 1.5 * max(S or [0]) + 5 or de_anul_trecut(nr, an, S, sigur.get(an - 1)):
                 if (an - 1, nr) in are:
                     continue
                 are.add((an - 1, nr))
