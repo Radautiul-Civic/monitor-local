@@ -16,6 +16,10 @@ on:
         description: "expresie regulată: ce linkuri găsite să apară în jurnal"
         default: "raport|544|accesibil|regulament|responsabil|contesta|reclama|activitate|declarat"
 
+      adanc:
+        description: "proba celei de-a doua trepte, fără să scrie nimic: „bacau:3 olt/potcoava” (trei la întâmplare din Bacău și una anume)"
+        default: ""
+
 permissions:
   contents: read
 
@@ -38,8 +42,26 @@ jobs:
             foreach (["http://10.0.0.1/", "http://127.0.0.1/", "http://169.254.169.254/", "file:///etc/passwd", "http://[::1]/", "http://localhost/", "http://100.64.1.1/"] as $u) {
               $t = verifica_tinta($u); if (!is_string($t)) { fwrite(STDERR, "NEBLOCAT: $u\n"); exit(1); } echo "blocat: $u ($t)\n"; }'
 
+  adanc:
+    if: inputs.adanc != ''
+    needs: teste
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - env:
+          L: ${{ inputs.adanc }}
+        run: node tools/proba_adanc.js "$L" ${{ matrix.parte }}/6
+
   scanare:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.adanc == ''
     needs: teste
     runs-on: ubuntu-24.04
     timeout-minutes: 40

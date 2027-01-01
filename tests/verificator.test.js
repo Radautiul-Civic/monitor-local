@@ -11,6 +11,45 @@ const { aduce } = require("../tools/verifica_site.js");
 const OBLIGATII = JSON.parse(fs.readFileSync(path.join(__dirname, "../site_accessinfo/verifica/obligatii.json"), "utf8"));
 const AZI = "2026-12-16";
 
+test("în ianuarie, bilanțul anului abia încheiat nu e cerut încă", () => {
+  const b = { tip: "ultimii_ani", ani: 1 };
+  assert.strictEqual(V.asteptat(b, new Date("2026-12-31T12:00")).an, 2025);
+  assert.strictEqual(V.asteptat(b, new Date("2027-01-01T12:00")).an, 2025);
+  assert.strictEqual(V.asteptat(b, new Date("2027-05-02T12:00")).an, 2026);
+});
+
+test("robots.txt: grupul potrivit, regula cea mai lungă, semnul invizibil de la început", () => {
+  const r = V.robots("\ufeffUser-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /*.zip$\n");
+  assert.ok(r("https://x.ro/hotarari/"));
+  assert.ok(!r("https://x.ro/wp-admin/a"));
+  assert.ok(r("https://x.ro/wp-admin/admin-ajax.php"));
+  assert.ok(!r("https://x.ro/a.zip") && r("https://x.ro/a.zip?x=1"));
+  assert.ok(!V.robots("User-agent: *\nDisallow: /")("https://x.ro/"));
+  assert.ok(V.robots("User-agent: Googlebot\nDisallow: /")("https://x.ro/"));
+  assert.ok(V.robots("<html>404</html>")("https://x.ro/") && V.robots("")("https://x.ro/"));
+});
+
+test("cadrele și butoanele JavaScript se văd ca legături", () => {
+  const p = V.parseaza(`<iframe src="/docs/buget-2026.pdf" title="Buget"></iframe><button onclick="window.open('/docs/raport-544.pdf')">Raport 544</button><a href="#" onclick="location.href='/pv/'">Procese-verbale</a><a href="#">Sus</a><iframe src="https://www.google.com/maps/embed?x"></iframe>`, "https://x.ro/");
+  assert.deepStrictEqual(p.linkuri.map((l) => [l.url, l.text]), [["https://x.ro/docs/buget-2026.pdf", "Buget"], ["https://x.ro/docs/raport-544.pdf", "Raport 544"], ["https://x.ro/pv/", "Procese-verbale"]]);
+});
+
+test("a doua treaptă găsește ce stă pe pagini fără nume limpede; robots.txt se respectă", async () => {
+  const cerute = [], P = {
+    "/": '<title>Primăria X</title><a href="/diverse/">Diverse</a><a href="/ascuns/">Statutul comunei</a>',
+    "/diverse/": '<title>Diverse</title><a href="/alte/">Altele</a>',
+    "/alte/": '<title>Altele</title><a href="/d/1.pdf">Proces-verbal al ședinței din 20.11.2026</a>',
+    "/ascuns/": "<title>x</title>" };
+  const ad = async (u) => { const c = new URL(u).pathname; cerute.push(c); if (c === "/robots.txt") return { ok: true, status: 200, url: u, tip: "text/plain", corp: "User-agent: *\nDisallow: /ascuns/" }; return P[c] ? { ok: true, status: 200, url: u, tip: "text/html", corp: P[c] } : { ok: false, status: 404, url: u, tip: "text/html", corp: "" }; };
+  const st = (r) => r.indicatori.find((i) => i.id === "pv").stare;
+  assert.strictEqual(st(await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI })), "negasit");
+  const r = await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI, adanc: true });
+  assert.strictEqual(st(r), "gasit");
+  assert.deepStrictEqual(r.adanc.gasite, ["pv"]);
+  assert.ok(!cerute.includes("/ascuns/"));
+  await assert.rejects(V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: async (u) => ({ ok: true, status: 200, url: u, tip: "text/plain", corp: "User-agent: *\nDisallow: /" }), azi: AZI }), /robots/);
+});
+
 // un site de primărie simulat: meniu cu Monitorul Oficial Local, informații de interes public, contact
 const SITE = {
   "/": `<html><head><title>Primăria Orașului Test</title></head><body><nav><ul>

@@ -18,6 +18,7 @@ const RADACINA = path.join(__dirname, "..");
 const OBLIGATII = JSON.parse(fs.readFileSync(path.join(RADACINA, "site_accessinfo/verifica/obligatii.json"), "utf8"));
 const UA = "MonitorLocal-Verificator/1.0 (+https://monitor.accessinfo.ro; Asociatia Radautiul Civic)";
 const MAX = 3 * 1024 * 1024;
+const ADANC = process.argv.includes("--adanc");   // și a doua treaptă, pentru ce nu s-a găsit din prima
 const PAUZA = +(process.env.VERIFICA_PAUZA || 250);
 
 function charset(tip, buf) {
@@ -75,7 +76,7 @@ function markdown(nume, r) {
 
 async function unul(url, azi, tip) {
   const oblig = tip === "consiliu județean" || tip === "primăria capitalei" ? V.pentruConsiliu(OBLIGATII, tip !== "consiliu județean") : OBLIGATII;
-  const r = await V.scaneaza({ url, obligatii: oblig, aduce, azi, cuItemi: true, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
+  const r = await V.scaneaza({ url, obligatii: oblig, aduce, azi, cuItemi: true, adanc: ADANC, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
   return r;
 }
 
@@ -103,6 +104,7 @@ async function main() {
         delete r.itemi;
         fs.writeFileSync(path.join(dosar, `${u.slug}.json`), JSON.stringify(r, null, 1));
         const n = r.numar;
+        if (r.adanc) process.stderr.write(`  a doua treaptă: găsite ${r.adanc.gasite.join(", ") || "nimic în plus"}; rămase ${r.adanc.raman}; ${r.pagini} pagini${r.adanc.oprita ? "; site-ul a început să refuze" : ""}\n`);
         rezumat.push(`| ${u.nume} | ${r.scor} | ${r.nota} | ${n.gasit} | ${n.vechi} | ${n.partial} | ${n.negasit} | ${r.pagini} | ${r.incredere} |`);
         detalii.push(markdown(u.nume, r));
       } catch (e) {

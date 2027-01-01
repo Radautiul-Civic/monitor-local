@@ -134,6 +134,10 @@ def din_anterior(dosar, lista, zile=35):
                         continue   # a răspuns; altfel (nimic găsit: pagină anti-robot) încercăm raportul dinainte
             elif not os.path.isfile(e):
                 continue
+            if os.path.isfile(e):
+                with open(e, encoding="utf-8") as f:
+                    if "robots.txt" in (json.load(f).get("eroare") or ""):   # site-ul nu vrea să fie citit automat: nici raportul vechi nu mai rămâne
+                        continue
             if not u.get("site"):
                 continue
             r = I.json(f"intern/clasament/{j}/{u['slug']}.json", None)
