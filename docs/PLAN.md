@@ -163,3 +163,5 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 1.01.2027, verificarea lunară a temeiurilor (EDUCATIE.md): Codul administrativ citit în forma din august 2026, cu Legea nr. 52/2003 și OUG nr. 52/2026: textele de pe site sunt bune. Termenele de plată a impozitelor, citite; de pus în
   „Taxele pe 2027”. legislatie.just.ro nu a răspuns; Legile nr. 273/2006, 51/2006 și 448/2006 rămân de confruntat.
 - 1.01.2027, tot de la schimbarea anului: hotărârile despre taxele pe 2027, fără dată în titlu, treceau la noi ca votate în 2027. Regula e reparată și pusă în teste, iar noutățile au fost pornite din nou.
+- 1.01.2027, la prânz: citirea în două trepte a mers până la capăt în Suceava și în cele șase județe, iar noutățile lor au fost refăcute (14 hotărâri întoarse din 2027 în 2026). În căutarea națională: 130.724 de hotărâri din 1.858 de
+  localități; taxele pe 2027, găsite votate la 352 de localități. Notele noi se controlează la runda de mâine dimineață.
