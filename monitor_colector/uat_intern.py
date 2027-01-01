@@ -346,6 +346,13 @@ def pagina(copiaza=False):
         v = hashlib.sha1(f1.read() + f2.read() + f3.read()).hexdigest()[:10]
     with Intern() as I:
         Z = Schimbate(I)
+        # întâi stilul și scripturile, apoi paginile: altfel, câteva minute, o pagină nouă se vede cu stilul vechi (1.01.2027)
+        with open(os.path.join(assets, "app.js"), encoding="utf-8") as f:
+            Z.scrie("accessinfo/assets/app-capitala.js", text_capitala(f.read()))
+        for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
+            rel = os.path.relpath(dirpath, assets)
+            for n in names:
+                Z.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
         for n in PAGINA:
             Z.urca(os.path.join(RADACINA, "site_accessinfo", n), f"accessinfo/{n}")
         Z.urca(os.path.join(RADACINA, "site_accessinfo", "hotarari", "index.html"), "accessinfo/hotarari/index.html")   # căutarea în hotărârile din toată țara
@@ -418,12 +425,6 @@ def pagina(copiaza=False):
                 x = I.json(f"{b}/{f}", None)
                 if isinstance(x, dict):
                     I.scrie(f"{b}/{f}", public_json(f, x))
-        with open(os.path.join(assets, "app.js"), encoding="utf-8") as f:
-            Z.scrie("accessinfo/assets/app-capitala.js", text_capitala(f.read()))
-        for dirpath, _, names in os.walk(assets):   # aplicația (aceeași ca pe monitor.radautiulcivic.ro)
-            rel = os.path.relpath(dirpath, assets)
-            for n in names:
-                Z.urca(os.path.join(dirpath, n), "accessinfo/assets/" + ("" if rel == "." else rel.replace(os.sep, "/") + "/") + n)
         for u in publice:
             Z.scrie(f"accessinfo/{u['slug']}/index.html", pagina_uat(u, publice, v))
         if intern_ai_protejat():   # monitor.accessinfo.ro/intern/: pagina orașelor și monitoarele lor interne
