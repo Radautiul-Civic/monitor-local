@@ -23,6 +23,9 @@ def forma(x, k=0):
     return curat(x[:90]) if isinstance(x, str) else x
 
 
+DESPRE = re.compile(r"hotar|hcl|consili|monitor|deliberat|proiect|proces")   # doar categoriile despre consiliu ajung în jurnal: celelalte (stare civilă, vânzări) numesc oameni, și în adrese
+
+
 for cheie in sys.argv[1:]:
     j, s = cheie.split("/")
     c = n.Colectare(next(x for x in n.lista(j)["uat"] if x["slug"] == s))
@@ -36,30 +39,28 @@ for cheie in sys.argv[1:]:
         try:
             r = c.ses.html(u)
         except Exception as e:   # noqa: BLE001
-            print("  ", cale, type(e).__name__, str(e)[:100])
+            print("  ", cale[:60], type(e).__name__, str(e)[:60])
             return None
         try:
             return json.loads(r)
         except ValueError:
-            print("  ", cale, "nu e JSON:", len(r), " ".join(re.sub(r"<[^>]+>", " ", r).split())[:120])
             return r
     h = ia("/")
     if not isinstance(h, str):
         continue
-    js = [x for x in re.findall(r'src="([^"]+\.js[^"]*)"', h) if c.al_nostru(urljoin(c.site, x))]
-    for x in js[:4]:
-        t = ia(x)
-        if isinstance(t, str):
-            print("   cereri în", x[:80], sorted(set(re.findall(r'["\'`](/?api/[\w/\-?=&${}.]{3,70})', t)))[:80])
+    m = ia((re.findall(r'src="([^"]+manifest\.js[^"]*)"', h) or ["/js/manifest.js"])[0])
+    bucati = sorted(set(re.findall(r'(?:js/)?[\w\-/]*(?:rticle|rticol|agina|page|ategor|mol|ol)[\w\-/]*(?:\.js)?', m))) if isinstance(m, str) else []
+    print("   manifest:", m[-1800:] if isinstance(m, str) and "webpack" in m else type(m).__name__, bucati[:20])
+    a = ia((re.findall(r'src="([^"]+/app\.js[^"]*)"', h) or ["/js/app.js"])[0])
+    if isinstance(a, str):
+        print("   api în app.js:", sorted({a[max(0, x.start() - 40):x.end() + 60] for x in re.finditer(r"axios|/api|baseURL", a)})[:25])
+        print("   rute:", sorted(set(re.findall(r'path:"([^"]+)"', a)))[:40])
     K = ia("/api/categories?float=left")
+
+    def umbla(L):
+        for x in L or []:
+            if DESPRE.search(x.get("slug") or ""):
+                print("  ", x.get("slug"), "|", [str(y.get("slug"))[:60] for y in x.get("articles") or [] if re.fullmatch(r"(?:hotar|hcl|proiect|proces)[a-z\-]*\d{4}[\-\d]*", str(y.get("slug")))][:8])
+            umbla(x.get("children"))
     if isinstance(K, dict):
-        def umbla(L, k=0):
-            for x in L or []:
-                A = x.get("articles") or []
-                print("   " + "  " * k, x.get("slug"), "|", len(A), "articole |", [curat(str((a.get("title") or {}).get("ro") or ""))[:70] + " > " + str(a.get("slug"))[:50] + " " + str(a.get("type")) for a in A[:3]])
-                umbla(x.get("children"), k + 1)
         umbla(K.get("categories"))
-    for q in ("/api/navigator-links", "/api/mol", "/api/articles"):
-        x = ia(q)
-        if isinstance(x, (dict, list)):
-            print("  ", q, json.dumps(forma(x), ensure_ascii=False)[:1800])
