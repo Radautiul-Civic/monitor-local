@@ -92,7 +92,7 @@ def ruta(D, pagini):
         elif c.split("/")[0] in ("localitatea-mea", "participa", "taxe", "bani") and not c.endswith(".json"):
             p = os.path.join(RAD, "site_accessinfo", c.split("/")[0], "index.html")
         else:
-            c = "date/" + (parse_qs(u.query).get("f") or [""])[0] if c == "date.php" else "accessinfo/" + re.sub(r"^judete/([a-z-]+)/date/", r"judete/date/\1/", c)   # date.php: datele Rădăuțiului; index.php duce județul la date/<județ>/
+            c = "date/" + (parse_qs(u.query).get("f") or [""])[0].split("?")[0] if c == "date.php" else "accessinfo/" + re.sub(r"^judete/([a-z-]+)/date/", r"judete/date/\1/", c)   # date.php: datele Rădăuțiului; index.php duce județul la date/<județ>/
             if c not in pagini["cache"]:
                 pagini["cache"][c] = D.citeste(c)
             b = pagini["cache"][c]

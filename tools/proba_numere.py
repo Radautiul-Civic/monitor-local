@@ -24,7 +24,7 @@ def mutate(I, judete):
             ies, L = [k for k in A if k not in B], []
             for a, nr in ies:
                 h = A[a, nr]
-                L.append(f"{nr}/{a} -> {nr}/{a - 1 if (a - 1, nr) in B else '-'} | {h[2]} | {'(numește o persoană)' if numeste_persoana(h[3]) else h[3][:120]} | {(h[4] or '')[-70:]}")
+                L.append(f"{nr}/{a} -> {nr}/{a - 1 if (a - 1, nr) in B else '-'} | {h[2]} | {'(numește o persoană)' if numeste_persoana(h[3]) else h[3][:120] + ' | ' + (h[4] or '')[-70:]}")
             tot += len(ies)
             if L:
                 print(f"\n== {j}/{u['slug']}: {len(L)} din {len(A)}", *L[:6], *(["..."] + L[-2:] if len(L) > 8 else L[6:]), sep="\n   ")
@@ -43,4 +43,4 @@ with Intern() as I:
         alt = [(h, m) for h in H for m in [re.search(r"#hcl-(\d+)-\d+$", h[4] or "")] if m]
         print("   rândul din registru și numărul din titlu:", " ".join(f"{m[1]}>{h[0]}" for h, m in alt[:25]))
         for h in random.sample(H, min(4, len(H))):
-            print("  ", h[0], h[2], "|", "(numește o persoană)" if numeste_persoana(h[3]) else h[3][:130], "|", (h[4] or "")[-110:])
+            print("  ", h[0], h[2], "|", "(numește o persoană)" if numeste_persoana(h[3]) else h[3][:130] + " | " + (h[4] or "")[-110:])
