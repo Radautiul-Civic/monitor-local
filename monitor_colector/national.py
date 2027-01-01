@@ -444,7 +444,7 @@ def intregeste(rand, azi=None):
         if d and d[:4] == str(an) and d <= (azi or AZI) and data_text(m.group(1)):
             zi = d
     if not zi:
-        m = re.search(r"\bsedint\w*\b[^\d]{0,60}(\d{1,2}[.\-/]\d{1,2}[.\-/]20\d\d|\d{1,2} [a-z]+ 20\d\d)", n)
+        m = None if R_POSTAT.search(n) else re.search(r"\bsedint\w*\b[^\d]{0,60}(\d{1,2}[.\-/]\d{1,2}[.\-/]20\d\d|\d{1,2} [a-z]+ 20\d\d)", n)
         d = data_din(m.group(1)) if m else None
         if d and d[:4] == str(an) and d <= (azi or AZI):
             zi = d
@@ -521,6 +521,12 @@ def de_anul_trecut(nr, an, S, P):
     return nr > 30 * LUNA or nr > max(8, 0.6 * max(P)) and nr > 1.5 * max(S or [0]) + 5
 
 
+def fara_ziua_urcarii(zi, t):
+    """„HCL 199 alegere președinte de ședință ... 15 ianuarie 2026 Vezi document”: 15 ianuarie e ziua urcării, nu a ședinței."""
+    m = R_POSTAT.search(norm(t)) if zi else None
+    return None if m and zi == data_din(m.group(0).split("vezi")[0].strip()) else zi
+
+
 def urcata_prea_devreme(nr, an, zi, t, fis, P):
     """Lista spune ziua în care a fost urcat documentul, iar numărul e prea mare pentru ea: „HCL 173 ... 15 ianuarie 2026 Vezi document” e din 2025. Pragul crește cu
     numărul de hotărâri de anul trecut (P), fiindcă un municipiu mare trece ușor de 30 pe lună."""
@@ -537,6 +543,7 @@ def indreapta(r, spune=None):
     H_, sigur, dosare, vagi = [], {}, set(), []
     for x in numar_din_titlu(H0, spune):
         nr, an, zi, t, u = x
+        zi = fara_ziua_urcarii(zi, t)
         fis = nume_fisier(u or "")
         if zi and zi > AZI:   # o hotărâre nu poate fi din viitor: „HCL nr.3-15.01.2027-test.pdf”, urcată în decembrie (Huedin)
             continue

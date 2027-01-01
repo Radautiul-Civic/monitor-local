@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from monitor_colector.national import indreapta
+from monitor_colector.national import indreapta, intregeste
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RAD, "site", "assets", "")
@@ -24,6 +24,9 @@ def test_urcata_la_inceput_de_an():
          [24, 2026, None, "HCL 24 declararea de uz si interes public 06 februarie 2026 Vezi document", u + "c.pdf"]]
     r = indreapta({"hcl": H})
     assert [(x[1], x[0]) for x in r["hcl"]] == [(2026, 143), (2026, 24), (2025, 173)] and indreapta(r) is r
+    # „președinte de ședință ... 15 ianuarie 2026”: ziua urcării nu e ziua ședinței
+    P = [199, 2026, "2026-01-15", "HCL 199 alegere presedinte de ședinta pt lunile ianuarie, februarie, martie 15 ianuarie 2026 Vezi document", u + "p.pdf"]
+    assert intregeste(P[:2] + [None] + P[3:])[2] is None and indreapta({"hcl": [P]})["hcl"][0][:3] == [199, 2025, None]
     # un municipiu cu 600 de hotărâri pe an trece ușor de 30 în ianuarie
     M = [[60, 2026, None, "HCL 60 vanzare teren 30 ianuarie 2026 Vezi document", "u"], [600, 2025, "2025-12-20", "HCL 600 vanzare", "u"]]
     assert indreapta({"hcl": M})["hcl"] == M
