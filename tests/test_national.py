@@ -137,3 +137,20 @@ def test_numarul_din_titlu():
     assert indreapta(r) is r
     B = [[n, 2026, None, f"HCL {n}/2026 privind taxele", str(n)] for n in range(5)] + [[9, 2026, None, "HCL 3/2026 modificată", "z"]]
     assert len(indreapta({"hcl": B})["hcl"]) == 6
+
+
+def test_taxele_pe_anul_nou_raman_in_anul_votului(monkeypatch):
+    """La 1 ianuarie, „taxe 2027” fără dată nu devine hotărâre din 2027; una votată chiar în ianuarie rămâne a anului nou."""
+    from monitor_colector import national as N
+    monkeypatch.setattr(N, "AN", 2027)
+    monkeypatch.setattr(N, "LUNA", 1)
+    alte = [[n, 2026, f"2026-{1 + n // 6:02d}-10", f"HCL {n}", f"https://x.ro/{n}.pdf"] for n in range(1, 60)]
+    taxe = [63, 2026, None, "Hotărârea nr. 63 privind stabilirea impozitelor și taxelor locale pentru anul 2027", "https://x.ro/t.pdf"]
+    masa = [61, 2027, None, "Hotărârea nr. 61 privind prețul masei lemnoase pe picior pentru anul 2027", "https://x.ro/m.pdf"]
+    noua = [2, 2027, None, "Hotărârea nr. 2 privind rețeaua școlară pentru anul 2027", "https://x.ro/r.pdf"]
+    r = N.indreapta({"hcl": [taxe, masa, noua] + alte})
+    A = {x[3][:16]: x[1] for x in r["hcl"]}
+    assert A["Hotărârea nr. 63"] == 2026 and A["Hotărârea nr. 61"] == 2026 and A["Hotărârea nr. 2 "] == 2027
+    assert N.indreapta(r) is r
+    monkeypatch.setattr(N, "LUNA", 6)   # mai târziu în an, regula veche
+    assert not N.de_anul_trecut(63, 2027, [], [59])

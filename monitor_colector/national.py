@@ -32,7 +32,7 @@ from .parse import norm
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUDETE = os.path.join(RAD, "surse", "judete")
 AZI = date.today().isoformat()
-AN = date.today().year
+AN, LUNA = date.today().year, date.today().month
 AN_VAZUT = (date.today() - timedelta(days=60)).year   # anul din care ar trebui să se vadă hotărâri: în ianuarie și februarie, cel încheiat
 VERSIUNE = 5   # se mărește când se schimbă regulile de extragere: listele vechi nu se mai îmbină cu cele noi
 MAX_PAGINI, MAX_SECUNDE = int(os.environ.get("NATIONAL_PAGINI", "70")), int(os.environ.get("NATIONAL_SECUNDE", "150"))
@@ -500,6 +500,14 @@ def numar_din_titlu(H, spune=None):
     return out
 
 
+def de_anul_trecut(nr, an, S, P):
+    """În ianuarie și februarie anul nou are puține hotărâri sau niciuna, deci numărul nu se poate compara cu ale lui (S): „HCL 69, taxe 2027”, fără dată, e din
+    2026 (P = numerele de atunci), fiindcă nicio primărie nu ajunge atât de repede la un asemenea număr (1.01.2027: se mutaseră toate în 2027)."""
+    if an != AN or LUNA > 2 or not P or len(S) >= 3:
+        return False
+    return nr > 30 * LUNA or nr > max(8, 0.6 * max(P)) and nr > 1.5 * max(S or [0]) + 5
+
+
 def indreapta(r, spune=None):
     """Hotărârile din decembrie despre anul următor („HCL 244, stabilire taxe și impozite 2026”, urcată în 2025/12) primeau anul despre care vorbesc. Se mută
     în anul dinainte doar când se vede limpede: după luna în care a fost urcat documentul (dacă dosarul nu ține și hotărâri sigur din anul acela) sau, la taxe,
@@ -531,13 +539,13 @@ def indreapta(r, spune=None):
         if v:
             m, S = v[0], sigur.get(an) or []
             urcat = m and int(m.group(1)) == an - 1 and int(m.group(2)) >= 10 and (an, m.group(0)) not in dosare
-            if urcat or R_DINAINTE.search(v[1]) and len(S) >= 3 and nr > 1.5 * max(S) + 5:
+            if urcat or R_DINAINTE.search(v[1]) and len(S) >= 3 and nr > 1.5 * max(S) + 5 or de_anul_trecut(nr, an, S, sigur.get(an - 1)):
                 if (an - 1, nr) in are:
                     continue
                 are.add((an - 1, nr))
                 x = [nr, an - 1] + x[2:]
                 if spune:
-                    spune(f"nr. {nr}: {an} -> {an - 1} ({'urcată în ' + m.group(1) + '/' + m.group(2) if urcat else 'celelalte din an: cel mult ' + str(max(S))}) {x[3][:110]}")
+                    spune(f"nr. {nr}: {an} -> {an - 1} ({'urcată în ' + m.group(1) + '/' + m.group(2) if urcat else 'celelalte din an: cel mult ' + str(max(S or [0]))}) {x[3][:110]}")
         out.append(x)
     out = list({(x[1], x[0]): x for x in out}.values())
     out.sort(key=lambda x: (-x[1], -x[0]))

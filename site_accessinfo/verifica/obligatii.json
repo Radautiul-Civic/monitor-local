@@ -254,6 +254,9 @@
         "\\brelati\\w* (cu )?(publicul|publice)\\b",
         "\\bsolicitare\\w* (de )?informatii de interes public"
       ],
+      "exclude": [
+        "\\b(concurs|recrut|angajar|contestati|referent|inspector|selectie|interviu|proba scrisa)|\\bpost(ul|uri)? (vacant|temporar)"
+      ],
       "wp": "responsabil informații publice",
       "petitie": "numele și datele de contact ale funcționarului responsabil cu difuzarea informațiilor de interes public (art. 5 alin. (1) lit. c) din Legea nr. 544/2001)"
     },

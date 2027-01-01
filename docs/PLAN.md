@@ -158,3 +158,4 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 1.01.2027: „Județe - noutăți” de ieri după-amiază se oprise: mașina GitHub pierduse legătura. Rulată din nou, a mers în mai puțin de jumătate de oră, cu memorie puțină, deci cauza nu era la noi.
 - 1.01.2027, verificarea lunară a temeiurilor (EDUCATIE.md): Codul administrativ citit în forma din august 2026, cu Legea nr. 52/2003 și OUG nr. 52/2026: textele de pe site sunt bune. Termenele de plată a impozitelor, citite; de pus în
   „Taxele pe 2027”. legislatie.just.ro nu a răspuns; Legile nr. 273/2006, 51/2006 și 448/2006 rămân de confruntat.
+- 1.01.2027, tot de la schimbarea anului: hotărârile despre taxele pe 2027, fără dată în titlu, treceau la noi ca votate în 2027. Regula e reparată și pusă în teste, iar noutățile au fost pornite din nou.
