@@ -15,8 +15,12 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 1.01, runda de dimineață: domeniile expirate, în toată țara (19 adrese îndreptate; niciuna din cele 2.224 de pagini citite nu mai duce la reclame sau la un vânzător de domenii); citirea adâncă a verificatorului e construită,
   probată și pornită pentru Suceava și cele șase județe (`judete.yml`).
 - [ ] 1.01, runda de prânz: **fără funcție nouă**. „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe câte patru localități din fiecare dintre cele șase județe; se repară ce iese greșit. Apoi textele „orașul tău” la comune.
-- [ ] 1.01, chatul: monitoarele complete din județele care se lansează (Slatina) arată încă titluri cu nume de persoane (app.js nu trece prin titlu.js); de hotărât același filtru, probat și pentru Rădăuți.
-- [ ] 1.01, chatul: noutățile rulate cu regulile noi; controlul titlurilor, încă o dată; paginile văzute în browser.
+- [x] 1.01, chatul: pe monitoarele publice ale celorlalte orașe (nu la Rădăuți și nu pe intern), din titlurile care numesc o persoană se scoate doar numele („[nume omis]”); văzut la Slatina. Rădăuțiul se încarcă neschimbat.
+- [x] 1.01, chatul: noutățile au rulat cu regulile noi; controlul titlurilor repetat după reparații: sub 1% resturi în toate cele șase județe și în Suceava, niciun nume recunoscut; pagini văzute în browser.
+  Numărul din titlu se ia doar la registre (`R_REGISTRU` din national.py): la site-urile obișnuite un titlu poate înșira mai multe hotărâri.
+- [ ] 2.01, chatul, înainte de poartă: recitirea celor 19 localități (rularea 53113791182, pusă după „Județe - colectare”) s-a scris? Bălș, Optași-Măgura, Sprâncenata (Olt) și Beclean trebuie să își aibă hotărârile înapoi
+  (`proba-invata.yml`, „numere olt/bals/2020”).
+- [ ] 2.01, chatul: la 1.01 proba subdomeniilor a văzut, de două ori, toate cele 64 de adrese, plus robots.txt și sitemap.xml; la 31.12 nu se vedea niciuna. Nu se știe cauza: se repetă la poartă.
 - [ ] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate: zece dovezi deschise, localitățile a căror notă s-a schimbat cu peste 15 puncte, cele rămase fără notă.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
 - [ ] 2.01 seara, chatul: poarta de lansare, apoi cele șase județe în lansare.php.
