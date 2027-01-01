@@ -1,0 +1,70 @@
+name: Taxe - nivelurile din hotărâri
+
+# Comparatorul de taxe (monitor_colector/taxe_sume.py). „inventar”: câte hotărâri anuale avem. „texte”: textul documentelor publice, criptat cu cheia
+# dată, pe ramura previzualizare-taxe, doar pentru lucrul la cititor („sterge” o șterge).
+on:
+  workflow_dispatch:
+    inputs:
+      ce:
+        description: "inventar, texte sau sterge"
+        default: inventar
+      cheie:
+        description: "texte: cheia publică RSA (PEM)"
+        default: ""
+      ani:
+        description: "texte: anii taxelor"
+        default: "2026 2027"
+      cate:
+        description: "texte: atâtea localități din fiecare parte (gol = toate)"
+        default: ""
+      minute:
+        default: "60"
+
+permissions:
+  contents: write
+
+jobs:
+  lucreaza:
+    name: ${{ inputs.ce }} ${{ matrix.parte }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(inputs.ce == 'texte' && '[1,2,3,4,5,6,7,8,9,10,11,12]' || '[1]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - if: inputs.ce == 'sterge'
+        run: for i in 1 2 3 4 5 6 7 8 9 10 11 12; do git push origin --delete previzualizare-taxe-$i || true; done
+      - uses: actions/setup-python@v6
+        if: inputs.ce != 'sterge'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: inputs.ce != 'sterge'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null
+          pip install -q -r requirements.txt
+      - if: inputs.ce != 'sterge'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          CE: ${{ inputs.ce }}
+          ANI: ${{ inputs.ani }}
+          CATE: ${{ inputs.cate }}
+          MINUTE: ${{ inputs.minute }}
+        run: python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"}
+      - name: Arhiva criptată
+        if: inputs.ce == 'texte' && !cancelled()
+        env:
+          CHEIE: ${{ inputs.cheie }}
+          P: ${{ matrix.parte }}
+        run: |
+          printf '%s' "$CHEIE" > /tmp/cheie.pem
+          tar -C /tmp -cJf /tmp/t.tar.xz texte
+          openssl rand -hex 32 > /tmp/k; openssl enc -aes-256-cbc -pbkdf2 -in /tmp/t.tar.xz -out /tmp/t.enc -pass file:/tmp/k
+          openssl pkeyutl -encrypt -pubin -inkey /tmp/cheie.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k -out /tmp/k.enc
+          git config user.name monitor; git config user.email monitor@users.noreply.github.com
+          git checkout -q --orphan "previzualizare-taxe-$P"; git rm -rq --cached . ; rm -rf /tmp/w; mkdir /tmp/w; cp /tmp/t.enc /tmp/k.enc /tmp/w/
+          git --work-tree=/tmp/w add -A; git commit -qm "date criptate, temporare"; git push -qf origin "previzualizare-taxe-$P"
