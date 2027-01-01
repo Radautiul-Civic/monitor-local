@@ -42,7 +42,9 @@ for u in sys.argv[1:]:
         print(re.findall(r"""["'](/[^"'\s]*(?:download|file|document|attachment|view)[^"'\s]*)["']""", h)[:12])
         i = h.find("var columns")
         print(re.sub(r"\s+", " ", h[i:i + 3500]))
-        D = _tabel(C.ses, u, [c for c in re.findall(r'"data"\s*:\s*"([^"]*)"', h[i:])][:8], 0, 2).get("data") or []
+        D = _tabel(C.ses, u, [c for c in re.findall(r'"data"\s*:\s*"([^"]*)"', h[i:])][:8], 0, 100).get("data") or []
+        from collections import Counter
+        print("   acțiuni:", Counter(re.sub(r"\d+", "N", re.sub(r"\s+", " ", str(r.get("5"))))[:400] for r in D).most_common(6), Counter(re.sub(r"\d+", "N", str(r.get("sg_datatables_actions")))[:300] for r in D).most_common(4))
     else:
         from urllib.parse import urlparse
         b = "https://" + urlparse(u).hostname
