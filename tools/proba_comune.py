@@ -59,9 +59,9 @@ def main():
                 t, rau = pg.inner_text("body"), []
                 ramase = {m[0] for m in re.finditer(r"[^\n]{0,50}\b[Oo]raș(?:ul|ului)?\b(?!\s+[A-ZĂÂÎȘȚ„])[^\n]{0,40}", pg.evaluate(FARA_TITLURI))} if e_comuna else set()
                 rau += ["rămas: " + x for x in ramase if not numeste_persoana(x)][:6]
-                rau += ["text stricat: " + t[max(0, m.start() - 40):m.end() + 40].replace("\n", " ") for m in STRICAT.finditer(t) if m[0].lower() not in ("null",) and "omis" not in m[0]][:3]
+                rau += ["text stricat: " + t[max(0, m.start() - 40):m.end() + 40].replace("\n", " ") for m in STRICAT.finditer(t) if m[0].lower() != "null" and "omis" not in m[0] and not re.match(r"<\d", m[0])][:3]
                 if pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):
-                    rau.append("mai lată decât ecranul: " + pg.evaluate("[...document.querySelectorAll('main *, #app *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.tw,table,nav')}).slice(0,6).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)).join(', ')"))
+                    rau.append("mai lată decât ecranul: " + pg.evaluate("[...document.querySelectorAll('main *, #app *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.tw,table,nav')}).slice(0,6).map(e=>e.tagName+'.'+e.className+(e.parentNode.className?'<'+e.parentNode.className:'')+' „'+e.textContent.slice(0,30)+'” '+Math.round(e.getBoundingClientRect().right)).join(', ')"))
                 rau += er[n:]
                 tot, rele = tot + 1, rele + bool(rau)
                 print("RĂU" if rau else "bine", s, k, "|", pg.title(), "|", "; ".join(rau)[:900], flush=True)

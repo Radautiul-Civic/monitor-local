@@ -280,6 +280,7 @@ details.lc-asoc summary{cursor:pointer;color:var(--accent)}
 .sx-feed{padding:16px}
 .sx-feed h2{font-size:1.05rem;margin:0 0 2px}
 .sx-feed .seg.mic button{padding:4px 9px;font-size:.82rem}
+@media(max-width:560px){.seg.mic{display:flex;flex-wrap:wrap;max-width:100%}.seg.mic button{flex:1 1 auto;min-height:40px}}   /* pe telefon ieșea din ecran */
 .sx-feed .chk{font-size:.82rem;display:block;margin:8px 0 4px}
 .sx-feed-l{list-style:none;margin:8px 0 0;padding:0}
 .sx-feed-l li{border-left:3px solid var(--plan);padding:6px 0 6px 10px;margin:0 0 6px}
