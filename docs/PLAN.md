@@ -18,8 +18,8 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 1.01, chatul: pe monitoarele publice ale celorlalte orașe (nu la Rădăuți și nu pe intern), din titlurile care numesc o persoană se scoate doar numele („[nume omis]”); văzut la Slatina. Rădăuțiul se încarcă neschimbat.
 - [x] 1.01, chatul: noutățile au rulat cu regulile noi; controlul titlurilor repetat după reparații: sub 1% resturi în toate cele șase județe și în Suceava, niciun nume recunoscut; pagini văzute în browser.
   Numărul din titlu se ia doar la registre (`R_REGISTRU` din national.py): la site-urile obișnuite un titlu poate înșira mai multe hotărâri.
-- [ ] 2.01, chatul, înainte de poartă: recitirea celor 19 localități (rularea 53113791182, pusă după „Județe - colectare”) s-a scris? Bălș, Optași-Măgura, Sprâncenata (Olt) și Beclean trebuie să își aibă hotărârile înapoi
-  (`proba-invata.yml`, „numere olt/bals/2020”).
+- [x] 1.01, chatul: recitirea celor 19 localități s-a scris; Bălș, Optași-Măgura, Sprâncenata și Beclean au din nou hotărârile, cu numerele bune (Bălș 2020 are doar două documente, fiecare cu mai multe hotărâri).
+- [x] 1.01, chatul: reparate titlurile care începeau cu luna sau cu „H. 120”, proiectul urcat de două ori și data de la care se aplică o taxă, luată drept data anunțului (Baia). Văzute în browser: Vâlcea, Botoșani, Salcea.
 - [ ] 2.01, chatul: la 1.01 proba subdomeniilor a văzut, de două ori, toate cele 64 de adrese, plus robots.txt și sitemap.xml; la 31.12 nu se vedea niciuna. Nu se știe cauza: se repetă la poartă.
 - [ ] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate: zece dovezi deschise, localitățile a căror notă s-a schimbat cu peste 15 puncte, cele rămase fără notă.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
