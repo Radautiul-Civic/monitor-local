@@ -36,9 +36,8 @@ Aprobat de Luca la 1.01.2027, pentru tot portalul. Înlocuiește varianta din ac
 - După o schimbare în `stil.css`, `ziar.js`, `titlu.js`, `acasa.js` sau `meniu.js`, crește numărul de la `?v=` în paginile naționale; paginile de județ îl calculează singure.
 - Lucrul local: fluxul „Date de probă pentru pagini” (date-proba.yml) pune pe ramura `date-proba` datele publice ale localităților cerute. Proba pe localități la întâmplare: proba-localitate.yml cu „termeni 12”.
 
-## Logoul „Monitor Local” (cerut de Luca la 1.01.2027)
+## Logoul (hotărât de Luca la 1.01.2027)
 
-- **Fiecare cifră e o casă.** Numărul e viu: câte hotărâri noi am găsit în ultimele șapte zile (`total.hotarari7` din `judete/azi.json`). Ultima casă e galbenă. Sub nume scrie mereu ce e numărul: „hotărâri noi în 7 zile”.
-- **Fără număr** (date neîncărcate, săptămână fără hotărâri, iconiță, tipar): două case lipite, care fac litera „m”, cu o ușă luminată.
-- Desenul: `site/assets/logo.js` (`Logo.intreg(n)`, `Logo.cifre(n)`, `Logo.semn`); culorile: `.logo` și `.lg` din stil.css. Nu se pune un număr fără explicația lui și nu se rotunjește numărul.
-- Deocamdată doar pe prima pagină; pe restul paginilor rămâne AccessInfo, până hotărăște Luca.
+- **Logoul AccessInfo**, pasărea cu „i”, același ca pe accessinfo.ro. Lângă el scrie „AccessInfo”, iar dedesubt, mic, „Monitor local”. Peste tot la fel: prima pagină, județe, localități, orașe, pagini tematice.
+- Fișierul: `site/assets/img/accessinfo.svg`, desenul vectorial al lui `logo-accessinfo.png` din depozitul accessinfo-site (se deschide la culoare pe fond închis). Iconița: `accessinfo-icon.png`. Nu se redesenează și nu se pun cifre în el.
+- Varianta cu casele și cifrele a fost respinsă de Luca („foarte urât logo-ul ăla mare”). Semnul e mic și subțire, iar antetul are o linie de 1 px.

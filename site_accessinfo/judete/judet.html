@@ -12,7 +12,7 @@
 <meta property="og:title" content="{{TITLU}}"><meta property="og:description" content="{{DESCRIERE}}"><meta property="og:url" content="{{ADRESA}}">
 <meta property="og:image" content="https://monitor.accessinfo.ro/assets/og/{{JUDET}}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="{{BAZA}}assets/img/favicon.png">
+<link rel="icon" type="image/png" href="{{BAZA}}assets/img/accessinfo-icon.png"><link rel="icon" type="image/svg+xml" href="{{BAZA}}assets/img/accessinfo.svg">
 <style>
 /* pagina județului și a localității: o singură aplicație (assets/judet.js), cu patru secțiuni în meniu. Ce e comun stă în assets/stil.css */
 #app{min-height:70vh}
@@ -71,7 +71,7 @@ main h2{margin:0}
 </style>
 </head>
 <body data-baza="{{BAZA}}" data-leg="{{LEG}}" data-judet="{{JUDET}}" data-nume="{{NUME}}" data-loc="{{LOC}}" data-cons="{{CONS}}" data-sus="{{SUS}}" data-sub="{{SUB}}" data-monitor="{{MONITOR}}">
-<header class="cu-loc"><div class="wrap"><a class="brand" href="https://monitor.accessinfo.ro/" aria-label="AccessInfo, prima pagină"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>AccessInfo</a>
+<header class="cu-loc"><div class="wrap"><a class="brand" href="https://monitor.accessinfo.ro/" aria-label="AccessInfo, prima pagină"><img src="{{BAZA}}assets/img/accessinfo.svg" alt="" width="46" height="38"><span class="nm"><b>AccessInfo</b><small>Monitor local</small></span></a>
   <div class="altl" id="altl"><button type="button" id="schimba" aria-expanded="false" aria-controls="altf"><span>{{AICI}}</span><i>schimbă</i></button><form id="altf" role="search" hidden><label for="alt">Altă localitate</label><input id="alt" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="alt-l" placeholder="Scrie numele"><ul id="alt-l" role="listbox" aria-label="Localități"></ul></form></div>
   <nav class="meniu" aria-label="Meniu">{{MENIU}}</nav></div></header>
 <main id="app"><div class="wrap"><p class="empty" style="padding:48px 0">Se încarcă...</p></div></main>

@@ -88,10 +88,13 @@ def test_meniul_acelasi_peste_tot():
     assert all("'" + x + "'" in php for x in ("Acasă", "Hotărâri", "Bani", "Consiliul", "Implică-te")) and "/detalii/" in php
 
 
-def test_logoul_are_cate_o_casa_pentru_fiecare_cifra():
-    js = open(os.path.join(RAD, "site", "assets", "logo.js"), encoding="utf-8").read()
-    r = subprocess.run(["node", "-e", "global.window={};" + js + ";console.log(JSON.stringify([7,15,343,1730].map(n=>window.Logo.intreg(n)).concat(window.Logo.intreg(0))))"], capture_output=True, text=True, check=True)
-    L = json.loads(r.stdout)
-    for n, x in zip(("7", "15", "343", "1730"), L):
-        assert "".join(re.findall(r">(\d)</text>", x)) == n and x.count('class="lu"') == 1 and "în 7 zile" in x
-    assert "<text" not in L[4] and "ce se hotărăște la tine" in L[4]
+def test_logoul_accessinfo_e_acelasi_peste_tot():
+    semn = "assets/img/accessinfo.svg\" alt=\"\" width=\"46\" height=\"38\"><span class=\"nm\"><b>AccessInfo</b><small>Monitor local</small></span>"
+    n = 0
+    for d, _, F in os.walk(os.path.join(RAD, "site_accessinfo")):
+        for f in F:
+            t = open(os.path.join(d, f), encoding="utf-8").read() if f.endswith(".html") else ""
+            if "<header" in t:
+                n += 1
+                assert semn in t and "accessinfo-icon.png" in t and "logo.js" not in t, f
+    assert n >= 10 and semn in open(os.path.join(RAD, "monitor_colector", "uat_intern.py"), encoding="utf-8").read()

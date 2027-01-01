@@ -23,15 +23,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 /* antetul */
-header{background:var(--bg);border-bottom:3px solid var(--ink)}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;padding-top:12px;padding-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:1.4rem;line-height:1;text-decoration:none;letter-spacing:-.01em;margin-right:0}
-.brand svg{width:34px;height:34px;flex:none;stroke:none}
-/* logoul Monitor Local: fiecare cifră e o casă (logo.js) */
-.logo{display:flex;align-items:center;gap:13px;min-height:46px;color:var(--ink);text-decoration:none}.logo .lg{flex:none;height:46px;width:auto;stroke:none}.logo b{display:block;font-weight:900;font-size:1.5rem;line-height:1;letter-spacing:-.02em;white-space:nowrap}.logo small{display:block;margin-top:5px;font-size:.9rem;font-weight:600;line-height:1.1;white-space:nowrap;color:var(--ink-2)}
-.lg .lc{fill:var(--accent)}.lg .lu{fill:var(--galben)}.lg text{font:900 30px var(--text);text-anchor:middle;stroke:none}.lg .tc{fill:var(--accent-ink)}.lg .tu{fill:#14213a}
+/* logoul AccessInfo (pasărea cu „i”, același ca pe accessinfo.ro) și, dedesubt, numele portalului */
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);line-height:1;text-decoration:none}.brand img{flex:none;width:46px;height:38px}
+.brand b{display:block;font-weight:700;font-size:1.28rem;letter-spacing:-.012em}.brand small{display:block;margin-top:4px;font-size:.88rem;font-weight:500;color:var(--muted)}
 nav.meniu{display:flex;gap:2px;margin-left:auto}
-nav.meniu a{display:inline-flex;align-items:center;min-height:44px;padding:3px 14px 0;border-radius:6px;color:var(--ink);font-weight:800;font-size:1.06rem;text-decoration:none;white-space:nowrap}
+nav.meniu a{display:inline-flex;align-items:center;min-height:44px;padding:3px 14px 0;border-radius:6px;color:var(--ink);font-weight:700;font-size:1.03rem;text-decoration:none;white-space:nowrap}
 nav.meniu a:hover{background:var(--chip)}nav.meniu a[aria-current]{box-shadow:inset 0 -4px 0 var(--galben)}nav.meniu a:focus-visible{outline-offset:-3px}
 nav.meniu .m-acasa{display:none}
 nav.sub2{border-bottom:1px solid var(--linie)}nav.sub2 .wrap{display:flex;gap:0 22px;overflow-x:auto;scrollbar-width:none}nav.sub2 .wrap::-webkit-scrollbar{display:none}
@@ -54,7 +52,7 @@ nav.sub2 a{display:inline-flex;align-items:center;min-height:46px;padding-top:3p
   nav.meniu a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:61px;padding:5px 0 2px;border-radius:0;font-size:.8rem;font-weight:700;line-height:1.3}
   nav.meniu a::before{content:"";width:25px;height:25px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
   nav.meniu a[aria-current]{color:var(--accent);font-weight:900;box-shadow:inset 0 4px 0 var(--galben)}}
-@media (max-width:760px){.cu-loc .brand{font-size:0;gap:0}.inapoi-loc{display:block;min-width:0;padding-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}}
+@media (max-width:760px){.cu-loc .brand .nm{display:none}.inapoi-loc{display:block;min-width:0;padding-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}}
 .st1:empty{display:none!important}
 .m-acasa{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 12 12 4l9 8M6 10v10h12V10'/%3E%3C/svg%3E")}
 .m-hotarari{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/%3E%3C/svg%3E")}

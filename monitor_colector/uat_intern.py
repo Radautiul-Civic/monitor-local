@@ -253,7 +253,7 @@ def meniu(u):
     return '<nav class="meniu" aria-label="Meniu">' + "".join(f'<a class="m-{k}" href="{h}">{t}</a>' for k, h, t in L) + "</nav>" + MENIU_JS
 
 
-SEMN = '''<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'''
+SEMN = '''<img src="{rad}assets/img/accessinfo.svg" alt="" width="46" height="38"><span class="nm"><b>AccessInfo</b><small>Monitor local</small></span>'''   # logoul, același ca în antetul portalului
 
 
 def pagina_uat(u, toate, v, intern=False):
@@ -284,7 +284,7 @@ def pagina_uat(u, toate, v, intern=False):
                   '<nav class="main" id="nav"', 1)
     if not intern:   # stilul și meniul portalului (1.01.2027); monitor.radautiulcivic.ro nu le are
         t = t.replace("</head>", f'<link rel="stylesheet" href="{rad}assets/stil-oras.css?v={v}">\n</head>', 1)
-        t = t.replace('<header class="top">', f'<div class="ai-bar"><div class="wrap"><a class="ai" href="https://monitor.accessinfo.ro/">{SEMN}AccessInfo</a>\n  '
+        t = t.replace('<header class="top">', f'<div class="ai-bar"><div class="wrap"><a class="ai" href="https://monitor.accessinfo.ro/">{SEMN.replace("{rad}", rad)}</a>\n  '
                       f'<a class="oras-b" href="{adresa_oras(u)}"><span>{html.escape(nume)}</span></a>\n  {meniu(u)}</div></div>\n<header class="top">', 1)
     if intern:
         t = re.sub(r"(<body[^>]*>)", r'\1\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">Versiune internă, cu parolă: '
