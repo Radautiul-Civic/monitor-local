@@ -12,11 +12,12 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 31.12: proba subdomeniilor nu mai socotește bună o pagină ținută de protecția găzduirii (toate cele 75 de adrese erau nevăzute, nu bune).
 - [x] 31.12: pagina „Despre”: cine îl face, cum lucrăm, ce poate lipsi, datele personale, formularul de contact; legături din toate paginile. Clasamentul spune cât de sigur e.
 - [x] 31.12: controlul celor șase județe (`control-judete.yml`): titluri curățate, nume de persoane scoase din paginile publice, registrele care numără rândurile (Câțcău) îndreptate.
-- [ ] 1.01, runda de dimineață: domeniile expirate, întâi în Suceava și în cele șase județe; apoi începe citirea adâncă a verificatorului (punctul de mai jos).
+- [x] 1.01, runda de dimineață: domeniile expirate, în toată țara (19 adrese îndreptate; niciuna din cele 2.224 de pagini citite nu mai duce la reclame sau la un vânzător de domenii); citirea adâncă a verificatorului e construită,
+  probată și pornită pentru Suceava și cele șase județe (`judete.yml`).
 - [ ] 1.01, runda de prânz: **fără funcție nouă**. „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe câte patru localități din fiecare dintre cele șase județe; se repară ce iese greșit. Apoi textele „orașul tău” la comune.
 - [ ] 1.01, chatul: monitoarele complete din județele care se lansează (Slatina) arată încă titluri cu nume de persoane (app.js nu trece prin titlu.js); de hotărât același filtru, probat și pentru Rădăuți.
 - [ ] 1.01, chatul: noutățile rulate cu regulile noi; controlul titlurilor, încă o dată; paginile văzute în browser.
-- [ ] 2.01, runda de dimineață: citirea adâncă a verificatorului pentru cele șase județe.
+- [ ] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate: zece dovezi deschise, localitățile a căror notă s-a schimbat cu peste 15 puncte, cele rămase fără notă.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
 - [ ] 2.01 seara, chatul: poarta de lansare, apoi cele șase județe în lansare.php.
 - [ ] 3.01, chatul: controlul final și textul anunțului, arătat lui Luca. Seara, controlul de duminică.
@@ -26,7 +27,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 
 ## Dimineața: datele (05:26, zilnic)
 
-- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 31.12: 2.421 din 3.186 de localități au hotărâri (2.407 ieri), 1.720 au din 2026 (1.622 ieri), 2.483 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
+- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 1.01: 2.428 din 3.186 de localități au hotărâri (2.421 ieri), 1.730 au din 2026 (1.720 ieri), 2.493 au notă. Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
   - (a) site-uri citite fără nicio hotărâre: făcută în trei părți (27.12, 29.12 și 30.12). Din 316 dimineața au rămas 220. Ce mai e de făcut acolo: moflocal.ro (Namoloasa,
     Văcăreni), Curtea de Argeș (site nou găsit, lista nu se vede în pagină), fișierele cu toate hotărârile unei luni sau ședințe (vezi c). O parte chiar nu au nimic publicat sau
     au pagina goală. Așteaptă hotărârea lui Luca: softpublic.ro (Vrancea) și mol.edigitalizare.ro (13 localități), unde lista vine cu o cheie de acces pusă în pagină. Pe
@@ -39,10 +40,17 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
     .zip pe ședințe (Zimnicea), articolele cu titlul „Hotărârile nr. 4 - 8 din ...” (Sâmbăta), hotărârile fără număr și fără dată, puse în dosarul anului (Chiochiș). Au refuzat
     citirea azi, deși la probă răspunseseră, și trec la rândul lor săptămânal: Craiva, Costești (Argeș), Corbasca, Havârna, Păltiniș (Botoșani), Sânpetru (Brașov), Borșa (Cluj), Leliceni,
     Ghindari, Suplac, Roznov, Fărcășele, Bogda;
-  - (d) **următoarea**: 106 care nu au răspuns, 23 care cer JavaScript la prima pagină, 5 necitite.
+  - (d) începută la 1.01: cele care nu au răspuns se recitesc cu `judete-reluare.yml`, „necitite” (143 de localități). Câștig mic: 7 localități, aproape toate prin adresa bună. Vreo 90 refuză prima pagină (403),
+    câteva cer verificare anti-robot, 17 cer JavaScript, iar 16 nu răspund la timp: rămân în pace, se reîncearcă la rândul lor săptămânal;
+  - (a), încă o dată: **următoarea**, cele 205 citite fără nicio hotărâre (`proba-goale.yml`), apoi cele 20 care cer JavaScript.
   Cele care refuză citirea automată (anti-robot, robots.txt) rămân în pace. Cifrele: fluxul „Învață pe viu - proba exemplelor”, cu „stadiu”.
-- [ ] **Verificatorul de transparență greșește prea des cu „nu am găsit”.** La 29.12.2026, site-urile din Suceava au fost citite a doua oară, mult mai adânc (`tools/a_doua_citire.js`): cam un sfert din „nu am găsit” erau, de fapt, pe site (documente fără text pe legătură, pagini după primele 80, monitorul oficial ținut pe altă platformă, butoane care deschid pagina prin JavaScript). De făcut: citirea adâncă devine a doua treaptă a verificatorului, iar nota se schimbă doar după ea; până atunci, „nu am găsit” se arată ca atare, niciodată ca „lipsește”.
-- [ ] **Domenii expirate.** Cârlibaba și Grămești aveau în listă adrese scoase la vânzare (la 29.12 s-au găsit site-urile noi ale amândurora). primarianucsoara.ro (Argeș) e ocupat de o reclamă la cazinou; de azi asemenea pagini nu mai sunt acceptate la căutare, dar lista veche nu a fost trecută prin regula nouă. La 30.12 s-au găsit întâmplător încă șapte (Curtea de Argeș și Heleșteni duceau la cazinouri) și au primit adresele bune. De căutat în toată țara: pagini care duc la vânzători de domenii (nameshift, sedo, afternic, dan.com, „buy this domain”), și scoase din legături.
+- [ ] **Verificatorul de transparență greșea prea des cu „nu am găsit”.** La 1.01.2027 are o a doua treaptă, doar pentru ce nu s-a găsit din prima: toate fișierele și articolele site-urilor WordPress, până la 250 de pagini,
+  cadrele și butoanele care deschid pagina prin JavaScript (`adanc` în `motor.js`; la `judete.yml` are cel mult un minut și jumătate pe site). Potrivirile ei sunt mai stricte (`CONFUZII`), iar un document fără an nu face la zi unul
+  vechi. Proba: `verificator.yml` cu „adanc”, care nu scrie nimic. Notele se înnoiesc odată cu fiecare județ, într-o săptămână. Rămase: cuvinte pe care regulile nu le știu („2026” sub „Procese-verbale”, documente fără titlu);
+  notele orașelor înrolate (`verificator-noapte.yml`) folosesc încă doar prima treaptă.
+- [ ] **Domenii expirate**, continuarea: proba pe toată lista e `proba-site-uri.yml` cu `domenii: da` (`tools/domenii.py`). La 1.01 două din șase mașini GitHub au primit cererea de verificare anti-robot, deci 652 de site-uri nu au fost văzute;
+  de acum fiecare citire săptămânală recunoaște singură un domeniu pierdut (`domeniu.py`), iar „stadiu” le numește. De căutat adresa: cele pe care „stadiu” le arată. Fără site bun: Slava Cercheză (pagină de test), Vânju Mare și Pătulele
+  (site-ul nu răspunde).
 - [ ] Localitățile care publică anunțuri de consultare (87 la 30.12, lista e în `judete/date/<județ>/propuneri.json`): de recitit mai des de o dată pe săptămână, doar pagina lor cu proiecte. Un termen
   e de obicei de 10 zile, deci unele anunțuri se închid înainte să le vedem.
 - [ ] La comune, textele spun „orașul tău” și „banii orașului” (monitoarele Bilca, Frătăuții Noi, Frătăuții Vechi): „comuna ta”, „banii comunei”.
@@ -141,3 +149,12 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   („Nființarea”): reparat. Titlul care numește o persoană nu se mai scrie pe paginile județelor și ale localităților; rămâne legătura la document.
 - 31.12.2026: 58 de documente originale din cele șase județe, comparate cu ce arătăm: 55 bune (la trei, Poduri, Pâncești și Panticeu, cititorul automat recunoscuse greșit textul, iar documentul deschis ne
   dă dreptate). Trei greșite: la Câțcău arătam numărul rândului din registru (reparat), la Mădulari altă zi decât a ședinței, la Mihai Eminescu o hotărâre a biroului electoral.
+- 1.01.2027, dimineața: domenii expirate, toată lista. Din 3.102 adrese, 2.224 s-au putut citi și sunt ale primăriilor; 652 au cerut verificare anti-robot (două mașini GitHub din șase) și rămân pentru rândul lor. Îndreptate 19 adrese:
+  șase comune aveau la noi un site gol, cu numele lor, făcut de altcineva (Petrova, Coroieni, Mireșu Mare, Dumbrăvești, Bătarci, Moșnița Nouă), iar alte 13 o pagină mutată, goală sau veche. Localități cu hotărâri: 2.428, față de 2.421;
+  din 2026: 1.730, față de 1.720; în căutarea națională: 127.996 de hotărâri din 1.857 de localități, față de 123.778 din 1.818. „Localitatea mea”, în browser: 10 din 10 fără probleme; pagina comunei Petrova, văzută pe site.
+- 1.01.2027: nota de transparență se face acum în două trepte (JUDETE.md). La ultima probă, 26 din 29 de documente găsite în plus erau bune; la Fântânele (Suceava) nota ar urca de la 27 la 39. Pornită pentru Suceava și cele șase județe;
+  notele noi apar în cursul zilei. Găsită și reparată o greșeală a noastră: verificatorul nu se uita la robots.txt. Site-urile care nu permit citirea (de exemplu Primăria Iași) nu mai primesc notă.
+- 1.01.2027, schimbarea anului: bilanțul pe 2025 ar fi devenit „vechi” peste noapte, deși cel pe 2026 nu se poate face încă; reparat, se cere din mai. Cifrele „din anul în curs” numără până în martie anul 2026.
+- 1.01.2027: „Județe - noutăți” de ieri după-amiază se oprise: mașina GitHub pierduse legătura. Rulată din nou, a mers în mai puțin de jumătate de oră, cu memorie puțină, deci cauza nu era la noi.
+- 1.01.2027, verificarea lunară a temeiurilor (EDUCATIE.md): Codul administrativ citit în forma din august 2026, cu Legea nr. 52/2003 și OUG nr. 52/2026: textele de pe site sunt bune. Termenele de plată a impozitelor, citite; de pus în
+  „Taxele pe 2027”. legislatie.just.ro nu a răspuns; Legile nr. 273/2006, 51/2006 și 448/2006 rămân de confruntat.

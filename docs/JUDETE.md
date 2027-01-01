@@ -77,6 +77,21 @@ Unele domenii de primării au expirat și sunt ocupate de reclame la cazinouri (
 **Domenii pierdute de primării** (30.12.2026): la Curtea de Argeș și Heleșteni adresa veche ducea la reclame de cazinou, la Hărman, Cricău, Pechea și Berceni (Ilfov) la alte site-uri,
 iar la Săbăoani la un site al comunității. Au acum adresele bune; cele vechi sunt în `nu_site`. Lista întreagă nu a fost încă trecută prin regula `OCUPAT`.
 
+**Toată lista, trecută prin regulă** (1.01.2027): `proba-site-uri.yml` cu `domenii: da` (`tools/domenii.py`) deschide o dată prima pagină a fiecărui site, după robots.txt, și scrie doar adresele cu probleme. Șase comune din
+Maramureș, Prahova, Satu Mare, Timiș și Tulcea aveau la noi un WordPress gol cu numele localității („Hello world!”), care nu e al primăriei; în total 19 adrese îndreptate. Adresa nouă a unei localități care are deja una:
+intrarea `cauta`. Când adresa veche duce singură la cea nouă, se trece la `alias`, ca hotărârile strânse să rămână; când era a altcuiva, la `nu_site`.
+La fiecare citire, colectorul recunoaște un domeniu pierdut (`monitor_colector/domeniu.py`): se oprește, păstrează ce știam, iar pagina localității nu mai dă legătura (`pierdut`). Lista lor: „stadiu”.
+Doar site-urile care nu au răspuns: `judete-reluare.yml` cu `necitite`.
+
+## Nota de transparență, în două trepte (1.01.2027)
+
+- Prima treaptă: până la 80 de pagini, cele mai promițătoare. A doua (`--adanc`), doar pentru ce nu s-a găsit: toate fișierele și articolele WordPress, apoi restul paginilor, până la 250 sau până trece timpul (`ADANC_SECUNDE`).
+- În treapta a doua, doar linkul însuși contează, nu contextul, iar `CONFUZII` din `motor.js` scoate potrivirile greșite văzute la probe (anunțuri de angajare, finalizări de proiecte europene, avertizări meteo).
+- Verificatorul respectă robots.txt (până la 1.01.2027 nu se uita la el). Un site care nu permite citirea nu mai primește notă, nici din raportul vechi.
+- Când primăria trimite la emol.ro, citymanager.online, edigitalizare.ro sau softpublic.ro, la „nu am găsit” scrie că documentul poate fi acolo. Nota nu se schimbă din cauza asta.
+- Până la 30 aprilie nu se cere bilanțul sau buletinul anului abia încheiat.
+- Proba, 1.01.2027, pe peste 50 de site-uri citite, la trei rulări, cu regula strânsă după fiecare: la ultima, 26 din 29 de descoperiri noi erau bune. Se reia cu `verificator.yml`, „adanc”.
+
 **Lanțul colectării**: `judete.yml` pornește singur următoarea rundă doar cât sunt județe fără date. La 30.12.2026 site-ul nu a răspuns unui server GitHub, toate județele păreau fără
 date și a pornit o rundă în plus. Acum stadiul se citește și prin FTP, iar fără răspuns lanțul nu pornește. Recitirea (`judete-reluare.yml`) citește imediat; doar scrisul așteaptă
 colectarea de noapte.
