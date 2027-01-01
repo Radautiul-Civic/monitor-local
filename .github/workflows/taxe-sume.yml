@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ce:
-        description: "inventar, texte sau sterge"
+        description: "inventar, texte, registre (adresele în „cheie”) sau sterge"
         default: inventar
       cheie:
         description: "texte: cheia publică RSA (PEM)"
@@ -54,7 +54,8 @@ jobs:
           ANI: ${{ inputs.ani }}
           CATE: ${{ inputs.cate }}
           MINUTE: ${{ inputs.minute }}
-        run: python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"}
+          ADRESE: ${{ inputs.ce == 'registre' && inputs.cheie || '' }}
+        run: if [ "$CE" = registre ]; then python tools/proba_registre_fisiere.py $ADRESE; else python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"}; fi
       - name: Arhiva criptată
         if: inputs.ce == 'texte' && !cancelled()
         env:
