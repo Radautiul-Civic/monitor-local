@@ -48,6 +48,10 @@ for cheie in sys.argv[1:]:
     h = ia("/")
     if not isinstance(h, str):
         continue
+    if re.search(r"este verificat|one moment|just a moment|checking your browser|imunify", h[:20000], re.I):
+        print("   verificare anti-robot: ne oprim aici")
+        continue
+    print("   pagina:", len(h), "car.")
     txt = h.replace("\\/", "/")
     print("   adresele din pagină:", sorted({x for x in re.findall(r'"([\w.\-]+":\s*"[^"]{1,90})"', txt) if re.search(r"articl|page|mol|media|categor|attach|registr|record", x)})[:60])
     for b in ("page", "article", "mol", "category"):
