@@ -30,6 +30,16 @@ def arata(r):
 C = Cititor()
 for u in sys.argv[1:]:
     print("=====", u, flush=True)
+    if u.startswith("vezi:"):   # legăturile unei pagini oarecare
+        from monitor_colector.national import citeste
+        try:
+            h = C.ia(u[5:])
+            print(len(h), h[:8])
+            for a, x, _, _ in citeste(h.decode("utf-8", "replace"), u[5:])[:120]:
+                print("  ", a, "|", " ".join(x.split())[:80])
+        except Exception as e:   # noqa: BLE001
+            print("   ", type(e).__name__, str(e)[:200])
+        continue
     if "emitent" in u:
         b = C.ia(u); print(len(b), b[:30], re.sub(r"\s+", " ", b[:100000].decode("utf-8", "replace"))[:900]); continue
     if "regista" in u and "registrul-pentru" not in u or "FisaDocument" in u:   # o pagină anume: legăturile ei
