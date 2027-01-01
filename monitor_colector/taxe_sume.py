@@ -86,6 +86,10 @@ def e_verificare(h):
 
 def documentele_paginii(h, url):
     """Documentele dintr-o pagină a hotărârii: hotărârea și anexele ei, fără proiect, referat sau raport."""
+    if len(h) < 3000 and "window.location" in h:   # emitent.ro: pagina doar trimite mai departe, la document
+        L = re.findall(r"""https?://[^"'\s=]+\.(?:pdf|docx?|odt)(?=["'])""", h, re.I)
+        if L:
+            return L[:1]
     h = re.sub(r"(?is)<!--.*?-->|<(script|style|noscript|svg|nav|header|footer|form|aside)\b.*?</\1>", " ", h)
     L = [(a, re.sub(r"<[^>]+>", " ", x)) for a, x in re.findall(r"""(?is)<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""", h)]
     L += [(a, "") for a in re.findall(r"""(?is)<(?:iframe|embed|object)\b[^>]*(?:src|data)=["']([^"']+)["']""", h)]
