@@ -48,13 +48,12 @@ for cheie in sys.argv[1:]:
     h = ia("/")
     if not isinstance(h, str):
         continue
-    m = ia((re.findall(r'src="([^"]+manifest\.js[^"]*)"', h) or ["/js/manifest.js"])[0])
-    bucati = sorted(set(re.findall(r'(?:js/)?[\w\-/]*(?:rticle|rticol|agina|page|ategor|mol|ol)[\w\-/]*(?:\.js)?', m))) if isinstance(m, str) else []
-    print("   manifest:", m[-1800:] if isinstance(m, str) and "webpack" in m else type(m).__name__, bucati[:20])
-    a = ia((re.findall(r'src="([^"]+/app\.js[^"]*)"', h) or ["/js/app.js"])[0])
-    if isinstance(a, str):
-        print("   api în app.js:", sorted({a[max(0, x.start() - 40):x.end() + 60] for x in re.finditer(r"axios|/api|baseURL", a)})[:25])
-        print("   rute:", sorted(set(re.findall(r'path:"([^"]+)"', a)))[:40])
+    txt = h.replace("\\/", "/")
+    print("   adresele din pagină:", sorted({x for x in re.findall(r'"([\w.\-]+":\s*"[^"]{1,90})"', txt) if re.search(r"articl|page|mol|media|categor|attach|registr|record", x)})[:60])
+    for b in ("page", "article", "mol", "category"):
+        a = ia(f"/js/{b}.js")
+        if isinstance(a, str):
+            print("  ", b, "cere:", sorted({a[x.start():x.end() + 110] for x in re.finditer(r"axios\.(?:get|post)", a)})[:10], "| fișiere:", sorted({a[max(0, x.start() - 60):x.end() + 70] for x in re.finditer(r"getMediaUrl|file_name|/storage", a)})[:6])
     K = ia("/api/categories?float=left")
 
     def umbla(L):
