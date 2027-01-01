@@ -58,6 +58,7 @@ jobs:
           node-version: "22"
       - env:
           L: ${{ inputs.adanc }}
+          ZAR: ${{ github.run_number }}   # alte localități la fiecare rulare
         run: node tools/proba_adanc.js "$L" ${{ matrix.parte }}/6
 
   scanare:

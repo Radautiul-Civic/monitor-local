@@ -166,12 +166,15 @@
   // La a doua treaptă intră mii de fișiere, deci o potrivire din context nu ajunge, iar câteva confuzii văzute la probă (1.01.2027) nu trec:
   // anunțul de angajare „relații cu publicul” nu numește un responsabil 544, finalizarea unui proiect european nu e consultare publică.
   var ANGAJARE = /concurs|recrut|angaj|post(ul|uri)? (vacant|temporar)|referent|inspector|selecti|examen|interviu|rezultat/;
-  var CONFUZII = { responsabil_544: ANGAJARE, sectiune_544: ANGAJARE, sectiune_52: ANGAJARE, lista_documente: ANGAJARE, conducere: ANGAJARE, organigrama: ANGAJARE, integritate: ANGAJARE, formular_cerere: ANGAJARE,
-    anunturi_52: /finalizar|implementar|finantar|fonduri|pnrr|\bpor\b|inceperea|selecti|concurs|licitati|inchirier|vanzare|mediu/, ordine_zi: /proces\w* verbal|\bpv\b|hotarare/, subordonate: /hotarar|\bhcl\b|voucher|proiect/,
-    salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/ };
+  var CONFUZII = { responsabil_544: ANGAJARE, sectiune_544: ANGAJARE, lista_documente: ANGAJARE, organigrama: ANGAJARE, formular_cerere: ANGAJARE,
+    anunturi_52: /finalizar|implementar|finantar|fonduri|pnrr|\bpor\b|inceper|selecti|concurs|licitati|inchirier|vanzare|mediu/, sectiune_52: /urbanism|\bpu[zgd]\b|raport|concurs|referent/,
+    ordine_zi: /proces\w* verbal|\bpv\b|hotarare|\bhcl\b|mandat|actionar/, subordonate: /hotarar|\bhcl\b|voucher|proiect/, proiecte_hcl: /circulati\w* proiect|raport|registru|proces verbal/,
+    salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, executie: /camer\w* de conturi/, bilant: /camer\w* de conturi|insusir|\bhcl\b|hotarar/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/,
+    strategii: /anexa|comisi|raport|delegar|achiziti|atribuir/, integritate: /concurs|recrut|referent|diseminare|avertizare (?:general|meteo)|fenomen|meteo|cod (?:galben|portocaliu|rosu)|srpv/, conducere: /raport|concurs|referent|post(?:ul|uri)? vacant/ };
+  var ALEGERI = /votare|electoral|alegeri|\baep\b|recensam/;
   function potrivesteStrict(ind, it) {
     if (/\.(jpe?g|png|gif|tiff?)(?:$|[?#])/i.test(it.url || "") || potriveste(ind, it) !== 2) return 0;
-    var c = CONFUZII[ind.id]; return c && c.test(it._t + " " + it._u) ? 0 : 2;
+    var c = CONFUZII[ind.id], t = it._t + " " + it._u; return ALEGERI.test(t) || c && c.test(t) ? 0 : 2;
   }
 
   // ---- date ----

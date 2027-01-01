@@ -8,7 +8,7 @@ global.window = {}; require("../site/assets/titlu.js");
 const V = require("../site_accessinfo/verifica/motor.js"), { aduce } = require("./verifica_site.js");
 const O = JSON.parse(fs.readFileSync(path.join(RAD, "site_accessinfo/verifica/obligatii.json"), "utf8"));
 const lista = (j) => JSON.parse(fs.readFileSync(path.join(RAD, "surse/judete", j + ".json"), "utf8")).uat.filter((u) => u.site).map((u) => Object.assign({ j }, u));
-let sam = Math.floor(Date.now() / 864e5);   // aceleași localități toată ziua
+let sam = +process.env.ZAR || Math.floor(Date.now() / 864e5);   // aceleași localități toată ziua
 const zar = () => (sam = (sam * 16807 + 11) % 2147483647) / 2147483647;
 const citibil = (s) => { try { s = decodeURIComponent(s); } catch (e) { /* rămâne așa */ } return s; };
 const arata = (d) => { const c = citibil(d.url).replace(/[-_/.%+]+/g, " "); return window.Titlu.nume(d.text || "") || window.Titlu.nume(c) ? "[nume ascuns]" : String(d.text || "").slice(0, 90) + " | " + d.url.slice(0, 170); };

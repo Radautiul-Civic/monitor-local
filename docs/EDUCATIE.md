@@ -119,3 +119,17 @@ Monitoarele de oraș au deocamdată doar GLOSAR din app.js, scris pentru Rădău
 | Accesoriile: dobânzi, penalități, majorări | Codul de procedură fiscală, art. 1 pct. 12, 29 | forma consolidată la 14.12.2026 |
 
 legislatie.just.ro nu a răspuns nici la 31.12.2026. De confruntat cu forma consolidată la verificarea lunară, întâi Codul administrativ, Legea nr. 51/2006 și Legea nr. 448/2006, citite în forme mai vechi.
+
+## Verificarea lunară, 1.01.2027
+
+legislatie.just.ro nu a răspuns nici azi. Ce s-a putut citi din altă parte:
+
+| Temeiul | Rezultatul | Citit în |
+|---|---|---|
+| Codul administrativ, art. 5 lit. g), i), ff), pp), art. 123 alin. (1), (4), art. 129 alin. (3) lit. c), alin. (4) lit. c), d), art. 133 alin. (1), art. 134 alin. (5), art. 138 alin. (1), (2), (13), (17), art. 139 alin. (2), (3), (6), art. 197 alin. (1), art. 247, 255 | la fel ca pe site | legislatie.juridice.ro, forma consolidată valabilă 9 - 31 august 2026 (după Legea nr. 165/2026) |
+| Legea nr. 52/2003, art. 3, 7 și 12 | la fel ca pe site | copie a formei consolidate valabile la 18.01.2024 |
+| OUG nr. 52/2026, art. I pct. 12 și art. II alin. (1)-(5) | la fel ca pe site | anaf.ro |
+| Impozitul pe clădiri, teren și mijloace de transport: două rate, până la 31 martie și 30 septembrie; cel mult 50 de lei pe an se plătește o dată, la primul termen; pentru plata întregului an până la 31 martie, reducere de cel mult 10%, cât hotărăște consiliul local | nou, de folosit în „Taxele pe 2027”. OUG nr. 52/2026 nu schimbă aceste articole | Codul fiscal, art. 462, 467, 472 alin. (1)-(3), noulcodfiscal.ro, „2027 actualizat” (site privat) |
+| Plângerea prealabilă: 30 de zile de la comunicare; un terț, în cel mult 6 luni de la emiterea actului | la fel ca pe site | Legea nr. 554/2004, art. 7 alin. (1), (3), (7), legeaz.net (fără dată) |
+
+Necitite azi, de reluat la 1 februarie: Legea nr. 273/2006, art. 39; Legea nr. 51/2006; Legea nr. 448/2006; Codul administrativ, art. 286 - 361, și orice schimbare a lui după 31 august 2026.
