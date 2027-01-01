@@ -72,6 +72,10 @@
       if (c.replace(/[\W\d_]/g, "").length < 10 || /^\S+ \d+([ \u2013-]+\d+)*( din anul \d+)?$/.test(c)) return "";   // „HCL Cuzdrioara 51 2021”
       t = c.charAt(0).toLocaleUpperCase("ro") + c.slice(1);
     }
+    // „Decembrie.2026 cu privire la „...””, „H. 120 Aprobarea ...”, „... de primariasiminicea 61-HCL-rectificare buget”
+    c = t.replace(/^(?:\d{1,2}[.\s]*)?(?:ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)[.\s]+20\d\d[\s,.:\u2013-]*(?=privind|pentru|referito|cu privire|aprob)/i, "")
+      .replace(/^h\.\s*(\d+)[\s,.:\u2013-]+(?=\p{L})/iu, function (x, n) { return +n === +nr_ ? "" : x; }).replace(/\s+de primari[ae][a-z]{4,}(\s+\d.*)?$/, "");
+    if (c !== t) { c = c.replace(/^(privind|referitoare la|referitor la|cu privire la)\s+/i, ""); t = c.charAt(0).toLocaleUpperCase("ro") + c.slice(1); }
     return /^(20\d\d\s+hcl|\d+ din \d)/i.test(t) ? "" : t;
   }
   window.Titlu = { curat: curat, nume: nume, faraNume: faraNume };

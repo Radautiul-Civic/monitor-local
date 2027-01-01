@@ -172,6 +172,12 @@ LUNI_T = ("ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie",
 R_LUNA = re.compile(r"(\d{1,2})[\s.\-_,]+(" + "|".join(LUNI_T) + r"|ian|feb|mar|apr|iun|iul|aug|sept?|oct|noi|nov|dec)\b[\s.\-_,]+(20\d\d)")
 
 
+def data_postarii(t):
+    """Data din titlul unui proiect sau proces-verbal, dar nu cea de la care se aplică: „taxa de salubrizare începând cu data de 1.01.2027” nu e un anunț din 1 ianuarie (Baia, 1.01.2027)."""
+    n = norm(unquote(t or ""))
+    return data_din(re.sub(r"(?:incep[ai]nd cu|p[aâ]n[aă] (?:la|in|pe))(?:[\s\-_]+(?:data|de|ziua))*[\s\-_]+\d{1,2}[.\-/_\s]+(?:\d{1,2}|[a-z]{3,10})[.\-/_\s]+20\d\d", " ", n))
+
+
 def data_text(t):
     """Data dintr-un titlu: și „21.DECEMBRIE.2017”, „20 dec 2022”, „23092019”."""
     z = data_din(t)
@@ -799,7 +805,7 @@ class Colectare:
                 if g and not numeste_persoana(g[2]):
                     self.grupe[u] = [g[1], fara_rest(re.sub(r"\.(?:pdf|docx?|odt|rtf)\b", "", g[2], flags=re.I))[:200], u, g[0]]
         if doc:
-            zi = data_din(t) or data_din(fis) or data_din(rand_scurt)
+            zi = data_postarii(t) or data_postarii(fis) or data_postarii(rand_scurt)
             if zi and zi > AZI:
                 zi = None
             ctx = norm(s + " " + pag)

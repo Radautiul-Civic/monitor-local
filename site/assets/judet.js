@@ -266,6 +266,8 @@
     b.addEventListener("click", function () { cate += 14; arata(); }); arata();
   }
   function proiecteHtml(P, nume) {
+    var vazute = {};   // același proiect, urcat de două ori sau prins cu două forme ale adresei, apare o singură dată
+    P = P.filter(function (x) { var k = [x[0], x[1], String(x[2]).toLowerCase().replace(/[^a-zăâîșț0-9]+/g, " ").trim()].join("|"); return vazute[k] ? false : (vazute[k] = true); });
     return !P.length ? "" : '<section id="proiecte">' + capS("pro", 3, "Proiecte publicate de curând") + '<ul class="lst">' + P.slice(0, 6).map(function (x) { return '<li><a href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + cand(x[0]).replace(/^(\d+) (\S{3})\S*/, "$1 $2.") + "</b><span>" + esc(faraNume(x[2])) + (nume ? "<small>" + esc(nume[x[1]] || "") + "</small>" : "") + "</span></a>" + cuvinte(faraNume(x[2])) + "</li>"; }).join("") + "</ul></section>";
   }
 

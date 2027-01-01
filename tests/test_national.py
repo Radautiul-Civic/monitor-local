@@ -157,3 +157,22 @@ def test_taxele_pe_anul_nou_raman_in_anul_votului(monkeypatch):
     assert N.indreapta(r) is r
     monkeypatch.setattr(N, "LUNA", 6)   # mai târziu în an, regula veche
     assert not N.de_anul_trecut(63, 2027, [], [59])
+
+
+def test_data_postarii():
+    from monitor_colector.national import data_postarii as d
+    assert d("Anunț proiect taxa de salubrizare pentru comuna Baia începând cu data de 1.01.2027") is None
+    assert d("Proiect de hotărâre nr. 79 din 24.12.2026 privind taxa, începând cu 1 ianuarie 2027") == "2026-12-24"
+    assert d("PHCL-nr.-46-din-22.12.2026-aprobare-executie") == "2026-12-22" and d("Procesul verbal al ședinței din 30 octombrie 2026") == "2026-10-30" and d(None) is None
+
+
+def test_titlul_luna_si_numarul_din_fata():
+    import json, os, shutil, subprocess
+    if not shutil.which("node"):
+        return
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "titlu.js")
+    T = [["Decembrie.2026 cu privire la organizarea serviciului public de alimentare cu apă", 54], ["H. 120 Aprobarea documentației tehnice", 120], ["H. 12 Aprobarea documentației tehnice", 120],
+         ["Aprobarea rectificării bugetului local pe anul 2026 de primariasiminicea 61-HCL-rectificare buget", 61]]
+    js = "global.window={};require(%s);console.log(JSON.stringify(%s.map(x=>window.Titlu.curat(x[0],x[1]))))" % (json.dumps(p), json.dumps(T))
+    assert json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout) == [
+        "Organizarea serviciului public de alimentare cu apă", "Aprobarea documentației tehnice", "H. 12 Aprobarea documentației tehnice", "Aprobarea rectificării bugetului local pe anul 2026"]
