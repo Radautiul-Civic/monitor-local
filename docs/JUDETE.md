@@ -78,7 +78,7 @@ Unele domenii de primării au expirat și sunt ocupate de reclame la cazinouri (
 iar la Săbăoani la un site al comunității. Au acum adresele bune; cele vechi sunt în `nu_site`. Lista întreagă nu a fost încă trecută prin regula `OCUPAT`.
 
 **Toată lista, trecută prin regulă** (1.01.2027): `proba-site-uri.yml` cu `domenii: da` (`tools/domenii.py`) deschide o dată prima pagină a fiecărui site, după robots.txt, și scrie doar adresele cu probleme. Șase comune din
-Maramureș, Prahova, Satu Mare, Timiș și Tulcea aveau la noi un WordPress gol cu numele localității („Hello world!”), care nu e al primăriei; în total 19 adrese îndreptate. Adresa nouă a unei localități care are deja una:
+Maramureș, Prahova, Satu Mare și Timiș aveau la noi un WordPress gol cu numele localității („Hello world!”), care nu e al primăriei; în total 19 adrese îndreptate. Adresa nouă a unei localități care are deja una:
 intrarea `cauta`. Când adresa veche duce singură la cea nouă, se trece la `alias`, ca hotărârile strânse să rămână; când era a altcuiva, la `nu_site`.
 La fiecare citire, colectorul recunoaște un domeniu pierdut (`monitor_colector/domeniu.py`): se oprește, păstrează ce știam, iar pagina localității nu mai dă legătura (`pierdut`). Lista lor: „stadiu”.
 Doar site-urile care nu au răspuns: `judete-reluare.yml` cu `necitite`.
