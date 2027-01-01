@@ -451,5 +451,5 @@
 "63937": {"nume": "Boroșneu Mare", "judet": "Covasna", "adrese": ["nagyborosnyo.ro/index.php/ro"], "sigur": 1},
 "24711": {"nume": "Racova", "judet": "Bacău", "adrese": ["primariaracova.ro"], "sigur": 1},
 "33621": {"nume": "Maieru", "judet": "Bistrița-Năsăud", "adrese": ["www.primariamaierubn.ro", "www.primariamaieru.ro/ro"], "de_confirmat": 1},
-"53372": {"nume": "Obreja", "judet": "Caraș-Severin", "adrese": ["primaria-obreja.ro"], "de_confirmat": 1}
+"53372": {"nume": "Obreja", "judet": "Caraș-Severin", "adrese": ["primaria-obreja.ro"], "sigur": 1}
 }
