@@ -4,6 +4,8 @@
     python -m monitor_colector.taxe_sume texte --parte 1/8   # textele, pentru lucrul la cititor (se criptează în flux)
 """
 import argparse
+import hashlib
+import html as H
 import json
 import os
 import re
@@ -13,12 +15,14 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 from . import national as N
 from . import taxe_an as T
 from .documents import din_pagina, text_office
-from .subiecte import OCR, R_ROBOT, Cititor, Refuz
+from .parse import norm
+from .registre import _tabel, rand_regista
+from .subiecte import OCR, Cititor, Refuz
 
 AZI = date.today().isoformat()
 ANI = range(2020, 2028)
@@ -66,6 +70,29 @@ def lista(judete):
         return [x for L in ex.map(unul, judete) for x in L]
 
 
+def e_verificare(h):
+    """Pagina e o verificare anti-robot, nu a primăriei? Un formular cu captcha într-o pagină obișnuită nu e o verificare."""
+    n = len(re.findall(r"<a\s[^>]*href", h, re.I))
+    return bool(re.search(r"imunify|one moment, please|just a moment|checking your browser|bot protection", h[:20000], re.I) and n < 8 or re.search("captcha", h[:20000], re.I) and n < 3)
+
+
+def documentele_paginii(h, url):
+    """Documentele dintr-o pagină a hotărârii: hotărârea și anexele ei, fără proiect, referat sau raport."""
+    h = re.sub(r"(?is)<!--.*?-->|<(script|style|noscript|svg|nav|header|footer|form|aside)\b.*?</\1>", " ", h)
+    L = [(a, re.sub(r"<[^>]+>", " ", x)) for a, x in re.findall(r"""(?is)<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""", h)]
+    L += [(a, "") for a in re.findall(r"""(?is)<(?:iframe|embed|object)\b[^>]*(?:src|data)=["']([^"']+)["']""", h)]
+    bune, altele = [], []
+    for a, x in L:
+        a = H.unescape(a).strip()
+        m = re.search(r"[?&](?:url|file|src)=(https?[^&]+)", a)
+        u = urljoin(url, unquote(m.group(1)) if m else a)
+        n = norm(unquote(u.split("/")[-1]) + " " + x)
+        if not u.startswith("http") or not (N.DOC.search(u) or re.search(r"\bdescarca\b|\bdownload\b", n)) or u in bune + altele or re.search(r"proiect|referat|raport|expunere|anunt|convocator|proces.verbal", n) and not re.search(r"\bhcl\b", n):
+            continue
+        (bune if re.search(r"hcl|hotar|\bhot\b|anex|tax|impoz|\bitl\b", n) else altele).append(u)
+    return bune or altele[:2]
+
+
 class Documente(Cititor):
     def fisier(self, b, d, n):
         f = os.path.join(d, f"d{n}")
@@ -77,8 +104,29 @@ class Documente(Cititor):
             return f + ".doc"
         return f + ".html" if b"<" in b[:300] else None
 
+    def regista(self, url):
+        """Registrul regista.ro: documentul are o adresă doar în rândul lui din tabel („Descarcă”), valabilă cât e deschis tabelul."""
+        baza, nr, an = re.match(r"(.*)#hcl-(\d+)-(\d+)$", url).groups()
+        h = self.ia(baza).decode("utf-8", "replace")
+        col = [c for c in re.findall(r'"data"\s*:\s*"([^"]*)"', h.split("var columns", 1)[-1])][:8]
+        for start in range(0, 1500, 100):
+            j = _tabel(self.ses, baza, col, start, 100)
+            for r in j.get("data") or []:
+                x = rand_regista(r, baza, AZI, N.hotarare)
+                m = re.search(r'href="([^"]*download[^"]*)"', str(r.get("5") or "")) or re.search(r'href="([^"]*download[^"]*)"', json.dumps(r).replace('\\"', '"'))
+                if x and (x[0], x[1]) == (int(nr), int(an)):
+                    return urljoin(baza, H.unescape(m.group(1)).replace("\\/", "/")) if m else None
+            if start + 100 >= int(j.get("recordsFiltered") or 0):
+                return None
+        return None
+
     def intreg(self, url, adanc=True):
         """(textul întreg, cum s-a citit). Scanările trec prin recunoaștere, pagină cu pagină, cu coloanele păstrate."""
+        if "regista.ro/" in url and "#hcl-" in url:
+            u = self.regista(url)
+            return self.intreg(u, False) if u else ("", "fara fisier")
+        if "#hcl-" in url:
+            return "", "registru"
         b = self.ia(url)
         with tempfile.TemporaryDirectory() as d:
             f = self.fisier(b, d, 0)
@@ -87,12 +135,21 @@ class Documente(Cititor):
             with open(f, "wb") as g:
                 g.write(b)
             if f.endswith(".html"):
-                if R_ROBOT.search(b[:20000]):
+                h = b.decode("utf-8", "replace")
+                if e_verificare(h):
                     raise Refuz("verificare anti-robot")
-                doc, t = din_pagina(f, url)
-                if doc and adanc:
-                    return self.intreg(urljoin(url, doc), False)
-                return t or "", "pagina"
+                D = documentele_paginii(h, url) if adanc else []
+                T = []
+                for u in D[:6]:
+                    try:
+                        T.append(self.intreg(u, False))
+                    except Refuz:
+                        raise
+                    except Exception as e:   # noqa: BLE001 - o anexă care nu se deschide nu le pierde pe celelalte
+                        T.append(("", type(e).__name__))
+                if any(x for x, _ in T):
+                    return "\f".join(x for x, _ in T), "+".join(sorted({c for x, c in T if x}))
+                return din_pagina(f, url)[1] or "", "pagina"
             if not f.endswith(".pdf"):
                 return text_office(f) or "", "office"
             t = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", f, "-"], capture_output=True, timeout=120).stdout.decode("utf-8", "replace")
@@ -100,11 +157,9 @@ class Documente(Cititor):
             slabe = [i + 1 for i, p in enumerate(P[:-1] if len(P) > 1 else P) if sum(c.isalpha() for c in p) < 120]
             if not slabe:
                 return t, "text"
-            if len(slabe) > MAX_PAG:
-                return t, "prea lung"
-            for i in slabe:
+            for i in slabe[:MAX_PAG]:
                 P[i - 1] = self.pagina(f, i, d)
-            return "\f".join(P), "scan" if len(slabe) > len(P) / 2 else "amestec"
+            return "\f".join(P), "lung" if len(slabe) > MAX_PAG else "scan" if len(slabe) > len(P) / 2 else "amestec"
 
     @staticmethod
     def pagina(f, i, d):
@@ -140,10 +195,12 @@ def inventar():
     print("gazde:", sorted(gazde.items(), key=lambda x: -x[1])[:25])
 
 
-def texte(parte, minute, ani, cate=None, iesire="/tmp/texte"):
+def texte(parte, minute, ani, cate=None, iesire="/tmp/texte", fara=""):
     k, n = (int(x) for x in parte.split("/"))
     L = [x for x in lista(_judetele()[k - 1::n]) if x[4] in ani]
     os.makedirs(iesire, exist_ok=True)
+    AVUTE = set(open(fara).read().split()) if fara else set()
+    L = [x for x in L if hashlib.sha1(f"{x[0]}__{x[1]}__{x[4]}".encode()).hexdigest()[:6] not in AVUTE]
     pana, cifre = time.time() + minute * 60, {}
     pe = {}
     for x in L:
@@ -159,6 +216,8 @@ def texte(parte, minute, ani, cate=None, iesire="/tmp/texte"):
             for zi, nr, fel, url, titlu, st in D[:2]:
                 try:
                     t, cum = C.intreg(url)
+                    if len(t) < 1500 and "regista" not in url:
+                        print(f"   scurt: {cum} {len(t)} {urlparse(url).hostname}", flush=True)
                 except Refuz as e:
                     cifre["refuz"] = cifre.get("refuz", 0) + 1
                     print(f"{j}/{s} refuz: {e}", flush=True)
@@ -181,8 +240,9 @@ if __name__ == "__main__":
     ap.add_argument("--minute", type=float, default=60)
     ap.add_argument("--ani", default="2026 2027")
     ap.add_argument("--cate", type=int)
+    ap.add_argument("--fara", default="")
     a = ap.parse_args()
     if a.ce == "inventar":
         inventar()
     else:
-        texte(a.parte, a.minute, {int(x) for x in a.ani.split()}, a.cate)
+        texte(a.parte, a.minute, {int(x) for x in a.ani.split()}, a.cate, fara=a.fara)

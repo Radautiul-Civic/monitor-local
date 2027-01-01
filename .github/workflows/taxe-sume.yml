@@ -19,6 +19,9 @@ on:
         default: ""
       minute:
         default: "60"
+      fara:
+        description: "texte: amprentele celor deja citite"
+        default: ""
 
 permissions:
   contents: write
@@ -54,8 +57,9 @@ jobs:
           ANI: ${{ inputs.ani }}
           CATE: ${{ inputs.cate }}
           MINUTE: ${{ inputs.minute }}
+          FARA: ${{ inputs.fara }}
           ADRESE: ${{ inputs.ce == 'registre' && inputs.cheie || '' }}
-        run: if [ "$CE" = registre ]; then python tools/proba_registre_fisiere.py $ADRESE; else python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"}; fi
+        run: echo "$FARA" > /tmp/fara.txt; if [ "$CE" = registre ]; then python tools/proba_registre_fisiere.py $ADRESE; else python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"} --fara /tmp/fara.txt; fi
       - name: Arhiva criptată
         if: inputs.ce == 'texte' && !cancelled()
         env:

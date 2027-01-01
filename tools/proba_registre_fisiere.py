@@ -30,6 +30,8 @@ def arata(r):
 C = Cititor()
 for u in sys.argv[1:]:
     print("=====", u, flush=True)
+    if "emitent" in u:
+        b = C.ia(u); print(len(b), b[:30], re.sub(r"\s+", " ", b[:100000].decode("utf-8", "replace"))[:900]); continue
     if "regista" in u and "registrul-pentru" not in u or "FisaDocument" in u:   # o pagină anume: legăturile ei
         h = C.ia(u).decode("utf-8", "replace")
         from monitor_colector.national import citeste
