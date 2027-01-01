@@ -249,9 +249,9 @@ def pagina_uat(u, toate, v, intern=False):
         if x.get("principal") and intern:
             return "https://monitor.radautiulcivic.ro/intern/"
         return f"../{x['slug']}/"
-    opt = f'<option value="../">{"← Toate orașele (intern)" if intern else "← Toate orașele"}</option>' + "".join(
+    opt = f'<option value="../">{"← Toate orașele (intern)" if intern else "← Toate monitoarele"}</option>' + "".join(
         f'<option value="{html.escape(adresa(x))}"{" selected" if x["slug"] == slug else ""}>{html.escape(x["nume"])}</option>' for x in toate)
-    t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege orașul" onchange="if(this.value)location.href=this.value" '
+    t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege localitatea" onchange="if(this.value)location.href=this.value" '
                   'style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c9d3df;margin-right:8px;max-width:200px">' + opt + "</select>\n  "
                   '<nav class="main" id="nav"', 1)
     if intern:

@@ -28,15 +28,16 @@
     return t.replace(new RegExp("(^|[^a-zăâîșț])" + r + "(?![a-zăâîșț])", "g"), function (x, i) { return i + n; });
   }
   function anVechi(x) { var a = x.t.match(/\b20[0-3]\d\b/g); return a && Math.max.apply(null, a) < x.an - 1; }   // fără dată și despre un an demult trecut: anul hotărârii e nesigur
+  function taxeVechi(x) { return !x.d && /\bimpozit|\btaxe\w* locale/.test(norm(x.t)) && !/modific|complet|rectific/.test(norm(x.t)) && new RegExp("\\b" + x.an + "\\b").test(x.t); }   // taxele pe 2026 s-au votat, de regulă, în 2025: fără dată, nu spunem „în 2026, consiliul a adoptat”
   /* ce știm despre localitate, în forma de care au nevoie exemplele */
   function date(R) {
     var A = azi(), n = (R.consiliu_2024 || []).reduce(function (s, p) { return s + (+p[1] || 0); }, 0); if (n % 2 === 0) n = 0;   // consiliile au număr impar de locuri: un total par înseamnă că lipsește cineva din datele alegerilor
     var H = (R.hcl || []).filter(function (x) { return x[2] ? x[2] <= A : x[1] >= +A.slice(0, 4) - (A.slice(5, 7) < "07" ? 1 : 0); }).map(function (x) { return { nr: x[0], an: x[1], d: x[2] || "", t: cuNumeLoc(curat(x[3], x[0]).replace(/[.\s]+$/, ""), R.nume), u: x[4] }; })
-      .filter(function (x) { return x.t && x.t.replace(/[^A-Za-zĂÂÎȘȚăâîșț]/g, "").length > 25 && (!x.d || x.d >= inainte(550)) && OB.test(norm(x.t)) && !cuNume(x.t) && (x.d || !anVechi(x)); }).sort(function (a, b) { return a.d && b.d && a.d !== b.d ? (a.d < b.d ? 1 : -1) : b.an - a.an || b.nr - a.nr; });
+      .filter(function (x) { return x.t && x.t.replace(/[^A-Za-zĂÂÎȘȚăâîșț]/g, "").length > 25 && (!x.d || x.d >= inainte(550)) && OB.test(norm(x.t)) && !cuNume(x.t) && (x.d || !anVechi(x) && !taxeVechi(x)); }).sort(function (a, b) { return a.d && b.d && a.d !== b.d ? (a.d < b.d ? 1 : -1) : b.an - a.an || b.nr - a.nr; });
     var S = (R.sedinte || []).filter(function (x) { return x[0]; }), viit = S.filter(function (x) { return x[0] >= A; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; })[0];
     var ult = (R.hcl || []).map(function (x) { return x[2]; }).concat((R.pv || []).map(function (x) { return x[0]; })).filter(function (d) { return d && d <= A; }).sort().pop();
     var pv = (R.pv || []).filter(function (x) { return x[0] && x[0] <= A; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
-    var pr = (R.proiecte || []).filter(function (x) { return x[0] && x[0] <= A && x[0] >= inainte(60) && x[1] && !cuNume(x[1]) && /proiect|regulament|aprob/.test(norm(x[1])) && !/retrag|anulat|convoca|ordinea de zi|^punctul|rezultat|proces-verbal|dezbatere/.test(norm(x[1])); }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
+    var pr = (R.proiecte || []).filter(function (x) { return x[0] && x[0] <= A && x[0] >= inainte(60) && x[1] && !cuNume(x[1]) && /proiect|regulament|aprob/.test(norm(x[1])) && !/^\W*(referat|raport|amendament|aviz)\b|retrag|anulat|convoca|ordinea de zi|^punctul|rezultat|proces-verbal|dezbatere/.test(norm(x[1])); }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
     return { nume: R.nume || "localitatea ta", la: (/^Sector/.test(R.nume || "") ? "în " : "la ") + (R.nume || "localitatea ta"), cons: n, abs: n ? Math.floor(n / 2) + 1 : 0, doua: n ? Math.ceil(2 * n / 3) : 0, H: H, viit: viit, ult: ult && ult >= inainte(150) ? ult : "", pv: pv, pr: pr, areHcl: (R.hcl || []).length > 0, citit: R.stare !== "necitit" && R.stare !== "refuz" };
   }
   function cauta(D, rx, nu) { return D.H.filter(function (x) { var t = norm(x.t); return rx.test(t) && !(nu && nu.test(t)); })[0]; }
@@ -68,7 +69,7 @@
     { k: "buget", i: 6, q: "De ce se schimbă bugetul în timpul anului?",
       r: "Bugetul e un plan. Când vin bani în plus sau o lucrare costă mai mult, planul se modifică: asta e o rectificare. O votează tot consiliul, cu majoritatea consilierilor în funcție. Proiectul de buget se publică la începutul anului, iar locuitorii pot depune contestații în 15 zile.",
       f: ["Compară: de unde s-au luat bani și unde s-au pus?", "La începutul anului, urmărește când se publică proiectul de buget: atunci părerea ta contează cel mai mult."],
-      l: function (D) { return ex(cauta(D, /rectific\w*.*buget|buget\w*.*rectific|\bbuget\w* (local|general|propriu|de venituri)/, /tehnico|spital|societat|s\.\s?a\.|s\.?r\.?l/)); },
+      l: function (D) { return ex(cauta(D, /rectific\w*.*buget|buget\w*.*rectific|\bbuget\w* (local|general|propriu|de venituri)/, /tehnico|spital|societat|impozit|\btaxe|s\.\s?a\.|s\.?r\.?l/)); },
       t: "Legea nr. 273/2006, art. 39; Codul administrativ, art. 139 alin. (3)" },
     { k: "taxe", i: 6, q: "Cine stabilește taxele locale?",
       r: "Consiliul local, prin hotărâre, în limitele din Codul fiscal. Cele pentru anul următor se votează de obicei la sfârșitul anului.",

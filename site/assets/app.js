@@ -6235,7 +6235,31 @@
     }
     if ($("cf") && !UAT) { $("cf").innerHTML = cfHtml(r); glosar($("cf")); }
     $("actualizat").textContent = "Date actualizate la " + zi(IND.calculat_la) + ".";
-    document.title = (id === "acasa" ? "" : r.s.nume + " - ") + "Monitor local" + (UAT ? " " + ORAS : "") + (INTERN ? " (intern)" : "");
+    document.title = (id === "acasa" ? "" : (ADMIN === "comunei" ? laComuna(r.s.nume) : r.s.nume) + " - ") + "Monitor local" + (UAT ? " " + ORAS : "") + (INTERN ? " (intern)" : "");
+  }
+
+  // ---- la comune, textele scrise pentru oraș: „orașul tău” → „comuna ta”. Doar pe monitoarele comunelor (data-admin="comunei"); la Rădăuți și la orașe nu rulează nimic.
+  // Nu se ating: un nume („orașul Siret”), titlurile documentelor și legăturile către alte site-uri.
+  var COMUNA = [["tot orașul", "toată comuna"], ["orașul tău", "comuna ta"], ["orașului tău", "comunei tale"], ["orașul e acționar", "comuna e acționară"], ["orașul e reprezentat", "comuna e reprezentată"],
+    ["orașul cu terenurile și clădirile lui", "comuna cu terenurile și clădirile ei"], ["orașul direct sau prin societatea lui", "comuna direct sau prin societatea ei"], ["unui oraș", "unei comune"], ["un oraș", "o comună"],
+    ["orașului", "comunei"], ["orașul", "comuna"], ["oraș", "comună"], ["municipiului", "comunei"], ["municipiul", "comuna"], ["municipiu", "comună"]]
+    .map(function (x) { return [new RegExp("(^|[^\\p{L}-])(" + x[0].charAt(0) + "|" + x[0].charAt(0).toUpperCase() + ")" + x[0].slice(1) + "(?![\\p{L}-])(?!\\s+[\\p{Lu}„])", "gu"), x[1]]; });
+  function laComuna(s) {
+    return /[OoMm](raș|unicipi)/.test(s) ? COMUNA.reduce(function (t, x) { return t.replace(x[0], function (_, i, m) { return i + (m === m.toUpperCase() ? x[1].charAt(0).toUpperCase() + x[1].slice(1) : x[1]); }); }, s) : s;
+  }
+  function textulComunei(n) {
+    if (n.nodeType === 3) {
+      var t = laComuna(n.nodeValue);
+      if (t !== n.nodeValue && !n.parentNode.closest('script,style,textarea,.doc .t,a[href^="http"]:not([href*="accessinfo.ro"])')) n.nodeValue = t;
+      return;
+    }
+    if (n.nodeType !== 1) return;
+    ["title", "aria-label", "placeholder", "data-def"].forEach(function (a) { var v = n.getAttribute(a); if (v) { var t = laComuna(v); if (t !== v) n.setAttribute(a, t); } });
+    for (var c = n.firstChild; c; c = c.nextSibling) textulComunei(c);
+  }
+  if (ADMIN === "comunei") {
+    textulComunei(document.body);
+    new MutationObserver(function (M) { M.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.parentNode) textulComunei(n); }); }); }).observe(document.body, { childList: true, subtree: true });
   }
 
   // datele se cer cu un parametru care se schimbă la 10 minute: o copie veche ținută de Cloudflare sau de hosting

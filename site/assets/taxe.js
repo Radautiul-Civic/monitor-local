@@ -16,9 +16,9 @@
         ["Cota pentru case", "Procentul cu care se calculează impozitul pe clădiri. Pentru 2027, consiliul nu poate alege o cotă mai mică decât cea din 2026."],
         ["Cei 7,3% la casă, teren și mașină", "Aceste trei impozite nu cresc singure cu inflația în 2027. Consiliul putea însă vota o cotă suplimentară de 7,3%. Caută în document „cotă suplimentară” sau „7,3%”."],
         ["Cotele adiționale", "Sunt altceva decât cei 7,3% și se pot adăuga peste ei. Și ele se aplică doar dacă le-a votat consiliul."],
-        ["Celelalte taxe în lei", "Se măresc cu inflația, prin hotărâre. Dacă indexarea nu e votată până pe 31 decembrie 2026, primăria aplică nivelurile maxime din Codul fiscal, indexate."]],
+        ["Celelalte taxe în lei", "Se măresc cu inflația, prin hotărâre. Dacă indexarea nu a fost votată până pe 31 decembrie 2026, primăria aplică nivelurile maxime din Codul fiscal, indexate."]],
       temei: "Temei: " + OUG + ", art. I (cota pe clădiri) și art. II alin. (1)-(5) (regulile pentru 2027). Verificat la 29.12.2026.",
-      vot: "Pentru 2027, consiliile locale pot vota sau modifica hotărârea până pe 31 decembrie 2026 inclusiv. Din 2027, termenul obișnuit devine 30 aprilie, pentru taxele din anul următor.",
+      vot: "Pentru 2027, hotărârea s-a putut vota sau modifica până pe 31 decembrie 2026 inclusiv. Din 2027, termenul obișnuit devine 30 aprilie, pentru taxele din anul următor.",
       temeiVot: "Codul administrativ, art. 129 alin. (4) lit. c) și art. 139 alin. (3) lit. c); " + OUG + ", art. I pct. 12 și art. II alin. (4) și (5)." }
   };
 

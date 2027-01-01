@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, un număr (atâtea din fiecare profil, la întâmplare) „participa”, „termeni” (urmat de un număr ori de localități) sau „taxe-bani” (urmat de localități)"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea din fiecare profil, la întâmplare) „participa”, „termeni” (urmat de un număr ori de localități), „taxe-bani” (urmat de localități) sau „monitoare” (gol = comunele, Rădăuți și Deva)"
         default: "10"
       poze:
         description: "capturi pentru primele atâtea localități din fiecare profil"
@@ -32,7 +32,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
           POZE: ${{ inputs.poze }}
-        run: if [ "${LOCALITATI%% *}" = participa ]; then python tools/proba_participa.py ${LOCALITATI#participa} --poze "$POZE"; elif [ "${LOCALITATI%% *}" = termeni ]; then python tools/proba_termeni.py pagini ${LOCALITATI#termeni} --poze "$POZE"; elif [ "${LOCALITATI%% *}" = taxe-bani ]; then python tools/proba_taxe_bani.py ${LOCALITATI#taxe-bani} --poze "$POZE"; else python tools/proba_localitate.py $LOCALITATI --poze "$POZE"; fi
+        run: if [ "${LOCALITATI%% *}" = participa ]; then python tools/proba_participa.py ${LOCALITATI#participa} --poze "$POZE"; elif [ "${LOCALITATI%% *}" = termeni ]; then python tools/proba_termeni.py pagini ${LOCALITATI#termeni} --poze "$POZE"; elif [ "${LOCALITATI%% *}" = monitoare ]; then python tools/proba_comune.py ${LOCALITATI#monitoare} --poze "$POZE"; elif [ "${LOCALITATI%% *}" = taxe-bani ]; then python tools/proba_taxe_bani.py ${LOCALITATI#taxe-bani} --poze "$POZE"; else python tools/proba_localitate.py $LOCALITATI --poze "$POZE"; fi
       - if: always() && inputs.poze != '0'
         run: |
           git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
