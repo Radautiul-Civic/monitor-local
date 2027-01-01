@@ -1,0 +1,40 @@
+/* Comparatorul de taxe (comparator.js): bonul, scara cotei, barele localităților asemănătoare, anii din urmă. Culorile: stil.css; galben = localitatea aleasă. */
+#cmp section,#cmp-t section{margin-top:56px}
+#cmp h2,#cmp-t h2{margin:0;font-size:1.9rem;line-height:1.15;font-weight:900}
+.doi{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 56px;align-items:start;margin-top:26px}
+#cmp .doi .ales{margin-top:6px}
+/* bonul, cu marginea de jos zimțată, ca la casa de marcat */
+.bon{position:relative;background:var(--card);border:2px solid var(--ink);border-bottom:0;padding:24px 26px 28px;margin-bottom:14px}
+.bon::after{content:"";position:absolute;left:-2px;right:-2px;top:100%;height:12px;background:var(--ink);-webkit-mask:conic-gradient(from 135deg at top,#000 90deg,transparent 0) 0 0/16px 10px repeat-x;mask:conic-gradient(from 135deg at top,#000 90deg,transparent 0) 0 0/16px 10px repeat-x}
+.bon::before{content:"";position:absolute;z-index:1;left:0;right:0;top:calc(100% - 3px);height:12px;background:var(--card);-webkit-mask:conic-gradient(from 135deg at top,#000 90deg,transparent 0) -2px 0/16px 10px repeat-x;mask:conic-gradient(from 135deg at top,#000 90deg,transparent 0) -2px 0/16px 10px repeat-x}
+.bc{margin:0 0 6px;font-weight:900;font-size:1.35rem;line-height:1.2}
+.bon ul{list-style:none;margin:0;padding:0}
+.bon li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 0;border-bottom:2px dashed var(--line)}
+.bon li svg{width:38px;height:38px;color:var(--accent)}
+.bon li div b{display:block;font-size:1.08rem;line-height:1.25}.bon small{display:block;color:var(--muted);font-size:.92rem;line-height:1.35}
+.bon li p{margin:0;text-align:right;max-width:190px}.bon li p b{display:block;font-weight:900;font-size:1.75rem;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.bt2{margin:16px 0 0;font-weight:700}.bs{margin:10px 0 0;font-size:.95rem;color:var(--ink-2)}
+.al2{display:grid;gap:26px;margin-top:16px}.al1 h3{margin:0;font-size:1.28rem;line-height:1.2}.al1 p{margin:6px 0 0;max-width:52ch;color:var(--ink-2)}
+.rigla{position:relative;height:16px;margin:20px 11px 8px;border-radius:8px;background:var(--track)}
+.rigla i{position:absolute;top:-6px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--galben);border:3px solid var(--fix)}
+.rl{display:flex;justify-content:space-between;font-size:.92rem;line-height:1.3;color:var(--ink-2)}.rl span:last-child{text-align:right}
+.verd{margin:20px 0 14px;font-size:1.45rem;line-height:1.3;max-width:34em;text-wrap:balance}
+.fel{display:inline-flex;margin-top:4px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.fel button{min-height:44px;padding:3px 18px 0;border:0;border-right:2px solid var(--ink);background:var(--bg);color:var(--ink);font:700 1rem var(--text);cursor:pointer}.fel button:last-child{border-right:0}
+.fel button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.fel button:focus-visible{outline-offset:-4px}
+.bare{list-style:none;margin:0;padding:0;max-width:900px}
+.bare li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 92px;gap:14px;align-items:center;min-height:40px;padding:3px 10px;border-radius:6px}
+.bare .bn{line-height:1.2;overflow-wrap:anywhere}.bare .bn a{color:var(--ink)}.bare .bb{height:18px;background:var(--track);border-radius:4px;overflow:hidden}.bare .bb i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bare .bv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bare .eu{background:var(--galben);color:var(--pe-galben)}.bare .eu .bn,.bare .eu .bn a{font-weight:900;color:inherit}.bare .eu .bb{background:rgba(20,33,58,.16)}.bare .eu .bb i{background:#14213a}
+.an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px 56px;margin-top:8px;max-width:1100px}.an1 h3,.jud h3{margin:22px 0 8px;font-size:1.15rem}
+.col{display:flex;align-items:flex-end;gap:10px;margin:0;padding:0;list-style:none}
+.col li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;text-align:center}
+.col i{width:100%;max-width:64px;background:var(--accent);border-radius:4px 4px 0 0}.col .eu i{background:var(--galben);box-shadow:inset 0 0 0 2px #14213a}
+.col b{font-size:1rem;font-variant-numeric:tabular-nums}.col span{align-self:stretch;margin-top:-5px;padding:6px 0 0;border-top:2px solid var(--ink);font-size:.95rem}.lip b{font-weight:600;font-size:.85rem;color:var(--muted)}.lip i{height:0}
+.ban{display:flex;gap:4px;max-width:900px;margin-top:14px}.ban p{min-width:0;margin:0;padding:20px 18px 16px;background:var(--accent);color:var(--accent-ink);font-weight:700;line-height:1.25}.ban b{display:block;font-weight:900;font-size:2.5rem;line-height:1}.ban .da{background:var(--galben);color:var(--pe-galben)}
+#cmp details,#cmp-t details{max-width:900px}#cmp summary,#cmp-t summary{min-height:44px;padding:12px 10px;font-weight:800;color:var(--accent);cursor:pointer}
+@media (max-width:860px){.doi{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.bon{padding:18px 16px 24px}.bon li{grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px}.bon li svg{width:28px;height:28px}.bon li p{max-width:132px}.bon li p b{font-size:1.4rem}
+  .bare li{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 10px}.bare .bb{grid-column:1/3;grid-row:2;height:12px}.verd{font-size:1.25rem}#cmp h2,#cmp-t h2{font-size:1.6rem}.fel{display:flex}.fel button{flex:1;padding:3px 8px 0;line-height:1.15}
+  .col{gap:5px}.col b{font-size:.86rem}.col span{font-size:.85rem}.an2{grid-template-columns:minmax(0,1fr)}}

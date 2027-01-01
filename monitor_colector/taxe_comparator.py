@@ -1,0 +1,99 @@
+"""Comparatorul de taxe: din cifrele hotărârilor (surse/taxe/cifre.json și ce s-a citit de atunci) face fișierele paginii /taxe/.
+
+    python -m monitor_colector.taxe_comparator scrie     # pe hosting: judete/taxe-comparator.json și date/<județ>/taxe-cifre.json
+    python -m monitor_colector.taxe_comparator local D   # în dosarul D, pentru probă
+
+Regula: o sumă apare doar dacă toate numerele din ea sunt citite din hotărâre sau vin din lege. „Nu am putut citi” nu devine niciodată o valoare."""
+import json
+import os
+import sys
+from datetime import date
+
+from .national import JUDETE
+from .taxe_cifre import sume
+
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CIFRE = os.path.join(RAD, "surse", "taxe", "cifre.json")
+NOI = "accessinfo/judete/taxe-citite.json"   # hotărârile citite de rularea zilnică, după ce s-a făcut cifre.json
+# rangul I: Legea nr. 351/2001, anexa 1; celelalte municipii au rangul II, orașele III, satele reședință de comună IV
+RANG1 = {"bacau/bacau", "brasov/brasov", "braila/braila", "galati/galati", "cluj/cluj-napoca", "constanta/constanta", "dolj/craiova", "iasi/iasi", "bihor/oradea", "prahova/ploiesti", "timis/timisoara"}
+
+
+def rang(j, u):
+    return 0 if j == "bucuresti" else 1 if f"{j}/{u['slug']}" in RANG1 else {"municipiu": 2, "oraș": 3}.get(u.get("tip"), 4)
+
+
+def localitati():
+    with open(os.path.join(JUDETE, "index.json"), encoding="utf-8") as f:
+        J = json.load(f)["judete"]
+    for x in J:
+        if x.get("consilii"):
+            continue
+        with open(os.path.join(JUDETE, x["slug"] + ".json"), encoding="utf-8") as f:
+            for u in json.load(f)["uat"]:
+                yield x["slug"], u
+
+
+def aduna(C):
+    """(rândurile naționale, {județ: {localitate: {an: cifre}}})"""
+    tara, judete = [], {}
+    for j, u in localitati():
+        A = C.get(f"{j}/{u['slug']}")
+        if not A:
+            continue
+        r, trecut, ani = rang(j, u), None, {}
+        for an in sorted(A, key=int):
+            x = A[an]
+            y = {k: x[k] for k in ("c", "s", "b", "g", "ad", "u", "nr", "z") if x.get(k) is not None}
+            y.update(sume(x, int(an), r, trecut))
+            if x.get("m"):
+                y["m"] = x["m"]
+            if x.get("v"):
+                y["v"] = x["v"]
+            if x.get("ref"):
+                y["ref"] = x["ref"]
+            if set(y) - {"u", "nr", "z", "ref", "ad"}:
+                ani[an] = y
+            trecut = x if int(an) + 1 in map(int, A) else None
+        if not ani:
+            continue
+        judete.setdefault(j, {})[u["slug"]] = ani
+        scurt = {an: [ani[an].get(k) for k in ("casa", "mica", "diesel", "c", "s", "g")] for an in ("2026", "2027") if an in ani}
+        if scurt:
+            tara.append([j, u["slug"], u["nume"], {"municipiu": "m", "oraș": "o"}.get(u.get("tip"), "c"), u.get("alegatori") or 0, scurt])
+    return tara, judete
+
+
+def citeste(I=None):
+    with open(CIFRE, encoding="utf-8") as f:
+        C = json.load(f)
+    for k, A in ((I.json(NOI, None) or {}) if I else {}).items():
+        C.setdefault(k, {}).update(A)
+    return C
+
+
+def main():
+    azi = date.today().isoformat()
+    if sys.argv[1] == "local":
+        T, J = aduna(citeste())
+        d = sys.argv[2]
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "taxe-comparator.json"), "w", encoding="utf-8") as f:
+            json.dump({"la": azi, "L": T}, f, ensure_ascii=False, separators=(",", ":"))
+        for j, L in J.items():
+            os.makedirs(os.path.join(d, "date", j), exist_ok=True)
+            with open(os.path.join(d, "date", j, "taxe-cifre.json"), "w", encoding="utf-8") as f:
+                json.dump({"la": azi, "loc": L}, f, ensure_ascii=False, separators=(",", ":"))
+    else:
+        from .intern_ftp import Intern
+        with Intern() as I:
+            T, J = aduna(citeste(I))
+            I.scrie("accessinfo/judete/taxe-comparator.json", {"la": azi, "L": T})
+            for j, L in J.items():
+                I.scrie(f"accessinfo/judete/date/{j}/taxe-cifre.json", {"la": azi, "loc": L})
+    print(len(T), "localități în comparator;", sum(1 for x in T if (x[5].get("2027") or [None])[0]), "cu casa pe 2027,", sum(1 for x in T if (x[5].get("2026") or [None])[0]), "pe 2026;",
+          sum(1 for x in T if (x[5].get("2027") or [None] * 2)[1]), "cu mașina pe 2027;", sum(1 for x in T if (x[5].get("2027") or [None] * 5)[4] == "da"), "au adăugat 7,3%,", sum(1 for x in T if (x[5].get("2027") or [None] * 5)[4] == "nu"), "nu")
+
+
+if __name__ == "__main__":
+    main()

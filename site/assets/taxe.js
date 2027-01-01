@@ -82,6 +82,7 @@
       regula(T.an); $("h").textContent = x.n + ": taxele pe " + T.an; $("sh").innerHTML = 'Hotărârea consiliului despre impozitul pe casă, teren și mașină și despre celelalte taxe locale. <a href="../judete/' + j + "/" + l + '/">Pagina localității</a>';
       document.title = x.n + ": taxele pe " + T.an + " | AccessInfo"; $("inainte").hidden = true; $("rz").hidden = false; $("rz").innerHTML = raspuns(x, T.an, azi());
       judetul(T, j, l, jn || ""); cerere(x.n, T.an, x.cg);
+      if (window.Comparator) { $("h").textContent = "Cât plătești la " + x.n + " în " + T.an + "?"; $("cmp-t").hidden = true; window.Comparator.arata(j, l, x.n, jn || ""); }
     }).catch(function () { $("st").textContent = "Nu am putut încărca datele despre taxe. Încearcă din nou."; });
   }
 
@@ -90,5 +91,6 @@
     var d = new Date(), AN = d.getMonth() < 4 ? d.getFullYear() : d.getFullYear() + 1; regula(AN); cerere("", AN);
     window.Alege.get("taxe.json").then(function (T) { if (T.votat) $("tara").textContent = "Până la " + C.zi(T.actualizat) + " am găsit hotărârea pentru " + T.an + " la " + cate(T.votat, "o localitate", "localități") + ", iar la " + (T.proiect === 1 ? "încă una" : "alte " + T.proiect) + " doar proiectul. Căutăm în fiecare zi."; }).catch(function () {});
     window.Alege.porneste(arata);
+    if (window.Comparator) window.Comparator.inceput();
   }
 })();

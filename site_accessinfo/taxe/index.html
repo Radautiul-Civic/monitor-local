@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Taxele pe 2027: a votat consiliul tău? | AccessInfo</title>
-<meta name="description" content="Alege localitatea și vezi hotărârea sau proiectul pentru impozitele și taxele locale pe anul viitor, cu documentul primăriei.">
-<meta property="og:type" content="website"><meta property="og:locale" content="ro_RO"><meta property="og:site_name" content="AccessInfo"><meta property="og:title" content="Taxele pe 2027: a votat consiliul tău?">
-<meta property="og:description" content="Impozitul pe casă, pe teren și pe mașină se votează la tine, în consiliul local. Vezi hotărârea sau proiectul."><meta property="og:url" content="https://monitor.accessinfo.ro/taxe/"><meta property="og:image" content="https://monitor.accessinfo.ro/assets/og/romania.jpg"><meta name="twitter:card" content="summary_large_image">
+<title>Taxele pe 2027: cât plătești și cât plătesc alții | AccessInfo</title>
+<meta name="description" content="Cât e impozitul pe casă și pe mașină la tine, față de anul trecut și față de localități asemănătoare. Cu hotărârea consiliului.">
+<meta property="og:type" content="website"><meta property="og:locale" content="ro_RO"><meta property="og:site_name" content="AccessInfo"><meta property="og:title" content="Taxele pe 2027: cât plătești și cât plătesc alții">
+<meta property="og:description" content="Impozitul pe casă și pe mașină, la tine și la localități asemănătoare. Cu hotărârea consiliului."><meta property="og:url" content="https://monitor.accessinfo.ro/taxe/"><meta property="og:image" content="https://monitor.accessinfo.ro/assets/og/romania.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/img/accessinfo-icon.png"><link rel="icon" type="image/svg+xml" href="../assets/img/accessinfo.svg">
 <link rel="stylesheet" href="../assets/stil.css?v=7">
 <link rel="stylesheet" href="../assets/civic.css?v=4">
+<link rel="stylesheet" href="../assets/comparator.css?v=1">
 <style>
 h2{margin:0;font-size:1.6rem;font-weight:800}
-.sus-h{padding:36px 0 20px;max-width:780px}h1{margin:0;font-size:2.7rem;line-height:1.1;font-weight:800;letter-spacing:-.01em;text-wrap:balance}.sus-h p{margin:10px 0 0;color:var(--ink-2);font-size:1.08rem;max-width:62ch}
+.sus-h{padding:36px 0 20px;max-width:780px}h1{margin:0;font-size:3.1rem;line-height:1.05;font-weight:900;letter-spacing:-.01em;text-wrap:balance}.sus-h p{margin:10px 0 0;color:var(--ink-2);font-size:1.08rem;max-width:62ch}
 .al{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:none;max-width:780px}.al label{display:block;font-weight:800;font-family:var(--text);font-size:1.1rem;margin-bottom:8px}
 .al input{width:100%;height:56px;padding:0 16px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.al input:focus{outline:none;border-color:var(--accent)}
 .al ul{position:absolute;z-index:5;left:18px;right:18px;margin:6px 0 0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:none;max-height:330px;overflow:auto}
@@ -47,21 +48,24 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
   <nav class="meniu" aria-label="Meniu"><a class="m-acasa" href="../">Acasă</a><a class="m-hotarari" href="../hotarari/">Hotărâri</a><a class="m-bani" href="../bani/" aria-current="page">Bani</a><a class="m-localitati" href="../#judete">Județe</a><a class="m-implica" href="../participa/">Implică-te</a></nav></div></header>
 <nav class="sub2" aria-label="În această parte"><div class="wrap"><a href="../bani/">Banii atrași</a><a href="./" aria-current="page">Taxele pe anul viitor</a></div></nav>
 <main><div class="wrap">
-  <div class="sus-h"><h1 id="h">Taxele pe <span class="an">2027</span>: a votat consiliul tău?</h1><p id="sh">Impozitul pe casă, pe teren și pe mașină și celelalte taxe locale se hotărăsc la tine, prin votul consiliului local. Alege localitatea și vezi hotărârea sau proiectul.</p></div>
+  <div class="sus-h"><h1 id="h">Cât plătești în <span class="an">2027</span>?</h1><p id="sh">Impozitul pe casă și pe mașină se hotărăște la tine, prin votul consiliului local. Alege localitatea: vezi cât e, cât era și cât plătesc alții ca tine.</p></div>
   <div class="al"><label for="q">Localitatea ta</label><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="ex. Câmpia Turzii"><ul id="sug" role="listbox" aria-label="Localități" hidden></ul><p class="st" id="st" role="status"></p></div>
   <div id="inainte"><ul class="rapid"><li>Sau vezi întâi un exemplu:</li><li><a href="?judet=suceava&amp;loc=gura-humorului">Gura Humorului</a></li><li><a href="?judet=dambovita&amp;loc=targoviste">Târgoviște</a></li><li><a href="?judet=mures&amp;loc=band">Band</a></li></ul><p id="tara" class="sub" style="margin-top:18px"></p></div>
+  <div id="cmp-t" hidden></div>
+  <div id="cmp" hidden></div>
   <div id="rz" hidden></div>
   <section id="cauta" aria-labelledby="ca-h"><h2 id="ca-h">Ce să cauți în hotărâre</h2><p class="sub" id="ca-s">Documentul e lung, dar te interesează câteva rânduri din anexe.</p><ul class="cauta" id="ca-l"></ul><p class="tem" id="ca-t"></p></section>
   <section id="vot" aria-labelledby="vo-h"><h2 id="vo-h">Cum se votează</h2><ul class="pasi" id="vo-l"></ul></section>
   <section class="crr" id="cerere" aria-labelledby="ce-h"><h2 id="ce-h">Cere documentul</h2><p class="sub">Dacă hotărârea sau anexele nu se găsesc pe site, le poți cere. Completează-ți numele și trimite textul pe e-mail la primărie: are 10 zile să îți răspundă, iar pentru cereri complicate, 30.</p><div><textarea id="cer" rows="14" readonly aria-label="Cerere de informații"></textarea><button type="button" class="cv-cp">Copiază textul</button></div></section>
   <section id="judet" aria-labelledby="ju-h" hidden><h2 id="ju-h"></h2><p class="sub" id="ju-s"></p><div id="ju-l"></div></section>
-  <div class="not"><h2>De unde știm și ce poate lipsi</h2><p>Căutăm în hotărârile și proiectele pe care le-am putut citi automat de pe site-urile primăriilor. Ne luăm după titlu: dacă titlul nu spune că e vorba de impozitele și taxele locale pe <span class="an">2027</span>, hotărârea nu apare aici. „Nu am găsit” nu înseamnă că nu s-a votat. Multe primării publică hotărârea după câteva zile, iar unele site-uri nu se lasă citite automat. Nu dăm sume: ele sunt în anexele documentului. Informațiile sunt generale, nu consultanță juridică. Pagina nu susține și nu critică niciun partid sau ales. Ai găsit o greșeală? <a href="../despre/#contact">Scrie-ne</a>.</p></div>
+  <div class="not"><h2>De unde știm și ce poate lipsi</h2><p>Căutăm în hotărârile și proiectele pe care le-am putut citi automat de pe site-urile primăriilor. Ne luăm după titlu: dacă titlul nu spune că e vorba de impozitele și taxele locale pe <span class="an">2027</span>, hotărârea nu apare aici. „Nu am găsit” nu înseamnă că nu s-a votat. Multe primării publică hotărârea după câteva zile, iar unele site-uri nu se lasă citite automat. Sumele pentru casă și mașină sunt socotite de noi din hotărâre și din Codul fiscal, pentru exemple fixe; suma ta exactă o spune primăria. Cifrele sunt citite automat: înainte să te bazezi pe ele, verifică în document. Unde nu am putut citi sigur, nu dăm nimic. Informațiile sunt generale, nu consultanță juridică. Pagina nu susține și nu critică niciun partid sau ales. Ai găsit o greșeală? <a href="../despre/#contact">Scrie-ne</a>.</p></div>
 </div></main>
 <footer><div class="wrap"><p class="fl"><a href="../despre/">Despre portal</a><a href="../despre/#date">Datele tale</a><a href="../despre/#contact">Scrie-ne</a></p>Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original.</div></footer>
 <script src="../assets/titlu.js?v=20"></script>
 <script src="../assets/civic.js?v=11"></script>
 <script src="../assets/alege.js?v=1"></script>
-<script src="../assets/taxe.js?v=2"></script>
+<script src="../assets/comparator.js?v=1"></script>
+<script src="../assets/taxe.js?v=3"></script>
 <script src="../assets/meniu.js?v=1"></script>
 </body>
 </html>
