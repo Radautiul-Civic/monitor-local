@@ -129,14 +129,16 @@ def test_titlul_afisat():
 def test_numarul_din_titlu():
     """Registrul care numără rândurile (Câțcău): numărul și data sunt cele din titlu."""
     from monitor_colector.national import indreapta
-    H = [[48, 2026, "2026-12-22", "HCL NR. 45/22.12.2026 privind aprobarea impozitelor", "a"], [47, 2026, "2026-12-22", "HCL NR. 44/16.12.2026 privind rectificarea bugetului", "b"],
-         [46, 2026, "2026-12-22", "HCL 43-16.12.2026 privind participarea", "c"], [41, 2026, "2026-11-03", "HCL NR. 38-2026 - PRIVIND ALEGEREA PREȘEDINTELUI", "d"], [30, 2026, "2026-06-01", "Regulament", "e"],
-         [12, 2025, "2025-05-05", "HCL 12/2025 privind bugetul", "f"]]
+    H = [[48, 2026, "2026-12-22", "HCL NR. 45/22.12.2026 privind aprobarea impozitelor", "https://catcau.mol-uat.ro/storage/a.pdf"], [47, 2026, "2026-12-22", "HCL NR. 44/16.12.2026 privind rectificarea bugetului", "https://catcau.mol-uat.ro/storage/b.pdf"],
+         [46, 2026, "2026-12-22", "HCL 43-16.12.2026 privind participarea", "https://catcau.mol-uat.ro/storage/c.pdf"], [41, 2026, "2026-11-03", "HCL NR. 38-2026 - PRIVIND ALEGEREA PREȘEDINTELUI", "https://catcau.mol-uat.ro/storage/d.pdf"], [30, 2026, "2026-06-01", "Regulament", "https://catcau.mol-uat.ro/storage/e.pdf"],
+         [12, 2025, "2025-05-05", "HCL 12/2025 privind bugetul", "https://catcau.mol-uat.ro/storage/f.pdf"]]
     r = indreapta({"hcl": H})
     assert [x[:3] for x in r["hcl"]] == [[45, 2026, "2026-12-22"], [44, 2026, "2026-12-16"], [43, 2026, "2026-12-16"], [38, 2026, None], [12, 2025, "2025-05-05"]]
     assert indreapta(r) is r
     B = [[n, 2026, None, f"HCL {n}/2026 privind taxele", str(n)] for n in range(5)] + [[9, 2026, None, "HCL 3/2026 modificată", "z"]]
     assert len(indreapta({"hcl": B})["hcl"]) == 6
+    L = [[n, 2026, None, "HCL 5 - 2026 HCL 6 - 2026 HCL 7 - 2026 HCL 8 - 2026", f"https://x.ro/HCL-{n}.pdf"] for n in (8, 7, 6, 5)]
+    assert [x[0] for x in indreapta({"hcl": L})["hcl"]] == [8, 7, 6, 5]
 
 
 def test_taxele_pe_anul_nou_raman_in_anul_votului(monkeypatch):

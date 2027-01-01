@@ -472,12 +472,16 @@ R_IN_AN = re.compile(r"\brectific|\bexecuti\w* (?:a )?buget|cont\w* de executi")
 R_NR_TITLU = re.compile(r"\W*(?:h\.?\s?c\.?\s?l\.?|hot[a-z]*)\s*(?:nr\.?|numarul)?\s*0*(\d{1,3})\s*(?:/|-|din)\s*(?:din\s*)?(?:(\d{1,2})[./\-](\d{1,2})[./\-])?(20\d\d)(?!\d)")
 
 
+R_REGISTRU = re.compile(r"#hcl-\d+-\d{4}$|//[\w-]+\.mol-uat\.ro/")
+
+
 def numar_din_titlu(H, spune=None):
     """Unele registre (mol-uat.ro, Câțcău) numără rândurile, nu hotărârile: rândul 48 e „HCL nr. 45/22.12.2026”, iar data e a urcării. Când într-un an cel puțin
-    trei titluri încep cu alt număr decât rândul, anul acela ia numărul și data din titlu; rândurile fără număr în titlu ies, fiindcă numărul lor nu se știe."""
+    trei titluri încep cu alt număr decât rândul, anul acela ia numărul și data din titlu; rândurile fără număr în titlu ies, fiindcă numărul lor nu se știe.
+    Doar la registre: pe site-urile obișnuite numărul vine deja din titlu sau din numele fișierului, iar un titlu poate înșira mai multe hotărâri (Bălș, Beclean; 1.01.2027)."""
     T, alt = [], {}
     for x in H:
-        m = R_NR_TITLU.match(norm(x[3]))
+        m = R_NR_TITLU.match(norm(x[3])) if R_REGISTRU.search(x[4] or "") else None
         m = m if m and int(m.group(4)) == x[1] else None
         T.append(m)
         if m:
@@ -487,7 +491,7 @@ def numar_din_titlu(H, spune=None):
         return H
     out = []
     for x, m in zip(H, T):
-        if x[1] in ani:
+        if x[1] in ani and R_REGISTRU.search(x[4] or ""):
             if not m:
                 continue
             zi = f"{m.group(4)}-{int(m.group(3)):02d}-{int(m.group(2)):02d}" if m.group(2) else None
