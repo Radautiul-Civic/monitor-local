@@ -34,6 +34,13 @@ test("cadrele și butoanele JavaScript se văd ca legături", () => {
   assert.deepStrictEqual(p.linkuri.map((l) => [l.url, l.text]), [["https://x.ro/docs/buget-2026.pdf", "Buget"], ["https://x.ro/docs/raport-544.pdf", "Raport 544"], ["https://x.ro/pv/", "Procese-verbale"]]);
 });
 
+test("monitorul oficial local pe alt site: spunem că nu am putut căuta acolo", () => {
+  const P = V.parseaza('<a href="https://www.emol.ro/comuna-x-sv/">Monitorul oficial local</a>', "https://x.ro/").linkuri.map((l) => Object.assign({ tip: "link" }, l));
+  const r = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), P, { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 });
+  assert.match(r.indicatori.find((i) => i.id === "pv").nota, /emol\.ro/);
+  assert.strictEqual(r.indicatori.find((i) => i.id === "buget").nota, "");
+});
+
 test("a doua treaptă găsește ce stă pe pagini fără nume limpede; robots.txt se respectă", async () => {
   const cerute = [], P = {
     "/": '<title>Primăria X</title><a href="/diverse/">Diverse</a><a href="/ascuns/">Statutul comunei</a>',

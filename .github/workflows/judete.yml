@@ -61,7 +61,7 @@ jobs:
     if: needs.alege.outputs.judete != '[]'
     name: ${{ matrix.x.judet }} ${{ matrix.x.parte }}/8
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 125
     strategy:
       fail-fast: false
       max-parallel: 8   # rămân mașini libere și pentru celelalte fluxuri
@@ -79,13 +79,14 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Verificatorul de transparență
         continue-on-error: true
-        timeout-minutes: 50
+        timeout-minutes: 75
         env:
+          ADANC_SECUNDE: "90"   # a doua treaptă: cel mult un minut și jumătate pe site, doar pentru ce nu s-a găsit din prima
           VERIFICA_PROXY: http://127.0.0.1:8099/verifica/scanare.php
         run: |
           (cd site_accessinfo && VERIFICA_DATE=/tmp/verificator-date VERIFICA_LIMITA=100000 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . > /tmp/php.log 2>&1 &)
           sleep 2
-          node tools/verifica_site.js --lista "surse/judete/${{ matrix.x.judet }}.json" --parte ${{ matrix.x.parte }}/8 --dosar parte > /dev/null 2>/tmp/v.log || tail -20 /tmp/v.log
+          node tools/verifica_site.js --lista "surse/judete/${{ matrix.x.judet }}.json" --parte ${{ matrix.x.parte }}/8 --adanc --dosar parte > /dev/null 2>/tmp/v.log || tail -20 /tmp/v.log
           head -40 parte/rezumat.md || true
       - name: Hotărârile de pe site-uri
         timeout-minutes: 45

@@ -76,7 +76,7 @@ function markdown(nume, r) {
 
 async function unul(url, azi, tip) {
   const oblig = tip === "consiliu județean" || tip === "primăria capitalei" ? V.pentruConsiliu(OBLIGATII, tip !== "consiliu județean") : OBLIGATII;
-  const r = await V.scaneaza({ url, obligatii: oblig, aduce, azi, cuItemi: true, adanc: ADANC, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
+  const r = await V.scaneaza({ url, obligatii: oblig, aduce, azi, cuItemi: true, adanc: ADANC, secundeAdanc: +process.env.ADANC_SECUNDE || 180, progres: (p) => process.stderr.write(`  ${p.text}\n`) });
   return r;
 }
 

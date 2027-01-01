@@ -171,6 +171,7 @@
     ordine_zi: /proces\w* verbal|\bpv\b|hotarare|\bhcl\b|mandat|actionar/, subordonate: /hotarar|\bhcl\b|voucher|proiect/, proiecte_hcl: /circulati\w* proiect|raport|registru|proces verbal/,
     salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, executie: /camer\w* de conturi/, bilant: /camer\w* de conturi|insusir|\bhcl\b|hotarar/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/,
     strategii: /anexa|comisi|raport|delegar|achiziti|atribuir/, integritate: /concurs|recrut|referent|diseminare|avertizare (?:general|meteo)|fenomen|meteo|cod (?:galben|portocaliu|rosu)|srpv/, conducere: /raport|concurs|referent|post(?:ul|uri)? vacant/ };
+  CONFUZII.accesibilitate = /plan de accesibilit/;
   var ALEGERI = /votare|electoral|alegeri|\baep\b|recensam/;
   function potrivesteStrict(ind, it) {
     if (/\.(jpe?g|png|gif|tiff?)(?:$|[?#])/i.test(it.url || "") || potriveste(ind, it) !== 2) return 0;
@@ -576,6 +577,12 @@
     var dupa = {}; rezultate.forEach(function (r) { dupa[r.id] = r; });
     var C = completitudine(O, items, azi);
     aplicaCompletitudine(dupa, C, azi);
+    // monitorul oficial local ținut pe un site care nu se lasă citit: „nu am găsit” înseamnă aici că nu am putut căuta
+    var altundeva = null;
+    items.forEach(function (it) { var g = it.tip !== "text" && /(?:^|\.)(emol\.ro|citymanager\.online|edigitalizare\.ro|softpublic\.ro)$/.exec(gazdaDe(it.url)); if (g && !altundeva) altundeva = g[1]; });
+    if (altundeva) ["mol_statut", "mol_regulamente", "mol_financiare", "hcl", "registru_hcl", "dispozitii", "registru_dispozitii", "proiecte_hcl", "ordine_zi", "pv"].forEach(function (id) {
+      if (dupa[id] && dupa[id].stare === "negasit") dupa[id].nota = "Poate fi pe " + altundeva + ", unde primăria trimite din site-ul ei și pe care nu îl putem citi automat. Uită-te acolo înainte să spui că lipsește.";
+    });
     // verificările speciale
     O.indicatori.forEach(function (ind) {
       var r = dupa[ind.id];
