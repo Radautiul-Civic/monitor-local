@@ -58,6 +58,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
   (site-ul nu răspunde).
 - [ ] Localitățile care publică anunțuri de consultare (87 la 30.12, lista e în `judete/date/<județ>/propuneri.json`): de recitit mai des de o dată pe săptămână, doar pagina lor cu proiecte. Un termen
   e de obicei de 10 zile, deci unele anunțuri se închid înainte să le vedem.
+- [ ] Data din subiect luată drept data ședinței: la Horezu, hotărârea 139 („execuția bugetului ... la data de 30.06.2026”) apare ca adoptată pe 30 iunie 2026, iar pagina spune „ultima ședință: 30 iunie”. De verificat și la alte localități.
 - [ ] Orașele de reîncercat: Motru, Urziceni, Salonta, Calafat (`_de_reincercat` din sectiuni.json).
 - [ ] Cititoare pentru registrele cu JavaScript: Craiova, Brașov, Constanța, Galați, apoi restul.
 - [ ] În căutare, și hotărârile cu subiect, dar fără dată (cele mai vechi de 30 pe localitate, de exemplu la Sebeș): așezate după an și număr.
