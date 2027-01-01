@@ -69,6 +69,9 @@ def test_numele_din_monitoarele_oraselor():
         i = t.index("  var FARA_NUME = ")
         js = "global.window={};require(%s);var ALT=true,INTERN=false;%s;console.log(JSON.stringify(faraNume(%s)))" % (
             json.dumps(os.path.join(RAD, "site", "assets", "titlu.js")), t[i:t.index("  function get(u)", i)],
-            json.dumps({"hcl": [{"nr": 1, "titlu": "Vânzarea terenului către Popescu Ion"}, {"nr": 2, "titlu": "Aprobarea bugetului local"}], "consilieri": [{"nume": "Popescu Ion"}]}))
+            json.dumps({"hcl": [{"nr": 1, "titlu": "Atribuirea directă a contractului de închiriere pentru doamna Popescu Ioana, din Slatina"}, {"nr": 3, "titlu": "APROBAREA VÂNZĂRII CĂTRE XULESCU POPA ION"}, {"nr": 4, "titlu": "Aprobarea vânzării terenului din strada Gării către Xulescu Popa Ion"}, {"nr": 2, "titlu": "Aprobarea bugetului local"}], "consilieri": [{"nume": "Popescu Ion"}]}))
         d = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-        assert d["hcl"][0]["titlu"].startswith("Numește o persoană") and d["hcl"][1]["titlu"] == "Aprobarea bugetului local" and d["consilieri"][0]["nume"] == "Popescu Ion"
+        T = {x["nr"]: x["titlu"] for x in d["hcl"]}
+        assert T == {1: "Atribuirea directă a contractului de închiriere pentru [nume omis]", 2: "Aprobarea bugetului local", 3: "Numește o persoană. Detaliile sunt în document.",
+                     4: "Aprobarea vânzării terenului din strada Gării către [nume omis]"}
+        assert d["consilieri"][0]["nume"] == "Popescu Ion"

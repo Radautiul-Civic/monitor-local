@@ -243,7 +243,7 @@
   // deciziile: D = [[data, slug, nr, an, titlu, adresa]]
   var TEME = [["Bani și buget", /buget|rectific|excedent|credit|imprumut|cont\w* de executie|finantar/], ["Taxe", /impozit|\btax|tarif|scutir/], ["Străzi și lucrări", /strad|strazi|drum|trotuar|\bpod|parcar|iluminat|canaliz|\bapa\b|asfalt|modernizar|reabilit|investit|tehnico/], ["Școli", /scoal|scolar|gradinit|cres[ae]|liceu|invatamant|burs/], ["Terenuri și clădiri", /teren|imobil|concesi|inchiri|vanzar|licitat|domeni|patrimoni|dezmembr|apartament|locuint/], ["Urbanism", /urbanism|\bpuz\b|\bpud\b|\bpug\b/], ["Social și sănătate", /social|sanatat|spital|ajutor|asistent|indemniz/]];
   var curat = window.Titlu.curat;   // assets/titlu.js
-  function faraNume(t) { return window.Titlu.nume(t) ? "Numește o persoană. Detaliile sunt în document." : t; }   // paginile județelor lansate se găsesc pe Google: numele rămân în documentul primăriei
+  var faraNume = window.Titlu.faraNume;   // paginile județelor lansate se găsesc pe Google: numele rămân în documentul primăriei
   function cuvinte(t) { return window.Termeni ? window.Termeni.rand(t) : ""; }   // „Ce înseamnă”: cuvintele grele din titlu, explicate sub el (termeni.js)
   function deciziiHtml(titlu, nota) { return '<section id="decizii">' + capS("dec", 1, titlu) + (nota ? '<p class="note" style="margin:-4px 0 12px">' + nota + "</p>" : "") + '<div class="fil" role="group" aria-label="Alege tema"></div><div class="dec"></div><button class="alt-l" type="button" hidden></button></section>'; }
   function decizii(D, nume) {

@@ -116,13 +116,13 @@ def test_titlul_afisat():
          "Hota\u0306ra\u0302rea nr 72 din 22.09.2026 privind aprobarea acordului": "Aprobarea acordului", "Hotǎrârea Nr.69 – privind rectificarea bugetului local": "Rectificarea bugetului local", "Index of /primarie/hotarari/ Name Last Modified": "",
          "HCL 5/2026 Vizualizează fișierul (08 - Aprobarea Planului de lucrări.pdf)": "Aprobarea Planului de lucrări", "ează fișierul (08 - Aprobarea Planului de lucrări.pdf)": "Aprobarea Planului de lucrări",
          "Nr 71/22.12.2025 - HCL privind adoptarea impozitelor": "Adoptarea impozitelor", "Hotărârea Nr.87 – privind alegerea președintelui de ședință. Vizualizeaza aici Share Article": "Alegerea președintelui de ședință"}
-    P = ["Aprobarea vânzării către Popescu Ion a unui teren", "acordarea unui ajutor dlui. Xulescu", "Școala Gimnazială „Ion Creangă” Suceava", "strada Mihai Eminescu nr. 5", "Încheierea contractului cu numita Xuleasca", "expert evaluator Robu Doruț",
+    P = ["vânzarea terenului din strada Gării către Xulescu Ion", "Aprobarea vânzării către Popescu Ion a unui teren", "acordarea unui ajutor dlui. Xulescu", "Școala Gimnazială „Ion Creangă” Suceava", "strada Mihai Eminescu nr. 5", "Încheierea contractului cu numita Xuleasca", "expert evaluator Robu Doruț",
          "Aprobarea Planului Urbanistic Zonal", "amenajarea Parcului Nicolae Titulescu", "încetarea mandatului domnului consilier", "Ștefan Ion Xulescu, cetățean de onoare", "Consiliul Local Ștefan cel Mare", "Aprobarea rețelei școlare din comuna Mihai Eminescu"]
     p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "titlu.js")
     js = "global.window={};require(%s);console.log(JSON.stringify([%s.map(x=>window.Titlu.curat(x,1)),%s.map(x=>window.Titlu.nume(x))]))" % (json.dumps(p), json.dumps(list(T)), json.dumps(P))
     a, b = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert a == [k if v is None else v for k, v in T.items()]
-    assert b == [numeste_persoana(x) for x in P] and b[0] and b[1] and not b[-1] and not b[3]
+    assert b == [numeste_persoana(x) for x in P] and b[0] and b[1] and b[2] and not b[-1] and not b[4]
     with open(p, encoding="utf-8") as f:
         assert " ".join(sorted(PRENUME)) in f.read()   # aceeași listă de prenume
 

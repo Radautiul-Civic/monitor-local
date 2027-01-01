@@ -6243,12 +6243,12 @@
   function proaspat(u) { return /\.(json|ics|xml)$/.test(u) ? u + "?v=" + Math.floor(Date.now() / 600000) : u; }
   // monitoarele publice ale celorlalte orașe: titlul care numește o persoană nu se scrie pe pagină (se pot găsi pe Google); numele rămâne în documentul primăriei.
   // Aceeași regulă ca pe paginile localităților (assets/titlu.js, pus doar în paginile lor de uat_intern.py). Rădăuțiul și versiunea internă rămân cum erau.
-  var FARA_NUME = ALT && !INTERN && window.Titlu && window.Titlu.nume, MASCA = "Numește o persoană. Detaliile sunt în document.";
+  var FARA_NUME = ALT && !INTERN && window.Titlu && window.Titlu.faraNume, MASCA = "Numește o persoană. Detaliile sunt în document.";
   function faraNume(d) {
     if (Array.isArray(d)) d.forEach(faraNume);
     else if (d && typeof d === "object") Object.keys(d).forEach(function (k) {
       if (typeof d[k] !== "string") faraNume(d[k]);
-      else if (/^(titlu|obiect|text|descriere|rezumat|subiect)$/.test(k) && d[k].length < 2000 && FARA_NUME(d[k])) d[k] = MASCA;
+      else if (/^(titlu|obiect|text|descriere|rezumat|subiect)$/.test(k) && d[k].length < 2000) d[k] = FARA_NUME(d[k]);
     });
     return d;
   }

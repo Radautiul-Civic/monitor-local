@@ -26,20 +26,30 @@
   /* Titlul numește o persoană? Aceeași regulă ca numeste_persoana din national.py (tests/test_national.py le compară). Un asemenea titlu nu se scrie pe pagină,
      fiindcă paginile județelor lansate se găsesc pe Google; documentul rămâne la o apăsare distanță. */
   var PRENUME = " adela adelina adina adrian adriana agata alex alexandra alexandru alin alina ana anca andra andreea andrei anton antonia aurel aurelia aurelian aurica avram beatrice bianca bogdan calin camelia carmen catalin catalina cecilia cezar ciprian claudia claudiu constantin corina cornel cornelia cosmin costel costica cristi cristian cristina cristinel dan daniel daniela danut darius david delia denisa diana dinu doina dorel dorin dorina doru dorut dragos dumitra dumitru ecaterina eduard elena eleonora elisabeta elvira emanuel emil emilia emilian eugen eugenia eva felicia felix filip flavius florentina florica florin florina gabi gabriel gabriela gavril george georgeta georgian georgiana gheorghe gheorghita grigore horatiu horia iacob ileana ilie ilinca ioan ioana ion ionel ionela ionica ionut irina istvan iulia iulian iuliana iuliu ivan janos jozsef lacramioara larisa laszlo laura laurentiu lavinia lenuta leontina lidia ligia liliana livia liviu loredana lorena lucia lucian luciana lucica ludovic luminita madalin madalina magda manuela marcel marcela maria marian mariana maricica marilena marin marinela marius marta matei mihaela mihai mihail mihaita mircea mirela miron miruna monica nadia narcisa natalia neculai nelu nicolae nicoleta nicu niculina nicusor oana octavian olga olimpia otilia ovidiu paraschiva patricia paul paula pavel petre petrica petronela petru radu raluca ramona rares raul razvan rebeca remus robert rodica romeo romulus roxana sabin sabina sanda sandor sandu sebastian septimiu serban sergiu silvia silviana silviu simina simion simona sofia sorin sorina stefan stefania stefanita stela stelian steliana tatiana teodor teodora teofil tiberiu titu toader toma traian tudor valentin valentina valer valeria valeriu vasile vasilica veronica veta victor vioara violeta viorel viorica virgil virginia vlad vladimir zamfir zoltan ";
-  var LOC_NUMIT = /(?:^|[^a-z0-9_])(str(ada|azii|azile)?|bd|bulevard\w*|calea|aleea|piata|parc\w*|cartier\w*|scoal\w*|scolii|liceu\w*|colegiu\w*|gradini\w*|spital\w*|stadion\w*|teatr\w*|muzeu\w*|biblioteci\w*|casa|centru\w*|sala|salii|fundati\w*|monument\w*|bust\w*|satul\w*|localitat\w*|biseric\w*|parohi\w*|manastir\w*|premi\w*|festival\w*|concurs\w*|sf|sfant\w*|nr|nationale?)(?![a-z0-9_])[^,;]{0,45}$|(?:^|[^a-z0-9_])(comun(?:a|ei)|com\.|uat|u\.a\.t\.?|primari(?:a|ei))$/;
+  var LOC_NUMIT = /(?:^|[^a-z0-9_])(str(ada|azii|azile)?|bd|bulevard\w*|calea|aleea|piata|parc\w*|cartier\w*|scoal\w*|scolii|liceu\w*|colegiu\w*|gradini\w*|spital\w*|stadion\w*|teatr\w*|muzeu\w*|biblioteci\w*|casa|centru\w*|sala|salii|fundati\w*|monument\w*|bust\w*|satul\w*|localitat\w*|biseric\w*|parohi\w*|manastir\w*|premi\w*|festival\w*|concurs\w*|sf|sfant\w*|nr|nationale?)(?![a-z0-9_])(?:(?!\b(?:catre|beneficiar|proprietar|chirias|concesionar|in favoarea|mostenitor|cumparator))[^,;]){0,45}$|(?:^|[^a-z0-9_])(comun(?:a|ei)|com\.|uat|u\.a\.t\.?|primari(?:a|ei))$/;
   var NUMIT = /(?<![\p{L}\d_])(numit[\p{L}\d_]*,?|[Dd]-?[Ll]\.?|d-?n(?:ul|ei|ului|a|lui)?\.?|d-?lui\.?|d-?lor\.?|elev(?:ului|ei)|minor(?:ului|ei)|persoanei|domnul[\p{L}]*|doamn[\p{L}]*|familiei|fam\.)(?:\s+|(?<=[Ll]\.))[A-ZĂÂÎȘȚŞŢ]/u;
   var ROL = /(?<![\p{L}\d_])(?:[Ee]valuator(?:ul|ului)?(?:\s+[Aa]utorizat)?|[Aa]rhitect(?:ul|ului)?|[Aa]vocat(?:ul|ului|a|ei)?|[Dd]octor(?:ul|ului)?|[Ii]ng\.|[Aa]rh\.|[Aa]v\.)\s+[A-ZĂÂÎȘȚŞŢ][\p{L}\d_-]+\s+[A-ZĂÂÎȘȚŞŢ]/u;
   function fara(s) { return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ").trim().toLowerCase(); }
-  function nume(t) {
-    t = String(t || ""); if (NUMIT.test(t)) return true;
-    var m = t.match(ROL), r = /(?=(?<![\p{L}\d_])([A-ZĂÂÎȘȚŞŢ][\p{L}\d_-]+)\s+([A-ZĂÂÎȘȚŞŢ][\p{L}\d_-]+)(?![\p{L}\d_]))/gu;
+  function unde(t) {   // locul primului nume de persoană din titlu, sau -1
+    t = String(t || "");
+    var p = -1, m = t.match(NUMIT), r = /(?=(?<![\p{L}\d_])([A-ZĂÂÎȘȚŞŢ][\p{L}\d_-]+)\s+([A-ZĂÂÎȘȚŞŢ][\p{L}\d_-]+)(?![\p{L}\d_]))/gu;
     function loc(i) { return LOC_NUMIT.test(fara(t.slice(Math.max(0, i - 60), i))); }
-    if (m && !loc(m.index)) return true;
+    function pune(i) { if (p < 0 || i < p) p = i; }
+    if (m) pune(m.index);
+    m = t.match(ROL); if (m && !loc(m.index)) pune(m.index);
     while ((m = r.exec(t))) {
       r.lastIndex = m.index + 1;
-      if ([fara(m[1]).split("-")[0]].concat(fara(m[2]).split("-")).some(function (x) { return x && PRENUME.indexOf(" " + x + " ") >= 0; }) && !loc(m.index)) return true;
+      if ([fara(m[1]).split("-")[0]].concat(fara(m[2]).split("-")).some(function (x) { return x && PRENUME.indexOf(" " + x + " ") >= 0; }) && !loc(m.index)) { pune(m.index); break; }
     }
-    return false;
+    return p;
+  }
+  function nume(t) { return unde(t) >= 0; }
+  // titlul fără nume: ce e înaintea primului nume, fără cuvintele cu literă mare lipite de el („XULESCU POPA ION”); dacă rămâne prea puțin, doar trimiterea la document
+  var MASCA = "Numește o persoană. Detaliile sunt în document.";
+  function faraNume(t) {
+    var p = unde(t); if (p < 0) return t;
+    var s = String(t).slice(0, p).replace(/(?:(?<![\p{L}])[A-ZĂÂÎȘȚŞŢ][\p{L}.-]*[\s,„"(]*)+$/u, "").replace(/[\s,;:„"(\u2013-]+$/, "");
+    return s.length >= 25 && s.split(/\s+/).length >= 4 && !nume(s) ? s + " [nume omis]" : MASCA;
   }
 
   // de două ori: după ce cade numărul din față, se mai văd o dată resturile și numele
@@ -64,5 +74,5 @@
     }
     return /^(20\d\d\s+hcl|\d+ din \d)/i.test(t) ? "" : t;
   }
-  window.Titlu = { curat: curat, nume: nume };
+  window.Titlu = { curat: curat, nume: nume, faraNume: faraNume };
 })();
