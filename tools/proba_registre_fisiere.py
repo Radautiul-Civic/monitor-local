@@ -29,12 +29,12 @@ def arata(r):
 
 C = Cititor()
 for u in sys.argv[1:]:
-    print("=====", u)
+    print("=====", u, flush=True)
     if "regista" in u and "registrul-pentru" not in u or "FisaDocument" in u:   # o pagină anume: legăturile ei
         h = C.ia(u).decode("utf-8", "replace")
-        for a, x in list(dict.fromkeys(re.findall(r'<a[^>]*href="([^"#]{2,200})"[^>]*>(.{0,200}?)</a>', h, re.S)))[:90]:
-            if re.search(r"hotar|descar|download|fisier|file|pdf|document", a + x, re.I):
-                print("  ", a, "|", " ".join(re.sub(r"<[^>]+>", " ", x).split())[:60])
+        from monitor_colector.national import citeste
+        for a, x, _, _ in citeste(h, u)[:160]:
+            print("  ", a.replace(u, "~"), "|", " ".join(x.split())[:70])
         print("   scripturi:", re.findall(r"""["'`](/?[\w/]*(?:[Dd]escarc|[Dd]ownload|[Ff]isier|[Ff]ile)[^"'`\s]{0,80})["'`]""", h)[:20])
         continue
     if "regista" in u:
