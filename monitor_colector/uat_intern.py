@@ -234,12 +234,19 @@ def adresa_invata(u):
     return "https://monitor.accessinfo.ro/invata/" + (f"?judet={x[0]}&amp;loc={x[1]}" if x else "")
 
 
-def adresa_ziar(u):
-    """„Ziarul” orașului (judete/index.php); al Capitalei e chiar pagina bucuresti.accessinfo.ro."""
+def adresa_oras(u):
+    """Pagina orașului pe portal (judete/index.php); la București, chiar bucuresti.accessinfo.ro. Monitorul complet e la ea, la /detalii/."""
     x = loc_national(u)
     if not x:
         return "https://bucuresti.accessinfo.ro/"
-    return f"https://sector{x[1][-1]}.accessinfo.ro/ziar/" if x[0] == "bucuresti" else f"https://{x[0]}.accessinfo.ro/{x[1]}/ziar/"
+    return f"https://sector{x[1][-1]}.accessinfo.ro/" if x[0] == "bucuresti" else f"https://{x[0]}.accessinfo.ro/{x[1]}/"
+
+
+def meniu(u):
+    """Același meniu ca pe paginile portalului: primele trei cuvinte duc în secțiunile monitorului complet, celelalte la pagina orașului."""
+    a = adresa_oras(u)
+    L = (("acasa", a, "Acasă", ""), ("hotarari", "#consiliu/hcl", "Hotărâri", ""), ("bani", "#bani", "Bani", "bani"), ("consiliul", "#consiliu", "Consiliul", "consiliu"), ("implica", a + "#implica", "Implică-te", ""))
+    return '<nav class="meniu" aria-label="Meniu">' + "".join(f'<a class="m-{k}" href="{h}">{t}</a>' for k, h, t, _ in L) + "</nav>"
 
 
 SEMN = '''<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'''
@@ -271,10 +278,10 @@ def pagina_uat(u, toate, v, intern=False):
     t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege localitatea" onchange="if(this.value)location.href=this.value" '
                   'style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c9d3df;margin-right:8px;max-width:200px">' + opt + "</select>\n  "
                   '<nav class="main" id="nav"', 1)
-    if not intern:   # stilul portalului și comutatorul „Ziarul / Monitorul” (1.01.2027); monitor.radautiulcivic.ro nu le are
+    if not intern:   # stilul și meniul portalului (1.01.2027); monitor.radautiulcivic.ro nu le are
         t = t.replace("</head>", f'<link rel="stylesheet" href="{rad}assets/stil-oras.css?v={v}">\n</head>', 1)
         t = t.replace('<header class="top">', f'<div class="ai-bar"><div class="wrap"><a class="ai" href="https://monitor.accessinfo.ro/">{SEMN}AccessInfo</a>\n  '
-                      f'<nav class="comut" aria-label="Alege vederea"><a href="{adresa_ziar(u)}">Ziarul</a><a href="#acasa" aria-current="page">Monitorul</a></nav></div></div>\n<header class="top">', 1)
+                      f'<a class="oras-b" href="{adresa_oras(u)}"><span>{html.escape(nume)}</span></a>\n  {meniu(u)}</div></div>\n<header class="top">', 1)
     if intern:
         t = re.sub(r"(<body[^>]*>)", r'\1\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">Versiune internă, cu parolă: '
                    r'pe lângă ce e public, are litigiile. <a href="../" style="color:#fff">Toate orașele (intern)</a> · <a href="../../" style="color:#fff">Varianta publică</a>' + (f' · <a href="../uat/{slug}/sedinte/" style="color:#fff">Transcrierile ședințelor</a>' if are_transcrieri(slug) else "") + "</div>", t, count=1)

@@ -5,8 +5,9 @@
      https://sector3.accessinfo.ro/          fișa unui sector al Capitalei
      https://radauti.accessinfo.ro/          monitorul complet al unui oraș înrolat (dacă numele nu e și al unui județ: atunci e la <județ>/<oraș>/)
    După rădăcina județului:  /                pagina județului (judet.html)
-                             /<localitate>/   monitorul complet, dacă localitatea e înrolată; altfel pagina ei (tot judet.html), cu „Ziarul” și „Monitorul”
-                             /<localitate>/ziar/   „Ziarul” unei localități înrolate (la orașul cu subdomeniul lui: /ziar/); monitorul ei rămâne cel complet
+                             /<localitate>/   pagina localității (tot judet.html), cu meniul Hotărâri, Bani, Consiliul, Implică-te
+                             /<localitate>/detalii/   monitorul complet al unei localități înrolate (la orașul cu subdomeniul lui: /detalii/); acolo duc Hotărâri, Bani și Consiliul
+                             /<localitate>/ziar/   adresa veche (1.01.2027): duce la pagina localității
                              /consiliul-judetean/   fișa consiliului județean (la București, a primăriei generale, e chiar pagina de start)
                              /date/...        datele județului (date/<județ>/...), doar JSON
                              /assets /uat /clasament /verifica, /date.php   fișierele comune de pe monitor.accessinfo.ro
@@ -107,7 +108,7 @@ if ($rel === 'sitemap.xml' && $HARTA) {
 if ($sec === 'favicon.ico' || $sec === 'robots.txt') { if ($sec === 'robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow:\n" . ($HARTA ? "Sitemap: https://$gazda/sitemap.xml\n" : ''); exit; } trimite($SUS . '/assets', 'img/favicon.png', 86400); }
 
 /* Monitorul complet al Capitalei sau al unui sector, dacă e publicat (altfel rămâne fișa din colectarea națională). */
-function monitor_complet($SUS, $slug) {
+function monitor_complet($SUS, $slug) {   // $slug: folderul din accessinfo/
     $reg = json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true); $are = false;
     foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $slug) $are = true;
     if (!$are || !is_file($SUS . '/' . $slug . '/index.html')) return;
@@ -117,28 +118,31 @@ function monitor_complet($SUS, $slug) {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
 }
 
-$ZIAR = '';   // adresa monitorului complet, când se cere „Ziarul” unei localități înrolate
-if ($rel === 'ziar' && ($ORAS || $sector !== '')) { header('Location: ' . $radacina . 'ziar/', true, 301); exit; }
-if ($ORAS && $rel === 'ziar/') $ZIAR = "https://$gazda/";
-if ($ORAS && $ZIAR === '') {
-    $f = $SUS . '/' . $ORAS['slug'] . '/index.html';
-    if ($rel !== '' || !is_file($f)) lipsa();
+/* Un oraș cu monitor complet are două adrese: pagina lui, aceeași ca a oricărei localități, și /detalii/, cu toate datele. */
+function pagina_oras($f, $judet, $canonica, $adanc) {
     $t = (string)file_get_contents($f);   // legăturile către celelalte monitoare rămân pe monitor.accessinfo.ro
     $t = str_replace(array('href="../"', 'value="../"'), array('href="https://monitor.accessinfo.ro/"', 'value="https://monitor.accessinfo.ro/"'), $t);
     $t = preg_replace('~value="\.\./([a-z0-9-]+)/"~', 'value="https://monitor.accessinfo.ro/$1/"', $t);
-    $t = pagina_lansata($t, $judet, adresa_principala($judet, '', $ORAS['slug'], $JUDETE));
-    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
+    if ($adanc) $t = str_replace('="../', '="../../', $t);   // <județ>/<oraș>/detalii/: fișierele comune sunt cu un nivel mai sus
+    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo pagina_lansata($t, $judet, $canonica); exit;
 }
+$COMPLET = '';   // adresa monitorului complet, la localitățile care au unul
+$DATE = $AICI . '/date/' . $judet;
+if ($rel === 'detalii' || $rel === 'ziar' || $rel === 'ziar/') { header('Location: ' . $radacina . ($rel === 'detalii' ? 'detalii/' : ''), true, 301); exit; }
 $loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
-if ($ZIAR !== '') {
-    $J = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/judet.json'), true);
+if ($ORAS) {
+    $f = $SUS . '/' . $ORAS['slug'] . '/index.html'; $acasa = adresa_principala($judet, '', $ORAS['slug'], $JUDETE);
+    if ($rel !== '' && $rel !== 'detalii/') lipsa();
+    $J = json_decode((string)@file_get_contents($DATE . '/judet.json'), true);
     foreach (isset($J['uat']) ? $J['uat'] : array() as $u) if (!empty($u['inrolat']) && $u['inrolat'] === $ORAS['slug']) $loc = $u['slug'];
-    if ($loc === '' || !is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) { header('Location: ' . $radacina, true, 302); exit; }
+    $are = $loc !== '' && is_file($DATE . '/loc/' . $loc . '.json');
+    if ($rel === 'detalii/' || !$are) { if (!is_file($f)) lipsa(); pagina_oras($f, $judet, $acasa . ($are ? 'detalii/' : ''), false); }
+    if (is_file($f)) $COMPLET = "https://$gazda/detalii/";
 } elseif ($sector !== '') {
-    if ($rel !== '' && $rel !== 'ziar/') lipsa();
-    $loc = $sector;
-    if ($rel === 'ziar/' && is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) $ZIAR = "https://$gazda/";
-    else monitor_complet($SUS, 'sector' . substr($sector, -1));
+    if ($rel !== '' && $rel !== 'detalii/') lipsa();
+    $loc = $sector; $s1 = 'sector' . substr($sector, -1); $are = is_file($DATE . '/loc/' . $loc . '.json');
+    if ($rel === 'detalii/' || !$are) { monitor_complet($SUS, $s1); if ($are) { header('Location: ' . $radacina, true, 302); exit; } }
+    foreach ((array)@json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true)['uat'] as $u) if ($u['slug'] === $s1 && is_file($SUS . '/' . $s1 . '/index.html')) $COMPLET = "https://$gazda/detalii/";
 } elseif ($rel === 'primaria-capitalei' || $rel === 'primaria-capitalei/') {
     if ($judet !== 'bucuresti') lipsa();
     if ($rel === 'primaria-capitalei') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
@@ -148,26 +152,22 @@ if ($ZIAR !== '') {
     if ($judet === 'bucuresti') { header('Location: ' . $radacina, true, 302); exit; }
     $cons = '1';
 } elseif ($rel !== '') {
-    if (!preg_match('~^[a-z0-9-]+(/|/ziar/?)?$~', $rel)) lipsa();
+    if (!preg_match('~^[a-z0-9-]+(/|/ziar/?|/detalii/?)?$~', $rel)) lipsa();
+    if (strpos($rel, '/ziar') !== false) { header('Location: ' . $radacina . $sec . '/', true, 301); exit; }
     if (substr($rel, -1) !== '/') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
-    $loc = $sec;
+    $loc = $sec; $inr = '';
     // monitor complet (localitate înrolată): slug-ul din județ sau cel al monitorului
-    $reg = json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true); $J = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/judet.json'), true);
-    $inr = '';
+    $reg = json_decode((string)@file_get_contents($SUS . '/uat/index.json'), true); $J = json_decode((string)@file_get_contents($DATE . '/judet.json'), true);
     foreach (isset($J['uat']) ? $J['uat'] : array() as $u) if ($u['slug'] === $loc && !empty($u['inrolat'])) $inr = $u['inrolat'];
     foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $loc && $u['judet'] === $JUDETE[$judet]) $inr = $loc;
-    $are = $inr !== '' && is_file($SUS . '/' . $inr . '/index.html') && $judet !== $CONS;
-    if ($rest !== '') {
-        if (!$are || !is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) { header('Location: ' . $radacina . $loc . '/', true, 302); exit; }
-        $ZIAR = $radacina . $loc . '/';
-    } elseif ($are) {
-        header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
-        echo pagina_lansata((string)file_get_contents($SUS . '/' . $inr . '/index.html'), $judet, adresa_principala($judet, $loc, $inr, $JUDETE)); exit;
-    }
-    if (!is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) lipsa();
+    $f = $SUS . '/' . $inr . '/index.html'; $complet = $inr !== '' && is_file($f) && $judet !== $CONS; $are = is_file($DATE . '/loc/' . $loc . '.json');
+    if ($rest !== '' && !$complet) { header('Location: ' . $radacina . $loc . '/', true, 302); exit; }
+    if ($complet && ($rest !== '' || !$are)) pagina_oras($f, $judet, adresa_principala($judet, $loc, $inr, $JUDETE) . ($are && $inr !== 'radauti' ? 'detalii/' : ''), $rest !== '');
+    if (!$are) lipsa();
+    if ($complet) $COMPLET = $radacina . $loc . '/detalii/';
 }
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
-$t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, adresa_principala($judet, $loc !== '' ? $loc : ($cons ? 'consiliul-judetean' : ''), '', $JUDETE) . ($ZIAR !== '' ? 'ziar/' : ''));
+$t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, adresa_principala($judet, $loc !== '' ? $loc : ($cons ? 'consiliul-judetean' : ''), $ORAS ? $ORAS['slug'] : ($COMPLET !== '' && isset($inr) ? $inr : ''), $JUDETE));
 $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 $jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
 $sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : ($ORAS ? "https://$judet.accessinfo.ro/" : $radacina);
@@ -183,6 +183,16 @@ if ($loc !== '') {
         $desc = 'Ce se hotărăște la ' . $L['nume'] . ': decizii, ședințe, știri și vremea de azi.' . ($u ? ' Ultima ședință cu hotărâri: ' . implode('.', array_reverse(explode('-', $u[2]))) . '.' : '');
     }
 }
+/* Meniul: aceleași cuvinte peste tot. La orașele cu monitor complet, primele trei duc în el. */
+$meniu = function ($L) use ($e) { $h = ''; foreach ($L as $x) $h .= '<a class="m-' . $x[0] . '" href="' . $e($x[1]) . '"' . (isset($x[3]) ? ' data-m="' . $x[3] . '"' : '') . '>' . $x[2] . '</a>'; return $h; };
+$M = array(array('acasa', '#acasa', 'Acasă', 'acasa'));
+if ($loc !== '') $M = array_merge($M, $COMPLET !== ''
+    ? array(array('hotarari', $COMPLET . '#consiliu/hcl', 'Hotărâri', 'doc'), array('bani', $COMPLET . '#bani', 'Bani'), array('consiliul', $COMPLET . '#consiliu', 'Consiliul'))
+    : array(array('hotarari', '#hotarari', 'Hotărâri', 'hotarari'), array('bani', '#bani', 'Bani', 'bani'), array('consiliul', '#consiliul', 'Consiliul', 'consiliul')));
+elseif ($cons) { $M[] = array('hotarari', '#hotarari', 'Hotărâri', 'hotarari'); if ($judet === 'bucuresti') $M[] = array('localitati', '#sectoare', 'Sectoare', 'localitati'); $M[] = array('consiliul', '#consiliul', 'Consiliul', 'consiliul'); }
+else { $M[] = array('hotarari', '#hotarari', 'Hotărâri', 'hotarari'); if ($judet !== $CONS) $M[] = array('bani', 'https://monitor.accessinfo.ro/bani/', 'Bani'); $M[] = array('localitati', '#localitati', $judet === $CONS ? 'Consilii' : 'Localități', 'localitati'); }
+$M[] = array('implica', '#implica', 'Implică-te', 'implica');
+$aici = $loc !== '' && !empty($L['nume']) ? $L['nume'] : ($judet === $CONS ? 'Consiliile județene' : ($judet === 'bucuresti' ? 'București' : ($cons ? 'CJ ' . $JUDETE[$judet] : 'Județul ' . $JUDETE[$judet])));
 $leg = $ORAS || $sector !== '' ? "https://$judet.accessinfo.ro/" : $radacina;   // de la subdomeniul unui oraș, celelalte localități sunt la județ
 $adresa = 'https://' . ($gazda !== '' ? $gazda : 'monitor.accessinfo.ro') . $cale;
-echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{LEG}}' => $e($leg), '{{MONITOR}}' => $e($ZIAR), '{{MONITOR_LEG}}' => $ZIAR !== '' ? $e($ZIAR) : '#monitor', '{{V}}' => dechex(max(array_map(function ($f) use ($SUS) { return (int)@filemtime($SUS . '/assets/' . $f); }, array('judet.js', 'ziar.js', 'titlu.js', 'teme.js', 'termeni.js', 'peisaj.js', 'civic.js', 'civic.css', 'stil.css'))))));
+echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{LEG}}' => $e($leg), '{{MONITOR}}' => $e($COMPLET), '{{AICI}}' => $e($aici), '{{MENIU}}' => $meniu($M), '{{V}}' => dechex(max(array_map(function ($f) use ($SUS) { return (int)@filemtime($SUS . '/assets/' . $f); }, array('judet.js', 'ziar.js', 'titlu.js', 'teme.js', 'termeni.js', 'peisaj.js', 'civic.js', 'civic.css', 'stil.css'))))));

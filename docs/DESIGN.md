@@ -1,21 +1,30 @@
-# Designul portalului AccessInfo (1.01.2027)
+# Designul portalului AccessInfo: „Un singur portal” (1.01.2027)
 
-Aprobat de Luca la 1.01.2027, pentru tot portalul: prima pagină, județele și toate localitățile. Două vederi ale aceluiași site:
+Aprobat de Luca la 1.01.2027, pentru tot portalul. Înlocuiește varianta din aceeași zi cu două vederi („Ziarul” și „Monitorul”), care îi punea pe oameni să aleagă între două feluri de a citi același lucru.
 
-- **Ziarul**: ce s-a hotărât, pe scurt, pentru oricine. Titlul zilei, alte trei hotărâri, ședințele, lucrările în curs, „Ce poți face”, presa locală.
-- **Monitorul**: toate datele, cu căutare, filtre și descărcare. Fiecare hotărâre are pagina ei (`#h/<număr>-<an>`): ce înseamnă, ce să cauți în document, ce s-a mai votat în aceeași zi, întrebarea către primărie.
+**Scopul, din strategie:** în două minute afli ce s-a hotărât la tine, ce înseamnă și ce poți face. Orice pagină nouă se judecă după întrebarea asta.
+
+## Cum e făcut
+- **O singură pagină pentru fiecare localitate**, fără comutator. Cine vrea mai mult apasă mai departe.
+- **Același meniu peste tot:** Hotărâri, Bani, Consiliul, Implică-te (la județe, Localități în loc de Consiliul; pe paginile naționale, Județe). Pe telefon stă jos, cu „Acasă”. Nu se adaugă al cincilea cuvânt.
+- **Fiecare hotărâre se citește în trei pași:** ce s-a hotărât, ce înseamnă, ce poți face. Aceiași pași pe prima pagină, pe pagina hotărârii (`#h/<număr>-<an>`) și la localitățile despre care știm puțin („Ce am găsit”).
+- **Prima pagină a localității:** indicatorul cu numele ei, „Ce vrei să afli?”, hotărârea din față, alte hotărâri recente, trei pași de implicare, pe ce se duc banii, cine hotărăște, presa locală.
+- Cuvintele „Ziarul” și „Monitorul” nu apar în pagini ca nume de secțiuni.
 
 ## Unde e fiecare lucru
-- `site/assets/stil.css`: culori, fonturi, antet, indicatorul, butoane, piesele comune. Se încarcă primul pe toate paginile portalului.
-- `site/assets/stil-oras.css`: aceleași culori pentru monitoarele de oraș (app.js), doar pe accessinfo.ro. **monitor.radautiulcivic.ro nu îl încarcă și nu se schimbă.**
-- `site_accessinfo/judete/judet.html` + `site/assets/judet.js`: pagina județului și a localității, cu cele trei vederi.
-- `site/assets/ziar.js`: titlul scurt și alegerea știrii din față. Testele: `tests/test_ziar.py`.
-- `judete/index.php`: la orașele cu monitor complet, Ziarul e la `/ziar/` (deva.accessinfo.ro/ziar/), iar Monitorul rămâne monitorul lor.
+- `site/assets/stil.css`: culori, font, antet, meniu, indicatorul, drumul cu trei pași, listele. Se încarcă primul pe toate paginile portalului.
+- `site_accessinfo/judete/judet.html` + `site/assets/judet.js`: pagina județului și a localității. Secțiunile sunt `#hotarari`, `#bani`, `#consiliul`, `#implica` (la județ, `#localitati`); adresele vechi (`#ziar`, `#monitor`, `#hcl`, `#clasament`...) duc la locul lor.
+- `site/assets/ziar.js`: titlul scurt, alegerea hotărârii din față, explicația generală a temei, pasul de făcut și căutarea pe înțelesul omului („gunoi” găsește și „salubrizare”). Testele: `tests/test_ziar.py`.
+- `judete/index.php`: meniul și adresele. Orașele cu monitor complet au aceeași primă pagină; toate datele lor sunt la `/detalii/` (deva.accessinfo.ro/detalii/), unde duc Hotărâri, Bani și Consiliul. `/ziar/` duce la pagina localității.
+- `monitor_colector/uat_intern.py` (`pagina_uat`, `meniu`) + `site/assets/stil-oras.css`: meniul și culorile din `/detalii/`. **monitor.radautiulcivic.ro nu le încarcă și nu se schimbă.**
+- `site/assets/meniu.js`: paginile tematice deschise dintr-o localitate (`?judet=&loc=`) păstrează drumul înapoi la ea.
 
 ## Reguli
-- Titlul scurt nu spune nimic în plus față de titlul oficial, care apare întreg dedesubt când diferă. Când trecerea de la „aprobarea taxei” la „taxa” nu e sigură, rămâne forma din act.
-- Fără sume scoase automat din documente. Un articol cu sume se scrie de om și se publică doar aprobat (regula rezumatelor).
+- Titlul scurt nu spune nimic în plus față de titlul oficial, care apare întreg când diferă mult. Când trecerea de la „aprobarea taxei” la „taxa” nu e sigură, rămâne forma din act.
+- „Ce înseamnă” vine din dicționar (`termeni.js`); fără cuvânt potrivit, o explicație generală a temei, adevărată la orice hotărâre de felul ei.
+- Fără sume scoase automat din documente. Un articol cu sume se scrie de om și se publică doar aprobat.
 - În față nu ajung: hotărârile de procedură, cele care numesc o persoană, cele mai vechi de 240 de zile.
-- Culori: albastru #0b4296, galben #ffc21a, cerneală #14213a, cer #dcebf8. Font: Overpass; titlurile Ziarului: Sofia Sans Extra Condensed. Ambele sunt găzduite la noi (licență OFL).
-- După o schimbare în `stil.css`, `ziar.js`, `titlu.js` sau `acasa.js`, crește numărul de la `?v=` în paginile naționale; paginile de județ îl calculează singure.
+- „Implică-te, începe de aici” arată cel mult trei pași; restul sunt la „Implică-te”.
+- Culori: albastru #0b4296, galben #ffc21a, cerneală #14213a, cer #dcebf8. Font: Overpass, găzduit la noi (licență OFL).
+- După o schimbare în `stil.css`, `ziar.js`, `titlu.js`, `acasa.js` sau `meniu.js`, crește numărul de la `?v=` în paginile naționale; paginile de județ îl calculează singure.
 - Lucrul local: fluxul „Date de probă pentru pagini” (date-proba.yml) pune pe ramura `date-proba` datele publice ale localităților cerute. Proba pe localități la întâmplare: proba-localitate.yml cu „termeni 12”.

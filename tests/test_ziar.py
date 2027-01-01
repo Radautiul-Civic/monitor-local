@@ -1,4 +1,4 @@
-"""„Ziarul” localității: titlul scurt spune același lucru ca titlul oficial, iar în față nu ajung hotărârile de procedură (site/assets/ziar.js)."""
+"""Hotărârea pe înțeles: titlul scurt spune același lucru ca titlul oficial, iar în față nu ajung hotărârile de procedură (site/assets/ziar.js)."""
 import json
 import os
 import shutil
@@ -43,7 +43,28 @@ def test_ce_e_in_fata():
 def test_paginile_au_stilul_comun():
     for d in ("", "hotarari", "taxe", "invata", "participa", "bani", "localitatea-mea", "despre", "verifica"):
         t = open(os.path.join(RAD, "site_accessinfo", d, "index.html"), encoding="utf-8").read()
-        assert "assets/stil.css" in t and 'class="comut"' in t and "Nunito" not in t, d
+        assert "assets/stil.css" in t and 'class="meniu"' in t and "Ziarul" not in t and ">Monitorul<" not in t and "Nunito" not in t, d
     t = open(os.path.join(RAD, "site_accessinfo", "judete", "judet.html"), encoding="utf-8").read()
     assert "assets/stil.css" in t and "assets/ziar.js" in t
     assert "stil-oras" not in open(os.path.join(RAD, "site", "index.html"), encoding="utf-8").read()   # monitor.radautiulcivic.ro rămâne cum e
+
+
+def test_cei_trei_pasi():
+    """Fiecare hotărâre are o explicație și un pas de făcut, chiar când în titlu nu e niciun cuvânt din dicționar."""
+    for t in ("Aprobarea taxei de salubrizare", "Modernizarea străzii Morii", "Acordarea unui mandat special", ""):
+        a, b = node("[window.Ziar.inseamna(%s),window.Ziar.face(%s)]" % (json.dumps(t), json.dumps(t)))
+        assert a.endswith(".") and b.endswith(".") and "undefined" not in a + b
+
+
+def test_cautarea_pe_intelesul_omului():
+    T = "aprobarea taxei speciale de salubrizare 169"
+    assert node("[window.Ziar.potrivit('%s','gunoi'),window.Ziar.potrivit('%s','gunoi 169'),window.Ziar.potrivit('%s','strada'),window.Ziar.potrivit('reparatii pe strazile din oras','strada')]" % (T, T, T)) == [True, True, False, True]
+
+
+def test_meniul_acelasi_peste_tot():
+    from monitor_colector import uat_intern
+    m = uat_intern.meniu({"slug": "deva", "nume": "Deva", "judet": "Hunedoara"})
+    for x in ("Acasă", "Hotărâri", "Bani", "Consiliul", "Implică-te"):
+        assert ">" + x + "<" in m
+    php = open(os.path.join(RAD, "site_accessinfo", "judete", "index.php"), encoding="utf-8").read()
+    assert all("'" + x + "'" in php for x in ("Acasă", "Hotărâri", "Bani", "Consiliul", "Implică-te")) and "/detalii/" in php

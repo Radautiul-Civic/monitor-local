@@ -1,4 +1,4 @@
-/* „Ziarul” localității: titlul scurt al unei hotărâri, scos din titlul ei oficial, și ce merită pus în față. Fără sume și fără concluzii: doar ce scrie în titlu, mai scurt.
+/* Hotărârea pe înțeles: titlul scurt, scos din titlul ei oficial, ce merită pus în față și cei trei pași (ce s-a hotărât, ce înseamnă, ce poți face). Fără sume și fără concluzii: doar ce scrie în titlu, mai scurt.
    Titlul întreg rămâne mereu sub cel scurt. Articolele cu sume se scriu de om și se aprobă; aici nu se inventează nimic. */
 (function () {
   "use strict";
@@ -89,5 +89,41 @@
     personal: ["Câte posturi sunt înainte și după", "Ce servicii ale primăriei se schimbă", "De la ce dată"]
   }, ORICE = ["Ce se schimbă, concret", "De când se aplică", "Cine răspunde de aplicare"];
   function cauta(t) { var k = (window.Teme ? window.Teme.din(t) : [])[0]; return CAUTA[k] || ORICE; }
-  window.Ziar = { titlu: titlu, greutate: greutate, alege: alege, cauta: cauta };
+  // pasul al doilea, când în titlu nu e niciun cuvânt din dicționar (termeni.js): o explicație generală a temei, adevărată la orice hotărâre de felul ei
+  var INSEAMNA = {
+    taxe: "Impozitele și taxele locale sunt stabilite de consiliu, în limitele legii, și intră în bugetul localității.",
+    salubritate: "Salubrizarea înseamnă strângerea și transportul gunoiului și curățenia străzilor.",
+    buget: "Bugetul e planul de bani al localității: cât se strânge într-un an și pe ce se cheltuie.",
+    drumuri: "De străzile și drumurile localității are grijă primăria, iar lucrările mai mari trec prin consiliu.",
+    scoli: "Primăria are grijă de clădirile școlilor și grădinițelor de stat. De profesori și de programă se ocupă statul.",
+    sanatate: "Unele spitale și cabinete sunt în grija administrației locale: clădirile, o parte din bani și organizarea trec prin consiliu.",
+    apa: "Rețelele de apă și canalizare sunt un serviciu public: consiliul aprobă lucrările și cine se ocupă de ele.",
+    energie: "Iluminatul străzilor și energia clădirilor publice se plătesc din bugetul localității.",
+    terenuri: "Ca să vândă, să închirieze sau să concesioneze un bun al localității, primăria are nevoie de votul consiliului.",
+    urbanism: "Un plan de urbanism spune ce se poate construi într-o zonă și cât de înalt.",
+    investitii: "Înainte de o lucrare mare, consiliul aprobă ce se face și cât costă.",
+    social: "Administrația locală dă sprijin persoanelor și familiilor care au nevoie, după reguli aprobate de consiliu.",
+    cultura: "Consiliul poate da bani pentru evenimente, cluburi și viața culturală a localității.",
+    ordine: "O parte din regulile de liniște și siguranță din localitate se aprobă în consiliu.",
+    personal: "Consiliul aprobă câte posturi are primăria și cum e organizată."
+  }, FACE = {
+    taxe: "Verifică dacă ai dreptul la o scutire sau la o reducere. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    salubritate: "Vezi cât plătește familia ta și dacă poți cere o reducere. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    buget: "Caută în document de unde se iau bani și unde se pun. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    drumuri: "Caută strada ta în document. Dacă nu apare, întreabă când îi vine rândul: mesajul e gata scris.",
+    scoli: "Vezi dacă e vorba de școala sau grădinița copilului tău. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    terenuri: "Vezi unde e terenul sau clădirea și ce se face cu ele. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    urbanism: "Vezi dacă zona e lângă tine și ce se poate construi acolo. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    investitii: "Caută cât costă lucrarea și când trebuie să fie gata. Dacă ceva nu e clar, întreabă: mesajul e gata scris.",
+    social: "Vezi cine are dreptul la sprijin și ce acte se cer. Dacă ceva nu e clar, întreabă: mesajul e gata scris."
+  };
+  function prima(t) { return (window.Teme ? window.Teme.din(t) : [])[0]; }
+  function inseamna(t) { return INSEAMNA[prima(t)] || "Consiliul hotărăște în numele locuitorilor. Ce se schimbă, concret, scrie în document."; }
+  function face(t) { return FACE[prima(t)] || "Deschide documentul și caută ce se schimbă pentru tine. Dacă ceva nu e clar, întreabă: mesajul e gata scris."; }
+  // căutarea pe înțelesul omului: „gunoi” găsește și „salubrizare”, „strada” și „străzi”
+  var LA_FEL = [[/^guno/, /gunoi|salubri|deseu|menaj/], [/^curat/, /curat|salubri/], [/^(tax|impozit)/, /\btax|impozit/], [/^(strad|straz)/, /strad|straz/], [/^(drum|sosea)/, /drum|sosea/], [/^(scoal|scoli)/, /scoal|scol/], [/^gradinit/, /gradinit/], [/^(ban|buget)/, /buget|rectific|finantar/], [/^(lumin|ilumin|curent)/, /ilumin|electric/], [/^(parcar|parcari)/, /parcar/], [/^(cain|caini)/, /cain|canin/], [/^(apa|canal)/, /\bap[ae]i?\b|canaliz/], [/^(medic|spital|sanat)/, /medic|spital|sanat/], [/^(teren|pamant)/, /teren/], [/^(caldur|termo)/, /termic|termofic|caldur/]];
+  function potrivit(text, cerut) {   // ambele fără diacritice, cu litere mici
+    return cerut.split(/\s+/).filter(Boolean).every(function (c) { if (text.indexOf(c) >= 0) return true; return LA_FEL.some(function (x) { return x[0].test(c) && x[1].test(text); }); });
+  }
+  window.Ziar = { titlu: titlu, greutate: greutate, alege: alege, cauta: cauta, inseamna: inseamna, face: face, potrivit: potrivit };
 })();

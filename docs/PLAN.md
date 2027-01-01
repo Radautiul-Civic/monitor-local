@@ -9,7 +9,8 @@ Un punct se bifează doar după ce e verificat pe site. Lucrul merge în trei ru
 Are întâietate față de restul planului. Ținta: la 2 ianuarie seara, șase județe pot fi găsite pe Google (Bacău, Buzău, Vâlcea, Cluj, Botoșani, Olt, aprobate de Luca la 31.12); la 3 ianuarie portalul e
 gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hotărăște Luca. **Lista din lansare.php o schimbă doar chatul cu Luca, nu rundele automate.**
 
-- [x] 1.01: designul nou pe tot portalul, „Ziarul” și „Monitorul” (DESIGN.md), cerut de Luca; proba pe 25 de localități la întâmplare: 0 probleme. Urmează, cu acordul lui: articolele cu sume (calculatorul „cât plătește familia ta”), după ce hotărăște cine le aprobă.
+- [x] 1.01: designul „Un singur portal” (DESIGN.md), aprobat de Luca: fără comutator, același meniu peste tot, fiecare hotărâre în trei pași. De urmărit de rundele automate: nu se adaugă secțiuni noi în meniu și nici cuvintele „Ziarul” și „Monitorul”.
+- [x] 1.01: prima variantă a designului nou, „Ziarul” și „Monitorul”, înlocuită în aceeași zi; proba pe 25 de localități la întâmplare: 0 probleme. Urmează, cu acordul lui: articolele cu sume (calculatorul „cât plătește familia ta”), după ce hotărăște cine le aprobă.
 - [x] 31.12: proba subdomeniilor nu mai socotește bună o pagină ținută de protecția găzduirii (toate cele 75 de adrese erau nevăzute, nu bune).
 - [x] 31.12: pagina „Despre”: cine îl face, cum lucrăm, ce poate lipsi, datele personale, formularul de contact; legături din toate paginile. Clasamentul spune cât de sigur e.
 - [x] 31.12: controlul celor șase județe (`control-judete.yml`): titluri curățate, nume de persoane scoase din paginile publice, registrele care numără rândurile (Câțcău) îndreptate.
