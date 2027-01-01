@@ -49,7 +49,7 @@ def test_azi_in_tara():
     N_ = {"alba": {"nume": {"a": "Alfa", "b": "Beta"}, "decizii": [x("2026-12-19", "a", 1, t), x("2026-12-19", "a", 2, t), x("2026-12-18", "b", 3, "HCL 3"), x("2026-12-10", "b", 4, t)],
                    "sedinte": [{"d": "2026-12-19", "s": "a", "n": 2}, {"d": "2026-12-22", "s": "b", "n": 0, "ora": "10:00"}]}, "cluj": None}
     T = N.azi_in_tara(N_, {"alba": {"stiri": [{"d": "2026-12-19", "t": "Titlu", "s": "P", "u": "https://p", "l": ["a"]}, {"d": "2026-10-01", "t": "vechi", "s": "P", "u": "x", "l": ["a"]}]}}, azi)
-    assert [d[4] for d in T["decizii"]] == [1, 4] and T["total"] == {"hotarari7": 2, "sedinte": 1, "stiri": 1}
+    assert [d[4] for d in T["decizii"]] == [1, 4] and T["total"] == {"hotarari7": 2, "sedinte": 1, "stiri": 1} and T["judete"] == {"alba": 2}
     assert T["sedinte"] == [["2026-12-22", "10:00", "alba", "b", "Beta"]] and T["stiri"][0][3] == "Alfa"
 
 

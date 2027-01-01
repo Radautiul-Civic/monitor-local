@@ -89,6 +89,12 @@ if ($sec === 'date' && $rest === 'consiliu.json' && !is_file($AICI . '/date/' . 
 if ($sec === 'date' && $rest === 'consilii.json' && !is_file($AICI . '/date/' . $CONS . '/judet.json'))
     raspuns_json(array('judet' => 'Consilii județene', 'slug' => $CONS, 'uat' => consilii_baza($AICI . '/consilii.json')));
 if ($sec === 'date' && $rest === 'consiliu.json') trimite($AICI . '/date/' . $CONS . '/loc', $judet . '.json');   // consiliul județului ăstuia
+if ($sec === 'date' && $rest === 'consiliu-noi.json') {   // cele mai noi hotărâri ale consiliului județean, pentru prima pagină a județului (fișierul întreg are și 1 MB)
+    $C = json_decode((string)@file_get_contents($AICI . '/date/' . $CONS . '/loc/' . $judet . '.json'), true); $H = isset($C['hcl']) ? $C['hcl'] : array(); $azi = date('Y-m-d');
+    $H = array_values(array_filter($H, function ($h) use ($azi) { return empty($h[2]) || $h[2] <= $azi; }));
+    usort($H, function ($a, $b) { $x = !empty($a[2]) ? $a[2] : $a[1] . '-00'; $y = !empty($b[2]) ? $b[2] : $b[1] . '-00'; return $x === $y ? (int)$b[0] - (int)$a[0] : strcmp($y, $x); });
+    raspuns_json(array('hcl' => array_slice($H, 0, 30)));
+}
 if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');
 if ($sec === 'date') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($AICI . '/date/' . $judet, $rest); }
 if ($sec === 'verifica') {
@@ -171,9 +177,9 @@ $t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, ad
 $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 $jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
 $sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : ($ORAS ? "https://$judet.accessinfo.ro/" : $radacina);
-$titlu = $judet === $CONS ? 'Consiliile județene' : ($sector !== '' ? 'Sectorul ' . substr($sector, -1) . ', București' : ($cons && $judet !== 'bucuresti' ? 'Consiliul Județean ' . $JUDETE[$judet] : ($judet === 'bucuresti' ? 'Primăria Capitalei și sectoarele' : 'Primăriile din ' . $jn)));
+$titlu = $judet === $CONS ? 'Consiliile județene' : ($sector !== '' ? 'Sectorul ' . substr($sector, -1) . ', București' : ($cons && $judet !== 'bucuresti' ? 'Consiliul Județean ' . $JUDETE[$judet] : ($judet === 'bucuresti' ? 'Primăria Capitalei și sectoarele' : 'Monitorul județean ' . $JUDETE[$judet])));
 /* previzualizarea din WhatsApp sau Facebook: numele localității și ultima ei hotărâre cu dată */
-$desc = $judet === $CONS ? 'Ce hotărăsc consiliile județene: hotărâri, ședințe, proiecte.' : 'Ultimele decizii, calendarul ședințelor și știri din ' . ($judet === 'bucuresti' ? 'Capitală' : 'fiecare localitate din ' . $jn) . '.';
+$desc = $judet === $CONS ? 'Ce hotărăsc consiliile județene: hotărâri, ședințe, proiecte.' : ($judet === 'bucuresti' ? 'Ultimele decizii, calendarul ședințelor și știri din Capitală.' : 'Ce hotărăsc consiliul județean și primăriile din ' . $jn . ': hotărâri, ședințe și știri din fiecare localitate.');
 if ($loc !== '') {
     $L = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/loc/' . $loc . '.json'), true);
     if (!empty($L['nume'])) {
@@ -195,4 +201,4 @@ $M[] = array('implica', '#implica', 'Implică-te', 'implica');
 $aici = $loc !== '' && !empty($L['nume']) ? $L['nume'] : ($judet === $CONS ? 'Consiliile județene' : ($judet === 'bucuresti' ? 'București' : ($cons ? 'CJ ' . $JUDETE[$judet] : 'Județul ' . $JUDETE[$judet])));
 $leg = $ORAS || $sector !== '' ? "https://$judet.accessinfo.ro/" : $radacina;   // de la subdomeniul unui oraș, celelalte localități sunt la județ
 $adresa = 'https://' . ($gazda !== '' ? $gazda : 'monitor.accessinfo.ro') . $cale;
-echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{LEG}}' => $e($leg), '{{MONITOR}}' => $e($COMPLET), '{{AICI}}' => $e($aici), '{{MENIU}}' => $meniu($M), '{{V}}' => dechex(max(array_map(function ($f) use ($SUS) { return (int)@filemtime($SUS . '/assets/' . $f); }, array('judet.js', 'ziar.js', 'titlu.js', 'teme.js', 'termeni.js', 'peisaj.js', 'civic.js', 'civic.css', 'stil.css'))))));
+echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{LEG}}' => $e($leg), '{{MONITOR}}' => $e($COMPLET), '{{AICI}}' => $e($aici), '{{MENIU}}' => $meniu($M), '{{V}}' => dechex(max(array_map(function ($f) use ($SUS) { return (int)@filemtime($SUS . '/assets/' . $f); }, array('judet.js', 'harta.js', 'ziar.js', 'titlu.js', 'teme.js', 'termeni.js', 'peisaj.js', 'civic.js', 'civic.css', 'stil.css'))))));

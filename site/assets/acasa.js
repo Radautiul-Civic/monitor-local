@@ -55,14 +55,13 @@
     return pL.then(function () {
       var T = A.total || {}, S = (A.sedinte || []).filter(function (x) { return x[0] >= AZI; });
       function jn(j) { return j === "bucuresti" ? "București" : NUMEJ[j] || j; }
-      $("azi").hidden = false;
-      var Z = window.Ziar, D = (A.decizii || []).map(function (x) { var t = curat(x[6], x[4]); return t && { t: t, d: x[0], nr: x[4], an: x[5], j: x[1], s: x[2], n: x[3], l: x[1] + "/" + x[2], u: x[7], x: x }; }).filter(Boolean), F = Z.alege(D, AZI, 7);
+            var Z = window.Ziar, D = (A.decizii || []).map(function (x) { var t = curat(x[6], x[4]); return t && { t: t, d: x[0], nr: x[4], an: x[5], j: x[1], s: x[2], n: x[3], l: x[1] + "/" + x[2], u: x[7], x: x }; }).filter(Boolean), F = Z.alege(D, AZI, 7);
       function pag(h) { return adresa(h.j, h.s) + "#h/" + h.nr + "-" + h.an; }
       function mie(n, u, m) { return n === 1 ? "1 " + u : nr(n) + (n % 100 > 19 || n % 100 === 0 ? " de " : " ") + m; }
       function inte(t) { var T_ = window.Termeni, K = T_ ? T_.gaseste(t, 1) : []; return T_ ? T_.L.filter(function (x) { return x.k === K[0]; })[0] : null; }
       function MareInt(t) { return String(t).replace(/^./, function (c) { return c.toLocaleUpperCase("ro"); }); }
       function pas(i, t, c) { return '<li><span class="nod" aria-hidden="true">' + i + "</span><h3>" + t + "</h3>" + c + "</li>"; }
-      if (F.length) $("a-fata").innerHTML = (function (h) {
+      if (D.length) $("a-alte").hidden = false; if (F.length) $("azi").hidden = false; if (F.length) $("a-fata").innerHTML = (function (h) {
         var t = h.n + ": " + Z.titlu(h.t, h.n), x = inte(Z.titlu(h.t, h.n)) || inte(h.t), a = pag(h);
         return '<p class="et">Cea mai nouă hotărâre importantă din țară</p><h2 class="tit' + (t.length > 78 ? " lung" : "") + '"><a href="' + a + '">' + esc(t) + '</a></h2><ol class="drum">' +
           pas(1, "Ce s-a hotărât", "<p>Consiliul local din " + esc(h.n) + ", " + (h.j === "bucuresti" ? "București" : "județul " + esc(jn(h.j))) + ", a votat hotărârea " + cand(h.d).replace(/^(\d)/, "pe $1") + ". Are numărul " + h.nr + '.</p><p class="ac"><a class="btn" href="' + a + '">Citește hotărârea</a></p>') +
@@ -81,12 +80,10 @@
       $("a-op").hidden = L.length < 7; $("a-op").addEventListener("click", function () { Array.prototype.forEach.call($("a-rol").children, function (x) { x.hidden = false; }); $("a-op").remove(); });
     });
   }).catch(function () {});
-  // ---------- temele lunii (judete/teme.json) ----------
+  // ---------- temele, cu numărul din ultimele 30 de zile (judete/teme.json) ----------
   get("judete/teme.json").then(function (T) {
-    var Te = window.Teme, L = (T.teme || []).filter(function (x) { return x.n30 && Te.T[x.k]; }).sort(function (a, b) { return b.n30 - a.n30; }).slice(0, 8); if (L.length < 4) return;
-    function de(n) { var r = n % 100; return n >= 20 && (r === 0 || r >= 20) ? " de" : ""; }
-    $("tem").hidden = false; $("tem-n").textContent = "Hotărârile din ultimele 30 de zile, pe teme.";
-    $("tem-l").innerHTML = L.map(function (x) { return '<a class="tm" href="' + RAD + "hotarari/?tema=" + x.k + '"><b>' + esc(Te.nume(x.k)) + "</b><span>" + nr(x.n30) + '</span><u><s style="width:' + Math.max(3, Math.round(x.n30 / L[0].n30 * 100)) + '%"></s></u></a>'; }).join("");
+    var N = {}; (T.teme || []).forEach(function (x) { N[x.k] = x.n30; });
+    Array.prototype.forEach.call(document.querySelectorAll(".tm"), function (a) { var n = N[a.getAttribute("data-k")]; if (RAD) a.href = RAD + a.getAttribute("href"); if (n) a.lastChild.textContent = n === 1 ? "o hotărâre" : nr(n) + (n % 100 > 19 || n % 100 === 0 ? " de" : "") + " hotărâri"; });
   }).catch(function () {});
   // proiectele care primesc acum propuneri (judete/propuneri.json); fără date, rămâne textul general
   if (document.getElementById("par-p")) get("judete/propuneri.json").then(function (T) {

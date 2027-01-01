@@ -118,7 +118,23 @@
     social: "Vezi cine are dreptul la sprijin și ce acte se cer. Dacă ceva nu e clar, întreabă: mesajul e gata scris."
   };
   function prima(t) { return (window.Teme ? window.Teme.din(t) : [])[0]; }
-  function inseamna(t) { return INSEAMNA[prima(t)] || "Consiliul hotărăște în numele locuitorilor. Ce se schimbă, concret, scrie în document."; }
+  // la consiliul județean: aceleași teme, dar cu ce ține de județ (Codul administrativ, art. 173)
+  var LA_JUDET = {
+    taxe: "Consiliul județean stabilește taxele și tarifele serviciilor lui, în limitele legii. Banii intră în bugetul județului.",
+    buget: "Bugetul e planul de bani al județului: cât se strânge într-un an și pe ce se cheltuie.",
+    drumuri: "De drumurile județene are grijă consiliul județean. Străzile și drumurile comunale țin de primării.",
+    scoli: "Consiliul județean are grijă de școlile speciale din județ. De profesori și de programă se ocupă statul.",
+    salubritate: "Deșeurile din tot județul se gestionează împreună, de consiliul județean și primării.",
+    apa: "La rețelele mari de apă și canalizare, consiliul județean lucrează împreună cu primăriile.",
+    energie: "Energia clădirilor publice ale județului se plătește din bugetul lui.",
+    sanatate: "Spitalele aflate în administrarea județului au nevoie de votul consiliului județean pentru clădiri, bani și organizare.",
+    terenuri: "Ca un bun al județului să fie vândut, închiriat sau concesionat, e nevoie de votul consiliului județean.",
+    urbanism: "Consiliul județean hotărăște cum se dezvoltă teritoriul județului, peste planurile fiecărei localități.",
+    social: "Asistența socială și protecția copilului, la nivelul județului, sunt în grija consiliului județean.",
+    cultura: "Muzeele, bibliotecile și centrele culturale ale județului sunt în grija consiliului județean.",
+    personal: "Consiliul județean aprobă câte posturi are fiecare instituție a județului și cum e organizată."
+  };
+  function inseamna(t, judet) { return judet && LA_JUDET[prima(t)] || INSEAMNA[prima(t)] || "Consiliul hotărăște în numele locuitorilor. Ce se schimbă, concret, scrie în document."; }
   function face(t) { return FACE[prima(t)] || "Deschide documentul și caută ce se schimbă pentru tine. Dacă ceva nu e clar, întreabă: mesajul e gata scris."; }
   // căutarea pe înțelesul omului: „gunoi” găsește și „salubrizare”, „strada” și „străzi”
   var LA_FEL = [[/^guno/, /gunoi|salubri|deseu|menaj/], [/^curat/, /curat|salubri/], [/^(tax|impozit)/, /\btax|impozit/], [/^(strad|straz)/, /strad|straz/], [/^(drum|sosea)/, /drum|sosea/], [/^(scoal|scoli)/, /scoal|scol/], [/^gradinit/, /gradinit/], [/^(ban|buget)/, /buget|rectific|finantar/], [/^(lumin|ilumin|curent)/, /ilumin|electric/], [/^(parcar|parcari)/, /parcar/], [/^(cain|caini)/, /cain|canin/], [/^(apa|canal)/, /\bap[ae]i?\b|canaliz/], [/^(medic|spital|sanat)/, /medic|spital|sanat/], [/^(teren|pamant)/, /teren/], [/^(caldur|termo)/, /termic|termofic|caldur/]];

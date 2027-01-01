@@ -1,6 +1,7 @@
 """Hotărârea pe înțeles: titlul scurt spune același lucru ca titlul oficial, iar în față nu ajung hotărârile de procedură (site/assets/ziar.js)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -47,6 +48,23 @@ def test_paginile_au_stilul_comun():
     t = open(os.path.join(RAD, "site_accessinfo", "judete", "judet.html"), encoding="utf-8").read()
     assert "assets/stil.css" in t and "assets/ziar.js" in t
     assert "stil-oras" not in open(os.path.join(RAD, "site", "index.html"), encoding="utf-8").read()   # monitor.radautiulcivic.ro rămâne cum e
+
+
+def test_indicatorul_doar_la_localitati():
+    """Cerut de Luca la 1.01.2027: indicatorul rutier e al localităților; România și județul au hartă, iar județul se numește „Monitorul județean”."""
+    acasa = open(os.path.join(RAD, "site_accessinfo", "index.html"), encoding="utf-8").read()
+    assert 'class="semn"' not in acasa and 'class="erou"' in acasa and "assets/harta.js" in acasa
+    for k in re.findall(r'data-k="(\w+)"', acasa):
+        assert os.path.isfile(os.path.join(RAD, "site", "assets", "img", "teme", k + ".svg")), k
+    js = open(os.path.join(RAD, "site", "assets", "judet.js"), encoding="utf-8").read()
+    jud = js[js.index("function judet(J"):]
+    assert "indicator(" not in jud and jud.count("scena(") == 1 and "CAPJ ? scena(" in jud and '"Monitorul județean"' in jud   # scena: doar Bucureștiul
+
+
+def test_explicatiile_consiliului_judetean():
+    for t in ("Aprobarea taxelor pentru anul 2027", "Modernizarea drumului județean DJ 209", "Rețeaua școlară de învățământ special", "Organigrama spitalului județean"):
+        a = node("window.Ziar.inseamna(%s,true)" % json.dumps(t))
+        assert "jude" in a and "localității" not in a, (t, a)
 
 
 def test_cei_trei_pasi():

@@ -1489,7 +1489,7 @@ def _scrie_cautare(I, L):
 def azi_in_tara(N, S, azi=AZI):
     """Prima pagină națională: N = {județ: noutati.json}, S = {județ: stiri/judet.json}. Din fiecare județ puțin, ca să se vadă toată țara."""
     d7, d14 = (date.fromisoformat(azi) - timedelta(days=7)).isoformat(), (date.fromisoformat(azi) + timedelta(days=21)).isoformat()
-    dec, sed, sti, total = [], [], [], {"hotarari7": 0, "sedinte": 0, "stiri": 0}
+    dec, sed, sti, noi, total = [], [], [], {}, {"hotarari7": 0, "sedinte": 0, "stiri": 0}
 
     def randuri(L, cate):   # pe rânduri: întâi câte unul de la fiecare județ, apoi al doilea
         out = []
@@ -1501,7 +1501,8 @@ def azi_in_tara(N, S, azi=AZI):
         if not n or j == "consilii-judetene":
             continue
         nume, vazut, L = n.get("nume") or {}, set(), []
-        total["hotarari7"] += sum(x["n"] for x in n.get("sedinte") or [] if d7 <= x["d"] <= azi)
+        noi[j] = sum(x["n"] for x in n.get("sedinte") or [] if d7 <= x["d"] <= azi)   # harta din capul primei pagini
+        total["hotarari7"] += noi[j]
         for x in n.get("decizii") or []:
             if x[1] in vazut or x[0] > azi or len(re.sub(r"[\W\d]+", "", x[4])) < 40 or not re.search(r"\bprivind|\bpentru|\baprob|referito", norm(x[4])):
                 continue   # câte una de la fiecare localitate, doar cele al căror obiect se înțelege
@@ -1517,7 +1518,7 @@ def azi_in_tara(N, S, azi=AZI):
         nume = (N.get(j) or {}).get("nume") or {}
         pe_st.append([[x["d"], j, x["l"][0], nume.get(x["l"][0], ""), x["t"], x["s"], x["u"]] for x in sorted(L, key=lambda x: (x["d"][:10], x.get("a", 0)), reverse=True)][:4])
     dec, sti = randuri(pe_jud, 3), randuri(pe_st, 3)
-    return {"actualizat": azi, "total": total, "decizii": dec[:70], "sedinte": sorted(sed, key=lambda x: (x[0], x[1] or "99"))[:60], "stiri": sti[:70]}
+    return {"actualizat": azi, "total": total, "judete": noi, "decizii": dec[:70], "sedinte": sorted(sed, key=lambda x: (x[0], x[1] or "99"))[:60], "stiri": sti[:70]}
 
 
 def scrie_azi():

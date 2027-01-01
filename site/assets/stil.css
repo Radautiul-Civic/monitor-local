@@ -71,6 +71,25 @@ nav.sub2 a{display:inline-flex;align-items:center;min-height:46px;padding-top:3p
 .semn p{margin:6px 0 0;font-weight:700;font-size:clamp(.95rem,1.4cqw,1.1rem);line-height:1.3}
 .stalpi{display:flex;justify-content:space-between;padding:0 17%;height:var(--st,200px)}.stalpi i{width:clamp(10px,1cqw,14px);background:var(--stalp)}
 .camp{width:100%;height:52px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:400 1.1rem var(--text);padding:3px 14px 0}
+/* capul cu hartă: România (albastru) și monitorul județean (cer). Indicatorul rutier rămâne doar la localități */
+.erou{background:var(--panou);color:#fff}.erou.jud{background:var(--cer);color:var(--fix)}
+.erou .sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:24px clamp(28px,4.5vw,72px);align-items:center;padding-top:clamp(28px,3.4vw,46px);padding-bottom:clamp(30px,3.6vw,50px)}
+.erou h1{margin:0;font-weight:900;font-size:clamp(2.7rem,6.1vw,5.5rem);line-height:.99;letter-spacing:-.03em}
+.erou .spune{margin:18px 0 26px;max-width:31em;font-size:clamp(1.1rem,1.5vw,1.28rem);line-height:1.45}
+.erou.jud h1{font-size:clamp(2.5rem,5.4vw,4.9rem)}.erou.jud h1 span{display:block}.erou.jud h1 .ce{font-size:.56em;line-height:1.1;letter-spacing:-.02em;margin-bottom:.1em}.erou.jud h1.lung{font-size:clamp(2.1rem,4.1vw,3.8rem)}
+.erou .cap-j{display:flex;align-items:center;gap:clamp(14px,1.8vw,26px)}.erou .cap-j img{flex:none;width:clamp(58px,7.4vw,104px);height:auto}.erou a{color:inherit}
+.gas label{display:block;margin:0 0 8px;font-weight:900;font-size:1.25rem}.gas .rd{display:flex;gap:10px;max-width:600px}.gas .ci{position:relative;flex:1 1 auto;min-width:0}
+.gas .camp{height:64px;font-size:1.22rem;border-color:#14213a;background:#fff;color:#14213a}.gas .btn3{flex:none;min-height:64px;padding:3px 26px 0;font-size:1.12rem;background:var(--galben);color:#14213a}.gas .btn3:hover{background:#ffd257}.gas .sug{top:70px}.gas .repede{margin-top:10px}.erou.jud .repede a{color:#14213a}
+.hartae svg{display:block;width:100%;height:auto;max-height:min(600px,66vh);stroke:none}.hartae path{fill:#2a61b8;stroke:#0b4296;stroke-width:3.5;stroke-linejoin:round}.hartae path.h1{fill:#ffe49a}.hartae path.h2{fill:#ffc21a}.hartae a:hover path,.hartae a.ales path{fill:#fff}
+.hartae text{font:800 25px var(--text);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none;stroke:none}.hartae text.pe,.hartae a:hover text{fill:#14213a}
+.jud .hartae path{fill:#fff;stroke:#8ea9c6;stroke-width:3}.jud .hartae path.h1{fill:#9cc0e6}.jud .hartae path.h2{fill:#2f71b5}.jud .hartae a:hover path,.jud .hartae a.ales path{fill:#ffc21a}.jud .hartae .ct,.hartae .ct{fill:none;stroke:#14213a;stroke-width:7;pointer-events:none}
+.jud .hartae text{fill:#14213a;font-size:27px;paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round}.jud .hartae text.m{font-size:37px;font-weight:900}
+.hartae .ht{text-wrap:balance;margin:12px 0 0;min-height:1.5em;text-align:center;font-weight:600}.hartae .ht i{display:inline-block;width:15px;height:15px;margin:0 6px 0 9px;border-radius:3px;vertical-align:-1px}.hartae i.h1{background:#ffe49a}.hartae i.h2{background:#ffc21a}.jud .hartae i.h1{background:#9cc0e6}.jud .hartae i.h2{background:#2f71b5}
+/* „Implică-te” pe paginile fără indicator: panou simplu, galben */
+.pasi-i{align-self:start;background:var(--galben);color:#14213a;border-radius:14px;padding:22px 0 8px;overflow:hidden}.pasi-i h2{margin:0;padding:0 24px 14px;font-size:1.75rem!important;line-height:1.15}
+.pasi-i a{display:flex;align-items:center;gap:16px;min-height:52px;padding:13px 24px 11px;border-top:1px solid rgba(20,33,58,.35);color:inherit;text-decoration:none}.pasi-i a:hover b{text-decoration:underline}.pasi-i :focus-visible{outline-color:#14213a;outline-offset:-4px}
+.pasi-i svg{flex:none;width:26px;height:26px;stroke-width:4.5;stroke-linecap:butt;stroke-linejoin:miter}.pasi-i b{display:block;text-wrap:balance;font-size:1.13rem;line-height:1.25}.pasi-i small{display:block;font-size:.97rem;line-height:1.35}
+.pasi-i.scurt a:nth-of-type(n+4){display:none}.pasi-i .tot{margin:0}.pasi-i .tot a{font-weight:700;text-decoration:underline;text-underline-offset:5px}
 /* butoane, câmpuri, panoul de direcții */
 .btn,.btn2,.btn3{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:3px 22px 0;border-radius:8px;border:2px solid transparent;font:800 1rem/1.2 var(--text);text-decoration:none;text-align:center;cursor:pointer}
 .btn{background:var(--accent);color:var(--accent-ink)}.btn:hover{filter:brightness(1.15)}
@@ -134,6 +153,8 @@ h2.mare{margin:0;font-size:clamp(1.75rem,2.9vw,2.3rem);line-height:1.15}
 .cautare .sec{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-top:18px;padding-bottom:18px}.cautare label{font-weight:900;font-size:1.35rem}.cautare .ci{position:relative;flex:1 1 300px;max-width:520px}.cautare .camp{border-color:#fff;background:#fff;color:#14213a}
 .sug{position:absolute;left:0;right:0;top:58px;z-index:9;list-style:none;margin:0;padding:6px;background:var(--card);border:2px solid var(--ink);border-radius:8px}.sug a{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 10px 0;border-radius:5px;color:var(--ink);font-weight:700;text-decoration:none}.sug a:hover,.sug a:focus{background:var(--chip)}.sug small{margin-left:auto;font-weight:400;color:var(--muted);font-size:.93rem}.sug .stc{height:30px;margin:0}.sug .note{padding:10px 12px}
 .repede{display:flex;flex-wrap:wrap;gap:4px 18px}.repede a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700}
+@media (max-width:900px){.erou .sec{grid-template-columns:minmax(0,1fr)}.hartae{max-width:620px;margin:0 auto;width:100%}.hartae text{font-size:33px}.jud .hartae text:not(.m){display:none}.jud .hartae text.m{font-size:54px;stroke-width:12px}}
+@media (max-width:480px){.gas .rd{gap:8px}.gas .btn3{padding:3px 16px 0}.gas .camp,.gas .btn3{height:58px;min-height:58px}.gas .sug{top:64px;right:-112px}.erou.jud .gas .sug{right:0}}
 @media (max-width:1000px){.sc-z .vr{display:none}.semn .ziua{display:block;font-weight:600}}
 @media (max-width:760px){.sc-z{padding-top:18px;--st:92px}.sc-z .ste{display:none}.scena .pz{height:180px}.semn h1{font-size:clamp(28px,calc((100cqw - 100px) / (var(--n,10) * .57)),62px)}
   .drum{display:block;margin-top:22px}.drum>li{padding:12px 0 26px 76px;min-height:84px}.drum>li::before{left:22px;right:auto;top:30px;bottom:-30px;width:16px;height:auto;background:repeating-linear-gradient(180deg,#fff 0 18px,transparent 18px 28px) 50% 36px/3px 100% no-repeat,#14213a}.drum>li:last-child::before{display:none}.drum h3{font-size:1.4rem}
