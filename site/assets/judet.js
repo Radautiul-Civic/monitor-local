@@ -281,6 +281,7 @@
   }
   function proiecteHtml(P, nume) {
     var vazute = {};   // același proiect, urcat de două ori sau prins cu două forme ale adresei, apare o singură dată
+    P = P.filter(function (x) { return !/^\W*hot[aă]r[aâ]rea\s+(nr|\d)/i.test(x[2] || ""); });   // „Hotărârea nr. 522 privind aprobarea proiectului...” e deja votată
     P = P.filter(function (x) { var k = [x[0], x[1], String(x[2]).toLowerCase().replace(/[^a-zăâîșț0-9]+/g, " ").trim()].join("|"); return vazute[k] ? false : (vazute[k] = true); });
     return !P.length ? "" : '<section id="proiecte"><h2 class="mare">Proiecte publicate de curând</h2><p class="sub">Puse pe site în ultimele două luni. La cele încă nevotate poți trimite propuneri.</p><ul class="lst" style="--c:1">' + P.slice(0, 6).map(function (x) { return '<li><a style="grid-template-columns:88px minmax(0,1fr)" href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + dt(x[0]).getDate() + " " + LUNI[dt(x[0]).getMonth()].slice(0, 3) + ".</b><span>" + (nume && nume[x[1]] ? "<b>" + esc(nume[x[1]]) + ":</b> " : "") + esc(faraNume(x[2])) + "</span></a>" + cuvinte(faraNume(x[2])) + "</li>"; }).join("") + "</ul></section>";
   }

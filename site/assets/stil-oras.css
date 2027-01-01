@@ -24,5 +24,6 @@ nav.main a,.nav-mai>summary{border-radius:6px;font-weight:700;color:var(--ink);p
 .subnav a,.stiri-b,.urm-z{border-radius:6px}.subnav a{border:2px solid var(--ink);color:var(--ink);font-weight:700;padding-top:9px}.subnav a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .urm-x,.sapt,.urm,.stiri-l,.duo #nou-flux>.section,.duo>aside>.section{border-radius:12px}.ghid-i,.an-i,.an-fapt,.tile{border-radius:10px}
 .erou h1{font-family:"Sofia Ingust","Arial Narrow",Impact,sans-serif;font-size:clamp(3rem,6vw,5rem);line-height:.95;letter-spacing:-.01em}.ghid-s>h2,.an>h2,.semn>h2{font-family:"Sofia Ingust","Arial Narrow",Impact,sans-serif;font-size:clamp(2.2rem,4vw,3.1rem);line-height:1;letter-spacing:0}
+.misiuni-c{border-radius:12px}.misiuni-c b{font-family:var(--fh);font-weight:900}
 @media (max-width:480px){.ai-bar .ai{font-size:0;gap:0}.comut a{padding:3px 15px 0}}
 @media print{.ai-bar{display:none}}

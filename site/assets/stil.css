@@ -117,6 +117,9 @@ h2.mare{font-size:clamp(2.5rem,4.4vw,3.75rem)}
 .sug{position:absolute;left:0;right:0;top:58px;z-index:9;list-style:none;margin:0;padding:6px;background:var(--card);border:2px solid var(--ink);border-radius:8px}.sug a{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 10px 0;border-radius:5px;color:var(--ink);font-weight:700;text-decoration:none}.sug a:hover,.sug a:focus{background:var(--chip)}.sug small{margin-left:auto;font-weight:400;color:var(--muted);font-size:.93rem}.sug .stc{height:30px;margin:0}.sug .note{padding:10px 12px}
 .repede{display:flex;flex-wrap:wrap;gap:4px 18px}.repede a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700}
 @media (max-width:980px){.rol{height:420px}}
+/* data și vremea stau lângă indicator doar când au loc pe două rânduri; altfel intră sub nume, ca pe telefon */
+@media (min-width:1001px){.sc-z .semn h1{font-size:clamp(30px,calc((min(100cqw,1440px) - 560px) / (var(--n,10) * .57)),var(--max,120px))}}
+@media (max-width:1000px){.sc-z{display:block;text-align:center}.sc-z>p{display:none}.sc-z .semn{margin:0 auto}.sc-z .ziua{display:block!important}}
 @media (max-width:760px){.sc-z{display:block;padding-top:20px;--st:112px;text-align:center}.sc-z>p{display:none}.sc-z .semn{margin:0 auto}.sc-z .ziua{display:block!important}.scena .pz{height:190px}.scena.mic .pz{height:170px}.sc-m{--st:60px}.sc-m .semn-i{min-width:0}
   .sant li{grid-template-columns:minmax(0,1fr) 120px}.sant b{grid-column:1/-1}.art{columns:auto}.trei{margin-top:38px}.doua{padding-top:44px;gap:44px}}
 /* tabele simple și tabla cu date */
