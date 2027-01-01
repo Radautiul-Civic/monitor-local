@@ -167,7 +167,7 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   localități; taxele pe 2027, găsite votate la 352 de localități. Notele noi se controlează la runda de mâine dimineață.
 - 1.01.2027, la prânz, runda funcțiilor: cele cinci funcții, probate în browser pe 24 de localități din cele șase județe. Reparate: pagina taxelor spunea și după 31 decembrie că hotărârea „se poate vota” (pe toate localitățile);
   la Horezu, vreo 50 de hotărâri urcate la început de an primeau anul urcării (173/2026 nu putea fi adoptată până pe 15 ianuarie, deci e 173/2025), la fel câteva hotărâri despre taxe (Concești, Negri, Dragoești); hotărârea taxelor apărea ca exemplu de buget (Topana),
-  un referat ca „cel mai nou proiect” (Dărmănești), iar în titluri rămâneau „Vezi document” și „&quot;” (Horezu, Dorohoi); o hotărâre cu dată din viitor (Huedin) nu se mai arată.
+  un referat ca „cel mai nou proiect” (Dărmănești), iar în titluri rămânea „Vezi document” (Horezu); o hotărâre cu dată din viitor (Huedin) nu se mai arată.
 - 1.01.2027: monitoarele comunelor Bilca, Frătăuții Noi și Frătăuții Vechi spun „comuna ta”, „banii comunei” (`COMUNA` din app.js; la orașe și la Rădăuți nu rulează). Proba nouă: `proba-localitate.yml` cu „monitoare” (45 de pagini din 45
   fără probleme, cu Rădăuțiul și Slatina martori) și cu „taxe-bani” (96 din 96). La achiziții, pe telefon, butoanele de filtrare ieșeau din ecran pe toate monitoarele: reparat.
 - 1.01.2027: jurnalul unei probe de azi scrisese numele unui fișier în care apărea o persoană. Jurnalul a fost șters, iar probele și noutățile nu mai scriu asemenea nume.

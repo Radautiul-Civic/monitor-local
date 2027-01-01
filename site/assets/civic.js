@@ -28,6 +28,7 @@
     return t.replace(new RegExp("(^|[^a-zăâîșț])" + r + "(?![a-zăâîșț])", "g"), function (x, i) { return i + n; });
   }
   function anVechi(x) { var a = x.t.match(/\b20[0-3]\d\b/g); return a && Math.max.apply(null, a) < x.an - 1; }   // fără dată și despre un an demult trecut: anul hotărârii e nesigur
+  var NEPR = /^\W*(referat|raport|amendament|aviz)\b/;
   function taxeVechi(x) { return !x.d && /\bimpozit|\btaxe\w* locale/.test(norm(x.t)) && !/modific|complet|rectific/.test(norm(x.t)) && new RegExp("\\b" + x.an + "\\b").test(x.t); }   // taxele pe 2026 s-au votat, de regulă, în 2025: fără dată, nu spunem „în 2026, consiliul a adoptat”
   /* ce știm despre localitate, în forma de care au nevoie exemplele */
   function date(R) {
@@ -37,7 +38,7 @@
     var S = (R.sedinte || []).filter(function (x) { return x[0]; }), viit = S.filter(function (x) { return x[0] >= A; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; })[0];
     var ult = (R.hcl || []).map(function (x) { return x[2]; }).concat((R.pv || []).map(function (x) { return x[0]; })).filter(function (d) { return d && d <= A; }).sort().pop();
     var pv = (R.pv || []).filter(function (x) { return x[0] && x[0] <= A; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
-    var pr = (R.proiecte || []).filter(function (x) { return x[0] && x[0] <= A && x[0] >= inainte(60) && x[1] && !cuNume(x[1]) && /proiect|regulament|aprob/.test(norm(x[1])) && !/^\W*(referat|raport|amendament|aviz)\b|retrag|anulat|convoca|ordinea de zi|^punctul|rezultat|proces-verbal|dezbatere/.test(norm(x[1])); }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; })[0];
+    var pr = (R.proiecte || []).filter(function (x) { return x[0] && x[0] <= A && x[0] >= inainte(60) && x[1] && !cuNume(x[1]) && /proiect|regulament|aprob/.test(norm(x[1])) && !/retrag|anulat|convoca|ordinea de zi|^punctul|rezultat|proces-verbal|dezbatere/.test(norm(x[1])); }).sort(function (a, b) { return NEPR.test(norm(a[1])) - NEPR.test(norm(b[1])) || (a[0] < b[0] ? 1 : -1); })[0];   // întâi proiectul, apoi referatul sau amendamentul lui
     return { nume: R.nume || "localitatea ta", la: (/^Sector/.test(R.nume || "") ? "în " : "la ") + (R.nume || "localitatea ta"), cons: n, abs: n ? Math.floor(n / 2) + 1 : 0, doua: n ? Math.ceil(2 * n / 3) : 0, H: H, viit: viit, ult: ult && ult >= inainte(150) ? ult : "", pv: pv, pr: pr, areHcl: (R.hcl || []).length > 0, citit: R.stare !== "necitit" && R.stare !== "refuz" };
   }
   function cauta(D, rx, nu) { return D.H.filter(function (x) { var t = norm(x.t); return rx.test(t) && !(nu && nu.test(t)); })[0]; }
@@ -59,7 +60,7 @@
     { k: "parere", i: 3, q: "Cum îmi spun părerea înainte de vot?",
       r: "Când pregătește o regulă pentru toți (o taxă, un regulament), primăria trebuie să publice proiectul și să primească propuneri scrise cel puțin 10 zile. Propunerile sunt recomandări: nu obligă, dar rămân la dosar.",
       f: ["Scrie la ce articol din proiect te referi și ce ai schimba.", "Cere confirmarea că propunerea ta a fost înregistrată.", "O asociație legal constituită poate cere în scris o dezbatere publică."],
-      l: function (D) { return D.pr ? "Cel mai nou proiect pe care l-am găsit " + esc(D.la) + ", publicat pe " + zi(D.pr[0]) + ": " + leg(curat(D.pr[1]) || D.pr[1], D.pr[2]) + ". Vezi în document dacă mai primește propuneri." : D.citit ? La(D) + " nu am găsit proiecte de hotărâre din ultimele două luni. Le poți cere la primărie." : ""; },
+      l: function (D) { return D.pr ? (NEPR.test(norm(D.pr[1])) ? "Nu am găsit proiectul, doar un document despre el, " : "Cel mai nou proiect pe care l-am găsit ") + esc(D.la) + ", publicat pe " + zi(D.pr[0]) + ": " + leg(curat(D.pr[1]) || D.pr[1], D.pr[2]) + ". Vezi în document dacă mai primește propuneri." : D.citit ? La(D) + " nu am găsit proiecte de hotărâre din ultimele două luni. Le poți cere la primărie." : ""; },
       t: "Legea nr. 52/2003, art. 7" },
     { k: "vot", i: 5, q: "Cum aflu cum a votat consilierul meu?",
       r: "Din procesul-verbal al ședinței. El trebuie să arate cum a votat fiecare consilier, în afară de votul secret. După ce consiliul îl aprobă, se publică pe site în 3 zile.",

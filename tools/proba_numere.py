@@ -42,5 +42,5 @@ with Intern() as I:
         print(f"\n== {a}: {len(H)} hotărâri, numerele {N[:1]}-{N[-1:]}; lipsesc până la ultimul: {(N or [0])[-1] - len(set(N))}")
         alt = [(h, m) for h in H for m in [re.search(r"#hcl-(\d+)-\d+$", h[4] or "")] if m]
         print("   rândul din registru și numărul din titlu:", " ".join(f"{m[1]}>{h[0]}" for h, m in alt[:25]))
-        for h in random.sample(H, min(4, len(H))):
+        for h in sorted(H, key=lambda h: -h[0])[:8] + random.sample(H, min(4, len(H))):   # numerele cele mai mari, apoi câteva la întâmplare
             print("  ", h[0], h[2], "|", "(numește o persoană)" if numeste_persoana(h[3]) else h[3][:130] + " | " + (h[4] or "")[-110:])

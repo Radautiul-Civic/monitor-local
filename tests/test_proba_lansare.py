@@ -62,8 +62,9 @@ def test_exemplele():
     r = js("""require(A+'titlu.js');require(A+'civic.js');const C=window.Civic,Z=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),an=new Date().getFullYear(),
 D=C.date({nume:'T',hcl:[[57,an,Z(3),'Stabilirea impozitelor, taxelor locale și a altor sume care se fac venit al bugetului local al comunei',''],[56,an,Z(4),'Rectificarea bugetului local al comunei pe anul în curs','']],
  proiecte:[[Z(1),'Referat de aprobare la proiectul de hotărâre privind taxele',''],[Z(2),'AMENDAMENT la Proiectul de hotarare nr. 152',''],[Z(5),'Proiect de hotărâre privind aprobarea bugetului','']]}),
-E=C.date({nume:'C',hcl:[[78,an,null,'Stabilirea impozitelor si taxelor locale pentru anul '+an+' și anexe','']]}),l=(k,d)=>C.S.find(s=>s.k===k).l(d);console.log(JSON.stringify([l('buget',D),l('taxe',D),l('parere',D),E.H.length]))""")
+E=C.date({nume:'C',hcl:[[78,an,null,'Stabilirea impozitelor si taxelor locale pentru anul '+an+' și anexe','']]}),F=C.date({nume:'S',proiecte:[[Z(2),'AMENDAMENT la Proiectul de hotarare nr. 152','']]}),l=(k,d)=>C.S.find(s=>s.k===k).l(d);console.log(JSON.stringify([l('buget',D),l('taxe',D),l('parere',D),E.H.length,l('parere',F)]))""")
     assert "nr. 56" in r[0] and "nr. 57" in r[1] and "aprobarea bugetului" in r[2].lower() and r[3] == 0
+    assert r[4].startswith("Nu am găsit proiectul, doar un document despre el, la S") and "nu am găsit proiecte" not in r[4]
 
 
 @node
