@@ -30,6 +30,13 @@ def arata(r):
 C = Cititor()
 for u in sys.argv[1:]:
     print("=====", u)
+    if "regista" in u and "registrul-pentru" not in u or "FisaDocument" in u:   # o pagină anume: legăturile ei
+        h = C.ia(u).decode("utf-8", "replace")
+        for a, x in list(dict.fromkeys(re.findall(r'<a[^>]*href="([^"#]{2,200})"[^>]*>(.{0,200}?)</a>', h, re.S)))[:90]:
+            if re.search(r"hotar|descar|download|fisier|file|pdf|document", a + x, re.I):
+                print("  ", a, "|", " ".join(re.sub(r"<[^>]+>", " ", x).split())[:60])
+        print("   scripturi:", re.findall(r"""["'`](/?[\w/]*(?:[Dd]escarc|[Dd]ownload|[Ff]isier|[Ff]ile)[^"'`\s]{0,80})["'`]""", h)[:20])
+        continue
     if "regista" in u:
         h = C.ia(u).decode("utf-8", "replace")
         print(re.findall(r"""["'](/[^"'\s]*(?:download|file|document|attachment|view)[^"'\s]*)["']""", h)[:12])
@@ -49,3 +56,7 @@ for u in sys.argv[1:]:
         D = (r.json().get("result") or {}).get("items") or []
     for r in D[:1]:
         arata(r)
+        if "cityon" in u:
+            f = f"{b}/MonitorulOficialLocal/FisaDocumentGeneral/{r['id']}"
+            h = C.ia(f).decode("utf-8", "replace")
+            print("   fișa:", f, len(h), re.findall(r"""["'`(](/?[\w/.:-]*(?:[Dd]escarc|[Dd]ownload|[Ff]isier|[Ff]ile|pdf)[^"'`\s)]{0,120})["'`)]""", h)[:25])
