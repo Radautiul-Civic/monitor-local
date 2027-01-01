@@ -16,6 +16,8 @@ Pagini: `monitor.accessinfo.ro/invata/` (site_accessinfo/invata/, site/assets/in
 
 Fluxul „Învață pe viu - proba exemplelor” (proba-invata.yml; `localitati`: „cluj/turda ilfov/otopeni” sau un număr) calculează exemplele pe datele publicate, fără să deschidă site-ul. Se citesc cu ochiul: nume de persoane, subiect nepotrivit, titluri stricate. Un exemplu e cel mult de 550 de zile, iar un proiect, de 60. Dacă protecția găzduirii cere verificare („One moment, please...”) în capturi.yml, nu se ocolește și nu se insistă.
 
+O hotărâre despre taxele anului X, fără dată, nu se dă ca exemplu „din anul X”: de regulă s-a votat în anul dinainte. Un referat, un raport sau un amendament nu e „cel mai nou proiect”.
+
 ## Temeiuri, verificate la 24.12.2026
 
 | Regula | Temeiul | Sursa |
@@ -44,6 +46,7 @@ Pagina: `monitor.accessinfo.ro/taxe/` (site_accessinfo/taxe/, site/assets/taxe.j
 - Nu răspund la întrebare: taxa pe camioane, scutirile, majorările pentru o singură clădire, hotărârile revocate. Taxele speciale (salubrizare) apar separat.
 - La București, răspunsul e al Consiliului General, pentru toate sectoarele.
 - Pagina vorbește din mai despre anul următor. Textele despre lege sunt în `LEGE` din taxe.js, pe ani: pentru 2028 se scriu abia după ce legea e citită; până atunci pagina arată doar regulile generale.
+- După termenul de vot, textele trec la trecut („s-a putut vota până pe 31 decembrie 2026”). Un termen trecut, spus ca deschis, e căutat de `proba-localitate.yml` cu „taxe-bani” și localitățile.
 - Proba: fluxul „Învață pe viu - proba exemplelor”, cu „taxe” (rândurile despre taxe din toată țara, în jurnal).
 
 | Regula (verificată la 29.12.2026) | Temeiul | Sursa |

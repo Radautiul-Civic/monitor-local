@@ -14,7 +14,8 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 31.12: controlul celor șase județe (`control-judete.yml`): titluri curățate, nume de persoane scoase din paginile publice, registrele care numără rândurile (Câțcău) îndreptate.
 - [x] 1.01, runda de dimineață: domeniile expirate, în toată țara (19 adrese îndreptate; niciuna din cele 2.224 de pagini citite nu mai duce la reclame sau la un vânzător de domenii); citirea adâncă a verificatorului e construită,
   probată și pornită pentru Suceava și cele șase județe (`judete.yml`).
-- [ ] 1.01, runda de prânz: **fără funcție nouă**. „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe câte patru localități din fiecare dintre cele șase județe; se repară ce iese greșit. Apoi textele „orașul tău” la comune.
+- [x] 1.01, runda de prânz, fără funcție nouă: „Localitatea mea”, taxele, banii, „Participă” și „Ce înseamnă”, probate pe 24 de localități (patru din fiecare dintre cele șase județe). Reparat ce a ieșit greșit (jurnalul de mai jos);
+  la comune scrie acum „comuna ta” și „banii comunei”.
 - [x] 1.01, chatul: pe monitoarele publice ale celorlalte orașe (nu la Rădăuți și nu pe intern), din titlurile care numesc o persoană se scoate doar numele („[nume omis]”); văzut la Slatina. Rădăuțiul se încarcă neschimbat.
 - [x] 1.01, chatul: noutățile au rulat cu regulile noi; controlul titlurilor repetat după reparații: sub 1% resturi în toate cele șase județe și în Suceava, niciun nume recunoscut; pagini văzute în browser.
   Numărul din titlu se ia doar la registre (`R_REGISTRU` din national.py): la site-urile obișnuite un titlu poate înșira mai multe hotărâri.
@@ -57,7 +58,6 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
   (site-ul nu răspunde).
 - [ ] Localitățile care publică anunțuri de consultare (87 la 30.12, lista e în `judete/date/<județ>/propuneri.json`): de recitit mai des de o dată pe săptămână, doar pagina lor cu proiecte. Un termen
   e de obicei de 10 zile, deci unele anunțuri se închid înainte să le vedem.
-- [ ] La comune, textele spun „orașul tău” și „banii orașului” (monitoarele Bilca, Frătăuții Noi, Frătăuții Vechi): „comuna ta”, „banii comunei”.
 - [ ] Orașele de reîncercat: Motru, Urziceni, Salonta, Calafat (`_de_reincercat` din sectiuni.json).
 - [ ] Cititoare pentru registrele cu JavaScript: Craiova, Brașov, Constanța, Galați, apoi restul.
 - [ ] În căutare, și hotărârile cu subiect, dar fără dată (cele mai vechi de 30 pe localitate, de exemplu la Sebeș): așezate după an și număr.
@@ -67,7 +67,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 
 O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe date că se poate și cât de exact iese; sub 9 exemple corecte din 10, funcția nu apare pe site, iar cauza se notează aici.
 
-- [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal în forma în vigoare (art. 462, 467, 472). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
+- [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal dintr-o sursă oficială (art. 462, 467, 472; la 1.01 doar site-ul privat a putut fi citit). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
 - [ ] „Ce poți influența acum”, continuarea (pagina e publică din 30.12.2026, rândul funcțiilor noi trece mai departe): anunțurile puse ca pagină, nu ca document, nu intră încă; la anunțurile fără subiect în titlu (Iernut,
   Isaccea) obiectul se citește la prima deschidere reușită; textul din „Învață pe viu” despre propuneri să ducă la /participa/.
 - [ ] „Ce înseamnă”, continuarea (publică din 31.12.2026, rândul funcțiilor noi trece mai departe): și în listele monitoarelor de oraș (app.js are GLOSAR-ul lui, scris pentru Rădăuți: „Municipiul Rădăuți”,
@@ -165,3 +165,9 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
 - 1.01.2027, tot de la schimbarea anului: hotărârile despre taxele pe 2027, fără dată în titlu, treceau la noi ca votate în 2027. Regula e reparată și pusă în teste, iar noutățile au fost pornite din nou.
 - 1.01.2027, la prânz: citirea în două trepte a mers până la capăt în Suceava și în cele șase județe, iar noutățile lor au fost refăcute (14 hotărâri întoarse din 2027 în 2026). În căutarea națională: 130.724 de hotărâri din 1.858 de
   localități; taxele pe 2027, găsite votate la 352 de localități. Notele noi se controlează la runda de mâine dimineață.
+- 1.01.2027, la prânz, runda funcțiilor: cele cinci funcții, probate în browser pe 24 de localități din cele șase județe. Reparate: pagina taxelor spunea și după 31 decembrie că hotărârea „se poate vota” (pe toate localitățile);
+  la Horezu, vreo 50 de hotărâri urcate la început de an primeau anul urcării (173/2026 nu putea fi adoptată până pe 15 ianuarie, deci e 173/2025), la fel câteva hotărâri despre taxe (Concești, Negri, Dragoești); hotărârea taxelor apărea ca exemplu de buget (Topana),
+  un referat ca „cel mai nou proiect” (Dărmănești), iar în titluri rămâneau „Vezi document” și „&quot;” (Horezu, Dorohoi); o hotărâre cu dată din viitor (Huedin) nu se mai arată.
+- 1.01.2027: monitoarele comunelor Bilca, Frătăuții Noi și Frătăuții Vechi spun „comuna ta”, „banii comunei” (`COMUNA` din app.js; la orașe și la Rădăuți nu rulează). Proba nouă: `proba-localitate.yml` cu „monitoare” (45 de pagini din 45
+  fără probleme, cu Rădăuțiul și Slatina martori) și cu „taxe-bani” (96 din 96). La achiziții, pe telefon, butoanele de filtrare ieșeau din ecran pe toate monitoarele: reparat.
+- 1.01.2027: jurnalul unei probe de azi scrisese numele unui fișier în care apărea o persoană. Jurnalul a fost șters, iar probele și noutățile nu mai scriu asemenea nume.

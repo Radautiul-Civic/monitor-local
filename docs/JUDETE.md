@@ -128,3 +128,11 @@ decesele nu se preiau. O publicație intră doar cu flux activ și cu articole d
 Nu se pot citi (refuză sau nu permit; nu ocolim): Oradea, Tulcea, București Sector 1 (403), Sibiu și Iași (robots.txt), Bacău și Buzău (verificare anti-robot), Baia Mare,
 Râmnicu Vâlcea, Târgu Jiu (nu răspund). Fără hotărâri în pagini obișnuite, doar în registre cu JavaScript sau în alte aplicații: Alba Iulia, Reșița, Brașov, Arad,
 Craiova, Galați, Focșani, Brăila, Zalău, Constanța.
+
+## Anul hotărârilor urcate la început de an (1.01.2027)
+
+- `urcata_prea_devreme` (national.py): unde lista pune lângă titlu ziua urcării („HCL 173 ... 15 ianuarie 2026 Vezi document”, Horezu), un număr mult prea mare pentru ianuarie - martie e din anul trecut. Pragul crește cu numărul de hotărâri
+  de anul trecut. Luna din adresa unui dosar WordPress nu se folosește aici: toate fișierele unei pagini pot sta în dosarul lunii în care a fost făcută pagina.
+- „Stabilirea impozitelor pentru anul X”, fără dată, cu număr peste 30 și peste celelalte din an, e din anul X - 1. Modificările și rectificările rămân în anul lor.
+- O hotărâre cu dată din viitor nu se arată.
+- Ce ar schimba regula, fără să scrie nimic: `proba-invata.yml` cu „numere mutate valcea olt” (slug-urile județelor). La 1.01: 71 de hotărâri din 7 județe (53 la Horezu). Citite cu ochiul, 26 dintre ele: toate plauzibile; documentele originale nu au fost deschise.
