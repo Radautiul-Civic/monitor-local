@@ -1,6 +1,6 @@
 name: Date de probă pentru pagini
 
-# Datele deja publice ale localităților cerute, ca arhivă de o zi a rulării: paginile se lucrează și se probează pe ele (tools/date_proba.py).
+# Datele deja publice ale localităților cerute, pe ramura „date-proba” (fără titlurile care numesc o persoană): paginile se lucrează și se probează pe ele (tools/date_proba.py).
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +9,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   date:
@@ -28,8 +28,6 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
         run: python tools/date_proba.py date-proba $LOCALITATI
-      - uses: actions/upload-artifact@v4
-        with:
-          name: date-proba
-          path: date-proba
-          retention-days: 1
+      - run: |
+          git config user.name "monitor-local"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan date-proba; git rm -rq --cached .; git add -f date-proba; git commit -qm "Date de probă"; git push -qf origin date-proba

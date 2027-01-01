@@ -1,5 +1,6 @@
 """Datele publicate ale câtorva localități, adunate într-un dosar, ca paginile să poată fi lucrate și probate fără hosting.
    python tools/date_proba.py DOSAR suceava/salcea cluj/turda ...      doar ce se vede și pe site (accessinfo/judete, accessinfo/finantari, accessinfo/uat/index.json)"""
+import json
 import os
 import sys
 
@@ -21,6 +22,16 @@ def fisiere(L):
     return list(dict.fromkeys(out))
 
 
+def fara_persoane(x):
+    """Titlurile care numesc o persoană nu ajung pe ramura publică a depozitului."""
+    from monitor_colector.national import numeste_persoana
+    if isinstance(x, dict):
+        return {k: v if k.startswith(("primar", "stiri", "presedinte")) else fara_persoane(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [fara_persoane(v) for v in x]
+    return "Hotărâre privind numele scos din datele de probă" if isinstance(x, str) and len(x) > 24 and not x.startswith("http") and numeste_persoana(x) else x
+
+
 def main(dosar, L):
     from monitor_colector.intern_ftp import Intern
     with Intern() as I:
@@ -29,8 +40,8 @@ def main(dosar, L):
             print("da " if b else "nu ", p, len(b or b""))
             if b:
                 os.makedirs(os.path.dirname(os.path.join(dosar, p)), exist_ok=True)
-                with open(os.path.join(dosar, p), "wb") as f:
-                    f.write(b)
+                with open(os.path.join(dosar, p), "w", encoding="utf-8") as f:
+                    json.dump(fara_persoane(json.loads(b)), f, ensure_ascii=False, separators=(",", ":"))
 
 
 if __name__ == "__main__":
