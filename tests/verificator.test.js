@@ -38,14 +38,16 @@ test("a doua treaptă găsește ce stă pe pagini fără nume limpede; robots.tx
   const cerute = [], P = {
     "/": '<title>Primăria X</title><a href="/diverse/">Diverse</a><a href="/ascuns/">Statutul comunei</a>',
     "/diverse/": '<title>Diverse</title><a href="/alte/">Altele</a>',
-    "/alte/": '<title>Altele</title><a href="/d/1.pdf">Proces-verbal al ședinței din 20.11.2026</a>',
+    "/alte/": '<title>Altele</title><a href="/d/c.pdf">Anunț concurs referent, relații cu publicul, informații de interes public</a><a href="/d/b.pdf">Bilanț 2018</a><a href="/d/bb.pdf">Bilanț</a><a href="/d/1.pdf">Proces-verbal al ședinței din 20.11.2026</a>',
     "/ascuns/": "<title>x</title>" };
   const ad = async (u) => { const c = new URL(u).pathname; cerute.push(c); if (c === "/robots.txt") return { ok: true, status: 200, url: u, tip: "text/plain", corp: "User-agent: *\nDisallow: /ascuns/" }; return P[c] ? { ok: true, status: 200, url: u, tip: "text/html", corp: P[c] } : { ok: false, status: 404, url: u, tip: "text/html", corp: "" }; };
   const st = (r) => r.indicatori.find((i) => i.id === "pv").stare;
   assert.strictEqual(st(await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI })), "negasit");
   const r = await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI, adanc: true });
   assert.strictEqual(st(r), "gasit");
-  assert.deepStrictEqual(r.adanc.gasite, ["pv"]);
+  assert.deepStrictEqual(r.adanc.gasite, ["pv", "bilant"]);
+  assert.strictEqual(r.indicatori.find((i) => i.id === "responsabil_544").stare, "negasit", "anunțul de angajare nu e numirea responsabilului");
+  assert.strictEqual(r.indicatori.find((i) => i.id === "bilant").stare, "vechi", "la a doua treaptă, un document fără an nu face la zi unul vechi");
   assert.ok(!cerute.includes("/ascuns/"));
   await assert.rejects(V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: async (u) => ({ ok: true, status: 200, url: u, tip: "text/plain", corp: "User-agent: *\nDisallow: /" }), azi: AZI }), /robots/);
 });

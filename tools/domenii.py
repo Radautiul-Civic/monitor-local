@@ -71,6 +71,8 @@ def judeca(u, f, t):
     d = {"la": f, "titlu": titlu, "semne": semne, "nume": are_nume, "car": len(c)}
     if ANTIROBOT.search(t[:20000]) and len(c) < 1500:
         return "anti-robot", d
+    if GOL.search(c) and semne < 2:   # WordPress abia instalat, cu numele localității: nu e site-ul primăriei
+        return "pagină de probă, goală", dict(d, text=c[:160])
     if domeniu.pierdut(t):
         return "de vânzare sau ocupat", d
     if nou != vechi:
@@ -79,8 +81,6 @@ def judeca(u, f, t):
         return "suspendat", dict(d, text=c[:160])
     if len(c) < 1500 and IMPLICITA.search(c) and semne < 2:
         return "pagină goală de server", dict(d, text=c[:120])
-    if GOL.search(c) and semne < 2:   # WordPress abia instalat, cu numele localității: nu e site-ul primăriei
-        return "pagină de probă, goală", dict(d, text=c[:160])
     if semne >= 3 or are_nume and (semne or re.search(r"primari|comuna|consiliu|polgarmester|kozseg", c)):
         return "bun", d
     if len(c) < 600:

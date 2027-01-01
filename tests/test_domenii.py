@@ -46,6 +46,7 @@ def test_pierdut_la_colectare():
     assert pierdut("<title>Cele mai bune cazinouri online, casino 2026</title>" + PRIMARIE)
     assert pierdut("<title>x.ro</title><p>Buy this domain</p>")
     assert pierdut("<title>x</title><script src='//www.nameshift.com/a.js'></script>")
+    assert pierdut("<title>Petrova Maramureș - Just another WordPress site</title><p>Sample Page. Hello world!</p>")
     assert not pierdut(PRIMARIE)
     assert not pierdut("")
     # o primărie care scrie despre jocuri de noroc sau despre un domeniu

@@ -163,6 +163,17 @@
     return prinContext;
   }
 
+  // La a doua treaptă intră mii de fișiere, deci o potrivire din context nu ajunge, iar câteva confuzii văzute la probă (1.01.2027) nu trec:
+  // anunțul de angajare „relații cu publicul” nu numește un responsabil 544, finalizarea unui proiect european nu e consultare publică.
+  var ANGAJARE = /concurs|recrut|angaj|post(ul|uri)? (vacant|temporar)|referent|inspector|selecti|examen|interviu|rezultat/;
+  var CONFUZII = { responsabil_544: ANGAJARE, lista_documente: ANGAJARE, conducere: ANGAJARE, organigrama: ANGAJARE, integritate: ANGAJARE, formular_cerere: ANGAJARE,
+    anunturi_52: /finalizar|implementar|finantar|fonduri|pnrr|\bpor\b|inceperea|selecti|concurs|licitati|inchirier|vanzare|mediu/, ordine_zi: /proces\w* verbal|\bpv\b|hotarare/, subordonate: /hotarar|\bhcl\b|voucher|proiect/,
+    salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/ };
+  function potrivesteStrict(ind, it) {
+    if (/\.(jpe?g|png|gif|tiff?)(?:$|[?#])/i.test(it.url || "") || potriveste(ind, it) !== 2) return 0;
+    var c = CONFUZII[ind.id]; return c && c.test(it._t + " " + it._u) ? 0 : 2;
+  }
+
   // ---- date ----
   function anulDe(azi) { return azi.getFullYear(); }
   function md(azi) { return (azi.getMonth() + 1) * 100 + azi.getDate(); }
@@ -477,8 +488,8 @@
 
     // a doua treaptă, mai adâncă, doar pentru ce tot n-am găsit (29.12.2026: cam un sfert din „nu am găsit” erau, de fapt, pe site):
     // la WordPress toate fișierele și articolele, apoi paginile pe care prima treaptă le-a lăsat deoparte
-    function lipsesc() { return negasite().filter(function (i) { return i.pondere > 0 && !i.informativ; }); }
-    var adanc = null;
+    var laFund = negasite().filter(function (i) { return i.pondere > 0 && !i.informativ; }), strict = {}, adanc = null;
+    function lipsesc() { return laFund.filter(function (i) { return !items.some(function (it) { return potrivesteStrict(i, it); }); }); }
     if (opt.adanc && lipsesc().length) {
       var inainte = lipsesc().map(function (i) { return i.id; }), pana = Date.now() + (opt.secundeAdanc || 180) * 1000, maxAdanc = opt.maxAdanc || 250;
       var IMPORTANT = /interes public|transparen|monitor\w* oficial|hotar|\bhcl\b|sedint|consiliul? (local|judetean)|dispozit|buget|financ|bilant|executie|salari|raport|buletin|\b544\b|\b52\b|achizit|organiz|primari|document|anunt|registr|formular|regulament|strateg|legislat|informati|audient|petiti|contact|accesibil|date (cu caracter )?personal/;
@@ -515,11 +526,12 @@
         });
       }
       var raman = lipsesc().map(function (i) { return i.id; });
+      laFund.forEach(function (i) { strict[i.id] = 1; });
       adanc = { gasite: inainte.filter(function (i) { return raman.indexOf(i) < 0; }), raman: raman.length, oprita: refuzuri >= 8 };
     }
 
     progres({ pas: "evaluare", text: "Calculez scorul" });
-    var raport = evalueaza(O, items, { azi: azi, url: finala, emailuri: Object.keys(emailuri), pagini: pagini, wp: wp });
+    var raport = evalueaza(O, items, { azi: azi, url: finala, emailuri: Object.keys(emailuri), pagini: pagini, wp: wp, strict: strict });
     raport.cereri = cereri;
     if (adanc) raport.adanc = adanc;
     if (opt.cuItemi) raport.itemi = items.map(function (it) { return { url: it.url, text: it.text, ctx: it.ctx, tip: it.tip, pe: it.pe }; });
@@ -532,7 +544,7 @@
     var azi = info.azi, rezultate = [];
     O.indicatori.forEach(function (ind) {
       if (!ind._re) compileaza({ indicatori: [ind] });
-      var toate = items.filter(function (it) { return potriveste(ind, it); });
+      var str = !!(info.strict && info.strict[ind.id]), toate = items.filter(function (it) { return str ? potrivesteStrict(ind, it) : potriveste(ind, it); });
       var directe = toate.filter(function (it) { return potriveste(ind, it) === 2; });
       var dovezi = directe.length ? directe : toate;   // anul se citește doar din linkurile care se potrivesc ele însele
       var as = asteptat(ind.actualitate, azi), r = {
@@ -551,7 +563,7 @@
         if (as) {
           var maxAn = dovezi.reduce(function (m, it) { return Math.max(m, it._an || 0); }, 0);
           // o pagină fără an (de obicei cea curentă, lângă arhivele pe ani) nu se judecă după arhive
-          if (!directe.length || directe.some(function (it) { return !it._an && it.tip !== "document" && it.tip !== "text"; })) { maxAn = 0; }
+          if (!str && (!directe.length || directe.some(function (it) { return !it._an && it.tip !== "document" && it.tip !== "text"; }))) { maxAn = 0; }
           if (!maxAn) r.nota = "Am găsit secțiunea, dar nu am putut citi anul documentelor. Verifică dacă e la zi (" + (as.termen || as.an) + ").";
           else if (maxAn < as.an) { r.stare = "vechi"; r.nota = "Cel mai recent document găsit e din " + maxAn + "; ne așteptam la " + (as.termen || as.an) + "."; }
         }

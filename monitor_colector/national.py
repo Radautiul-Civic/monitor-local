@@ -959,7 +959,7 @@ class Colectare:
                 "sedinte": [[d, x["ora"], x["titlu"], x["url"]] for d, x in sorted(self.sedinte.items(), reverse=True)[:30]]}
 
 
-PIERDUT = "la adresa primăriei apare acum altceva (reclame sau un domeniu de vânzare)"
+PIERDUT = "la adresa primăriei apare acum altceva (reclame, un domeniu de vânzare sau un site gol)"
 
 
 def randul_grupelor(L):
