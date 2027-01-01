@@ -5,7 +5,8 @@
      https://sector3.accessinfo.ro/          fișa unui sector al Capitalei
      https://radauti.accessinfo.ro/          monitorul complet al unui oraș înrolat (dacă numele nu e și al unui județ: atunci e la <județ>/<oraș>/)
    După rădăcina județului:  /                pagina județului (judet.html)
-                             /<localitate>/   monitorul complet, dacă localitatea e înrolată; altfel fișa ei (tot judet.html)
+                             /<localitate>/   monitorul complet, dacă localitatea e înrolată; altfel pagina ei (tot judet.html), cu „Ziarul” și „Monitorul”
+                             /<localitate>/ziar/   „Ziarul” unei localități înrolate (la orașul cu subdomeniul lui: /ziar/); monitorul ei rămâne cel complet
                              /consiliul-judetean/   fișa consiliului județean (la București, a primăriei generale, e chiar pagina de start)
                              /date/...        datele județului (date/<județ>/...), doar JSON
                              /assets /uat /clasament /verifica, /date.php   fișierele comune de pe monitor.accessinfo.ro
@@ -116,7 +117,10 @@ function monitor_complet($SUS, $slug) {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
 }
 
-if ($ORAS) {
+$ZIAR = '';   // adresa monitorului complet, când se cere „Ziarul” unei localități înrolate
+if ($rel === 'ziar' && ($ORAS || $sector !== '')) { header('Location: ' . $radacina . 'ziar/', true, 301); exit; }
+if ($ORAS && $rel === 'ziar/') $ZIAR = "https://$gazda/";
+if ($ORAS && $ZIAR === '') {
     $f = $SUS . '/' . $ORAS['slug'] . '/index.html';
     if ($rel !== '' || !is_file($f)) lipsa();
     $t = (string)file_get_contents($f);   // legăturile către celelalte monitoare rămân pe monitor.accessinfo.ro
@@ -126,10 +130,15 @@ if ($ORAS) {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300'); echo $t; exit;
 }
 $loc = ''; $cons = $judet === 'bucuresti' && $sector === '' && $rel === '' ? '1' : '';
-if ($sector !== '') {
-    if ($rel !== '') lipsa();
+if ($ZIAR !== '') {
+    $J = json_decode((string)@file_get_contents($AICI . '/date/' . $judet . '/judet.json'), true);
+    foreach (isset($J['uat']) ? $J['uat'] : array() as $u) if (!empty($u['inrolat']) && $u['inrolat'] === $ORAS['slug']) $loc = $u['slug'];
+    if ($loc === '' || !is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) { header('Location: ' . $radacina, true, 302); exit; }
+} elseif ($sector !== '') {
+    if ($rel !== '' && $rel !== 'ziar/') lipsa();
     $loc = $sector;
-    monitor_complet($SUS, 'sector' . substr($sector, -1));
+    if ($rel === 'ziar/' && is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) $ZIAR = "https://$gazda/";
+    else monitor_complet($SUS, 'sector' . substr($sector, -1));
 } elseif ($rel === 'primaria-capitalei' || $rel === 'primaria-capitalei/') {
     if ($judet !== 'bucuresti') lipsa();
     if ($rel === 'primaria-capitalei') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
@@ -139,7 +148,7 @@ if ($sector !== '') {
     if ($judet === 'bucuresti') { header('Location: ' . $radacina, true, 302); exit; }
     $cons = '1';
 } elseif ($rel !== '') {
-    if (!preg_match('~^[a-z0-9-]+/?$~', $rel)) lipsa();
+    if (!preg_match('~^[a-z0-9-]+(/|/ziar/?)?$~', $rel)) lipsa();
     if (substr($rel, -1) !== '/') { header('Location: ' . $radacina . $rel . '/', true, 301); exit; }
     $loc = $sec;
     // monitor complet (localitate înrolată): slug-ul din județ sau cel al monitorului
@@ -147,17 +156,21 @@ if ($sector !== '') {
     $inr = '';
     foreach (isset($J['uat']) ? $J['uat'] : array() as $u) if ($u['slug'] === $loc && !empty($u['inrolat'])) $inr = $u['inrolat'];
     foreach (isset($reg['uat']) ? $reg['uat'] : array() as $u) if ($u['slug'] === $loc && $u['judet'] === $JUDETE[$judet]) $inr = $loc;
-    if ($inr !== '' && is_file($SUS . '/' . $inr . '/index.html')) {
+    $are = $inr !== '' && is_file($SUS . '/' . $inr . '/index.html') && $judet !== $CONS;
+    if ($rest !== '') {
+        if (!$are || !is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) { header('Location: ' . $radacina . $loc . '/', true, 302); exit; }
+        $ZIAR = $radacina . $loc . '/';
+    } elseif ($are) {
         header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
         echo pagina_lansata((string)file_get_contents($SUS . '/' . $inr . '/index.html'), $judet, adresa_principala($judet, $loc, $inr, $JUDETE)); exit;
     }
     if (!is_file($AICI . '/date/' . $judet . '/loc/' . $loc . '.json')) lipsa();
 }
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: max-age=300');
-$t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, adresa_principala($judet, $loc !== '' ? $loc : ($cons ? 'consiliul-judetean' : ''), '', $JUDETE));
+$t = pagina_lansata((string)file_get_contents($AICI . '/judet.html'), $judet, adresa_principala($judet, $loc !== '' ? $loc : ($cons ? 'consiliul-judetean' : ''), '', $JUDETE) . ($ZIAR !== '' ? 'ziar/' : ''));
 $e = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 $jn = $judet === 'bucuresti' ? 'București' : ($judet === $CONS ? 'toată țara' : 'județul ' . $JUDETE[$judet]);
-$sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : $radacina;
+$sus = $sector !== '' ? 'https://bucuresti.accessinfo.ro/' : ($ORAS ? "https://$judet.accessinfo.ro/" : $radacina);
 $titlu = $judet === $CONS ? 'Consiliile județene' : ($sector !== '' ? 'Sectorul ' . substr($sector, -1) . ', București' : ($cons && $judet !== 'bucuresti' ? 'Consiliul Județean ' . $JUDETE[$judet] : ($judet === 'bucuresti' ? 'Primăria Capitalei și sectoarele' : 'Primăriile din ' . $jn)));
 /* previzualizarea din WhatsApp sau Facebook: numele localității și ultima ei hotărâre cu dată */
 $desc = $judet === $CONS ? 'Ce hotărăsc consiliile județene: hotărâri, ședințe, proiecte.' : 'Ultimele decizii, calendarul ședințelor și știri din ' . ($judet === 'bucuresti' ? 'Capitală' : 'fiecare localitate din ' . $jn) . '.';
@@ -170,5 +183,6 @@ if ($loc !== '') {
         $desc = 'Ce se hotărăște la ' . $L['nume'] . ': decizii, ședințe, știri și vremea de azi.' . ($u ? ' Ultima ședință cu hotărâri: ' . implode('.', array_reverse(explode('-', $u[2]))) . '.' : '');
     }
 }
+$leg = $ORAS || $sector !== '' ? "https://$judet.accessinfo.ro/" : $radacina;   // de la subdomeniul unui oraș, celelalte localități sunt la județ
 $adresa = 'https://' . ($gazda !== '' ? $gazda : 'monitor.accessinfo.ro') . $cale;
-echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{MISIUNI}}' => $judet === $CONS || ($cons && $judet !== 'bucuresti') ? '' : '<a href="' . ($loc !== '' ? 'https://monitor.accessinfo.ro/localitatea-mea/?judet=' . $e($judet) . '&amp;loc=' . $e($loc) : '') . '#misiuni">Misiuni</a>', '{{MENIU}}' => $loc !== '' || ($cons && $judet !== 'bucuresti') ? 'Documente' : ($judet === 'bucuresti' ? 'Sectoare' : ($judet === $CONS ? 'Consilii' : 'Localități')), '{{V}}' => dechex(max((int)@filemtime($SUS . '/assets/judet.js'), (int)@filemtime($SUS . '/assets/titlu.js'), (int)@filemtime($SUS . '/assets/teme.js'), (int)@filemtime($SUS . '/assets/termeni.js'), (int)@filemtime($SUS . '/assets/peisaj.js'), (int)@filemtime($SUS . '/assets/civic.js'), (int)@filemtime($SUS . '/assets/civic.css')))));
+echo strtr($t, array('{{DESCRIERE}}' => $e($desc), '{{ADRESA}}' => $e($adresa), '{{BAZA}}' => $e($radacina), '{{JUDET}}' => $e($judet), '{{NUME}}' => $e($JUDETE[$judet]), '{{NUME_LUNG}}' => $e($jn), '{{LOC}}' => $e($loc), '{{CONS}}' => $cons, '{{SUS}}' => $e($sus), '{{SUB}}' => $sub ? '1' : '', '{{TITLU}}' => $e($titlu), '{{LEG}}' => $e($leg), '{{MONITOR}}' => $e($ZIAR), '{{MONITOR_LEG}}' => $ZIAR !== '' ? $e($ZIAR) : '#monitor', '{{V}}' => dechex(max(array_map(function ($f) use ($SUS) { return (int)@filemtime($SUS . '/assets/' . $f); }, array('judet.js', 'ziar.js', 'titlu.js', 'teme.js', 'termeni.js', 'peisaj.js', 'civic.js', 'civic.css', 'stil.css'))))));

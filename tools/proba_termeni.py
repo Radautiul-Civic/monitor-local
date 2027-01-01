@@ -21,7 +21,7 @@ from monitor_colector.parse import norm  # noqa: E402
 from proba_localitate import BAZA, STRICAT, Dosar, ruta  # noqa: E402
 
 DAT = "accessinfo/judete/hotarari.dat"
-PUBLICATE = ["site/assets/" + x for x in ("termeni.js", "judet.js", "hotarari.js", "invata.js", "civic.css")] + ["site_accessinfo/" + x for x in ("judete/judet.html", "judete/index.php", "hotarari/index.html", "invata/index.html")]
+PUBLICATE = ["site/assets/" + x for x in ("termeni.js", "judet.js", "ziar.js", "titlu.js", "hotarari.js", "invata.js", "civic.css", "stil.css", "stil-oras.css", "acasa.js")] + ["site_accessinfo/" + x for x in ("judete/judet.html", "judete/index.php", "hotarari/index.html", "invata/index.html")]
 
 
 def randuri(D):
@@ -136,7 +136,7 @@ def pagini(D, cer, poze):
                 pg.on("console", lambda m: er.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
                 pg.route("**/*", ruta_paginii(D, S, J))
                 pg.goto(BAZA + adr, wait_until="load", timeout=90000)
-                gata = {"căutarea": "#rz .dz", "invata": ".cu-i"}.get(nume, "#corp *" if "/" in nume else "#cat, .tabs")   # prima citire a datelor durează
+                gata = {"căutarea": "#rz .dz", "invata": ".cu-i"}.get(nume, "#app h1")   # prima citire a datelor durează
                 try:
                     pg.wait_for_selector(gata, state="attached", timeout=60000)
                 except Exception:   # se vede mai jos, la „bine” sau „RĂU”
@@ -152,6 +152,23 @@ def pagini(D, cer, poze):
                     V, rau = apasa(pg, 60 if w < 500 else 6)
                 if pg.evaluate("document.documentElement.scrollWidth > innerWidth"):
                     rau.append("mai lată decât ecranul")
+                if adr.startswith("judete/"):   # cele trei vederi: Ziarul, Monitorul, o hotărâre
+                    for v in ("ziar", "monitor", "h/"):
+                        h = v if v != "h/" else pg.evaluate("(document.querySelector('#v-monitor a[href^=\"#h/\"]')||{hash:''}).hash.slice(1)")
+                        if not h:
+                            continue
+                        pg.evaluate("h=>{location.hash=h}", h)
+                        pg.wait_for_timeout(250)
+                        t = pg.inner_text("#app")
+                        m = re.search(r".{0,40}(?:undefined|\bNaN\b|\[object|Invalid Date).{0,40}", t)
+                        if m or len(t) < 200:
+                            rau.append(f"vederea {v}: {m[0] if m else 'goală'}")
+                        if v == "ziar":
+                            f = pg.locator("#v-ziar .fata h2").first
+                            f = f.inner_text() if f.count() else ""
+                            print("   titlul zilei |", "[titlu care numește o persoană]" if numeste_persoana(f) else f or "LIPSEȘTE")
+                        if pg.evaluate("document.documentElement.scrollWidth > innerWidth"):
+                            rau.append(f"vederea {v}: mai lată decât ecranul")
                 tot, rele = tot + 1, rele + bool(rau or er)
                 print("RĂU" if rau or er else "bine", nume, w, "|", len(V), "cuvinte |", "; ".join(rau + er), flush=True)
                 for t, c, x in V if w < 500 else []:

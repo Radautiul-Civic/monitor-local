@@ -1,8 +1,9 @@
-/* Pagina unui județ (categorii: municipii, orașe, comune, clasament) și fișa unei localități fără monitor complet.
-   Datele: date/judet.json și date/loc/<localitate>.json, scrise de monitor_colector/national.py. */
+/* Paginile județelor și ale localităților: „Ziarul” (ce s-a hotărât, pe scurt, pentru oricine), „Monitorul” (toate datele, cu căutare) și pagina unei hotărâri.
+   Datele: date/judet.json și date/loc/<localitate>.json, scrise de monitor_colector/national.py. Designul: 1.01.2027 (assets/stil.css, judete/judet.html). */
 (function () {
   "use strict";
   var B = document.body, BAZA = B.getAttribute("data-baza"), JUD = B.getAttribute("data-judet"), NUME = B.getAttribute("data-nume"), LOC = B.getAttribute("data-loc"), app = document.getElementById("app");
+  var LEG = B.getAttribute("data-leg") || BAZA, COMPLET = B.getAttribute("data-monitor") || "";   // COMPLET: orașul are monitor complet, la altă adresă
   var CONS = B.getAttribute("data-cons") === "1", SUS = B.getAttribute("data-sus") || BAZA, TARA = JUD === "consilii-judetene", CAP = JUD === "bucuresti";
   var CLADIRE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M3 10h18L12 4z"/></svg>';
   var VER = "https://monitor.accessinfo.ro/verifica/?judet=" + encodeURIComponent(JUD), JN = JUD === "bucuresti" ? "București" : "județul " + NUME;
@@ -38,7 +39,7 @@
     return v.length < 5 ? [] : [0.2, 0.4, 0.6, 0.8].map(function (q) { var x = v[Math.floor(q * v.length)]; return x >= 100 ? Math.round(x / 10) * 10 : x; });
   }
   function treapta(n, P) { var i = 0; while (i < P.length && n >= P[i]) i++; return ALB[P.length ? i : 2]; }
-  function legaturaLoc(s) { return CAP ? "https://sector" + s.slice(-1) + ".accessinfo.ro/" : BAZA + esc(s) + "/"; }
+  function legaturaLoc(s) { return CAP ? "https://sector" + s.slice(-1) + ".accessinfo.ro/" : LEG + esc(s) + "/"; }
   function harta(loc, H, U) {
     if (!loc || !H) { if (loc) loc.remove(); return; }
     var M = {}, P = praguri(U), mod = U.some(function (u) { return u.scor != null; }) ? "scor" : "hcl";
@@ -90,14 +91,14 @@
     if (!c) return "";
     var u = c.r || {}, h = c.hcl;
     return '<a class="cj" href="' + (TARA ? "#" : CAP ? SUS : BAZA + "consiliul-judetean/") + '"><span class="st">' + CLADIRE + stema("stb") + "</span>" + '<span><span class="et">' + (CAP ? "Primăria Capitalei și Consiliul General" : "Administrația județului") + "</span><b>" + esc(c.nume) + '</b><span class="d">' +
-      (h ? pl(h, "hotărâre găsită", "hotărâri găsite") : c.refuz ? "site-ul nu ne-a lăsat să-l citim automat" : "hotărârile urmează") + (c.primar ? " · " + (CAP ? "primar general" : "președinte") + ": " + esc(c.primar) + (c.partid ? " (" + esc(c.partid) + ")" : "") : "") + "</span></span>" +
-      (c.scor != null ? '<span class="sc">' + c.scor + " · " + esc(c.nota) + "<small>transparență, din 100</small></span>" : "<span></span>") + "</a>";
+      (h ? pl(h, "hotărâre găsită", "hotărâri găsite") : c.refuz ? "site-ul nu ne-a lăsat să-l citim automat" : "hotărârile urmează") + (c.primar ? "; " + (CAP ? "primar general" : "președinte") + ": " + esc(c.primar) + (c.partid ? " (" + esc(c.partid) + ")" : "") : "") + "</span></span>" +
+      (c.scor != null ? '<span class="sc">' + c.scor + ", nota " + esc(c.nota) + "<small>transparență, din 100</small></span>" : "<span></span>") + "</a>";
   }
   function randCons(J) {   // rândul consiliului acestui județ, din lista tuturor consiliilor
     var u = ((J && J.uat) || []).filter(function (x) { return x.slug === JUD; })[0];
     return u && { nume: u.nume, hcl: u.hcl, refuz: u.refuz, primar: u.primar_2024, partid: u.partid_primar, scor: u.scor, nota: u.nota, loc: u.loc };
   }
-  function scor(u) { return u.scor == null ? "" : '<span class="tsc ' + esc(u.nota) + '" title="Scorul de transparență al site-ului, din 100">' + u.scor + " · " + esc(u.nota) + "</span>"; }
+  function scor(u) { return u.scor == null ? "" : '<span class="tsc ' + esc(u.nota) + '" title="Scorul de transparență al site-ului, din 100">' + u.scor + " " + esc(u.nota) + "</span>"; }
 
   // ---------- piese comune ale paginilor (23.12.2026): ilustrația, știrile din lateral, calendarul, ultimele decizii ----------
   var LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"], ZILE = ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"];
@@ -107,27 +108,15 @@
   function dt(s) { var p = s.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
   function ziText(s, cuZi) { var d = dt(s), an = d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""; return (cuZi ? ZILE[d.getDay()] + ", " : "") + d.getDate() + " " + LUNI[d.getMonth()] + an; }
   function cand(s) { var n = Math.round((dt(AZI) - dt(s)) / 864e5); return n === 0 ? "azi" : n === 1 ? "ieri" : n === -1 ? "mâine" : n > 1 && n < 7 ? "acum " + n + " zile" : ziText(s); }
-  var IC = { cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>', dec: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6M9 16h6M14 3v5h5"/></svg>',
-    sti: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6"/></svg>', pro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>', nou: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.200 5.300L20 9l-4.300 3.800L17 19l-5-3.200L7 19l1.300-6.200L4 9l5.800-.700z"/></svg>', ani: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>', loc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>' };
-  function capS(ic, t, titlu, dr) { return '<div class="sec-h" style="--t:var(--t' + t + ");--i:var(--i" + t + ')"><span class="ic">' + IC[ic] + "</span><h2>" + titlu + "</h2>" + (dr || "") + "</div>"; }
-  function panou(titlu, sub, st, des) {   // des: peisajul localității (assets/peisaj.js); fără el, ilustrația județului
-    var h = new Date().getHours();
-    return '<section class="panou"' + (des && des.cer ? ' style="background:' + des.cer + '"' : "") + ">" + (des && des.svg || '<img class="pz" src="' + BAZA + "assets/img/" + (des && des.img || "judete/" + esc(JUD)) + '.svg" alt="" onerror="this.style.visibility=\'hidden\'">') + (des && des.efect || "") + '<div class="sus2">' + (st || "") + '<div><p class="sal">' + (h < 11 ? "Bună dimineața" : h < 18 ? "Bună ziua" : "Bună seara") + "! Azi e " + ziText(AZI, true) + "</p><h1>" + esc(titlu) + "</h1>" + (sub ? '<p class="loc2">' + sub + "</p>" : "") + "</div></div></section>";
-  }
   // ---------- „Azi, pe scurt”: ce te aduce înapoi mâine (vremea, următoarea ședință, ce a apărut de la ultima vizită) ----------
   function tine(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function vremea(c) {
     return c == null ? ["", "nor"] : c === 0 ? ["senin", "soare"] : c <= 2 ? ["parțial senin", "variabil"] : c === 3 ? ["înnorat", "nor"] : c <= 48 ? ["ceață", "ceata"] : c <= 57 ? ["burniță", "ploaie"] : c === 66 || c === 67 ? ["ploaie înghețată", "ploaie"] : c <= 65 ? ["ploaie", "ploaie"] : c <= 77 ? ["ninsoare", "zapada"] : c <= 82 ? ["averse", "ploaie"] : c <= 86 ? ["averse de ninsoare", "zapada"] : ["furtună", "furtuna"];
   }
-  var NOR = '<path d="M14 34h21a8 8 0 0 0 1-16 12 12 0 0 0-23-2 9 9 0 0 0 1 18z" fill="#c3d0de" stroke="none"/>', SOARE = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#f5b83d"/>'; };
-  var VIC = { soare: SOARE(24, 24, 11) + '<path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.500 10.500l3.600 3.600M33.900 33.900l3.600 3.600M10.500 37.500l3.600-3.600M33.900 14.100l3.600-3.600" stroke="#f5b83d" stroke-width="3" stroke-linecap="round"/>', variabil: SOARE(33, 15, 9) + NOR, nor: NOR,
-    ceata: NOR + '<path d="M9 39h28M14 44h20" stroke="#9aa9ba" stroke-width="2.600" stroke-linecap="round"/>', ploaie: NOR + '<path d="M17 38l-2 6M25 38l-2 6M33 38l-2 6" stroke="#3b82d6" stroke-width="2.800" stroke-linecap="round"/>',
-    zapada: NOR + '<g fill="#6aa9e8"><circle cx="16" cy="40" r="2"/><circle cx="25" cy="43" r="2"/><circle cx="34" cy="40" r="2"/></g>', furtuna: NOR + '<path d="M26 33l-6 7h5l-2 7 8-9h-5l3-5z" fill="#f0a52b" stroke="none"/>' };
   function grade(n) { return String(n).replace("-", "\u2212") + "°"; }
-  function vremeHtml(V, slug) {
+  function vremeText(V, slug) {
     var i = V && (V.zile || []).indexOf(AZI), L = V && V.loc && V.loc[slug]; if (!L || i < 0 || !L[i] || L[i][1] == null) return "";
-    var a = L[i], m = L[i + 1], x = vremea(a[0]), y = m && vremea(m[0]);
-    return '<div class="az vr"><svg viewBox="0 0 48 48" aria-hidden="true">' + VIC[x[1]] + '</svg><div><small>Vremea azi</small><b>' + (a[2] === a[1] ? grade(a[1]) : grade(a[2]) + " / " + grade(a[1])) + "</b><span>" + x[0] + (a[3] >= 5 && x[1] === "ploaie" ? ", " + String(a[3]).replace(".", ",") + " mm de apă" : "") + "</span>" + (m && m[1] != null ? "<span>Mâine: " + grade(m[2]) + " / " + grade(m[1]) + ", " + y[0] + "</span>" : "") + "</div></div>";
+    var a = L[i], x = vremea(a[0]); return (a[2] === a[1] ? grade(a[1]) : grade(a[2]) + " / " + grade(a[1])) + (x[0] ? "<br>" + x[0] : "");
   }
   // desenul localității: cel făcut de mână (Suceava), reperul reședinței de județ sau peisajul ei
   var DEMANA = { suceava: ["bilca", "campulung", "falticeni", "fratautiinoi", "fratautiivechi", "radauti", "suceava", "vatradornei"] };
@@ -141,53 +130,21 @@
   function plural(n, u, m) { return n ? pl(n, u, m) : ""; }
   function lista3(L) { L = L.filter(Boolean); return L.length > 1 ? L.slice(0, -1).join(", ") + " și " + L[L.length - 1] : L[0] || ""; }
   function deAcum(z) { return iso(new Date(Date.now() - z * 864e5)); }
-  function aziHtml(R, EV, V, prim) {
-    var viit = EV.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], ult = EV.filter(function (e) { return e.d < AZI; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; })[0], h = vremeHtml(V, LOC);
-    if (viit) h += '<div class="az"><div class="foaie"><i>' + LUNI[dt(viit.d).getMonth()].slice(0, 3).toUpperCase() + "</i><b>" + dt(viit.d).getDate() + '</b></div><div><small>Următoarea ședință</small><b>' + (viit.d === AZI ? "Azi" : viit.d === deAcum(-1) ? "Mâine" : ZILE[dt(viit.d).getDay()].replace(/^./, function (c) { return c.toUpperCase(); })) + (viit.ora ? ", ora " + viit.ora : "") + '</b><button type="button" class="lk" id="ics">Pune în calendarul tău</button></div></div>';
-    else if (ult) h += '<div class="az"><div class="foaie"><i>' + LUNI[dt(ult.d).getMonth()].slice(0, 3).toUpperCase() + "</i><b>" + dt(ult.d).getDate() + "</b></div><div><small>Ultima ședință</small><b>" + cand(ult.d).replace(/^./, function (c) { return c.toUpperCase(); }) + "</b><span>" + (ult.n ? pl(ult.n, "hotărâre adoptată", "hotărâri adoptate") : "consiliul s-a întrunit") + "</span></div></div>";
-    // ce a apărut: adresele văzute data trecută se țin doar în browserul tău
-    var cheia = "vazut:" + JUD + "/" + (LOC || ""), acum = [["h", (R.hcl || []).slice().sort(function (a, b) { return (b[2] || "") < (a[2] || "") ? -1 : 1; }).slice(0, 60).map(function (x) { return x[4]; })], ["p", (R.proiecte || []).slice(0, 60).map(function (x) { return x[2]; })], ["s", (R.stiri || []).slice(0, 60).map(function (x) { return x.u; })]], vechi = null;
-    try { vechi = JSON.parse(tine(cheia) || "null"); } catch (e) {}
-    function amp(u) { var h_ = 0, i; u = String(u); for (i = 0; i < u.length; i++) h_ = (h_ * 31 + u.charCodeAt(i)) | 0; return (h_ >>> 0).toString(36); }
-    var N = {}; acum.forEach(function (x) { N[x[0]] = x[1].map(amp); });
-    var revine = vechi && vechi.z && vechi.v, noi = function (k) { return revine ? N[k].filter(function (a) { return (vechi.v[k] || []).indexOf(a) < 0; }).length : 0; }, L30 = deAcum(30), n;
-    n = revine ? [noi("h"), noi("p"), noi("s")] : [(R.hcl || []).filter(function (x) { return x[2] >= L30 && x[2] <= AZI; }).length, (R.proiecte || []).filter(function (x) { return x[0] >= L30 && x[0] <= AZI; }).length, (R.stiri || []).filter(function (x) { return String(x.d).slice(0, 10) >= L30; }).length];
-    var t = lista3([plural(n[0], "hotărâre", "hotărâri"), plural(n[1], "proiect", "proiecte"), plural(n[2], "știre", "știri")]);
-    if (t || revine) h += '<div class="az nou"><span class="ic">' + IC.nou + "</span><div><small>" + (revine ? "Nou de la ultima vizită, " + cand(vechi.z) : "În ultimele 30 de zile") + "</small><b>" + (t || "Nimic nou deocamdată") + "</b><span>" + (t ? "Le găsești mai jos." : "Verificăm site-ul " + (prim ? "primăriei" : "consiliului") + " în fiecare săptămână, iar știrile de patru ori pe zi.") + "</span></div></div>";
-    if (!revine || vechi.z !== AZI) tine(cheia, JSON.stringify({ z: AZI, v: N }));   // în aceeași zi, noutățile rămân marcate
-    return h ? '<section class="azs" aria-label="Azi, pe scurt"><h2 class="sr">Azi, pe scurt</h2>' + h + "</section>" : "";
-  }
   function ics(e, nume, site) {
     var z = e.d.replace(/-/g, ""), o = (e.ora || "").replace(":", ""), dupa = iso(new Date(+dt(e.d) + 26 * 36e5)).replace(/-/g, ""), t = "Ședința consiliului local " + nume, h2 = o && doi(Math.min(23, +o.slice(0, 2) + 2)) + o.slice(2);
     var T = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AccessInfo//Calendar//RO", "BEGIN:VEVENT", "UID:" + z + "-" + JUD + "-" + LOC + "@accessinfo.ro", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""), o ? "DTSTART:" + z + "T" + o + "00" : "DTSTART;VALUE=DATE:" + z, o ? "DTEND:" + z + "T" + h2 + "00" : "DTEND;VALUE=DATE:" + dupa, "SUMMARY:" + t.replace(/[,;\\]/g, "\\$&"), "URL:" + location.href.split("#")[0], "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([T], { type: "text/calendar;charset=utf-8" })); a.download = "sedinta " + e.d + ".ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
-  // „În zilele acestea, în alți ani”: hotărâri din istoria localității, altele în fiecare zi
-  function altadata(H) {
-    var z = dt(AZI), an = z.getFullYear(), L = [];
-    H.forEach(function (x) { if (!x[2] || +x[2].slice(0, 4) >= an) return; var d = dt(x[2]), t = curat(x[3], x[0], x[1]); if (!t) return; var k = Math.abs(Math.round((new Date(an, d.getMonth(), d.getDate()) - z) / 864e5)); if (k <= 5) L.push([k, an - d.getFullYear(), x, t]); });
-    if (!L.length) return "";
-    L.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1] || a[2][0] - b[2][0]; }); var ani_ = {}, A = L.filter(function (x) { return !ani_[x[1]] && (ani_[x[1]] = 1); }).slice(0, 3).sort(function (a, b) { return a[1] - b[1]; });
-    return '<section id="altadata">' + capS("ani", 6, "În zilele acestea, în alți ani") + '<div class="alt3">' + A.map(function (x) { return '<a href="' + url(x[2][4]) + '" rel="noopener nofollow" target="_blank"><b>' + (x[1] === 1 ? "Acum un an" : "Acum " + x[1] + (x[1] > 19 ? " de" : "") + " ani") + "</b><p>" + esc(x[3]) + "</p><small>" + ziText(x[2][2]) + "</small></a>"; }).join("") + "</div></section>";
-  }
-  function trimite() {
-    var t = document.title.replace(" - AccessInfo", ""), u = location.href.split("#")[0];
-    return '<div class="trim"><a class="btn2" href="https://wa.me/?text=' + encodeURIComponent("Ce se hotărăște la " + t + ": " + u) + '" rel="noopener" target="_blank">Trimite pe WhatsApp</a><button type="button" class="btn2" id="amea"></button></div>';
-  }
-  function aMea(R) {   // localitatea ta: pagina județului o arată prima
-    var b = document.getElementById("amea"); if (!b) return; function x() { var e = tine("a-mea") === LOC; b.textContent = e ? "✓ E localitatea mea" : "E localitatea mea"; b.setAttribute("aria-pressed", String(e)); }
-    b.addEventListener("click", function () { tine("a-mea", tine("a-mea") === LOC ? "" : LOC); x(); }); x();
-  }
   // știrile: se derulează singure, încet; se opresc cât ești cu mausul sau cu tastatura pe ele și din buton
   function stiriHtml(L, nume, titlu) {
     if (!L || !L.length) return "";
-    return '<aside class="stiri" id="stiri" aria-label="Știri">' + capS("sti", 5, titlu, '<button class="pauza" type="button" hidden>Oprește</button>') + '<div class="rol" tabindex="0" role="region" aria-label="Lista știrilor">' + L.map(function (x) {
-      return '<a class="sti" href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"><b>' + esc(x.t) + "</b><span>" + (nume && (x.l || []).length ? "<em>" + (x.l.length > 2 ? esc(nume[x.l[0]] || "") + " și alte " + (x.l.length - 1) : x.l.map(function (k) { return esc(nume[k] || ""); }).filter(Boolean).join(", ")) + "</em> · " : "") + esc(x.s || "") + " · " + cand(String(x.d).slice(0, 10)) + "</span></a>";
+    return '<aside class="stiri" id="stiri" aria-label="Știri"><div class="sh"><h2 class="mare">' + titlu + '</h2><button class="pauza" type="button" hidden>Oprește</button></div>' + '<div class="rol" tabindex="0" role="region" aria-label="Lista știrilor">' + L.map(function (x) {
+      return '<a class="sti" href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"><b>' + esc(x.t) + "</b><span>" + (nume && (x.l || []).length ? "<em>" + (x.l.length > 2 ? esc(nume[x.l[0]] || "") + " și alte " + (x.l.length - 1) : x.l.map(function (k) { return esc(nume[k] || ""); }).filter(Boolean).join(", ")) + "</em>, " : "") + esc(x.s || "") + ", " + cand(String(x.d).slice(0, 10)) + "</span></a>";
     }).join("") + '</div><p class="note">Titluri din presa locală. Articolul se deschide pe site-ul publicației.</p></aside>';
   }
   function stiriPorneste() {
     var a = document.getElementById("stiri"); if (!a) return;
-    var r = a.querySelector(".rol"), b = a.querySelector(".pauza"), lat = window.matchMedia("(min-width: 981px)"), merge = !window.matchMedia("(prefers-reduced-motion: reduce)").matches, sta = false, poz = 0, t0 = 0, copie = null;
+    var r = a.querySelector(".rol"), b = a.querySelector(".pauza"), lat = window.matchMedia("(min-width: 1px)"), merge = !window.matchMedia("(prefers-reduced-motion: reduce)").matches, sta = false, poz = 0, t0 = 0, copie = null;
     function pune() {
       if (lat.matches && !copie && r.scrollHeight > r.clientHeight + 40) { copie = document.createElement("div"); copie.setAttribute("aria-hidden", "true"); copie.innerHTML = r.innerHTML; Array.prototype.forEach.call(copie.querySelectorAll("a"), function (x) { x.tabIndex = -1; }); r.appendChild(copie); }
       if (!lat.matches && copie) { copie.remove(); copie = null; }
@@ -213,14 +170,6 @@
     var c = "<span>" + (nume ? esc(nume[e.s] || e.s) : "Ședința consiliului") + "</span><small>" + ce + "</small>";
     return "<li>" + (h !== "#" ? '<a href="' + h + '"' + (nume ? "" : ' rel="noopener nofollow" target="_blank"') + ">" + c + "</a>" : "<span>" + c + "</span>") + "</li>";
   }
-  function sedinteHtml(E, nume) {
-    var V = E.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.ora || "99") < (b.ora || "99") ? -1 : 1; });
-    if (!E.length) return "";
-    return '<section id="calendar">' + capS("cal", 2, "Ședințele consiliului" + (nume && !TARA ? " local" : "")) + (V.length ? '<div class="urm">' + V.slice(0, 6).map(function (e) {
-      var d = dt(e.d), h = nume ? legaturaLoc(e.s) : url(e.u || ""), corp = '<div class="foaie"><i>' + LUNI[d.getMonth()].slice(0, 3).toUpperCase() + "</i><b>" + d.getDate() + "</b></div><div><strong>" + (nume ? esc(nume[e.s] || e.s) : "Consiliul se întrunește") + "</strong><span>" + (e.d === AZI ? "azi" : e.d === iso(new Date(Date.now() + 864e5)) ? "mâine" : ZILE[d.getDay()]) + (e.ora ? ", ora " + e.ora : "") + "</span></div>";
-      return h !== "#" ? '<a class="sed" href="' + h + '">' + corp + "</a>" : '<div class="sed">' + corp + "</div>";
-    }).join("") + "</div>" : '<p class="note" style="margin:0">Nu am găsit ședințe anunțate pentru zilele următoare. Mai jos sunt cele ținute.</p>') + '<div class="calg"><div id="calm"></div><div class="zid" id="calz" aria-live="polite"></div></div></section>';
-  }
   function calendar(E, nume) {
     var m = document.getElementById("calm"), z = document.getElementById("calz"); if (!m) return;
     var P = {}; E.forEach(function (e) { (P[e.d] = P[e.d] || []).push(e); });
@@ -240,220 +189,185 @@
     m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.n) luna = muta(luna, +b.dataset.n); else ales = b.dataset.d; var d = b.dataset; deseneaza(); var f = m.querySelector(d.n ? '[data-n="' + d.n + '"]' : '[data-d="' + d.d + '"]'); if (f) f.focus(); });
     deseneaza();
   }
-  // deciziile: D = [[data, slug, nr, an, titlu, adresa]]
   var TEME = [["Bani și buget", /buget|rectific|excedent|credit|imprumut|cont\w* de executie|finantar/], ["Taxe", /impozit|\btax|tarif|scutir/], ["Străzi și lucrări", /strad|strazi|drum|trotuar|\bpod|parcar|iluminat|canaliz|\bapa\b|asfalt|modernizar|reabilit|investit|tehnico/], ["Școli", /scoal|scolar|gradinit|cres[ae]|liceu|invatamant|burs/], ["Terenuri și clădiri", /teren|imobil|concesi|inchiri|vanzar|licitat|domeni|patrimoni|dezmembr|apartament|locuint/], ["Urbanism", /urbanism|\bpuz\b|\bpud\b|\bpug\b/], ["Social și sănătate", /social|sanatat|spital|ajutor|asistent|indemniz/]];
   var curat = window.Titlu.curat;   // assets/titlu.js
   var faraNume = window.Titlu.faraNume;   // paginile județelor lansate se găsesc pe Google: numele rămân în documentul primăriei
   function cuvinte(t) { return window.Termeni ? window.Termeni.rand(t) : ""; }   // „Ce înseamnă”: cuvintele grele din titlu, explicate sub el (termeni.js)
-  function deciziiHtml(titlu, nota) { return '<section id="decizii">' + capS("dec", 1, titlu) + (nota ? '<p class="note" style="margin:-4px 0 12px">' + nota + "</p>" : "") + '<div class="fil" role="group" aria-label="Alege tema"></div><div class="dec"></div><button class="alt-l" type="button" hidden></button></section>'; }
-  function decizii(D, nume) {
-    var S = document.getElementById("decizii"); if (!S) return; if (!D.length) return S.remove();
-    var f = S.querySelector(".fil"), l = S.querySelector(".dec"), b = S.querySelector(".alt-l"), tema = -1, cate = 7;
-    D = D.map(function (x) { return { x: x, t: curat(x[4], x[2], x[3]), k: cheie(x[4]) }; });
-    if (nume) { var fara = D.filter(function (d) { return !d.t; }); D = D.filter(function (d) { return d.t; }).concat(fara);
-      var v = {}, intai = [], apoi = []; D.forEach(function (d) { var k = d.x[1]; v[k] = (v[k] || 0) + 1; (v[k] <= 2 ? intai : apoi).push(d); }); D = intai.concat(apoi); }   // cel mult două de la aceeași localitate, ca să se vadă mai multe   // întâi cele al căror subiect se vede
-    var T = TEME.map(function (t, i) { return [i, t[0], D.filter(function (d) { return t[1].test(d.k); }).length]; }).filter(function (t) { return t[2] > 1; });
-    function arata() {
-      f.innerHTML = T.length > 1 ? [[-1, "Toate"]].concat(T).map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tema) + '">' + t[1] + "</button>"; }).join("") : ""; f.hidden = T.length < 2;
-      var L = tema < 0 ? D : D.filter(function (d) { return TEME[tema][1].test(d.k); });
-      l.innerHTML = L.slice(0, cate).map(function (d) {
-        var x = d.x, c = (x[1].length * 7 + x[1].charCodeAt(0)) % 6 + 1;
-        return '<article class="dz' + (d.t ? "" : " scurt") + '" style="--t:var(--t' + c + ");--i:var(--i" + c + ')"><a class="dz-a" href="' + url(x[5]) + '" rel="noopener nofollow" target="_blank"><span class="cn">' + (nume ? "<b>" + esc(nume[x[1]] || x[1]) + "</b>" : "") + "<span>Hotărârea " + x[2] + "/" + x[3] + "</span>" + (x[0] ? "<span>" + cand(x[0]) + "</span>" : "") + (d.t ? "" : "<span>subiectul e în document</span>") + "</span>" + (d.t ? "<p>" + esc(d.t) + "</p>" : "") + "</a>" + cuvinte(d.t) + "</article>";
-      }).join("");
-      b.hidden = L.length <= cate; b.textContent = "Arată mai multe decizii";
-    }
-    f.addEventListener("click", function (e) { var x = e.target.closest("button"); if (x) { tema = +x.dataset.t; cate = 7; arata(); } });
-    b.addEventListener("click", function () { cate += 14; arata(); }); arata();
+
+  // ---------- piese ale designului nou ----------
+  function MareInt(s) { return String(s).replace(/^./, function (c) { return c.toLocaleUpperCase("ro"); }); }
+  function indicator(nume, sub) {   // numele pe indicator; cel lung, pe două rânduri cât mai egale
+    var W = nume.split(" "), R = [nume], i, a, b;
+    if (nume.length > 15 && W.length > 1) for (i = 1; i < W.length; i++) { a = W.slice(0, i).join(" "); b = W.slice(i).join(" "); if (R.length < 2 || Math.max(a.length, b.length) < Math.max(R[0].length, R[1].length)) R = [a, b]; }
+    return '<div class="semn" style="--n:' + Math.max.apply(null, R.map(function (x) { return x.length; }).concat(7)) + (R.length > 1 ? ";--max:88px" : "") + '"><div class="semn-p"><div class="semn-i"><h1>' + R.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" ") + "</h1>" + (sub || "") + '</div></div><div class="stalpi" aria-hidden="true"><i></i><i></i></div></div>';
+  }
+  function fundal(des) { return (des && des.svg || '<img class="pz" src="' + BAZA + "assets/img/" + (des && des.img || "judete/" + esc(JUD)) + '.svg" alt="" onerror="this.style.visibility=\'hidden\'">') + (des && des.efect || ""); }
+  function cer(des) { return des && des.cer ? ' style="background:' + des.cer + '"' : ""; }
+  function scenaZiar(nume, st, des, vreme) {
+    var z = dt(AZI), d = MareInt(ZILE[z.getDay()]) + "<br>" + z.getDate() + " " + LUNI[z.getMonth()] + " " + z.getFullYear(), sus = LOC && !CAP ? '<br><a href="' + esc(SUS) + '">Tot județul ' + esc(NUME) + "</a>" : LOC ? '<br><a href="' + esc(SUS) + '">Capitala și sectoarele</a>' : CONS && !CAP ? '<br><a href="' + esc(SUS) + '">Județul ' + esc(NUME) + "</a>" : "";
+    return '<section class="scena"' + cer(des) + ">" + fundal(des) + '<div class="sc-z"><p>' + (st || "") + d + sus + "</p>" + indicator(nume, '<p class="ziua" style="display:none">' + d.replace("<br>", ", ") + (vreme ? "; " + vreme.replace("<br>", ", ") : "") + "</p>") + "<p>" + (vreme || "") + "</p></div></section>";
+  }
+  function scenaMica(nume, sub, des) { return '<section class="scena mic"' + cer(des) + ">" + fundal(des) + '<div class="sc-m">' + indicator(nume, "<p>" + sub + "</p>").replace("<h1>", '<h1 class="h1m">') + "</div></section>"; }
+  function sageata(r) { return '<svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(' + r + 'deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg>'; }
+  function directie(h, t, s, r, x) { return '<a href="' + h + '"' + (x || "") + ">" + sageata(r) + "<span><b>" + t + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</span></a>"; }
+  function inFila(u) { return ' rel="noopener" target="_blank"'; }
+  function leu(v) {
+    var x = v >= 999.5e6 ? [1e9, "miliard", "miliarde"] : v >= 999500 ? [1e6, "milion", "milioane"] : null, m;
+    if (!x) { m = Math.round(v / 1000); return m ? (m === 1 ? "o mie" : pl(m, "", "mii")) + " de lei" : "sub o mie de lei"; }
+    m = v / x[0]; m = m >= 100 ? nr(Math.round(m)) : String(Math.round(m * 10) / 10).replace(".", ","); return m === "1" ? "1 " + x[1] + " de lei" : m + (/^[\d.]+$/.test(m) && (+m.replace(/\./g, "") % 100 > 19 || +m.replace(/\./g, "") % 100 === 0) ? " de " : " ") + x[2] + " de lei";
+  }
+  var PROG = { saligny: "Anghel Saligny", pnrr: "PNRR", ue: "Fonduri europene", afm: "Fondul pentru mediu", pndl: "PNDL" };
+  function stadiu(p) {   // aceleași cuvinte ca în pagina „Banii atrași” (bani.js)
+    var g = p[6], pr = g ? (Math.round(100 * g) || "sub 1") + "%" : "";
+    if (p[0] === "afm") return "aprobat" + (p[8] ? " în " + p[8] : ""); if (p[7] === "f") return "terminat"; if (p[7] === "a") return "fără contract încă";
+    if (p[0] === "pnrr") return g ? "lucrări " + pr : "neînceput în evidențe"; if (p[0] === "ue") return "în lucru"; return g ? "plătit " + pr : "nicio plată încă";
+  }
+  function lucrare(t) { return esc(MareInt(String(t).replace(/,?\s*(jude[țţt]ul|jud\.)\s*[A-ZĂÂÎȘȚ][\p{L}-]+(\s[A-ZĂÂÎȘȚ][\p{L}-]+)?/gu, "").trim())); }
+
+  /* ---------- hotărârile, pregătite o dată: titlul curățat, titlul scurt, cheia din adresă ---------- */
+  function pregateste(H, loc) {
+    var K = {};
+    return H.map(function (x) {
+      var k = x[0] + "-" + x[1], c = curat(x[3], x[0]), t = c ? faraNume(c) : ""; K[k] = (K[k] || 0) + 1; if (K[k] > 1) k += "-" + K[k];
+      return { k: k, nr: x[0], an: x[1], d: x[2] || "", t: t, brut: faraNume(String(x[3] || "").replace(/^\s*pdf:\s*/i, "")), u: x[4], loc: loc };
+    });
+  }
+  function scurt(h) { return h.t ? window.Ziar.titlu(h.t, h.loc) : ""; }
+  function tema(h) { var k = window.Teme.din(h.t || h.brut)[0]; return k ? window.Teme.nume(k) : "Altele"; }
+  function intelesuri(t, n) { var T = window.Termeni; if (!T) return []; var K = T.gaseste(t, n); return T.L.filter(function (x) { return K.indexOf(x.k) >= 0; }).sort(function (a, b) { return K.indexOf(a.k) - K.indexOf(b.k); }); }
+  function clasa(t) { return t.length <= 48 ? "l1" : t.length <= 84 ? "l2" : "l3"; }
+  function cine() { return CONS ? (CAP ? "Consiliul General" : "Consiliul județean") : "Consiliul local"; }
+
+  function fata(h, H, cheie_, deLa) {   // articolul din față; deLa: numele localității, în ziarul județului
+    var t = scurt(h), E = intelesuri(h.t, 2), frati = H.filter(function (x) { return h.d && x !== h && x.d === h.d && x.loc === h.loc; }).length, a = adr(h);
+    return '<h2 class="' + clasa((deLa ? deLa + ": " : "") + t) + '"><a href="' + a + '">' + (deLa ? esc(deLa) + ": " : "") + esc(t) + '</a></h2><div class="fata-c"><div class="art"><p>' + (deLa ? "Consiliul local din " + esc(deLa) : cine()) + " a votat hotărârea " + (h.d ? cand(h.d).replace(/^(\d)/, "pe $1") : "în " + h.an) + ". Are numărul " + h.nr + (frati && !deLa ? ", iar în aceeași zi " + (frati === 1 ? "a mai trecut una" : "au mai trecut alte " + pl(frati, "", "hotărâri").replace(/ hotărâri$/, "").replace(/ de$/, "")) : "") + ".</p>" +
+      (h.t.length > t.length + 12 ? "<p>Titlul întreg: „" + esc(h.t.replace(/["„”]/g, "’").replace(/[.;,\s]+$/, "")) + "”.</p>" : "") +
+      E.map(function (x) { return "<p><b>" + esc(MareInt(x.s || x.n)) + ".</b> " + esc(x.r) + "</p>"; }).join("") + '<p><a href="' + a + '">Ce să cauți în hotărâre</a></p></div>' + cheie_ + "</div>";
+  }
+  function adr(h) { return h.a || (COMPLET ? url(h.u) : "#h/" + h.k); }
+  function mic(h, deLa) {
+    var t = scurt(h), x = intelesuri(h.t, 1)[0];
+    return '<article><h3><a href="' + adr(h) + '">' + (deLa ? esc(deLa) + ": " : "") + esc(t) + "</a></h3><p>" + (x ? "<b>" + esc(MareInt(x.s || x.n)) + ".</b> " + esc(x.r) : "Hotărârea a fost votată " + (h.d ? cand(h.d).replace(/^(\d)/, "pe $1") : "în " + h.an) + ". Detaliile sunt în document.") + '</p><p><a class="lk" href="' + adr(h) + '">Hotărârea ' + h.nr + (h.d ? ", " + cand(h.d) : "") + "</a></p></article>";
+  }
+  function cheieSedinta(EV, H) {   // caseta galbenă: următoarea ședință sau ultima
+    var V = EV.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], U = EV.filter(function (e) { return e.d < AZI; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; })[0];
+    if (V) return '<div class="galb"><p class="g1">Consiliul se întrunește</p><p class="g2 mare">' + (V.d === AZI ? "azi" : V.d === deAcum(-1) ? "mâine" : ZILE[dt(V.d).getDay()] + ", " + dt(V.d).getDate() + " " + LUNI[dt(V.d).getMonth()].slice(0, 3)) + '</p><p class="g3">' + (V.ora ? "La ora " + V.ora + ". " : "") + 'Ședința e publică, poți merge.</p><button type="button" class="btn3" id="ics">Pune în calendarul tău</button></div>';
+    if (U) return '<div class="galb"><p class="g1">Ultima ședință, ' + cand(U.d).replace(/^(\d)/, "pe $1") + '</p><p class="g2 mare">' + (U.n ? pl(U.n, "hotărâre", "hotărâri") : "s-a ținut") + '</p><p class="g3">' + (U.n ? (U.n === 1 ? "Atât" : "Atâtea") + " am găsit pe site, votate în ziua aceea." : "Nu am găsit încă hotărârile ei pe site.") + '</p><a class="btn3" href="' + (COMPLET || "#hcl") + '">' + (U.n ? "Vezi-le pe toate" : "Toate hotărârile") + "</a></div>";
+    return "";
+  }
+  function noi(R) {   // de la ultima vizită; adresele văzute se țin doar în browserul tău
+    var cheia = "vazut:" + JUD + "/" + (LOC || ""), acum = { h: (R.hcl || []).slice().sort(function (a, b) { return (b[2] || "") < (a[2] || "") ? -1 : 1; }).slice(0, 60).map(function (x) { return x[4]; }), p: (R.proiecte || []).slice(0, 60).map(function (x) { return x[2]; }), s: (R.stiri || []).slice(0, 60).map(function (x) { return x.u; }) }, vechi = null, N = {};
+    try { vechi = JSON.parse(tine(cheia) || "null"); } catch (e) {}
+    function amp(u) { var h = 0, i; u = String(u); for (i = 0; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+    Object.keys(acum).forEach(function (k) { N[k] = acum[k].map(amp); });
+    if (!vechi || vechi.z !== AZI) tine(cheia, JSON.stringify({ z: AZI, v: N }));   // în aceeași zi, noutățile rămân marcate
+    if (!vechi || !vechi.v) return "";
+    var c = function (k) { return N[k].filter(function (a) { return (vechi.v[k] || []).indexOf(a) < 0; }).length; }, t = lista3([plural(c("h"), "hotărâre", "hotărâri"), plural(c("p"), "proiect", "proiecte"), plural(c("s"), "știre", "știri")]);
+    return t ? '<p class="nou">Nou de la ultima ta vizită, ' + cand(vechi.z) + ": " + t + ".</p>" : "";
+  }
+  function sedinteHtml(E, nume) {
+    var V = E.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.ora || "99") < (b.ora || "99") ? -1 : 1; }); if (!E.length) return "";
+    return '<section id="calendar"><h2 class="mare">Ședințele ' + (TARA ? "consiliilor" : nume ? "consiliilor locale" : "consiliului") + "</h2>" + (V.length ? '<div class="urm">' + V.slice(0, 6).map(function (e) {
+      var d = dt(e.d), h = nume ? legaturaLoc(e.s) : url(e.u || ""), corp = '<div class="foaie"><div><b>' + d.getDate() + "</b><i>" + LUNI[d.getMonth()].slice(0, 3) + ".</i></div></div><div><strong>" + (nume ? esc(nume[e.s] || e.s) : "Consiliul se întrunește") + "</strong><span>" + (e.d === AZI ? "azi" : e.d === deAcum(-1) ? "mâine" : ZILE[d.getDay()]) + (e.ora ? ", ora " + e.ora : "") + "</span></div>";
+      return h !== "#" ? '<a class="sed" href="' + h + '">' + corp + "</a>" : '<div class="sed">' + corp + "</div>";
+    }).join("") + "</div>" : '<p class="sub">Nu am găsit ședințe anunțate pentru zilele următoare. Mai jos sunt cele ținute.</p>') + '<div class="calg"><div id="calm"></div><div class="zid" id="calz" aria-live="polite"></div></div></section>';
+  }
+  function altadata(H) {   // „În zilele acestea, în alți ani”
+    var z = dt(AZI), an = z.getFullYear(), L = [], A_ = {};
+    H.forEach(function (x) { if (!x.d || +x.d.slice(0, 4) >= an || !x.t) return; var d = dt(x.d), k = Math.abs(Math.round((new Date(an, d.getMonth(), d.getDate()) - z) / 864e5)); if (k <= 5) L.push([k, an - d.getFullYear(), x]); });
+    if (!L.length) return "";
+    L.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1] || a[2].nr - b[2].nr; }); L = L.filter(function (x) { return !A_[x[1]] && (A_[x[1]] = 1); }).slice(0, 3).sort(function (a, b) { return a[1] - b[1]; });
+    return '<section id="altadata"><h2 class="mare">În zilele acestea, în alți ani</h2><div class="alt3">' + L.map(function (x) { return '<a href="' + adr(x[2]) + '"' + (COMPLET ? inFila() : "") + "><b>" + (x[1] === 1 ? "Acum un an" : "Acum " + x[1] + (x[1] > 19 ? " de" : "") + " ani") + "</b><p>" + esc(scurt(x[2])) + "</p><small>" + ziText(x[2].d) + "</small></a>"; }).join("") + "</div></section>";
   }
   function proiecteHtml(P, nume) {
     var vazute = {};   // același proiect, urcat de două ori sau prins cu două forme ale adresei, apare o singură dată
     P = P.filter(function (x) { var k = [x[0], x[1], String(x[2]).toLowerCase().replace(/[^a-zăâîșț0-9]+/g, " ").trim()].join("|"); return vazute[k] ? false : (vazute[k] = true); });
-    return !P.length ? "" : '<section id="proiecte">' + capS("pro", 3, "Proiecte publicate de curând") + '<ul class="lst">' + P.slice(0, 6).map(function (x) { return '<li><a href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + cand(x[0]).replace(/^(\d+) (\S{3})\S*/, "$1 $2.") + "</b><span>" + esc(faraNume(x[2])) + (nume ? "<small>" + esc(nume[x[1]] || "") + "</small>" : "") + "</span></a>" + cuvinte(faraNume(x[2])) + "</li>"; }).join("") + "</ul></section>";
+    return !P.length ? "" : '<section id="proiecte"><h2 class="mare">Proiecte publicate de curând</h2><p class="sub">Puse pe site în ultimele două luni. La cele încă nevotate poți trimite propuneri.</p><ul class="lst" style="--c:1">' + P.slice(0, 6).map(function (x) { return '<li><a style="grid-template-columns:88px minmax(0,1fr)" href="' + url(x[3]) + '" rel="noopener nofollow" target="_blank"><b>' + dt(x[0]).getDate() + " " + LUNI[dt(x[0]).getMonth()].slice(0, 3) + ".</b><span>" + (nume && nume[x[1]] ? "<b>" + esc(nume[x[1]]) + ":</b> " : "") + esc(faraNume(x[2])) + "</span></a>" + cuvinte(faraNume(x[2])) + "</li>"; }).join("") + "</ul></section>";
   }
-
-  // cele cinci misiuni (monitor.accessinfo.ro/localitatea-mea/#misiuni): localitatea se alege chiar aici
+  // „Învață pe viu”: întrebarea săptămânii, cu exemplul de aici (civic.js)
+  function civicHtml(R) {
+    var C = window.Civic; if (!C) return ""; var D = C.date(R), A = "https://monitor.accessinfo.ro/invata/?judet=" + encodeURIComponent(JUD) + "&amp;loc=" + encodeURIComponent(LOC);
+    return '<section class="cvsc" id="invata"><h2 class="mare">Întrebarea săptămânii</h2><p class="sub">Cum se hotărăște, pas cu pas, la ' + esc(R.nume) + '.</p><div class="cvs">' + C.fisa(C.aSaptamanii(D), D, true) + '</div><p class="cv-n"><a href="' + A + '">Toate întrebările</a><a href="' + A + '#test">Fă testul despre consiliul tău</a><a href="' + A + '#scoala">Fișă pentru clasă</a></p></section>';
+  }
+  function altiiHtml(judet) {   // căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/)
+    var Te = window.Teme, A = "https://monitor.accessinfo.ro/hotarari/";
+    return '<section class="altii" id="altii"><h2' + (judet ? "" : ' class="mare"') + ">" + (judet ? "Caută în toate hotărârile din județ" : "Cum au hotărât alții?") + "</h2><p>" + (judet ? "Toate primăriile, într-un singur loc." : "Caută în hotărârile consiliilor locale din toată țara, ca să compari cu ce se decide la tine.") + '</p><form action="' + A + '" method="get" role="search"><label class="sr" for="alq">Ce cauți</label><input class="camp" id="alq" name="q" type="search" maxlength="120" required placeholder="taxă de salubritate, parcări">' + (judet ? '<input type="hidden" name="judet" value="' + esc(judet) + '">' : "") + '<button class="btn">Caută</button></form><div class="al-t">' +
+      ["taxe", "drumuri", "scoli", "salubritate", "terenuri", "investitii"].map(function (k) { return '<a href="' + A + "?tema=" + k + (judet ? "&amp;judet=" + encodeURIComponent(judet) : "") + '">' + esc(Te.nume(k)) + "</a>"; }).join("") + "</div></section>";
+  }
   function pasaport() { try { return JSON.parse(localStorage.getItem("pasaport") || "{}") || {}; } catch (e) { return {}; } }
   function adrMisiuni(loc) { return "https://monitor.accessinfo.ro/localitatea-mea/?judet=" + encodeURIComponent(JUD) + "&loc=" + encodeURIComponent(loc) + "#misiuni"; }
   function misiuniHtml(U, mea) {
     var V = U.slice().sort(function (a, b) { return a.nume.localeCompare(b.nume, "ro"); });
     return '<section class="mis" id="misiuni"><div><h2>Cinci misiuni pentru ' + (CAP ? "sectorul tău" : "localitatea ta") + '</h2><p>Găsești o hotărâre, afli cine te reprezintă, mergi la o ședință. Câteva minute fiecare, fără cont.</p></div><form id="misf"><label for="misl">' + (CAP ? "Sectorul" : "Localitatea") + '</label><select id="misl" required><option value="">Alege din listă</option>' +
-      V.map(function (u) { return '<option value="' + esc(u.slug) + '"' + (u.slug === mea ? " selected" : "") + ">" + esc(u.nume) + "</option>"; }).join("") + '</select><button>Începe</button></form></section>';
+      V.map(function (u) { return '<option value="' + esc(u.slug) + '"' + (u.slug === mea ? " selected" : "") + ">" + esc(u.nume) + "</option>"; }).join("") + '</select><button class="btn3">Începe</button></form></section>';
   }
-  // banii atrași (monitor.accessinfo.ro/bani/): suma se pune după ce vin datele; fără date, cardul rămâne ascuns
-  function baniHtml() { return '<a class="anl ban" id="bani" hidden></a>'; }
-  function bani(slug, nume) {
-    get("bani.json").then(function (B) {
-      var L = slug ? [B[slug]] : Object.keys(B).map(function (k) { return B[k]; }), t = 0, n = 0, e = document.getElementById("bani"); L.forEach(function (x) { if (x) { t += x[0]; n += x[1]; } }); if (!e || !n) return;
-      var m = t >= 1e9 ? [t / 1e9, "miliard", "miliarde"] : [t / 1e6, "milion", "milioane"], v = m[0] >= 100 ? nr(Math.round(m[0])) : String(Math.round(m[0] * 10) / 10).replace(".", ","), rot = /^\d+$/.test(v) && (+v % 100 > 19 || +v % 100 === 0) || /\./.test(v);
-      e.href = "https://monitor.accessinfo.ro/bani/" + (slug ? "?judet=" + encodeURIComponent(JUD) + "&loc=" + encodeURIComponent(slug) : "");
-      e.innerHTML = "<span><b>" + (t >= 1e5 ? v + (v === "1" ? " " + m[1] : (rot ? " de " : " ") + m[2]) + " de lei atrași din 2021 încoace" : "Din ce bani se construiește") + "</b><span>" + (slug ? "Vezi cele " + pl(n, "proiect", "proiecte") + " din " + esc(nume) + " și la ce programe mai putea cere primăria." : "Contractele primăriilor din județ prin PNRR, Anghel Saligny și fonduri europene. Alege localitatea și vezi ce se construiește.") + '</span></span><i aria-hidden="true">→</i>';
-      if (slug && n === 1) e.querySelector("span span").textContent = "Vezi proiectul și la ce programe mai putea cere primăria."; e.hidden = false;
-    }).catch(function () {});
-  }
-  // proiectele care primesc acum propuneri (monitor.accessinfo.ro/participa/); cardul apare doar când e ceva deschis
-  function participaHtml() { return '<a class="anl ban" id="participa" hidden></a>'; }
-  function participa(slug, nume) {
-    var e = document.getElementById("participa"); if (!e) return;
+  // rânduri care vin după ce se încarcă datele lor: propunerile deschise, taxele, banii
+  function completeaza(slug, nume) {
+    var sq = "?judet=" + encodeURIComponent(JUD) + (slug ? "&loc=" + encodeURIComponent(slug) : ""), N = "https://monitor.accessinfo.ro/";
+    function pune(id, h) { var e = document.getElementById(id); if (e) e.outerHTML = h; }
     get("propuneri.json").then(function (T) {
-      var V = [], L = T.loc || {}; Object.keys(L).forEach(function (k) { if (!slug || k === slug) L[k].forEach(function (x) { if (x[0] && x[0] >= AZI && !x[6]) V.push([x[0], k]); }); });
-      if (!V.length) return; V.sort(); var k = V[0][1], u = slug || k;
-      e.href = "https://monitor.accessinfo.ro/participa/" + (slug || V.every(function (x) { return x[1] === k; }) ? "?judet=" + encodeURIComponent(JUD) + "&loc=" + encodeURIComponent(u) : "#toate");
-      e.innerHTML = "<span><b>" + (V.length === 1 ? "Un proiect așteaptă părerea ta" : pl(V.length, "proiect", "proiecte") + " așteaptă părerea ta") + "</b><span>" + (V.length === 1 ? "Propunerile se primesc până pe " : "Primul termen este ") + zi(V[0][0]) + ". Vezi " + (V.length === 1 ? "proiectul" : "proiectele") + (slug ? " din " + esc(nume) : "") + ' și trimite o propunere.</span></span><i aria-hidden="true">→</i>'; e.hidden = false;
+      var V = [], L = T.loc || {}; Object.keys(L).forEach(function (k) { if (!slug || k === slug) L[k].forEach(function (x) { if (x[0] && x[0] >= AZI && !x[6]) V.push([x[0], k]); }); }); if (!V.length) return; V.sort();
+      pune("d-par", directie(N + "participa/" + (slug ? sq : V.every(function (x) { return x[1] === V[0][1]; }) ? "?judet=" + encodeURIComponent(JUD) + "&amp;loc=" + encodeURIComponent(V[0][1]) : "#toate"), V.length === 1 ? "Un proiect așteaptă părerea ta" : pl(V.length, "proiect", "proiecte") + " așteaptă părerea ta", (V.length === 1 ? "până pe " : "primul termen: ") + ziText(V[0][0]), -90));
     }).catch(function () {});
-  }
-  // taxele pe anul următor (monitor.accessinfo.ro/taxe/), din noiembrie până în aprilie; fără date, cardul rămâne ascuns
-  function taxeHtml() { return '<a class="anl ban" id="taxe" hidden></a>'; }
-  function taxe(slug, nume) {
-    var l = new Date().getMonth(), e = document.getElementById("taxe"); if (!e || l > 3 && l < 10) return;
-    get("taxe.json").then(function (T) {
-      var x = slug && T.loc[slug], L = Object.keys(T.loc).map(function (k) { return T.loc[k]; }), v = L.filter(function (y) { return y.s === "votat"; }).length, h = x && x.h && x.h[0];
-      if (slug ? !x : !v) return;
-      e.href = "https://monitor.accessinfo.ro/taxe/" + (slug ? "?judet=" + encodeURIComponent(JUD) + "&loc=" + encodeURIComponent(slug) : "");
-      e.innerHTML = "<span><b>" + (slug ? "Taxele pe " + T.an + (x.s === "votat" ? ": votate" : x.s === "proiect" ? ": am găsit proiectul" : "") : "Taxele pe " + T.an + ": cine a votat") + "</b><span>" +
-        (slug ? (x.s === "votat" ? (h[0] ? "Hotărârea e din " + zi(h[0]) + ". " : "") + "Vezi documentul și ce să cauți în el." : x.s === "proiect" ? "Hotărârea votată nu am găsit-o încă. Vezi ce a publicat primăria." : "Ce știm până acum despre impozitele și taxele din " + esc(nume) + ".") : "Am găsit hotărârea la " + pl(v, "localitate", "localități") + " din " + nr(L.length) + ". Alege localitatea ta.") + '</span></span><i aria-hidden="true">→</i>';
-      e.hidden = false;
+    var l = new Date().getMonth();
+    if (!CAP && !TARA && (l < 4 || l > 9)) get("taxe.json").then(function (T) {
+      var x = slug && T.loc[slug], L = Object.keys(T.loc).map(function (k) { return T.loc[k]; }), v = L.filter(function (y) { return y.s === "votat"; }).length; if (slug ? !x : !v) return;
+      pune("d-tax", directie(N + "taxe/" + (slug ? sq : ""), slug ? "Taxele pe " + T.an + (x.s === "votat" ? ", votate" : x.s === "proiect" ? ", în proiect" : "") : "Taxele pe " + T.an + ": cine a votat", slug ? (x.s === "votat" ? "documentul și ce să cauți în el" : x.s === "proiect" ? "vezi ce a publicat primăria" : "ce știm până acum") : pl(v, "localitate", "localități") + " din " + nr(L.length), -45));
     }).catch(function () {});
-  }
-  // ---------- pagina județului ----------
-  var TIPURI = [["municipiu", "Municipii"], ["oraș", "Orașe"], ["comună", "Comune"], ["sector", "Sectoare"], ["consiliu județean", "Consilii județene"], ["primăria capitalei", "Primăria Capitalei"]], PAS = 60;
-  function judet(J, JC, N, ST) {
-    var U = J.uat || [], cu = U.filter(function (u) { return u.scor != null; }), med = cu.length ? Math.round(cu.reduce(function (s, u) { return s + u.scor; }, 0) / cu.length) : null;
-    var total = U.reduce(function (s, u) { return s + (u.hcl || 0); }, 0), cat = TIPURI.map(function (t) { return [t[0], t[1], U.filter(function (u) { return u.tip === t[0]; })]; }).filter(function (t) { return t[2].length; });
-    var titlu = TARA ? "Consiliile județene" : JUD === "bucuresti" ? "București" : JUD === "maramures" ? "Maramureș" : "Județul " + NUME, nume = {};
-    U.forEach(function (u) { nume[u.slug] = u.nume; }); N = N || {}; var ED = N.sedinte || [], DD = N.decizii || [], lat = stiriHtml(ST, nume, "Știri din " + (TARA ? "țară" : "județ"));
-    document.title = (TARA ? titlu : titlu + ": decizii, ședințe, știri") + " - AccessInfo";
-    var mea = nume[tine("a-mea") || ""] && tine("a-mea"), mari = U.filter(function (u) { return u.tip !== "comună" && u.slug !== mea; }).sort(function (x, y) { return (y.alegatori || 0) - (x.alegatori || 0); }).slice(0, 7);
-    app.innerHTML = panou(titlu, TARA ? "Ce hotărăsc consiliile județene și Consiliul General al Capitalei" : "Ce se hotărăște, când se întrunesc consiliile și ce e nou la tine în localitate", stema("ste")) +
-      '<div class="cautare"><label for="q">' + (TARA ? "Caută județul tău" : "Caută localitatea ta") + '</label><input id="q" type="search" autocomplete="off" placeholder="Scrie numele" aria-controls="sug"><ul class="sug" id="sug" hidden></ul>' + (TARA ? "" : '<div class="repede" id="repede">' + (mea ? '<a class="mea" href="' + legaturaLoc(mea) + '">★ ' + esc(nume[mea]) + "</a>" : "") + mari.map(function (u) { return '<a href="' + legaturaLoc(u.slug) + '">' + esc(u.nume) + "</a>"; }).join("") + "</div>") + "</div>" + (TARA ? "" : participaHtml() + misiuniHtml(U, mea) + taxeHtml() + baniHtml()) +
-      '<div class="doua"' + (lat ? "" : ' style="grid-template-columns:minmax(0,1fr)"') + '><div class="st1">' + sedinteHtml(ED, nume) + (DD.length ? deciziiHtml("Ultimele decizii") : "") + proiecteHtml(N.proiecte || [], nume) + (TARA ? "" : altiiHtml(JUD)) + "</div>" + lat + "</div>" +
-      '<div class="lat">' + banda(randCons(JC)) + (TARA ? "" : '<section class="harta" id="harta"></section>') + '<div id="localitati">' + capS("loc", 4, TARA ? "Toate consiliile" : CAP ? "Sectoarele" : "Toate localitățile") + "</div>" +
-      '<div class="tabs" role="tablist">' + cat.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + " <small>" + t[2].length + "</small></button>"; }).join("") +
-      '<button type="button" role="tab" data-t="clasament">Clasamentul transparenței</button></div><div id="corp"></div>' +
-      '<div class="kpi" style="margin:28px 0 0">' + [[nr(U.length), TARA ? "instituții" : "localități"], [nr(total), "hotărâri găsite"], [nr(cu.length), "site-uri verificate"], med == null ? null : [med, "scorul mediu, din 100"]].filter(Boolean)
-        .map(function (k) { return "<div><b>" + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("") + "</div>" +
-      '<p class="note" style="margin-top:22px">Actualizat la ' + zi(J.actualizat) + ". La fiecare localitate, un pătrățel e un an: plin, dacă am găsit hotărârile anului; deschis, doar câteva; gol, niciuna.</p></div>";
-    if (ED.length) calendar(ED, nume); decizii(DD, nume); stiriPorneste(); if (!TARA) { participa("", ""); bani("", ""); if (!CAP) taxe("", ""); }
-    var mf = document.getElementById("misf"); if (mf) mf.addEventListener("submit", function (e) { e.preventDefault(); var l = document.getElementById("misl").value; if (l) location.href = adrMisiuni(l); });
-    if (location.hash === "#misiuni" && mf) document.getElementById("misiuni").scrollIntoView();
-    pH.then(function (H) { harta(document.getElementById("harta"), H, U); });
-    var corp = document.getElementById("corp"), q = document.getElementById("q"), tab = "", ord = "nume", arat = PAS;
-    function legatura(u) { return TARA ? "https://" + esc(u.slug) + ".accessinfo.ro/" + (u.slug === "bucuresti" ? "" : "consiliul-judetean/") : BAZA + esc(u.slug) + "/"; }
-    function card(u) {
-      return '<a class="uat' + (u.hcl ? "" : " gol") + '" href="' + legatura(u) + '"><div class="corp"><div class="cap">' + (TARA ? '<img class="stc" loading="lazy" alt="" src="' + BAZA + "assets/embleme/" + esc(u.slug) + '.png">' : stemaLoc(u.slug, "stc")) + '<span class="nm"><b>' + esc(u.nume) + '</b><span class="t">' + esc(u.tip) + (u.inrolat ? " · monitor complet" : "") + "</span></span>" + scor(u) + "</div>" +
-        (u.hcl ? '<div class="n">' + nr(u.hcl) + "<small>" + (u.hcl === 1 ? "hotărâre" : "hotărâri") + "</small></div>" + ani(u.ani) : "<p>" + (u.pierdut ? "La adresa primăriei apare acum altceva. Căutăm adresa nouă." : u.refuz ? "Site-ul nu ne-a lăsat să-l citim automat. Încercăm din nou săptămâna viitoare." : u.site ? (TARA ? "Nu am găsit hotărâri pe site." : "Nu am găsit hotărâri pe site-ul primăriei.") : TARA ? "Nu am găsit site-ul oficial." : "Nu am găsit site-ul oficial al primăriei.") + "</p>") + "</div></a>";
-    }
-    function lista(L) {
-      L = L.slice().sort(ord === "scor" ? function (a, b) { return (b.scor == null ? -1 : b.scor) - (a.scor == null ? -1 : a.scor); } : ord === "hcl" ? function (a, b) { return (b.hcl || 0) - (a.hcl || 0); } : function (a, b) { return a.nume.localeCompare(b.nume, "ro"); });
-      corp.innerHTML = (L.length > 6 ? '<div class="ord"><label for="ord">Ordonează după</label><select id="ord"><option value="nume">nume</option><option value="hcl">câte hotărâri am găsit</option><option value="scor">scorul de transparență</option></select></div>' : "") +
-        (L.length ? '<div class="grid">' + L.slice(0, arat).map(card).join("") + "</div>" : '<p class="empty">Nicio localitate cu acest nume în ' + esc(JN) + ".</p>") + (L.length > arat ? '<button class="btn mai" type="button" id="mai" style="border:0;font:inherit;font-weight:700;cursor:pointer">Arată toate cele ' + L.length + "</button>" : "");
-      var o = document.getElementById("ord"); if (o) { o.value = ord; o.addEventListener("change", function () { ord = o.value; arata(); }); }
-      var m = document.getElementById("mai"); if (m) m.addEventListener("click", function () { arat = 1e4; arata(); });
-    }
-    function clasament() {
-      var L = cu.slice().sort(function (a, b) { return b.scor - a.scor || a.nume.localeCompare(b.nume, "ro"); }), fara = U.length - L.length;
-      corp.innerHTML = !L.length ? '<div class="gol2"><p style="margin:0">Site-urile din ' + esc(JN) + " nu au fost încă verificate.</p></div>" :
-        '<p class="note" style="margin:0 0 12px">Cât publică fiecare ' + (TARA ? "consiliu" : "primărie") + ' din ce cere legea (Legea 544/2001, Legea 52/2003, Codul administrativ), verificat automat. „Nu am găsit” nu înseamnă sigur că documentul lipsește.' + (fara ? " " + pl(fara, "site nu a", "site-uri nu au") + " putut fi verificat" + (fara === 1 ? "" : "e") + " sau nu există." : "") + "</p>" +
-        '<div class="cls">' + L.map(function (u, i) { return '<a href="' + VER + "#" + encodeURIComponent(u.slug) + '"><span class="l">' + (i + 1) + "</span><span><b>" + esc(u.nume) + '</b> <span class="note">' + esc(u.tip) + '</span></span><span class="bara"><i style="width:' + u.scor + "%;background:" + (CULN[u.nota] || "#888") + '"></i></span>' + scor(u) + "</a>"; }).join("") + "</div>";
-    }
-    function sugestii() {   // sub căutare: localitățile potrivite, cele care încep cu ce ai scris sunt primele
-      var s = cheie(q.value).trim(), g = document.getElementById("sug"), rp = document.getElementById("repede"), L = !s ? [] : U.filter(function (u) { return cheie(u.nume).indexOf(s) >= 0; }).sort(function (x, y) { return cheie(x.nume).indexOf(s) - cheie(y.nume).indexOf(s) || (y.alegatori || 0) - (x.alegatori || 0); }).slice(0, 7);
-      g.hidden = !s; if (rp) rp.hidden = !!s; if (rp) rp.style.display = s ? "none" : "";
-      g.innerHTML = L.map(function (u) { return '<li><a href="' + legatura(u) + '">' + (TARA ? "" : stemaLoc(u.slug, "stc")) + esc(u.nume) + "<small>" + esc(u.tip) + (u.hcl ? ", " + pl(u.hcl, "hotărâre", "hotărâri") : "") + "</small></a></li>"; }).join("") || '<li class="note" style="padding:10px 12px">Nicio localitate cu acest nume în ' + esc(JN) + ".</li>";
-    }
-    q.addEventListener("keydown", function (e) { var a = document.querySelector("#sug a"); if (e.key === "Enter" && a) location.href = a.href; });
-    function arata() {
-      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === tab)); });
-      if (tab === "clasament") return clasament();
-      lista((cat.filter(function (t) { return t[0] === tab; })[0] || cat[0])[2]);
-    }
-    function din() { if (tab && /^#(decizii|calendar|localitati|stiri|proiecte|misiuni)$/.test(location.hash)) return; var h = cheie(decodeURIComponent(location.hash.slice(1))), A = { municipii: "municipiu", orase: "oraș", comune: "comună", sectoare: "sector", judetene: "consiliu județean", capitala: "primăria capitalei", clasament: "clasament" }; tab = A[h] || cat[0][0]; if (tab !== "clasament" && !cat.some(function (t) { return t[0] === tab; })) tab = cat[0][0]; arat = PAS; arata(); }
-    document.querySelector(".tabs").addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      var t = b.getAttribute("data-t"), h = { municipiu: "municipii", "oraș": "orase", "comună": "comune", sector: "sectoare", "consiliu județean": "judetene", "primăria capitalei": "capitala", clasament: "clasament" }[t];
-      history.replaceState(null, "", "#" + h); din();
-    });
-    q.addEventListener("input", sugestii); window.addEventListener("hashchange", din); din();
+    if (TARA || CONS) return;
+    get("finantari.json").then(function (F) {
+      var S = document.getElementById("santier"), M = document.getElementById("bani"), P = slug ? (F[slug] || {}).p || [] : [], n = document.getElementById("n-bani");
+      if (!slug) { S = null; return get("bani.json").then(function (X) { var t = 0, c = 0; Object.keys(X).forEach(function (k) { t += X[k][0]; c += X[k][1]; }); if (c) pune("d-ban", directie(N + "bani/", MareInt(leu(t)), "atrași de primării din 2021 încoace", 0)); }); }
+      if (!P.length) return; if (n) n.textContent = P.length;
+      var A = P.filter(function (p) { return p[0] !== "afm" && p[7] !== "a" && p[9] !== 2; }).sort(function (a, b) { return (a[7] === "f") - (b[7] === "f") || b[5] - a[5]; }).slice(0, 5), t = P.reduce(function (s, p) { return s + (/^(saligny|pnrr|ue)$/.test(p[0]) && p[7] !== "a" && !p[9] ? p[5] : 0); }, 0);
+      if (S && A.length) { S.hidden = false; S.innerHTML = '<h2 class="mare">Pe șantier</h2><p class="sub">Ce se construiește cu bani pe care primăria nu trebuie să îi dea înapoi.</p><ul class="sant">' + A.map(function (p) { var g = p[7] === "f" ? 1 : p[6] || 0; return "<li><b>" + lucrare(p[3]) + '</b><i aria-hidden="true"><u style="width:' + Math.round(100 * g) + '%"></u></i><span>' + stadiu(p) + "</span></li>"; }).join("") + '</ul><p class="mai"><a href="' + N + "bani/" + sq + '">Din ce bani și la ce programe mai putea cere primăria</a></p>'; }
+      if (M) { M.hidden = false; M.innerHTML = "<h2>Lucrări și bani</h2>" + (t ? '<p class="sub">' + MareInt(leu(t)) + " în contracte semnate din 2021 încoace prin Anghel Saligny, PNRR și fonduri europene." + (P.some(function (p) { return p[0] === "pndl" || p[0] === "afm"; }) ? " În tabel sunt și celelalte programe." : "") + "</p>" : "") + '<div class="tb2"><table class="tb"><thead><tr><th scope="col" style="width:48%">Lucrarea</th><th scope="col" style="width:20%">Din ce bani</th><th scope="col" style="width:18%">Stadiul</th><th scope="col" style="text-align:right">Suma</th></tr></thead><tbody>' +
+        P.slice().sort(function (a, b) { return b[5] - a[5]; }).slice(0, 12).map(function (p) { return '<tr><th scope="row">' + lucrare(p[3]) + "</th><td>" + PROG[p[0]] + (p[8] && p[0] !== "afm" ? ", " + p[8] : "") + "</td><td>" + MareInt(stadiu(p)) + '</td><td style="text-align:right;font-weight:800">' + (p[5] ? leu(p[5]).replace(" de lei", " lei").replace(" milioane", " mil.").replace(" de mil.", " mil.") : "") + "</td></tr>"; }).join("") + '</tbody></table></div><p class="mai"><a href="' + N + "bani/" + sq + '">' + (P.length > 12 ? "Toate cele " + pl(P.length, "lucrare", "lucrări") + " și" : "Vezi și") + " la ce programe mai putea cere bani</a></p>"; }
+      var b = document.getElementById("l-bani"); if (b) b.hidden = false;
+    }).catch(function () {});
   }
 
-  // căutarea în hotărârile din toată țara (monitor.accessinfo.ro/hotarari/)
-  function altiiHtml(judet) {
-    var Te = window.Teme, A = "https://monitor.accessinfo.ro/hotarari/"; if (!Te) return "";
-    return '<section class="altii"><h2>' + (judet ? "Caută în hotărâri" : "Cum au hotărât alții?") + "</h2><p>" + (judet ? "Toate primăriile din județ, într-un singur loc." : "Caută în hotărârile consiliilor locale din toată țara, ca să compari cu ce se decide la tine.") + '</p><form action="' + A + '" method="get" role="search"><label class="sr" for="alq">Ce cauți</label><input id="alq" name="q" type="search" maxlength="120" required placeholder="taxă de salubritate, parcări">' + (judet ? '<input type="hidden" name="judet" value="' + esc(judet) + '">' : "") + '<button>Caută</button></form><div class="al-t">' +
-      ["taxe", "drumuri", "scoli", "salubritate", "terenuri", "investitii"].map(function (k) { return '<a style="' + Te.culoare(k) + '" href="' + A + "?tema=" + k + (judet ? "&amp;judet=" + encodeURIComponent(judet) : "") + '"><i>' + Te.desen(k, 18) + "</i>" + esc(Te.nume(k)) + "</a>"; }).join("") + "</div></section>";
-  }
-  // „Învață pe viu”: întrebarea săptămânii, cu exemplul de aici (civic.js); restul, testul și lecția sunt pe monitor.accessinfo.ro/invata/
-  function civicHtml(R) {
-    var C = window.Civic; if (!C) return ""; var D = C.date(R), A = "https://monitor.accessinfo.ro/invata/?judet=" + encodeURIComponent(JUD) + "&amp;loc=" + encodeURIComponent(LOC);
-    return '<section class="cvsc" id="invata"><h2>Întrebarea săptămânii</h2><p>Cum se hotărăște, pas cu pas, la ' + esc(R.nume) + '.</p><div class="cvs">' + C.fisa(C.aSaptamanii(D), D, true) + '</div><p class="cv-n"><a href="' + A + '">Toate întrebările</a><a href="' + A + '#test">Fă testul despre consiliul tău</a><a href="' + A + '#scoala">Fișă pentru clasă</a></p></section>';
-  }
-  // anul localității și cele cinci misiuni (monitor.accessinfo.ro/localitatea-mea/)
-  function anulHtml(R) {
-    var d = new Date(), an = d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(), F = pasaport()[JUD + "/" + LOC] || {};
-    var n = Object.keys(F).length;
-    return '<a class="anl" href="' + esc(adrMisiuni(LOC)) + '"><span><b>Cinci misiuni pentru ' + esc(R.nume) + "</b><span>" + (n ? "Ai făcut " + (n > 4 ? "toate cele cinci misiuni." : pl(n, "misiune", "misiuni") + " din cinci. Continuă.") : "Câteva minute fiecare, fără cont. Vezi și anul " + an + " în câteva cartonașe.") + '</span></span><i aria-hidden="true">→</i></a>';
-  }
-  // ---------- fișa unei localități ----------
-  function localitate(R, J, JC, V) {
-    if (CONS) VER = "https://monitor.accessinfo.ro/verifica/?judet=consilii-judetene";
-    var u = (CONS ? ((JC && JC.uat) || []).filter(function (x) { return x.slug === JUD; }) : ((J && J.uat) || []).filter(function (x) { return x.slug === LOC; }))[0] || {}, SECT = CONS && CAP ? (J && J.uat) || [] : [], fata = CONS ? (CAP ? "Primar general" : "Președinte") : "Primar", clasIn = CONS ? "consiliile județene" : JN, slugR = CONS ? JUD : LOC, prim = R.tip === "comună" ? "comunei" : R.tip === "sector" ? "" : R.tip === "oraș" ? "orașului" : "municipiului";
-    document.title = R.nume + (CONS ? "" : ", " + JN) + " - AccessInfo";
-    var C = R.consiliu_2024 || [], tot = C.reduce(function (s, p) { return s + p[1]; }, 0), H = R.hcl || [], gazda = (R.site || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
-    var EV = {}, DL = [];
-    H.forEach(function (x) { if (x[2]) { EV[x[2]] = EV[x[2]] || { d: x[2], s: "", n: 0 }; EV[x[2]].n++; } });
-    (R.pv || []).forEach(function (x) { if (x[0] && x[0] <= AZI) { EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].pv = x[2]; } });
-    (R.sedinte || []).forEach(function (x) { EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].ora = x[1]; EV[x[0]].u = x[3]; });
-    (R.grupe || []).forEach(function (x) { if (x[0] && x[0] <= AZI && !EV[x[0]]) EV[x[0]] = { d: x[0], s: "", n: 0, u: x[2] }; });   // hotărârile unei ședințe, toate într-un document
-    EV = Object.keys(EV).map(function (k) { return EV[k]; });
-    DL = H.slice().sort(function (x, y) { return (y[2] || y[1] + "") < (x[2] || x[1] + "") ? -1 : (y[2] || y[1] + "") > (x[2] || x[1] + "") ? 1 : y[0] - x[0]; }).slice(0, 80).map(function (x) { return [x[2], LOC || JUD, x[0], x[1], x[3], x[4]]; });
-    var NJ = {}; ((J && J.uat) || []).forEach(function (x) { NJ[x.slug] = x.nume; });
-    var lat = (R.zona || []).length ? stiriHtml((R.stiri || []).map(function (x) { return { t: x.t, d: x.d, s: x.s, u: x.u, l: [LOC] }; }).concat(R.zona), NJ, "Știri din zonă") : stiriHtml(R.stiri, null, "Știri locale"), PR = (R.proiecte || []).filter(function (x) { return x[0] && x[0] >= iso(new Date(Date.now() - 60 * 864e5)); }).map(function (x) { return [x[0], "", x[1], x[2]]; });
-    app.innerHTML = '' + (CONS && CAP ? "" : '<p class="fir"><a href="' + esc(SUS) + '">← ' + (CAP ? "Primăria Capitalei și sectoarele" : TARA ? "Toate consiliile" : "Tot județul " + esc(NUME)) + "</a></p>") +
-      panou(R.nume, (CONS ? (CAP ? "Consiliul General și primarul general" : "administrația " + esc(JN).replace("județul", "județului")) : esc(R.tip) + ", " + esc(JN)) + (R.site && !R.pierdut ? ' · <a href="' + url(R.site) + '" rel="noopener nofollow">' + esc(gazda) + "</a>" : ""), CONS ? stema("ste") : stemaLoc(LOC, "ste", R.nume), CONS ? null : desenLoc(R, J, V)) +
-      (CONS ? "" : trimite()) + aziHtml(R, EV, V, !CONS) + (CONS ? "" : participaHtml() + anulHtml(R) + taxeHtml() + baniHtml()) +
-      (EV.length || DL.length || lat || R.vecini ? '<div class="doua"' + (lat ? "" : ' style="grid-template-columns:minmax(0,1fr)"') + '><div class="st1">' + sedinteHtml(EV, null) + (DL.length ? deciziiHtml("Ultimele decizii") : "") + (R.vecini ? deciziiHtml("Ce s-a hotărât prin vecini", "De la primăria " + prim + ((R.grupe || []).length ? " avem doar documente cu mai multe hotărâri la un loc (le vezi mai jos). Iată și" : " încă nu avem hotărâri. Între timp, iată") + " ce au decis consiliile din apropiere.") : "") + proiecteHtml(PR, null) + altadata(H) + (CONS ? "" : civicHtml(R) + altiiHtml()) + (EV.length || DL.length || R.vecini ? "" : '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">Încă nu avem hotărâri de aici</h2><p style="margin:0">Le căutăm pe site-ul primăriei în fiecare săptămână. Mai jos vezi ce știm despre localitate.</p></div>') + "</div>" + lat + "</div>" : "") + '<div class="lat">' +
-      (SECT.length ? '<section style="margin:0 0 28px"><h2 style="margin-bottom:12px">Sectoarele</h2><div class="grid">' + SECT.map(function (s) {
-        return '<a class="uat" href="' + "https://sector" + esc(s.slug.slice(-1)) + ".accessinfo.ro/" + '"><div class="corp"><div class="cap">' + stemaLoc(s.slug, "stc") + '<span class="nm"><b>' + esc(s.nume) + "</b></span>" + scor(s) + "</div>" + (s.hcl ? '<div class="n">' + nr(s.hcl) + "<small>hotărâri</small></div>" + ani(s.ani) : "<p>" + (s.refuz ? "Site-ul nu ne-a lăsat să-l citim automat." : "Nu am găsit hotărâri pe site.") + "</p>") + "</div></a>";
-      }).join("") + '</div></section><section class="harta" id="harta"></section><h2 style="margin-bottom:12px">Primăria generală</h2><p id="moncap" hidden></p>' : "") +
-      '<div class="fisa"><section class="cd"><h2>Transparența site-ului</h2>' + (u.scor != null ? '<div class="n">' + u.scor + "<small>din 100, nota " + esc(u.nota) + (u.loc ? ", locul " + u.loc + (CONS ? " între " : " în ") + esc(clasIn) : "") + "</small></div>" +
-        '<p style="margin-top:12px"><a href="' + VER + "#" + encodeURIComponent(slugR) + '">Ce publică, ce lipsește și cererea către ' + (CONS && !CAP ? "consiliu" : "primărie") + ' →</a></p>' : "<p>" + (R.site ? "Site-ul nu a putut fi verificat automat." : "Nu am găsit site-ul oficial. Dacă îl știi, scrie-ne.") + "</p>") + "</section>" +
-      (R.primar_2024 || tot ? '<section class="cd"><h2>' + (CONS ? "Conducerea aleasă" : "Aleși la 9 iunie 2024") + "</h2>" + (R.primar_2024 ? "<p>" + fata + ": <b>" + esc(R.primar_2024) + "</b>" + (R.partid_primar ? " (" + esc(R.partid_primar) + ")" : "") + (R.ales_la ? ", ales la " + esc(R.ales_la) : "") + "</p>" : "") +
-        ((R.voturi_2024 || []).length ? "<p style=\"margin-top:12px\">Voturile pentru " + (CAP ? "Consiliul General" : "consiliul județean") + ', 9 iunie 2024:</p><div class="pr">' + R.voturi_2024.map(function (v) { return "<span>" + esc(v[0]) + "</span><span>" + String(v[1]).replace(".", ",") + '%</span><span class="b"><i style="width:' + v[1] + "%;background:" + culp(v[0]) + '"></i></span>'; }).join("") + "</div>" : "") +
-        (tot ? "<p>Consiliul local, " + pl(tot, "mandat", "mandate") + ':</p><div class="locuri" aria-hidden="true">' + C.map(function (p) { return new Array(p[1] + 1).join('<i style="background:' + culp(p[0]) + '"></i>'); }).join("") + '</div><ul class="leg2">' +
-          C.map(function (p) { return '<li><i style="background:' + culp(p[0]) + '"></i>' + esc(p[0]) + " " + p[1] + "</li>"; }).join("") + "</ul>" : "") + '<p class="note" style="margin:10px 0 0">Între timp pot fi schimbări.</p></section>' : "") + (CONS && CAP ? "" : '<section class="cd rp" id="reper"></section>') + "</div>" +
-      '<div id="localitati">' + capS("dec", 4, "Toate documentele") + '</div><div class="tabs" role="tablist">' + [["hcl", "Hotărâri", H.length], ["pv", "Procese-verbale", (R.pv || []).length], ["proiecte", "Proiecte de hotărâre", (R.proiecte || []).length], ["grupe", "Alte documente cu hotărâri", (R.grupe || []).length], ["stiri", "Știri", (R.stiri || []).length]].filter(function (t, i) { return !i || t[2]; })
-        .map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + " <small>" + nr(t[2]) + "</small></button>"; }).join("") + '</div><div id="corp"></div>' +
-      '<p class="note" style="margin-top:22px">' + (R.actualizat ? "Citit de pe site la " + zi(R.actualizat) + ". " : "") + (V && V.loc && V.loc[LOC] ? 'Vremea: <a href="https://www.met.no/en" rel="noopener">MET Norway</a> (CC BY 4.0). ' : "") + "Numărul, data și titlul sunt scoase automat din paginile primăriei sau, unde lipsesc, din primele rânduri ale documentului, așa că pot avea greșeli de citire. Documentul original e cel de pe site." + (CONS ? "" : stemaSursa(LOC)) + "</p></div>";
-    if (EV.length) calendar(EV, null); decizii(R.vecini || DL, R.vecini ? NJ : null); stiriPorneste(); aMea(R); if (!CONS) { participa(LOC, R.nume); bani(LOC, R.nume); taxe(LOC, R.nume); }
-    var bi = document.getElementById("ics"); if (bi) bi.addEventListener("click", function () { ics(EV.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], R.nume); });
-    pH.then(function (H) { if (SECT.length) harta(document.getElementById("harta"), H, SECT); reper(document.getElementById("reper"), H, CONS ? "" : LOC); });
-    if (SECT.length) fetch("uat/index.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {   // monitorul complet al Capitalei, când e publicat
-      if (!(d.uat || []).some(function (x) { return x.slug === "bucuresti"; })) return;
-      var m = document.getElementById("moncap"); m.hidden = false; m.innerHTML = '<a class="btn" href="' + esc(SUS) + 'primaria-capitalei/">Deschide monitorul complet: ședințe, voturi, urbanism, buget →</a>';
-    }).catch(function () {});
-    var corp = document.getElementById("corp"), tab = location.hash === "#stiri" && (R.stiri || []).length ? "stiri" : "hcl", an = "", s = "", arat = 100;
-    function arata() {
-      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === tab)); });
-      var L, A = [], vechi = "";
-      if (tab === "hcl") {
-        if (!H.length && CONS && R.stare === "necitit") { corp.innerHTML = '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">Hotărârile sunt în curs de strângere</h2><p style="margin:0">Le citim de pe site-ul oficial și apar aici în zilele următoare.</p></div>'; return; }
-        var gA = Math.max.apply(null, [0].concat((R.grupe || []).map(function (x) { return x[3]; }))),   // documentele cu mai multe hotărâri la un loc: se arată, nu se numără
-          gT = "Primăria pune mai multe hotărâri într-un singur document sau le pune fără număr în titlu, așa că nu le putem număra una câte una. Le găsești mai sus, la <b>Alte documente cu hotărâri</b> (" + nr((R.grupe || []).length) + ").";
-        if (!H.length && gA) { corp.innerHTML = '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">Hotărârile sunt puse mai multe la un loc</h2><p style="margin:0">' + gT + "</p></div>"; return; }
-        if (!H.length) { var necitit = R.site && R.stare && R.stare !== "ok"; corp.innerHTML = '<div class="gol2"><h2 style="font-size:1.2rem;margin-bottom:6px">' + (R.registru && necitit ? "Hotărârile sunt pe alt site" : necitit ? "Nu am putut citi site-ul" : "Nu am găsit hotărâri") + '</h2><p style="margin:0">' + (R.registru && necitit ? "Primăria trimite, de pe site-ul ei, la monitorul oficial local ținut pe alt site, pe care nu îl putem citi automat. Le poți citi acolo: <a href=\"" + esc(R.registru) + "\" target=\"_blank\" rel=\"noopener\">" + esc(R.registru.replace(/^https?:\/\/([^\/]+).*$/, "$1")) + "</a>." : necitit ? "Motivul: " + esc(R.stare) + ". Nu înseamnă că primăria nu publică hotărârile; încercăm din nou săptămâna viitoare." : R.site ? "Pe site nu am găsit hotărâri numerotate pe care să le putem citi automat. Pot fi publicate ca imagini, în arhive sau pe pagini pe care nu le putem deschide." : "Fără site-ul oficial nu avem de unde citi hotărârile.") + "</p></div>"; return; }
-        A = Object.keys(R.hcl_pe_ani || {}).sort().reverse();
-        vechi = !R.inrolat && !CONS && A[0] && A[0] < iso(new Date(Date.now() - 90 * 864e5)).slice(0, 4) ? '<p class="note" style="margin:0 0 14px">Cele mai noi hotărâri găsite pe site, cu numărul lor, sunt din ' + esc(A[0]) + ". " + (gA > +A[0] ? "Altele, mai noi, sunt în documente cu mai multe hotărâri la un loc sau fără număr în titlu: le găsești mai sus, la <b>Alte documente cu hotărâri</b> (" + nr(R.grupe.length) + ")." : /^https?:\/\/(www\.|app\.)?(emol\.ro|citymanager\.online|mol\.edigitalizare\.ro)\//.test(R.registru || "") ? "Primăria trimite, de pe site-ul ei, la monitorul oficial local ținut pe alt site, pe care nu îl putem citi automat. Acolo pot fi și cele mai noi: <a href=\"" + esc(R.registru) + "\" target=\"_blank\" rel=\"noopener\">" + esc(R.registru.replace(/^https?:\/\/([^\/]+).*$/, "$1")) + "</a>." : "Nu înseamnă că de atunci consiliul nu a mai hotărât nimic: pe cele noi le poți cere la primărie.") + "</p>" : "";
-        L = H.filter(function (x) { return (!an || String(x[1]) === an) && (!s || cheie(faraNume(x[3]) + " " + x[0]).indexOf(s) >= 0); }).map(function (x) { return { k: x[0] + "/" + x[1], d: x[2], t: faraNume(x[3]), u: x[4] }; });
-      } else if (tab === "stiri") L = R.stiri.filter(function (x) { return !s || cheie(x.t).indexOf(s) >= 0; }).map(function (x) { return { k: zi(x.d), d: "", t: x.t, u: x.u, p: x.s }; });
-      else L = (R[tab] || []).filter(function (x) { return !s || cheie(faraNume(x[1])).indexOf(s) >= 0; }).map(function (x) { return { k: zi(x[0]) || (tab === "grupe" ? String(x[3]) : "fără dată"), d: "", t: faraNume(x[1]), u: x[2] }; });
-      if (tab === "grupe") vechi = '<p class="note" style="margin:0 0 14px">Fiecare rând e un document în care primăria a pus mai multe hotărâri la un loc sau o hotărâre fără număr în titlu. Ce s-a votat afli deschizând documentul.</p>';
-      if (!document.getElementById("lista")) corp.innerHTML = '<div class="ord"><div class="cauta" style="flex:1 1 260px"><input id="f" type="search" aria-label="Caută în titluri" placeholder="Caută în titluri"></div>' + (A.length > 1 ? '<label for="an">Anul</label><select id="an"><option value="">toți</option>' + A.map(function (a) { return "<option>" + a + "</option>"; }).join("") + "</select>" : "") + '</div><div id="lista"></div>';
-      document.getElementById("lista").innerHTML = vechi + (L.length ? '<ul class="lst">' + L.slice(0, arat).map(function (x) { return '<li><a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"><b>' + esc(x.k) + "</b><span>" + esc(x.t) + (x.d ? "<small>" + zi(x.d) + "</small>" : "") + (x.p ? "<small>" + esc(x.p) + "</small>" : "") + "</span></a>" + (tab === "hcl" || tab === "proiecte" ? cuvinte(x.t) : "") + "</li>"; }).join("") + "</ul>" +
-        (L.length > arat ? '<button class="btn mai" type="button" id="mai" style="border:0;font:inherit;font-weight:700;cursor:pointer">Mai multe (' + nr(L.length - arat) + ")</button>" : "") + (tab === "stiri" ? '<p class="note" style="margin-top:12px">Titluri din presa locală, adunate automat; articolul e pe site-ul publicației. Nu preluăm accidente, infracțiuni sau decese.</p>' : "") : '<p class="empty">Nimic cu aceste cuvinte.</p>');
-      var f = document.getElementById("f"), a = document.getElementById("an"), m = document.getElementById("mai");
-      f.oninput = function () { s = cheie(f.value).trim(); arat = 100; arata(); }; if (a) a.onchange = function () { an = a.value; arat = 100; arata(); }; if (m) m.onclick = function () { arat += 300; arata(); };
+  /* ---------- vederile: #ziar, #monitor (și secțiunile lui), #h/<număr>-<an> ---------- */
+  var DIN_ZIAR = /^(ziar|decizii|calendar|stiri|invata|misiuni|altadata|altii|santier)?$/, TITLU_Z = "";
+  function vederi(deschide, laMonitor) {
+    var V = { ziar: document.getElementById("v-ziar"), monitor: document.getElementById("v-monitor"), doc: document.getElementById("v-doc") }, acum = "", pozitie = {};
+    TITLU_Z = document.title;
+    function ruta(prima) {
+      var h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      var v = h.indexOf("h/") === 0 && V.doc ? "doc" : DIN_ZIAR.test(h) || h === "proiecte" && !COMPLET && document.querySelector("#v-ziar #proiecte") ? "ziar" : "monitor";
+      if (v === "monitor" && COMPLET) { location.replace(COMPLET); return; }
+      if (v === "doc" && !deschide(h.slice(2))) v = "monitor";
+      if (acum) pozitie[acum] = window.pageYOffset;
+      var alta = acum !== v; acum = v;
+      Object.keys(V).forEach(function (k) { if (V[k]) V[k].hidden = k !== v; });
+      Array.prototype.forEach.call(document.querySelectorAll(".comut a"), function (a) { var e = a.getAttribute("data-v") === (v === "doc" ? "monitor" : v); if (e) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      if (v !== "doc") document.title = v === "monitor" ? TITLU_Z.replace(" - AccessInfo", ": toate datele - AccessInfo") : TITLU_Z;
+      if (v === "monitor" && laMonitor) laMonitor(h);
+      var t = h && v !== "doc" && h !== "ziar" && h !== "monitor" && document.getElementById(h);
+      if (t && V[v].contains(t)) t.scrollIntoView(); else if (!prima && (alta || v === "doc")) window.scrollTo(0, v === "doc" || h === "ziar" || h === "monitor" ? 0 : pozitie[v] || 0);
     }
-    document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; tab = b.getAttribute("data-t"); an = s = ""; arat = 100; corp.innerHTML = ""; arata(); });
-    arata();
+    window.addEventListener("hashchange", function () { ruta(false); }); ruta(true);
+  }
+
+  // ---------- o hotărâre, în detaliu ----------
+  function documentul(k, H, R, unde, pv) {
+    var h = H.filter(function (x) { return x.k === k; })[0], D = document.getElementById("v-doc"); if (!h) return false;
+    var t = scurt(h) || "Hotărârea " + h.nr + " din " + h.an, E = intelesuri(h.t || h.brut, 4), Q = window.Ziar.cauta(h.t || h.brut), fr = h.d ? H.filter(function (x) { return x !== h && x.d === h.d; }) : [], te = window.Teme.din(h.t || h.brut)[0], as = te ? H.filter(function (x) { return x !== h && x.d !== h.d && x.t && window.Teme.din(x.t)[0] === te; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 5) : [], p = pv[h.d];
+    function rd(L) { return '<ul class="lst">' + L.map(function (x) { return '<li><a href="#h/' + x.k + '"><b>' + x.nr + "</b><span>" + esc(scurt(x) || x.brut) + (x.d !== h.d && x.d ? ' <span class="note">' + ziText(x.d) + "</span>" : "") + "</span></a></li>"; }).join("") + "</ul>"; }
+    document.title = t + ", " + R.nume + " - AccessInfo";
+    var cerere = "Către " + (CONS ? R.nume : "Primăria " + R.nume) + "\n\nBună ziua,\n\nÎn legătură cu Hotărârea nr. " + h.nr + " din " + (h.d ? zi(h.d) : h.an) + (h.t ? " (" + t.replace(/…$/, "") + ")" : "") + ", vă rog să îmi spuneți:\n" + Q.map(function (q, i) { return (i + 1) + ". " + q.charAt(0).toLocaleLowerCase("ro") + q.slice(1) + ";"; }).join("\n").replace(/;$/, ".") + "\n\nCer aceste informații în temeiul Legii nr. 544/2001 privind liberul acces la informațiile de interes public. Vă rog să îmi răspundeți pe e-mail, la adresa de la care scriu.\n\nNumele și prenumele: \nAdresa: \nData: " + zi(AZI);
+    D.innerHTML = '<div class="sec sus1"><div><a class="inapoi" href="#hcl">Toate hotărârile din ' + esc(R.nume) + '</a><h1 class="' + (t.length > 84 ? "lung" : "") + '">' + esc(t) + "</h1>" + (h.t && h.t.length > t.length + 4 ? '<p class="ofic">Titlul din document: ' + esc(h.t) + "</p>" : !h.t ? '<p class="ofic">Titlul de pe site nu spune despre ce e. Obiectul ei e scris în document.</p>' : "") +
+      '<p class="nrh">Hotărârea nr. ' + h.nr + " din " + h.an + (h.d ? ", votată pe " + dt(h.d).getDate() + " " + LUNI[dt(h.d).getMonth()] + " " + h.d.slice(0, 4) : "") + '</p><div class="rand"><a class="btn" href="' + url(h.u) + '" rel="noopener nofollow" target="_blank">Deschide documentul original</a><a class="btn2" href="https://wa.me/?text=' + encodeURIComponent(R.nume + ": " + t + " " + location.href) + '"' + inFila() + ">Trimite unui vecin</a></div></div>" +
+      '<div class="galb"><h2>Ce să cauți în document</h2><ul>' + Q.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div></div>" +
+      (E.length ? '<div class="fond"><div class="sec"><section><h2>Ce înseamnă</h2>' + E.map(function (x) { return '<div class="ex">' + window.Termeni.explica(x.k) + "</div>"; }).join("") + "</section>" + urmeaza(h, p, fr) + "</div></div>" : "") +
+      '<div class="sec jos1">' + (E.length ? "" : urmeaza(h, p, fr)) + (fr.length ? '<section><h2>Votate în aceeași zi</h2>' + rd(fr.slice(0, 8)) + (fr.length > 8 ? '<p class="mai"><a href="#hcl">Vezi toate hotărârile</a></p>' : "") + "</section>" : "") + (as.length ? "<section><h2>Alte hotărâri despre " + esc(window.Teme.nume(te).toLocaleLowerCase("ro")) + "</h2>" + rd(as) + "</section>" : "") +
+      '<section class="cer"><h2 class="m">Nu e clar? Întreabă primăria</h2><p class="sub">Textul e gata. Adaugă numele tău și trimite-l pe e-mail. Primăria răspunde în 10 zile sau, dacă te anunță că are nevoie de mai mult, în cel mult 30.</p><textarea aria-label="Întrebare către primărie">' + esc(cerere) + '</textarea><div class="rand"><button type="button" class="btn2" id="cop">Copiază textul</button></div></section></div>';
+    var c = document.getElementById("cop"); c.addEventListener("click", function () { var a = D.querySelector("textarea"); function gata() { c.textContent = "Copiat"; } if (navigator.clipboard) navigator.clipboard.writeText(a.value).then(gata, function () { a.select(); }); else { a.select(); document.execCommand("copy"); gata(); } });
+    return true;
+  }
+  function urmeaza(h, p, fr) {
+    return '<section><h2 class="m">Drumul ei</h2><ol class="pasi">' + (h.d ? '<li class="da"><span>' + dt(h.d).getDate() + " " + LUNI[dt(h.d).getMonth()].slice(0, 3) + ".</span><span><b>" + cine() + " o votează</b>" + (fr.length ? (fr.length === 1 ? "Încă una în aceeași zi" : "Alte " + pl(fr.length, "hotărâre", "hotărâri") + " în aceeași zi") : "Ședința din " + ziText(h.d)) + "</span></li>" : "") +
+      '</ol><p class="sub">' + (p ? 'Cum s-a discutat și cum s-a votat scrie în <a href="' + url(p) + '" rel="noopener nofollow" target="_blank">procesul-verbal al ședinței</a>.' : "Cum a votat fiecare consilier scrie în procesul-verbal al ședinței. Încă nu l-am găsit pe site.") + "</p></section>";
   }
 
   // știrile din presa locală (monitor_colector/presa.py)
@@ -469,7 +383,7 @@
   }
   // localitatea fără hotărâri: ce s-a decis la vecini, apoi în județ
   function cuVecini(R) {
-    if (!LOC || CAP || (R.hcl || []).length) return R;
+    if (!LOC || CAP || (R.hcl || []).some(function (x) { return x[1] >= +AZI.slice(0, 4) - 1; })) return R;
     return Promise.all([get("noutati.json"), get("vecini.json").catch(function () { return {}; })]).then(function (d) {
       var V = d[1][LOC] || [], D = d[0].decizii || [], a = D.filter(function (x) { return V.indexOf(x[1]) >= 0 && x[0] >= deAcum(120); }), v = a.concat(D.filter(function (x) { return a.indexOf(x) < 0; })).slice(0, 60);
       if (v.length) R.vecini = v; return R;
@@ -478,8 +392,196 @@
   var pV = LOC ? get("vreme.json").catch(function () { return null; }) : Promise.resolve(null);
   var pJ = Promise.all([get("judet.json"), pS]).then(function (d) { return d[0]; });
   var pC = CONS || !LOC ? get("consilii.json").catch(function () { return null; }) : Promise.resolve(null);
+  // ---------- pagina unei localități (sau a unui consiliu județean) ----------
+  function localitate(R, J, JC, V) {
+    if (CONS) VER = "https://monitor.accessinfo.ro/verifica/?judet=consilii-judetene";
+    var UJ = (J && J.uat) || [], u = (CONS ? ((JC && JC.uat) || []).filter(function (x) { return x.slug === JUD; }) : UJ.filter(function (x) { return x.slug === LOC; }))[0] || {}, SECT = CONS && CAP ? UJ : [], prim = CONS ? (CAP ? "primăria" : "consiliul") : "primăria", slugR = CONS ? JUD : LOC;
+    var C = R.consiliu_2024 || [], tot = C.reduce(function (s, p) { return s + p[1]; }, 0), H = pregateste(R.hcl || [], R.nume), PV = {}, EV = {}, NJ = {}, gazda = (R.site || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+    UJ.forEach(function (x) { NJ[x.slug] = x.nume; });
+    var cuData = H.filter(function (h) { return h.d; }).length > H.length / 2;   // unde cele mai multe nu au dată, ordinea e cea a numerelor
+    H.sort(function (x, y) { var a = cuData ? x.d || x.an + "" : "", b = cuData ? y.d || y.an + "" : ""; return b < a ? -1 : b > a ? 1 : y.an - x.an || y.nr - x.nr; });
+    H.forEach(function (x) { if (x.d) { EV[x.d] = EV[x.d] || { d: x.d, s: "", n: 0 }; EV[x.d].n++; } });
+    (R.pv || []).forEach(function (x) { if (x[0] && x[0] <= AZI) { PV[x[0]] = PV[x[0]] || x[2]; EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].pv = x[2]; } });
+    (R.sedinte || []).forEach(function (x) { EV[x[0]] = EV[x[0]] || { d: x[0], s: "", n: 0 }; EV[x[0]].ora = x[1]; EV[x[0]].u = x[3]; });
+    (R.grupe || []).forEach(function (x) { if (x[0] && x[0] <= AZI && !EV[x[0]]) EV[x[0]] = { d: x[0], s: "", n: 0, u: x[2] }; });   // hotărârile unei ședințe, toate într-un document
+    EV = Object.keys(EV).map(function (k) { return EV[k]; });
+    document.title = R.nume + (CONS ? "" : ", " + JN) + " - AccessInfo";
+    var des = CONS ? null : desenLoc(R, J, V), VZ = CONS ? "" : vremeText(V, LOC), st = CONS ? stema("ste") : stemaLoc(LOC, "ste", R.nume);
+    var lat = (R.zona || []).length ? stiriHtml((R.stiri || []).map(function (x) { return { t: x.t, d: x.d, s: x.s, u: x.u, l: [LOC] }; }).concat(R.zona), NJ, "Știri din zonă") : stiriHtml(R.stiri, null, "Din presa locală");
+    var PR = (R.proiecte || []).filter(function (x) { return x[0] && x[0] >= deAcum(60); }).map(function (x) { return [x[0], "", x[1], x[2]]; });
+    // ce punem în față: hotărârile de aici; fără ele, ale vecinilor; fără nici acelea, ce știm despre site
+    var A = window.Ziar.alege(H, AZI, 4), deLa = null, ch = cheieSedinta(EV, H), F;
+    var anN = H.length ? H[0].an : 0, anA = +AZI.slice(0, 4);
+    if (A.length && (A[0].d ? A[0].d < deAcum(240) : A[0].an < anA - 1)) A = [];   // o hotărâre veche nu e știrea zilei
+    if (!A.length && R.vecini) { A = window.Ziar.alege(R.vecini.map(function (x) { var h = pregateste([[x[2], x[3], x[0], x[4], x[5]]], NJ[x[1]] || "")[0]; h.a = legaturaLoc(x[1]) + "#h/" + h.nr + "-" + h.an; h.l = x[1]; h.de = NJ[x[1]] || x[1]; return h; }), AZI, 4); deLa = A.length ? 1 : null; }
+    var nota_ = u.scor != null ? '<div class="galb"><p class="g1">Cât publică ' + prim + '</p><p class="g2 mare">' + u.scor + ' din 100</p><p class="g3">din ce cere legea, după ce am găsit automat pe site.</p><a class="btn3" href="' + VER + "#" + encodeURIComponent(slugR) + '">Vezi ce lipsește</a></div>' : "";
+    if (A.length && !deLa) F = noi(R) + fata(A[0], H, ch || nota_, "");
+    else if (A.length) F = '<p class="nou">' + (anN ? "Cele mai noi hotărâri găsite de la " + esc(R.nume) + " sunt din " + anN + ". Iată și ce s-a hotărât în apropiere." : (R.grupe || []).length ? "De la " + esc(R.nume) + " avem doar documente cu mai multe hotărâri la un loc: le găsești în Monitor. Până atunci, ce s-a hotărât în apropiere." : "Încă nu avem hotărâri de la " + esc(R.nume) + ". Până le găsim, iată ce s-a hotărât în apropiere.") + "</p>" + fata(A[0], [], ch || nota_, A[0].de);
+    else F = noi(R) + '<h2 class="l2">' + (H.length ? "Hotărârile din " + esc(R.nume) + " sunt în Monitor" : "Încă nu avem hotărâri de la " + esc(R.nume)) + '</h2><div class="fata-c"><div class="art"><p>' + (H.length ? (anN >= anA - 1 ? "Titlurile celor mai noi nu spun despre ce e fiecare hotărâre, așa că nu le putem povesti aici. Le găsești pe toate în Monitor, cu documentul original." : "Cele mai noi pe care le-am găsit sunt din " + anN + ". Pe cele de după le poți cere la primărie.") : "Le căutăm pe site-ul " + (CONS ? "consiliului" : "primăriei") + " în fiecare săptămână. Nu înseamnă că nu există: pot fi publicate într-o formă pe care nu o putem citi automat.") + "</p></div>" + (ch || nota_) + "</div>";
+    var F5 = pasaport()[JUD + "/" + LOC] || {}, nm = Object.keys(F5).length, M = COMPLET || "#monitor";
+    var DIR = '<section class="dir" aria-labelledby="dir-h"><div><h2 id="dir-h">Ce poți face</h2><i id="d-par" hidden></i>' + (CONS ? "" : '<i id="d-tax" hidden></i>' + directie(esc(adrMisiuni(LOC)), "Fă cele cinci misiuni", nm ? "ai făcut " + (nm > 4 ? "toate cinci" : nm + " din cinci") : "câteva minute fiecare", 0)) + (EV.length ? directie("#calendar", "Mergi la o ședință", "vezi când se întrunesc", 0) : "") + directie(VER + "#" + encodeURIComponent(slugR), "Vezi ce publică " + prim, u.scor != null ? u.scor + " din 100, nota " + esc(u.nota) : "verifică site-ul", 0) +
+      directie("https://wa.me/?text=" + encodeURIComponent("Ce se hotărăște la " + R.nume + ": " + location.href.split("#")[0]), "Trimite ziarul unui vecin", "pe WhatsApp", 45, inFila()) + (CONS ? "" : '<button type="button" id="amea"></button>') + "</div></section>";
+    var ZI = '<div id="v-ziar">' + scenaZiar(CONS ? R.nume : R.nume + " azi", st, des, VZ) + (SECT.length ? '<div class="cautare"><div class="sec"><label>Alege sectorul</label><div class="repede">' + SECT.map(function (s) { return '<a href="' + legaturaLoc(s.slug) + '">' + esc(s.nume) + "</a>"; }).join("") + "</div></div></div>" : "") +
+      '<div class="sec fata" id="decizii">' + F + (A.length > 1 ? '<div class="trei">' + A.slice(1).map(function (h) { return mic(h, deLa ? h.de : ""); }).join("") + "</div>" : "") + "</div>" +
+      '<div class="sec doua"><div class="st1">' + sedinteHtml(EV, null) + '<section id="santier" hidden></section>' + proiecteHtml(PR, null) + altadata(H) + (CONS ? "" : civicHtml(R)) + altiiHtml() + '</div><div class="st2">' + DIR + lat + "</div></div>" +
+      '<div class="banda"><div class="sec"><h2 class="mare">' + (H.length > 1 ? "Vrei toate documentele? " + pl(H.length, "hotărâre", "hotărâri") + (H.length % 100 > 19 || H.length > 1 ? " te așteaptă" : "") + " în Monitor" : "Vrei toate datele? Sunt în Monitor") + '</h2><a class="btn" href="' + M + '">Deschide Monitorul</a><p>Scris automat din documentele publicate de ' + prim + ". Titlurile sunt scurtate; fiecare articol duce la hotărârea lui.</p></div></div></div>";
+
+    /* Monitorul */
+    function unice(L) { var v = {}; return (L || []).slice().sort(function (a, b) { return (b[0] || "") < (a[0] || "") ? -1 : 1; }).filter(function (y) { var k = (y[0] || "") + cheie(y[1]).replace(/[^a-z0-9]/g, ""); return v[k] ? false : (v[k] = 1); }); }   // același document, prins cu două adrese
+    var L2 = [["pv", "Procese-verbale", unice(R.pv)], ["proiecte", "Proiecte de hotărâre", unice(R.proiecte)], ["grupe", "Alte documente cu hotărâri", unice(R.grupe)]].filter(function (x) { return (x[2] || []).length; }), ANI = Object.keys(R.hcl_pe_ani || {}).sort().reverse();
+    function rl(h, t, n, id) { return '<a href="' + h + '"' + (id ? ' id="' + id + '" hidden' : "") + "><span>" + t + '</span><span class="nr"' + (id ? ' id="n-bani"' : "") + ">" + n + "</span></a>"; }
+    var PANOU = '<section class="dir" aria-labelledby="ce-h"><div><h2 id="ce-h">Ce cauți?</h2><nav aria-label="Secțiunile Monitorului">' + rl("#hcl", "Hotărâri", nr(H.length)) + L2.map(function (x) { return rl("#" + x[0], x[1], nr(x[2].length)); }).join("") + (CONS ? "" : rl("#bani", "Lucrări și bani", "", "l-bani")) + (tot || R.primar_2024 ? rl("#consiliu", CONS ? "Conducerea" : "Consilieri", tot || "") : "") + rl("#nota", "Cât publică " + prim, u.scor != null ? u.scor : "") + (SECT.length ? rl("#harta", "Sectoarele", 6) : "") + "</nav></div></section>";
+    var sub = (CONS ? (CAP ? "Consiliul General și primarul general" : "Administrația " + esc(JN).replace("județul", "județului")) : esc(MareInt(R.tip)) + (CAP ? "" : ", " + esc(JN))) + (R.site && !R.pierdut ? '<br><a href="' + url(R.site) + '" rel="noopener nofollow" target="_blank">' + esc(gazda) + "</a>" : "");
+    var MO = COMPLET ? "" : '<div id="v-monitor" hidden>' + scenaMica(R.nume, sub, des) + '<div class="sec mon">' + PANOU + '<div class="corp"><section id="hcl"></section>' + L2.map(function (x) { return '<section id="' + (x[0] === "proiecte" ? "m-" : "") + x[0] + '" class="lista2"></section>'; }).join("") + (SECT.length ? '<section class="harta" id="harta"></section>' : "") + (CONS ? "" : '<section id="bani" hidden></section>') +
+      '<div class="per">' + (tot || R.primar_2024 || (R.voturi_2024 || []).length ? '<section id="consiliu"><h2>' + (CONS ? "Conducerea aleasă" : "Cine votează pentru tine") + "</h2>" + (tot ? '<p class="sub">' + pl(tot, "consilier ales", "consilieri aleși") + " pe 9 iunie 2024. Bugetul trece cu cel puțin " + (Math.floor(tot / 2) + 1) + ' voturi.</p><div class="locuri" aria-hidden="true">' + C.map(function (p) { return new Array(p[1] + 1).join('<i style="background:' + culp(p[0]) + '"></i>'); }).join("") + '</div><ul class="leg2">' + C.map(function (p) { return '<li><i style="background:' + culp(p[0]) + '"></i>' + esc(p[0]) + " " + p[1] + "</li>"; }).join("") + "</ul>" : "") +
+        (R.primar_2024 ? '<p style="margin:14px 0 0">' + (CONS ? (CAP ? "Primar general" : "Președinte") : "Primar") + ": <b>" + esc(R.primar_2024) + "</b>" + (R.partid_primar ? " (" + esc(R.partid_primar) + ")" : "") + (R.ales_la ? ", ales la " + esc(R.ales_la) : "") + "</p>" : "") + ((R.voturi_2024 || []).length ? '<p style="margin:14px 0 0">Voturile pentru ' + (CAP ? "Consiliul General" : "consiliul județean") + ', 9 iunie 2024:</p><div class="pr">' + R.voturi_2024.map(function (v) { return "<span>" + esc(v[0]) + "</span><span>" + String(v[1]).replace(".", ",") + '%</span><span class="b"><i style="width:' + v[1] + "%;background:" + culp(v[0]) + '"></i></span>'; }).join("") + "</div>" : "") + '<p class="note">Între timp pot fi schimbări.</p></section>' : "") +
+      '<section id="nota"><h2>Cât publică ' + prim + "</h2>" + (u.scor != null ? '<p class="cifra">' + u.scor + " <small>din 100, nota " + esc(u.nota) + "</small></p><p>" + (u.loc ? "Locul " + u.loc + (CONS ? " între consiliile județene. " : " în " + esc(JN) + ". ") : "") + 'Nota arată ce am găsit automat pe site, din ce cere legea.</p><p><a href="' + VER + "#" + encodeURIComponent(slugR) + '"><b>Ce lipsește și cum îl ceri</b></a></p>' : "<p>" + (R.site ? "Site-ul nu a putut fi verificat automat." : 'Nu am găsit site-ul oficial. Dacă îl știi, <a href="https://monitor.accessinfo.ro/despre/#contact">scrie-ne</a>.') + "</p>") + "</section>" + (CONS && CAP ? "" : '<section class="rp" id="reper"></section>') + "</div>" +
+      '<p class="note">' + (R.actualizat ? "Citit de pe site la " + zi(R.actualizat) + ". " : "") + (V && V.loc && V.loc[LOC] ? 'Vremea: <a href="https://www.met.no/en" rel="noopener">MET Norway</a> (CC BY 4.0). ' : "") + "Numărul, data și titlul sunt scoase automat din paginile primăriei sau, unde lipsesc, din primele rânduri ale documentului, așa că pot avea greșeli de citire. Documentul original e cel de pe site." + (CONS ? "" : stemaSursa(LOC)) + '</p></div></div></div><div id="v-doc" class="doc" hidden></div>';
+    app.innerHTML = ZI + MO;
+
+    if (EV.length) calendar(EV, null); stiriPorneste(); aMea(); completeaza(CONS ? "" : LOC, R.nume);
+    var bi = document.getElementById("ics"); if (bi) bi.addEventListener("click", function () { ics(EV.filter(function (e) { return e.d >= AZI; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], R.nume); });
+    if (!COMPLET) {
+      pH.then(function (X) { if (SECT.length) harta(document.getElementById("harta"), X, SECT); reper(document.getElementById("reper"), X, CONS ? "" : LOC); });
+      tabel(document.getElementById("hcl"), H, R, ANI);
+      L2.forEach(function (x) { lista2(document.getElementById((x[0] === "proiecte" ? "m-" : "") + x[0]), x); });
+      if (SECT.length) fetch("uat/index.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {   // monitorul complet al Capitalei, când e publicat
+        if ((d.uat || []).some(function (x) { return x.slug === "bucuresti"; })) document.getElementById("hcl").insertAdjacentHTML("beforebegin", '<p style="margin:0"><a class="btn" href="' + esc(SUS) + 'primaria-capitalei/">Monitorul complet al Capitalei: ședințe, voturi, buget</a></p>');
+      }).catch(function () {});
+    }
+    vederi(function (k) { return documentul(k, H, R, JN, PV); }, function (h) { var e = h === "proiecte" && document.getElementById("m-proiecte"); if (e) setTimeout(function () { e.scrollIntoView(); }, 0); });
+  }
+  function aMea() {   // localitatea ta: pagina județului o arată prima
+    var b = document.getElementById("amea"); if (!b) return; function x() { var e = tine("a-mea") === LOC; b.innerHTML = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="' + (e ? "M6 18l8 8L29 9" : "M17 5v24M5 17h24") + '"/></svg><span><b>' + (e ? "E localitatea mea" : "Asta e localitatea mea") + "</b><small>" + (e ? "o vezi prima în pagina județului" : "ține minte, doar în browserul tău") + "</small></span>"; b.setAttribute("aria-pressed", String(e)); }
+    b.addEventListener("click", function () { tine("a-mea", tine("a-mea") === LOC ? "" : LOC); x(); }); x();
+  }
+  function avis(t, p) { return '<div class="avis"><h3>' + t + "</h3><p>" + p + "</p></div>"; }
+  function gazdaReg(R) { return '<a href="' + url(R.registru) + '" target="_blank" rel="noopener">' + esc(R.registru.replace(/^https?:\/\/([^\/]+).*$/, "$1")) + "</a>"; }
+  function faraHotarari(R) {   // de ce nu avem hotărâri, fără să presupunem ceva despre primărie
+    var necitit = R.site && R.stare && R.stare !== "ok", gA = (R.grupe || []).length;
+    if (CONS && R.stare === "necitit") return avis("Hotărârile sunt în curs de strângere", "Le citim de pe site-ul oficial și apar aici în zilele următoare.");
+    if (gA) return avis("Hotărârile sunt puse mai multe la un loc", "Primăria pune mai multe hotărâri într-un singur document sau le pune fără număr în titlu, așa că nu le putem număra una câte una. Le găsești mai jos, la <a href=\"#grupe\">Alte documente cu hotărâri</a> (" + nr(gA) + ").");
+    if (R.registru && necitit) return avis("Hotărârile sunt pe alt site", "Primăria trimite, de pe site-ul ei, la monitorul oficial local ținut pe alt site, pe care nu îl putem citi automat. Le poți citi acolo: " + gazdaReg(R) + ".");
+    if (necitit) return avis("Nu am putut citi site-ul", "Motivul: " + esc(R.stare) + ". Nu înseamnă că primăria nu publică hotărârile; încercăm din nou săptămâna viitoare.");
+    return avis("Nu am găsit hotărâri", R.site ? "Pe site nu am găsit hotărâri numerotate pe care să le putem citi automat. Pot fi publicate ca imagini, în arhive sau pe pagini pe care nu le putem deschide." : "Fără site-ul oficial nu avem de unde citi hotărârile.");
+  }
+  function tabel(S, H, R, ANI) {   // hotărârile: căutare, an, teme, descărcare
+    if (!H.length) { S.innerHTML = "<h2>Hotărâri</h2><div style=\"margin-top:18px\">" + faraHotarari(R) + "</div>"; return; }
+    var gA = Math.max.apply(null, [0].concat((R.grupe || []).map(function (x) { return x[3] || 0; }))), vechi = !R.inrolat && !CONS && ANI[0] && ANI[0] < deAcum(90).slice(0, 4) ? '<div style="margin:16px 0 4px">' + avis("Cele mai noi, cu numărul lor, sunt din " + esc(ANI[0]), gA > +ANI[0] ? "Altele, mai noi, sunt în documente cu mai multe hotărâri la un loc: le găsești mai jos, la <a href=\"#grupe\">Alte documente cu hotărâri</a>." : /^https?:\/\/(www\.|app\.)?(emol\.ro|citymanager\.online|mol\.edigitalizare\.ro)\//.test(R.registru || "") ? "Primăria trimite, de pe site-ul ei, la monitorul oficial local ținut pe alt site, pe care nu îl putem citi automat. Acolo pot fi și cele mai noi: " + gazdaReg(R) + "." : "Nu înseamnă că de atunci consiliul nu a mai hotărât nimic: pe cele noi le poți cere la primărie.") + "</div>" : "";
+    var T = {}, s = "", an = "", te = "", cate = 15; H.forEach(function (h) { h.te = tema(h); T[h.te] = (T[h.te] || 0) + 1; h.c = cheie(h.t || h.brut) + " " + h.nr; });
+    var TL = Object.keys(T).filter(function (k) { return k !== "Altele"; }).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 7);
+    S.innerHTML = "<h2>Hotărâri</h2>" + vechi + '<div class="cauta"><div><label for="cu">Caută în hotărâri</label><input id="cu" type="search" placeholder="ex. buget, școală, salubrizare"></div>' + (ANI.length > 1 ? '<div><label for="an">Anul</label><select id="an"><option value="">Toți anii</option>' + ANI.map(function (a) { return '<option value="' + a + '">' + a + " (" + nr(R.hcl_pe_ani[a]) + ")</option>"; }).join("") + "</select></div>" : "") + "</div>" + (TL.length > 1 ? '<div class="fil" role="group" aria-label="Tema"></div>' : '<div style="height:16px"></div>') + '<div id="ht" aria-live="polite"></div><div class="rand"><button type="button" class="btn2" id="maim">Arată mai multe</button><button type="button" class="btn2" id="csv">Descarcă lista</button></div>';
+    var f = S.querySelector(".fil"), ht = S.querySelector("#ht"), mm = S.querySelector("#maim"), G;
+    function arata() {
+      G = H.filter(function (h) { return (!an || String(h.an) === an) && (!te || h.te === te) && (!s || s.split(" ").every(function (x) { return h.c.indexOf(x) >= 0; })); });
+      if (f) f.innerHTML = [["", "Toate"]].concat(TL.map(function (k) { return [k, k]; })).map(function (x) { return '<button type="button" data-t="' + esc(x[0]) + '" aria-pressed="' + (x[0] === te) + '">' + esc(x[1]) + "</button>"; }).join("");
+      ht.innerHTML = G.length ? (s || te || an ? '<p class="note" style="margin:0 0 6px">' + pl(G.length, "hotărâre", "hotărâri") + "</p>" : "") + '<table class="tb hot"><thead><tr><th scope="col" style="width:11%">Nr.</th><th scope="col" style="width:16%">Data</th><th scope="col">Despre ce e</th><th scope="col" style="width:19%">Tema</th></tr></thead><tbody>' + G.slice(0, cate).map(function (h) {
+        var t = scurt(h), l = h.t && h.t.length > t.length + 34; return '<tr><th scope="row">' + h.nr + "</th><td>" + (h.d ? ziText(h.d) : h.an) + '</td><td><a href="#h/' + h.k + '">' + esc(t || h.brut) + "</a>" + (l ? "<small>" + esc(h.t.length > 190 ? h.t.slice(0, 185).replace(/\s+\S*$/, "") + "…" : h.t) + "</small>" : "") + "</td><td>" + esc(h.te) + "</td></tr>"; }).join("") + "</tbody></table>" : "<p><b>Nimic cu aceste cuvinte.</b> Încearcă un cuvânt mai scurt sau alege „Toate”.</p>";
+      mm.hidden = G.length <= cate; mm.textContent = "Arată mai multe (" + nr(G.length - cate) + ")";
+    }
+    S.querySelector("#cu").addEventListener("input", function (e) { s = cheie(e.target.value).trim(); cate = 15; arata(); });
+    if (S.querySelector("#an")) S.querySelector("#an").addEventListener("change", function (e) { an = e.target.value; cate = 15; arata(); });
+    if (f) f.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; te = b.getAttribute("data-t"); cate = 15; arata(); var x = Array.prototype.filter.call(f.querySelectorAll("button"), function (y) { return y.getAttribute("data-t") === te; })[0]; if (x) x.focus(); });
+    mm.addEventListener("click", function () { cate += 60; arata(); });
+    S.querySelector("#csv").addEventListener("click", function () {
+      var q = function (x) { return '"' + String(x == null ? "" : x).replace(/"/g, '""').replace(/^([=+@-])/, "'$1") + '"'; }, T = "\ufeff" + [["Numărul", "Anul", "Data", "Titlul", "Tema", "Documentul"]].concat(G.map(function (h) { return [h.nr, h.an, h.d, h.t || h.brut, h.te, h.u]; })).map(function (r) { return r.map(q).join(";"); }).join("\r\n"), a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([T], { type: "text/csv;charset=utf-8" })); a.download = "hotarari " + (LOC || JUD).replace(/-/g, " ") + (an ? " " + an : "") + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    });
+    arata();
+  }
+  function lista2(S, x) {   // procese-verbale, proiecte, documente cu mai multe hotărâri
+    var cate = 8, L = x[2];
+    function arata() {
+      S.innerHTML = "<h2>" + x[1] + "</h2>" + (x[0] === "grupe" ? '<p class="sub">Fiecare rând e un document în care primăria a pus mai multe hotărâri la un loc sau o hotărâre fără număr în titlu. Ce s-a votat afli deschizând documentul.</p>' : "") + '<ul class="lst">' + L.slice(0, cate).map(function (y) { var t = faraNume(y[1]); return '<li><a style="grid-template-columns:116px minmax(0,1fr)" href="' + url(y[2]) + '" rel="noopener nofollow" target="_blank"><b>' + (zi(y[0]) || (x[0] === "grupe" ? String(y[3]) : "fără dată")) + "</b><span>" + esc(t) + "</span></a>" + (x[0] === "proiecte" ? cuvinte(t) : "") + "</li>"; }).join("") + "</ul>" + (L.length > cate ? '<div class="rand"><button type="button" class="btn2">Arată mai multe (' + nr(L.length - cate) + ")</button></div>" : "");
+      var b = S.querySelector(".rand button"); if (b) b.addEventListener("click", function () { cate += 60; arata(); });
+    }
+    arata();
+  }
+
+  // ---------- pagina județului ----------
+  var TIPURI = [["municipiu", "Municipii"], ["oraș", "Orașe"], ["comună", "Comune"], ["sector", "Sectoare"], ["consiliu județean", "Consilii județene"], ["primăria capitalei", "Primăria Capitalei"]];
+  function judet(J, JC, N, ST) {
+    var U = J.uat || [], cu = U.filter(function (u) { return u.scor != null; }), med = cu.length ? Math.round(cu.reduce(function (s, u) { return s + u.scor; }, 0) / cu.length) : null, total = U.reduce(function (s, u) { return s + (u.hcl || 0); }, 0);
+    var cat = TIPURI.map(function (t) { return [t[0], t[1], U.filter(function (u) { return u.tip === t[0]; })]; }).filter(function (t) { return t[2].length; }), nume = {}, inr = {};
+    var titlu = TARA ? "Consiliile județene" : CAP ? "București" : JUD === "maramures" ? "Maramureș" : "Județul " + NUME;
+    U.forEach(function (u) { nume[u.slug] = u.nume; if (u.inrolat) inr[u.slug] = 1; }); N = N || {};
+    function legatura(u) { return TARA ? "https://" + esc(u.slug) + ".accessinfo.ro/" + (u.slug === "bucuresti" ? "" : "consiliul-judetean/") : legaturaLoc(u.slug); }
+    var ED = N.sedinte || [], DD = (N.decizii || []).map(function (x) { var h = pregateste([[x[2], x[3], x[0], x[4], x[5]]], TARA ? "" : nume[x[1]] || "")[0]; h.l = x[1]; h.de = nume[x[1]] || x[1]; h.a = TARA || inr[x[1]] || CAP ? url(x[5]) : legaturaLoc(x[1]) + "#h/" + h.nr + "-" + h.an; return h; });
+    var A = window.Ziar.alege(DD, AZI, 4), lat = stiriHtml(ST, nume, TARA ? "Știri din țară" : "Știri din județ"), mea = nume[tine("a-mea") || ""] && tine("a-mea"), mari = U.filter(function (u) { return u.tip !== "comună" && u.slug !== mea; }).sort(function (x, y) { return (y.alegatori || 0) - (x.alegatori || 0); }).slice(0, 6);
+    document.title = (TARA ? titlu : titlu + ": decizii, ședințe, știri") + " - AccessInfo";
+    var S7 = DD.filter(function (h) { return h.d >= deAcum(7) && h.d <= AZI; }).length, VI = ED.filter(function (e) { return e.d >= AZI; }).length;
+    var ch = VI ? '<div class="galb"><p class="g1">În zilele următoare</p><p class="g2 mare">' + pl(VI, "ședință", "ședințe") + '</p><p class="g3">' + (VI === 1 ? "anunțată de un consiliu. E publică, poți merge." : "anunțate de consilii. Sunt publice, poți merge.") + '</p><a class="btn3" href="#calendar">Vezi calendarul</a></div>' : S7 ? '<div class="galb"><p class="g1">În ultimele șapte zile</p><p class="g2 mare">' + pl(S7, "hotărâre", "hotărâri") + '</p><p class="g3">găsite pe site-urile ' + (TARA ? "consiliilor" : "primăriilor") + ' din ' + (TARA ? "țară" : "județ") + '.</p><a class="btn3" href="#monitor">Vezi-le pe toate</a></div>' : med != null ? '<div class="galb"><p class="g1">Cât publică ' + (TARA ? "consiliile" : "primăriile") + '</p><p class="g2 mare">' + med + ' din 100</p><p class="g3">în medie, din ce cere legea.</p><a class="btn3" href="#clasament">Vezi clasamentul</a></div>' : "";
+    function numeDe(h) { return TARA ? h.de.replace(/^Consiliul Județean /, "CJ ") : h.de; }
+    var ZI = '<div id="v-ziar">' + scenaZiar(titlu, stema("ste"), null, "") + '<div class="cautare"><div class="sec"><label for="q">' + (TARA ? "Caută județul tău" : CAP ? "Caută sectorul tău" : "Caută localitatea ta") + '</label><div class="ci"><input class="camp" id="q" type="search" autocomplete="off" placeholder="Scrie numele" aria-controls="sug"><ul class="sug" id="sug" hidden></ul></div>' + (TARA ? "" : '<div class="repede">' + (mea ? '<a href="' + legaturaLoc(mea) + '">' + esc(nume[mea]) + " (a mea)</a>" : "") + mari.map(function (u) { return '<a href="' + legaturaLoc(u.slug) + '">' + esc(u.nume) + "</a>"; }).join("") + "</div>") + "</div></div>" +
+      '<div class="sec fata" id="decizii">' + (A.length ? fata(A[0], [], ch, numeDe(A[0])).replace("Consiliul local din CJ ", "Consiliul Județean ") : TARA ? '<h2 class="l1">Ce hotărăsc județele</h2><div class="fata-c"><div class="art"><p>Drumurile județene, spitalele, muzeele și bugetul județului se hotărăsc la consiliul județean.</p><p>Alege județul tău și vezi hotărârile, ședințele și cine îl conduce.</p></div>' + ch + "</div>" : '<h2 class="l2">Strângem hotărârile din ' + esc(JN) + '</h2><div class="fata-c"><div class="art"><p>Apar aici pe măsură ce le găsim pe site-urile primăriilor.</p></div>' + ch + "</div>") + (A.length > 1 ? '<div class="trei">' + A.slice(1).map(function (h) { return mic(h, numeDe(h)); }).join("") + "</div>" : "") + "</div>" +
+      '<div class="sec doua"><div class="st1">' + sedinteHtml(ED, nume) + proiecteHtml(N.proiecte || [], nume) + (TARA ? "" : misiuniHtml(U, mea)) + altiiHtml(TARA ? "" : JUD).replace("<h2>", '<h2 class="mare">') + '</div><div class="st2"><section class="dir" aria-labelledby="dir-h"><div><h2 id="dir-h">Ce poți face</h2><i id="d-par" hidden></i><i id="d-tax" hidden></i>' + (TARA ? "" : directie("#misiuni", "Fă cele cinci misiuni", "alegi localitatea și începi", 0)) + '<i id="d-ban" hidden></i>' + directie("#localitati", TARA ? "Alege consiliul" : CAP ? "Alege sectorul" : "Alege localitatea", pl(U.length, "instituție", TARA ? "instituții" : CAP ? "sectoare" : "localități"), 0) + directie("#clasament", "Compară cât publică fiecare", med == null ? "clasamentul transparenței" : "media e " + med + " din 100", 0) + directie("https://wa.me/?text=" + encodeURIComponent("Ce se hotărăște în " + (TARA ? "județe" : JN) + ": " + location.href.split("#")[0]), "Trimite ziarul unui vecin", "pe WhatsApp", 45, inFila()) + "</div></section>" + lat + "</div></div>" +
+      '<div class="banda"><div class="sec"><h2 class="mare">Vrei toate datele? ' + pl(total, "hotărâre", "hotărâri") + ' din ' + pl(U.length, "loc", TARA ? "instituții" : CAP ? "sectoare" : "localități") + '</h2><a class="btn" href="#monitor">Deschide Monitorul</a><p>Scris automat din documentele publicate de ' + (TARA ? "consilii" : "primării") + ". Titlurile sunt scurtate; fiecare articol duce la hotărârea lui.</p></div></div></div>";
+    function rl(h, t, n) { return '<a href="' + h + '"><span>' + t + '</span><span class="nr">' + n + "</span></a>"; }
+    var MO = '<div id="v-monitor" hidden>' + scenaMica(titlu, TARA ? "Hotărârile consiliilor județene și ale Consiliului General" : pl(U.length, "localitate", CAP ? "sectoare" : "localități") + ", " + pl(total, "hotărâre", "hotărâri"), null) + '<div class="sec mon"><section class="dir" aria-labelledby="ce-h"><div><h2 id="ce-h">Ce cauți?</h2><nav aria-label="Secțiunile Monitorului">' + rl("#recente", "Hotărâri noi", nr(DD.length)) + rl("#altii", "Caută în toate", "") + (TARA ? "" : rl("#harta", "Harta", "")) + rl("#localitati", TARA ? "Consiliile" : CAP ? "Sectoarele" : "Localitățile", U.length) + rl("#clasament", "Clasamentul", cu.length) + (randCons(JC) ? rl("#judetean", CAP ? "Primăria Capitalei" : "Consiliul județean", "") : "") + '</nav></div></section><div class="corp"><section id="recente"></section>' + altiiHtml(TARA ? "" : JUD).replace('id="altii"', 'id="altii2"').replace(/alq/g, "alq2").replace(' class="mare"', "") +
+      (TARA ? "" : '<section class="harta" id="harta"></section>') + '<section id="localitati"></section><section id="clasament"></section>' + (randCons(JC) ? '<section id="judetean">' + banda(randCons(JC)) + "</section>" : "") + '<div class="kpi">' + [[nr(U.length), TARA ? "instituții" : CAP ? "sectoare" : "localități"], [nr(total), "hotărâri găsite"], [nr(cu.length), "site-uri verificate"], med == null ? null : [med, "scorul mediu, din 100"]].filter(Boolean).map(function (k) { return "<div><b>" + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("") + '</div><p class="note">Actualizat la ' + zi(J.actualizat) + ". La fiecare localitate, un pătrățel e un an: plin, dacă am găsit hotărârile anului; deschis, doar câteva; gol, niciuna.</p></div></div></div>";
+    app.innerHTML = ZI + MO;
+    if (ED.length) calendar(ED, nume); stiriPorneste(); completeaza("", "");
+    var mf = document.getElementById("misf"); if (mf) mf.addEventListener("submit", function (e) { e.preventDefault(); var l = document.getElementById("misl").value; if (l) location.href = adrMisiuni(l); });
+    pH.then(function (H) { harta(document.getElementById("harta"), H, U); });
+
+    (function () {   // hotărârile noi din tot județul, pe teme
+      var S = document.getElementById("recente"), T = {}, te = "", cate = 15, L; if (!DD.length) return S.remove();
+      DD.forEach(function (h) { h.te = tema(h); if (h.t) T[h.te] = (T[h.te] || 0) + 1; }); L = DD.filter(function (h) { return h.t; }); var TL = Object.keys(T).filter(function (k) { return k !== "Altele"; }).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 7);
+      S.innerHTML = '<h2>Hotărâri noi</h2><div class="fil" role="group" aria-label="Tema"></div><div class="ht"></div><div class="rand"><button type="button" class="btn2">Arată mai multe</button></div>'; var f = S.querySelector(".fil"), b = S.querySelector(".rand button");
+      function arata() {
+        var G = L.filter(function (h) { return !te || h.te === te; });
+        f.innerHTML = [["", "Toate"]].concat(TL.map(function (k) { return [k, k]; })).map(function (x) { return '<button type="button" data-t="' + esc(x[0]) + '" aria-pressed="' + (x[0] === te) + '">' + esc(x[1]) + "</button>"; }).join("");
+        S.querySelector(".ht").innerHTML = '<table class="tb hot"><thead><tr><th scope="col" style="width:23%">' + (TARA ? "Consiliul" : "Localitatea") + '</th><th scope="col" style="width:15%">Data</th><th scope="col">Despre ce e</th><th scope="col" style="width:18%">Tema</th></tr></thead><tbody>' + G.slice(0, cate).map(function (h) { return '<tr><th scope="row" style="white-space:normal"><a style="color:inherit" href="' + (TARA ? "https://" + esc(h.l) + ".accessinfo.ro/" + (h.l === "bucuresti" ? "" : "consiliul-judetean/") : legaturaLoc(h.l)) + '">' + esc(h.de) + "</a></th><td>" + (h.d ? cand(h.d) : h.an) + '</td><td><a href="' + h.a + '">' + esc(scurt(h)) + "</a></td><td>" + esc(h.te) + "</td></tr>"; }).join("") + "</tbody></table>";
+        b.hidden = G.length <= cate;
+      }
+      f.addEventListener("click", function (e) { var x = e.target.closest("button"); if (x) { te = x.getAttribute("data-t"); cate = 15; arata(); } }); b.addEventListener("click", function () { cate += 30; arata(); }); arata();
+    })();
+
+    var S = document.getElementById("localitati"), tab = cat[0] ? cat[0][0] : "", ord = "nume", q2 = "";
+    S.innerHTML = "<h2>" + (TARA ? "Toate consiliile" : CAP ? "Sectoarele" : "Toate localitățile") + '</h2><div class="cauta"><div><label for="fl">Caută după nume</label><input id="fl" type="search"></div><div><label for="ord">Ordonează după</label><select id="ord"><option value="nume">nume</option><option value="hcl">hotărâri găsite</option><option value="scor">transparență</option></select></div></div><div class="fil" role="group" aria-label="Felul localității"></div><div id="ul"></div>';
+    function lista() {
+      var f = S.querySelector(".fil"); f.hidden = cat.length < 2; f.innerHTML = cat.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (!q2 && t[0] === tab) + '">' + t[1] + " <small>" + t[2].length + "</small></button>"; }).join("");
+      var L = (q2 ? U.filter(function (u) { return cheie(u.nume).indexOf(q2) >= 0; }) : (cat.filter(function (t) { return t[0] === tab; })[0] || [0, 0, U])[2]).slice().sort(ord === "scor" ? function (a, b) { return (b.scor == null ? -1 : b.scor) - (a.scor == null ? -1 : a.scor); } : ord === "hcl" ? function (a, b) { return (b.hcl || 0) - (a.hcl || 0); } : function (a, b) { return a.nume.localeCompare(b.nume, "ro"); });
+      S.querySelector("#ul").innerHTML = L.length ? '<table class="tb uat"><thead><tr><th scope="col">' + (TARA ? "Consiliul" : "Localitatea") + '</th><th scope="col" class="an" style="width:28%">Anii cu hotărâri</th><th scope="col" class="dr" style="width:17%">Hotărâri</th><th scope="col" class="dr" style="width:16%">Nota</th></tr></thead><tbody>' + L.map(function (u) {
+        return '<tr><td><span class="nm">' + (TARA ? '<img class="stc" loading="lazy" alt="" src="' + BAZA + "assets/embleme/" + esc(u.slug) + '.png">' : stemaLoc(u.slug, "stc")) + '<span><a href="' + legatura(u) + '">' + esc(u.nume) + "</a><small>" + (u.inrolat ? "monitor complet" : u.hcl ? esc(u.tip) : u.pierdut ? "căutăm adresa nouă a site-ului" : u.refuz ? "site-ul nu ne-a lăsat să-l citim" : u.site ? "nu am găsit hotărâri pe site" : "nu am găsit site-ul oficial") + '</small></span></span></td><td class="an">' + ani(u.ani) + '</td><td class="dr"><b>' + (u.hcl ? nr(u.hcl) : "") + '</b></td><td class="dr">' + scor(u) + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>Nicio localitate cu acest nume în " + esc(JN) + ".</p>";
+    }
+    S.addEventListener("click", function (e) { var b = e.target.closest(".fil button"); if (b) { tab = b.getAttribute("data-t"); q2 = S.querySelector("#fl").value = ""; lista(); } });
+    S.querySelector("#fl").addEventListener("input", function (e) { q2 = cheie(e.target.value).trim(); lista(); }); S.querySelector("#ord").addEventListener("change", function (e) { ord = e.target.value; lista(); }); lista();
+    (function () {
+      var K = document.getElementById("clasament"), L = cu.slice().sort(function (a, b) { return b.scor - a.scor || a.nume.localeCompare(b.nume, "ro"); }), fara = U.length - L.length, cate = 12;
+      function arata() {
+        K.innerHTML = "<h2>Clasamentul transparenței</h2>" + (!L.length ? '<p class="sub">Site-urile din ' + esc(JN) + " nu au fost încă verificate.</p>" : '<p class="sub">Cât publică fiecare ' + (TARA ? "consiliu" : "primărie") + ' din ce cere legea (Legea 544/2001, Legea 52/2003, Codul administrativ), verificat automat. „Nu am găsit” nu înseamnă sigur că documentul lipsește.' + (fara ? " " + pl(fara, "site nu a", "site-uri nu au") + " putut fi verificat" + (fara === 1 ? "" : "e") + " sau nu există." : "") + '</p><div class="cls">' +
+          L.slice(0, cate).map(function (u, i) { return '<a href="' + VER + "#" + encodeURIComponent(u.slug) + '"><span class="l">' + (i + 1) + "</span><b>" + esc(u.nume) + '</b><span class="bara"><i style="width:' + u.scor + "%;background:" + (CULN[u.nota] || "#888") + '"></i></span>' + scor(u) + "</a>"; }).join("") + "</div>" + (L.length > cate ? '<div class="rand"><button type="button" class="btn2">Arată tot clasamentul</button></div>' : ""));
+        var b = K.querySelector(".rand button"); if (b) b.addEventListener("click", function () { cate = 1e4; arata(); });
+      }
+      arata();
+    })();
+    var q = document.getElementById("q"), g = document.getElementById("sug");
+    q.addEventListener("input", function () { var L = gasesteU(U, q.value); g.hidden = !q.value.trim(); g.innerHTML = L.map(function (u) { return '<li><a href="' + legatura(u) + '">' + (TARA ? "" : stemaLoc(u.slug, "stc")) + esc(u.nume) + "<small>" + esc(u.tip) + (u.hcl ? ", " + pl(u.hcl, "hotărâre", "hotărâri") : "") + "</small></a></li>"; }).join("") || '<li class="note">Nicio localitate cu acest nume în ' + esc(JN) + ".</li>"; });
+    q.addEventListener("keydown", function (e) { var a = document.querySelector("#sug a"); if (e.key === "Enter" && a) location.href = a.href; });
+    var ALIAS = { municipii: "municipiu", orase: "oraș", comune: "comună", sectoare: "sector", judetene: "consiliu județean", capitala: "primăria capitalei" };
+    vederi(null, function (h) { if (h === "altii") h = "altii2"; if (ALIAS[h]) { tab = ALIAS[h]; lista(); h = "localitati"; } var e = h && document.getElementById(h); if (e) setTimeout(function () { e.scrollIntoView(); }, 0); });
+  }
+  function gasesteU(U, v) { var s = cheie(v).trim(); return !s ? [] : U.filter(function (u) { return cheie(u.nume).indexOf(s) >= 0; }).sort(function (x, y) { return cheie(x.nume).indexOf(s) - cheie(y.nume).indexOf(s) || (y.alegatori || 0) - (x.alegatori || 0); }).slice(0, 7); }
+
+  // „Altă localitate”, în antet: localitățile din județ; restul țării, de pe prima pagină
+  (function () {
+    var f = document.getElementById("altl"), q = document.getElementById("alt"), l = document.getElementById("alt-l"), poz = -1; if (!f) return;
+    function arata() {
+      pJ.then(function (J) {
+        var L = gasesteU((J && J.uat) || [], q.value); poz = -1; l.hidden = !q.value.trim(); q.setAttribute("aria-expanded", String(!l.hidden));
+        l.innerHTML = L.slice(0, 6).map(function (u, i) { return '<li role="option" id="al' + i + '"><a tabindex="-1" href="' + (TARA ? "https://" + esc(u.slug) + ".accessinfo.ro/" : legaturaLoc(u.slug)) + '"><b>' + esc(u.nume) + "</b><span>" + esc(u.tip) + "</span></a></li>"; }).join("") + '<li role="option" id="al' + Math.min(6, L.length) + '"><a tabindex="-1" href="https://monitor.accessinfo.ro/?cauta=' + encodeURIComponent(q.value.trim()) + '"><b>Caută în toată țara</b><span>' + (L.length ? "" : "nu e în " + esc(TARA ? "listă" : JN)) + "</span></a></li>";
+      }).catch(function () {});
+    }
+    if (window.matchMedia("(max-width:480px)").matches) q.placeholder = "Caută";
+    q.addEventListener("input", arata);
+    q.addEventListener("keydown", function (e) { var L = l.querySelectorAll("li"); if (e.key === "Escape") { l.hidden = true; return; } if ((e.key === "ArrowDown" || e.key === "ArrowUp") && L.length) { e.preventDefault(); poz = (poz + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length; Array.prototype.forEach.call(L, function (x, i) { x.className = i === poz ? "al" : ""; }); q.setAttribute("aria-activedescendant", "al" + poz); } });
+    f.addEventListener("submit", function (e) { e.preventDefault(); var a = l.querySelectorAll("a")[Math.max(0, poz)]; if (a) location.href = a.href; });
+    document.addEventListener("click", function (e) { if (!e.target.closest("#altl")) l.hidden = true; });
+  })();
+
   (CONS ? Promise.all([get("consiliu.json").then(cuStiri), pJ.catch(function () { return null; }), pC]).then(function (d) { localitate(d[0], d[1], d[2]); })
       .catch(function (e) { if (CAP) return pJ.then(function (J) { CONS = false; judet(J, null); }); throw e; })   // până se strâng datele primăriei generale: sectoarele
     : LOC ? Promise.all([get("loc/" + LOC + ".json").then(cuStiri).then(cuZona).then(cuVecini), pJ.catch(function () { return null; }), pV]).then(function (d) { localitate(d[0], d[1], null, d[2]); }) : Promise.all([pJ, TARA ? null : pC, get("noutati.json").catch(function () { return null; }), get("stiri/judet.json").catch(function () { return null; })]).then(function (d) { judet(d[0], d[1], d[2], (d[3] || {}).stiri); }))
-    .catch(function () { app.innerHTML = '<section class="erou"><h1>' + esc(document.title.replace(" - AccessInfo", "")) + '</h1><p class="lead">Strângem acum datele acestei pagini. Le vei vedea aici după prima colectare.</p><a class="btn" href="https://monitor.accessinfo.ro/#judete">Alte județe</a></section>'; });
+    .catch(function () { app.innerHTML = '<div class="sec" style="padding-top:60px;padding-bottom:80px"><h1>' + esc(document.title.replace(" - AccessInfo", "")) + '</h1><p>Strângem acum datele acestei pagini. Le vei vedea aici după prima colectare.</p><a class="btn" href="https://monitor.accessinfo.ro/#judete">Alte județe</a></div>'; });
 })();

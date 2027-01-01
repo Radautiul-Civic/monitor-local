@@ -47,13 +47,14 @@
   // titlul fără nume: ce e înaintea primului nume, fără cuvintele cu literă mare lipite de el („XULESCU POPA ION”); dacă rămâne prea puțin, doar trimiterea la document
   var MASCA = "Numește o persoană. Detaliile sunt în document.";
   function faraNume(t) {
+    t = String(t == null ? "" : t).replace(/\[nume omis\][\s\S]*$/, "[nume omis]");   // numele scos la strângere: nici ce urmează după el („... și Olga”)
     var p = unde(t); if (p < 0) return t;
     var s = String(t).slice(0, p).replace(/(?:(?<![\p{L}])[A-ZĂÂÎȘȚŞŢ][\p{L}.-]*[\s,„"(]*)+$/u, "").replace(/[\s,;:„"(\u2013-]+$/, "");
     return s.length >= 25 && s.split(/\s+/).length >= 4 && !nume(s) ? s + " [nume omis]" : MASCA;
   }
 
   // de două ori: după ce cade numărul din față, se mai văd o dată resturile și numele
-  function curat(t, nr_) { var r = trece(t, nr_); return r && trece(r, nr_); }
+  function curat(t, nr_) { t = String(t || "").replace(/\[nume omis\][\s\S]*$/, "[nume omis]"); var r = trece(t, nr_); return r && trece(r, nr_); }
   function trece(t, nr_) {
     t = String(t || "").normalize("NFC").replace(/ǎ/g, "ă").replace(/Ǎ/g, "Ă").replace(/\ufffd/g, "").replace(/&(amp;)?(quot|#0?34|ldquo|rdquo|bdquo);/gi, '"').replace(/&(amp;)?(#0?39|apos|rsquo|lsquo);/gi, "’").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/Ã(?=[A-ZĂÂÎȘȚ])|(?<=[A-ZĂÂÎȘȚ])Ã/g, "Ă").replace(/(?<=\p{L})ã|ã(?=\p{L})/gu, "ă");
     if (/open copy link|posted on|sari la con[tț]inut|caut[aă] meniu|share on|pdf print|mdocs acas|autorit[aă][tț]ii deliberative|acas[aă] (informa|despre|institu|prim[aă]r)|prim[aă]riePrimar/i.test(t)) return "";   // textul paginii, nu titlul hotărârii
@@ -63,6 +64,7 @@
     t = t.replace(/^(vizualiz)?eaz[aă] fi[sș]ierul\s*\(\s*(\d+\s*-\s*)?(.*?)(\.pdf)?\)?\.?\s*$/i, "$3").replace(/[.\s]*vizualizeaz[aă]( aici)?(\s+share article)?\s*$/i, "").replace(/^\W*nr\.?\s*\d+\s*(\/|din)\s*\d{1,2}\s?\.\d{1,2}\.20\d\d\s*[\u2013-]?\s*(hcl\s+)?(?=privind|pentru|referitoare)/i, "");
     t = t.replace(/(\s+\d{1,2}\s+(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s+20\d\d)?\s+vezi document\S*\s*$/i, "");   // „… 15 ianuarie 2026 Vezi document”: ziua urcării și butonul (Horezu)
     t = t.replace(/^(\W*(\d{1,3}\.\s*)?proiect\w* de hot[aă]r\S*\s+(nr\.?\s*\d+\s*)?din\s+\d{1,2}\.\d{1,2}\.20\d\d\s*)+(?=privind|pentru|referito|cu privire)/i, "Proiect de hotărâre ");   // „2. Proiect de hotărâre din 16.12.2026 1. Proiect de hotărâre din 03.11.2026 privind ...” (Gherla)
+    t = t.replace(/^\s*pdf:\s*(?:\d+(?:\.\d+)?[\s_.]+(?=\p{L}))?/iu, "").replace(/\s+(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s+\d{1,2},\s+20\d\d\s+de\s+.*$/i, "");   // „PDF: 6 HCL 62 ...”; „... decembrie 21, 2026 de Primăria”
     t = t.replace(/\bPprivind\b/g, "privind").replace(/\s*-\s*\.pdf\s*$/i, "");
     if (!/\s/.test(t.trim()) && t.split("-").length > 4) t = t.replace(/-/g, " ");   // numele fișierului: „HCL-42-din-28.12.2017-aprobarea-retelei-...”
     t = baza(t.replace(/^\W*\d{1,3}\s*\/\s*\d{1,2}\.\d{1,2}\.20\d\d\s+(?=hot)/i, "").replace(/\s*\.pdf\s+\d{1,2}\/\d{1,2}\/20\d\d\s*$/i, ""), nr_);

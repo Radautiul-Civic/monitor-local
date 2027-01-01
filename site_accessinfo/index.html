@@ -10,41 +10,20 @@
 <meta property="og:description" content="Decizii, ședințe și știri din fiecare comună, oraș și municipiu din România."><meta property="og:url" content="https://monitor.accessinfo.ro/">
 <meta property="og:image" content="https://monitor.accessinfo.ro/assets/og/romania.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/stil.css?v=1">
 <style>
-/* design din 16.12.2026 (Claude Design), la fel ca monitorul Rădăuți */
-@font-face{font-family:"Nunito";src:url("assets/fonts/nunito.woff") format("woff");font-weight:600 800;font-display:swap}
-@font-face{font-family:"Nunito Sans";src:url("assets/fonts/nunito-sans.woff") format("woff");font-weight:400 700;font-display:swap}
-:root{--bg:#f7f5ef;--card:#fff;--ink:#1f2328;--ink-2:#4a5057;--muted:#5d636a;--line:#e7e3d8;--track:#efebe1;--chip:#f1eee6;--accent:#1c5cab;--accent-ink:#fff;--soft:#e3edfa;--soft-ink:#2f3e52;
-  --warn:#7a4f00;--warn-soft:#fff1cf;--cald:#b4502b;--foot:#1f2328;--foot-ink:#d5d8dc;
-  --t1:#e3edfa;--i1:#1c5cab;--t2:#fde9dc;--i2:#b4502b;--t3:#ddf3ea;--i3:#137a55;--t4:#ece8fb;--i4:#5442b8;--t5:#fbe4ec;--i5:#a8325e;--t6:#fff1cf;--i6:#8a5a00}
-@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1a1d20;--ink:#eceef0;--ink-2:#c3c8cd;--muted:#99a0a7;--line:#2c3136;--track:#2a2f34;--chip:#22262a;--accent:#6aaef0;--accent-ink:#0d1a2a;--soft:#1d2f47;--soft-ink:#c9dcf5;
-  --warn:#f2c45c;--warn-soft:#3a2f12;--cald:#f0a27f;--foot:#0c0e10;--foot-ink:#c3c8cd;
-  --t1:#1d2f47;--i1:#8cbcf2;--t2:#3d2619;--i2:#f0a27f;--t3:#16352a;--i3:#6fd3a8;--t4:#2a2546;--i4:#b3a8f5;--t5:#3d1f2b;--i5:#f09bbb;--t6:#3a2f12;--i6:#f2c45c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3,.brand,.uat b,.n,.lit{font-family:"Nunito","Nunito Sans",system-ui,sans-serif}
-a{color:var(--accent)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-header{background:var(--card);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:12px 16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--ink)}
-.brand i{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
-.brand span{color:var(--accent)}
-.tag{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;background:var(--warn-soft);color:var(--warn);padding:6px 12px;border-radius:99px}
-svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-main{padding:0 0 56px}
-.erou{padding:44px 0 32px;max-width:760px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;background:var(--warn-soft);color:var(--warn);padding:6px 12px;border-radius:6px}
 .salut{margin:0 0 10px;font-weight:700;color:var(--cald);font-size:.95rem}
 h1{margin:0;font-size:2.75rem;line-height:1.1;font-weight:800;letter-spacing:-.01em}
 .lead{margin:16px 0 24px;font-size:1.1rem;color:var(--ink-2)}
 label{display:block;font-weight:700;margin-bottom:6px}
-select{width:100%;max-width:420px;height:52px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+select{width:100%;max-width:420px;height:52px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 select:focus{outline:none;border-color:var(--accent)}
 .h-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:16px}
 h2{margin:0;font-size:1.6rem;font-weight:800}
 .note{font-size:.9rem;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-.uat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.uat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 .corp{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 22px 22px}
 .ill{display:block;width:100%;height:120px;object-fit:cover;object-position:center bottom}
 .uat.gol .ill{opacity:.6}
@@ -53,13 +32,13 @@ a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .uat.princ{border:2px solid var(--accent)}
 .uat.gol{background:transparent;border:2px dashed var(--line)}
 .cap{display:flex;align-items:center;gap:12px}
-.lit{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.35rem;background:var(--t);color:var(--i)}
+.lit{flex:none;width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:1.35rem;background:var(--t);color:var(--i)}
 .cap>span:first-child{flex:1;min-width:0}
 .uat b{display:block;font-size:1.25rem;line-height:1.2}
 .t{font-size:.88rem;color:var(--muted)}
-.pill{flex:none;font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px}
+.pill{flex:none;font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:6px}
 .n{font-size:1.9rem;font-weight:800;line-height:1.1}
-.n small{font-family:"Nunito Sans",system-ui,sans-serif;font-size:1rem;font-weight:400;color:var(--ink-2);margin-left:6px}
+.n small{font-family:var(--text);font-size:1rem;font-weight:400;color:var(--ink-2);margin-left:6px}
 /* anii cu hotărâri: un pătrățel pe an, doar anii fiecărui oraș (de la primul an găsit până azi) */
 .ani-s{display:flex;flex-wrap:wrap;gap:3px}
 .ani-s i{flex:none;width:13px;height:13px;border-radius:3px;background:var(--track)}
@@ -71,162 +50,126 @@ a.uat:hover{border-color:var(--accent);transform:translateY(-1px)}
 .leg i.putin{opacity:.35}.leg i.nu{background:var(--track)}
 .ani{font-size:.85rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink-2)}
-.chips span{background:var(--chip);padding:4px 10px;border-radius:99px}
+.chips span{background:var(--chip);padding:4px 10px;border-radius:6px}
 .go{font-weight:700;color:var(--accent);margin-top:auto}
-.st{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;font-family:"Nunito",system-ui,sans-serif}
+.st{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;font-family:var(--text)}
 .st svg{width:22px;height:22px;color:var(--i)}
 .uat p{margin:0;font-size:.92rem;color:var(--ink-2)}
-.vrei{display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--soft);border-radius:22px;padding:22px}
-.vrei b{font-family:"Nunito",system-ui,sans-serif;font-size:1.25rem}
+.vrei{display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--soft);border-radius:12px;padding:22px}
+.vrei b{font-family:var(--text);font-size:1.25rem}
 .vrei p{margin:0;color:var(--soft-ink);font-size:.95rem}
-.btn{align-self:flex-start;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px}
 .cum{margin-top:48px}
 .pasi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:16px}
-.pas{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.pas>span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-family:"Nunito",system-ui,sans-serif}
+.pas{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.pas>span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-family:var(--text)}
 .pas h3{margin:10px 0 4px;font-size:1.1rem}
 .pas p{margin:0;font-size:.95rem;color:var(--ink-2)}
 .empty{color:var(--muted)}
 .verif{margin:18px 0 0;font-size:.98rem;color:var(--ink-2)}
-.trt{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.trt{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .trr{display:grid;grid-template-columns:minmax(150px,1.4fr) 92px 1fr 110px;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .trr:first-child{border-top:0}
 .trr:hover{background:var(--chip)}
-.trr b{font-family:"Nunito",sans-serif}
-.trs{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.35rem}
+.trr b{font-family:var(--text)}
+.trs{font-family:var(--text);font-weight:800;font-size:1.35rem}
 .trs small{font-size:.8rem;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--ink-2)}
 .trr svg{width:100%;height:30px;stroke:var(--accent);stroke-width:2;fill:none}
 .trr .d{font-size:.85rem;color:var(--muted);text-align:right}
 @media (max-width:560px){.trr{grid-template-columns:1fr 80px}.trr svg,.trr .d{display:none}}
 /* verificarea transparenței, la vedere (design 21.12.2026, planșa „AccessInfo - verificarea transparenței”) */
-nav.sus{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-nav.sus a{padding:10px 8px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700}
-nav.sus a:hover{background:var(--chip)}
-nav.sus a.verb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:var(--accent);color:var(--accent-ink);font-weight:800}
-.erou2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:center;padding:44px 0 36px}
-.erou2 .erou{padding:0}
-.vf{background:var(--card);border:2px solid var(--accent);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(28,92,171,.10)}
+.vf{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:none}
 .vf .vh{display:flex;align-items:center;gap:12px}
-.vf .vh i{flex:none;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.vf .vh i{flex:none;width:48px;height:48px;border-radius:8px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
 .vf h2{font-size:1.6rem;line-height:1.15}
 .vf p{margin:0;color:var(--ink-2)}
 .vf label{margin:2px 0 -4px}
 .vf .rand{display:flex;gap:10px;flex-wrap:wrap}
-.vf input{flex:1 1 220px;height:52px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.vf input{flex:1 1 220px;height:52px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 .vf input:focus{outline:none;border-color:var(--accent)}
-.vf button{flex:none;height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
+.vf button{flex:none;height:52px;padding:0 22px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
 .vf ol{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:.95rem;color:var(--ink-2);counter-reset:p}
 .vf li{display:flex;gap:10px;align-items:flex-start;counter-increment:p}
-.vf li::before{content:counter(p);flex:none;width:22px;height:22px;border-radius:99px;background:var(--soft);color:var(--accent);font-weight:800;font-size:.8rem;display:grid;place-items:center;margin-top:2px}
-.cl{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:22px;margin-bottom:40px}
+.vf li::before{content:counter(p);flex:none;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--accent);font-weight:800;font-size:.8rem;display:grid;place-items:center;margin-top:2px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:22px;margin-bottom:40px}
 .cl .h-row{margin:0;align-items:flex-end}
 .cl .h-row p{margin:4px 0 0}
-.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:800}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.kpi div{background:var(--bg);border-radius:16px;padding:14px 16px}
-.kpi b{display:block;font-family:"Nunito",sans-serif;font-size:2.1rem;line-height:1.1}
+.kpi div{background:var(--bg);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-family:var(--text);font-size:2.1rem;line-height:1.1}
 .kpi span{color:var(--ink-2);font-size:.88rem}
-.dist{display:flex;height:40px;border-radius:12px;overflow:hidden;font-weight:800;font-size:.85rem}
+.dist{display:flex;height:40px;border-radius:8px;overflow:hidden;font-weight:800;font-size:.85rem}
 .dist span{display:grid;place-items:center;min-width:24px}
 .nA{background:#1d6b45;color:#fff}.nB{background:#63a57a;color:#10301e}.nC{background:#e8c25a;color:#3d2d00}.nD{background:#d9732e;color:#2b1300}.nE{background:#a8322a;color:#fff}
 .dist-ax{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:6px}
 .cap2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
 .cap2 h3{margin:0 0 10px;font-size:1.1rem}
 .cap2 ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.cap2 a{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.cap2 a{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
 .cap2 .sus a{background:#eef6f0}.cap2 .jos a{background:#fbefec}
 @media (prefers-color-scheme:dark){.cap2 .sus a{background:#16352a}.cap2 .jos a{background:#3d1f22}}
 .cap2 .l{font-weight:800}.cap2 .sus .l{color:#1d6b45}.cap2 .jos .l{color:#a8322a}
 @media (prefers-color-scheme:dark){.cap2 .sus .l{color:#6fd3a8}.cap2 .jos .l{color:#f09b93}}
 .cap2 .t{margin-left:4px}
-.cap2 .sc{font-family:"Nunito",sans-serif;font-weight:800;font-size:1.2rem}
+.cap2 .sc{font-family:var(--text);font-weight:800;font-size:1.2rem}
 .cap2 .sc small{font-size:.8rem;margin-left:3px}
-.rz{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px;align-items:center}
+.rz{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px;align-items:center}
 .rz .g{display:flex;gap:18px;align-items:center}
 .rz .g svg{flex:none;stroke-linecap:round}
-.rz .g b{display:block;font-family:"Nunito",sans-serif;font-size:1.5rem}
-.rz .ntb{display:inline-block;white-space:nowrap;margin-top:8px;padding:4px 12px;border-radius:99px;font-weight:800;font-size:.88rem;background:var(--chip)}
+.rz .g b{display:block;font-family:var(--text);font-size:1.5rem}
+.rz .ntb{display:inline-block;white-space:nowrap;margin-top:8px;padding:4px 12px;border-radius:6px;font-weight:800;font-size:.88rem;background:var(--chip)}
 .rz .cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rz .cnt div{border-radius:14px;padding:10px 14px;background:var(--bg)}
-.rz .cnt b{font-family:"Nunito",sans-serif;font-size:1.6rem}
+.rz .cnt div{border-radius:8px;padding:10px 14px;background:var(--bg)}
+.rz .cnt b{font-family:var(--text);font-size:1.6rem}
 .rz .cnt span{display:block;font-size:.88rem;color:var(--ink-2)}
 .rz .act{display:flex;flex-direction:column;gap:10px}
-.rz .act a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;text-align:center;padding:0 12px}
+.rz .act a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;text-align:center;padding:0 12px}
 .rz .act a.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
-.tsc{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:12px;font-weight:800;font-family:"Nunito",sans-serif;font-size:.95rem;background:var(--chip);color:var(--ink-2)}
-.tsc small{font-family:"Nunito Sans",sans-serif;font-weight:600;font-size:.72rem;color:var(--ink-2)}
+.tsc{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:8px;font-weight:800;font-family:var(--text);font-size:.95rem;background:var(--chip);color:var(--ink-2)}
+.tsc small{font-family:var(--text);font-weight:600;font-size:.72rem;color:var(--ink-2)}
 .tsc.A,.tsc.B{background:#eef6f0;color:#1d6b45}.tsc.C{background:#fbf0cf;color:#6b4a00}.tsc.D,.tsc.E{background:#fbefec;color:#a8322a}
 @media (prefers-color-scheme:dark){.tsc.A,.tsc.B{background:#16352a;color:#6fd3a8}.tsc.C{background:#3a2f12;color:#f2c45c}.tsc.D,.tsc.E{background:#3d1f22;color:#f09b93}}
 @media (max-width:560px){.vf{padding:20px}.vf h2{font-size:1.3rem}.cl,.rz{padding:18px}}
-footer{background:var(--foot);color:var(--foot-ink);font-size:.9rem}
-footer .wrap{padding-top:28px;padding-bottom:28px}
-footer a{color:#fff}
-@media (max-width:560px){.erou{padding:28px 0 20px}h1{font-size:2rem}.lead{font-size:1rem}.grid{grid-template-columns:1fr}.n{font-size:1.6rem}h2{font-size:1.35rem}.tag{font-size:.75rem}}
-.jdc{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:16px 20px;margin:0 0 12px;text-decoration:none}.jdc[hidden]{display:none}.jdc b{font-size:1.15rem}
-.tara{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 14px}.tara svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}.tara path{stroke:#fff;stroke-width:3;fill:var(--track)}.tara a path{fill:var(--accent)}.tara a:hover path{filter:brightness(1.25)}
-.tara text{font:700 24px "Nunito",sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none;stroke:none}.tara a text{fill:#fff}.tara p{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.jdc{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:16px 20px;margin:0 0 12px;text-decoration:none}.jdc[hidden]{display:none}.jdc b{font-size:1.15rem}
+.tara{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px}.tara svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}.tara path{stroke:#fff;stroke-width:3;fill:var(--track)}.tara a path{fill:var(--accent)}.tara a:hover path{filter:brightness(1.25)}
+.tara text{font:700 24px var(--text);fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none;stroke:none}.tara a text{fill:#fff}.tara p{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
 .jd .cu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}.jd .cu svg{width:44px;height:38px}.jd .cu svg path{fill:var(--accent);stroke:none}.jd div.cu svg path{fill:var(--line)}
 @media (max-width:560px){.tara{padding:10px}.tara text{font-size:34px}}
 .jd{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.jd a,.jd div{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.jd a,.jd div{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none}
 .jd a:hover{border-color:var(--accent)}.jd b{display:block;font-size:1.08rem}.jd small{color:var(--muted)}.jd div{background:none;border-style:dashed}
 
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ero{position:relative;margin:20px 0 0;border-radius:28px;overflow:hidden;background:#dcebf8;border:1px solid var(--line)}
-.ero-t{position:relative;z-index:1;padding:34px 36px 0;max-width:780px;color:#1f2328}.ero h1{font-size:3rem;text-wrap:balance;color:#1f2328}.ero .salut{color:#8a3a1d;margin:0 0 6px}.ero .lead{margin:12px 0 0;color:#3d444b;max-width:60ch}
-.ero-i{display:block;width:100%;height:290px;object-fit:cover;object-position:center bottom;margin-top:-34px}
-@media (prefers-color-scheme:dark){.ero-i{filter:brightness(.93)}}
-.cautt{position:relative;z-index:3;max-width:760px;margin:-46px auto 34px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 34px rgba(31,35,40,.13)}
-.cautt .rand{display:flex;gap:10px}.cautt input{flex:1;min-width:0;height:56px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.cautt input:focus{outline:none;border-color:var(--accent)}
-.cautt button{height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;cursor:pointer}
-#sug{position:absolute;left:18px;right:18px;top:108px;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(31,35,40,.18)}#sug[hidden]{display:none}
-#sug a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:11px;text-decoration:none;color:var(--ink)}#sug a:hover,#sug .al a{background:var(--soft)}#sug span{color:var(--muted);font-size:.9rem;text-align:right}#sug .gol{padding:12px;color:var(--muted)}
-.rep{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rep a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;background:var(--soft);color:var(--soft-ink);text-decoration:none;font-weight:700;font-size:.92rem}.rep a:hover{color:var(--accent)}.rep a.mea{background:var(--accent);color:var(--accent-ink)}
-#azi{margin:0 0 44px}#azi h2{margin-bottom:14px}#azi h3{margin:0 0 12px;font-size:1.2rem}#azi .kpi{margin-bottom:22px}#azi .kpi div{background:var(--card);border:1px solid var(--line)}
-.aduo{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:26px;align-items:start}.a1{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0}#a-sed:not(:empty){margin-bottom:24px}
-.urm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}.sed{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px;color:var(--ink);text-decoration:none}.sed:hover{border-color:var(--accent)}.sed strong{display:block;font-family:"Nunito",sans-serif;font-size:1.05rem;line-height:1.25}.sed small{color:var(--ink-2);font-size:.88rem}
-.foaie{display:block;border-radius:13px;overflow:hidden;text-align:center;background:var(--soft);color:var(--soft-ink);font-family:"Nunito",sans-serif;font-weight:800;line-height:1.1}.foaie i{display:block;font-style:normal;font-size:.7rem;background:var(--cald);color:#fff;padding:3px 0}.foaie b{display:block;font-size:1.45rem;padding:6px 0 7px}
-@media (prefers-color-scheme:dark){.foaie i{color:#2b1300}}
-#a-dec{display:grid;gap:10px}.dz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 18px}.dz .cn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.87rem;color:var(--muted)}.dz .lo{font-weight:700;background:var(--t);color:var(--i);padding:3px 11px;border-radius:99px;text-decoration:none}.dz .lo:hover{text-decoration:underline}
-.dz .ti{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;color:var(--ink);text-decoration:none}.dz .ti:hover{color:var(--accent);text-decoration:underline}
-.mai{justify-self:start;margin-top:12px;font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.stl{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 14px 14px}.stl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 6px}.stl-h h3{margin:0!important}.stl button{flex:none;font:inherit;font-size:.85rem;font-weight:700;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.rol{position:relative;height:640px;overflow:auto;scrollbar-width:none;margin-top:8px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%)}.rol::-webkit-scrollbar{display:none}
-.sti{display:block;padding:12px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.sti:hover{background:var(--soft);border-radius:12px}.sti b{display:block;font-size:.97rem;line-height:1.35}.sti span{display:block;margin-top:4px;font-size:.84rem;color:var(--muted)}.sti em{font-style:normal;font-weight:700;color:var(--accent)}.stl .note{margin:10px 6px 0;font-size:.8rem}
-#tem{margin:0 0 44px}#tem .h-row{margin-bottom:4px;align-items:center}#tem .note{margin:0 0 14px}.tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}.tm{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--ink);text-decoration:none}.tm:hover{border-color:var(--i)}.tm i{width:46px;height:46px;border-radius:14px;background:var(--t);color:var(--i);display:grid;place-items:center}.tm b{display:block;font-family:"Nunito",sans-serif;font-size:1.05rem;line-height:1.2}.tm small{color:var(--muted);font-size:.86rem}.tm u{grid-column:1/-1;height:6px;border-radius:9px;background:var(--track);overflow:hidden;margin-top:10px}.tm s{display:block;height:100%;border-radius:9px;background:var(--i)}
 .vfw{max-width:760px;margin:0 auto 44px}
-@media (max-width:900px){.aduo{grid-template-columns:minmax(0,1fr)}.stl{position:static;order:-1}.rol{height:auto;display:flex;gap:10px;overflow-x:auto;-webkit-mask-image:none;mask-image:none;padding-bottom:6px;scroll-snap-type:x proximity}.sti{flex:0 0 270px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;scroll-snap-align:start}}
-@media (max-width:560px){.ero{margin-top:12px;border-radius:22px}.ero-t{padding:20px 18px 0}.ero h1{font-size:1.9rem}.ero-i{height:190px;margin-top:-4px;object-position:55% bottom}.cautt{margin:-38px 8px 26px;padding:14px}.cautt button{padding:0 14px}.cautt input{height:52px}.cautt button{height:52px}#sug{left:14px;right:14px;top:98px}nav.sus a:not(.verb),.verb .lg,.brand .lg{display:none}header .wrap{flex-wrap:nowrap}.brand{font-size:1.05rem;gap:8px}.brand i{width:36px;height:36px}}
-nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
-.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--t3);border-radius:22px;padding:26px}.inv p{margin:6px 0 0;max-width:62ch}.inv[hidden]{display:none}.ban-n{background:var(--t1)}.invl{margin:12px 4px 0}.inv .btn2{background:var(--accent);color:var(--accent-ink);border-color:transparent}@media (max-width:640px){.inv{grid-template-columns:1fr;padding:20px}}
+
+.cautare .btn3{background:var(--galben);color:#14213a}#sug a{justify-content:space-between}#sug span{font-weight:400;color:var(--muted);text-align:right;line-height:1.2}#sug .al a{background:var(--chip)}#sug .gol{padding:12px;color:var(--ink)}
+.dl{list-style:none;margin:12px 0 0;padding:0}.dl li{border-top:1px solid var(--linie);padding:13px 0 11px}.dl a.ti{display:block;color:var(--ink);font-weight:800;font-size:1.13rem;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}.dl a.ti:hover{text-decoration:underline}.dl span{color:var(--muted)}.dl .lo{font-weight:700}
+.tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 40px}.tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0 10px;border-top:1px solid var(--linie);color:var(--ink);text-decoration:none}.tm:hover b{text-decoration:underline}.tm b{font-size:1.1rem}.tm u{grid-column:1/-1;height:12px;border-radius:3px;background:var(--track);overflow:hidden}.tm s{display:block;height:100%;background:var(--accent)}
+main h2{font-size:clamp(1.8rem,3vw,2.35rem);line-height:1.1}main h2.mare{font-size:clamp(2.5rem,4.4vw,3.75rem);line-height:1}.stiri h2.mare{font-size:2.6rem}.dir h2{font-size:1.7rem!important}.fata h2.mic{font-size:inherit}
+#jd,.vfw,.cl,#rzs{margin-bottom:64px!important}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="./"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></i><em class="lg">Monitor local&nbsp;</em><span>AccessInfo</span></a>
-  <nav class="sus" aria-label="Principal"><a href="#azi">Azi</a><a href="hotarari/">Hotărâri</a><a href="participa/">Participă</a><a href="localitatea-mea/">Localitatea mea</a><a href="bani/">Banii</a><a href="invata/">Învață</a><a href="#judete">Județe</a><a href="verifica/#clasament">Clasamentul</a>
-    <a class="verb" href="verifica/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg>Verifică</a></nav></div></header>
-<main><div class="wrap">
-  <section class="ero" aria-labelledby="h1">
-    <div class="ero-t"><p class="salut" id="sal">Bună!</p>
-    <h1 id="h1">Ce se hotărăște la tine în localitate?</h1>
-    <p class="lead">Decizii, ședințe și știri din fiecare comună, oraș și municipiu din România, adunate automat de pe site-urile primăriilor și din presa locală.</p></div>
-    <img class="ero-i" src="assets/img/judete/romania.svg" alt="">
+<header><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>AccessInfo</a>
+  <nav class="comut" aria-label="Alege vederea"><a href="./" aria-current="page">Ziarul</a><a href="hotarari/">Monitorul</a></nav>
+  <nav class="sus" aria-label="Principal"><a href="participa/">Participă</a><a href="localitatea-mea/">Localitatea mea</a><a href="bani/">Banii</a><a href="invata/">Învață</a><a href="#judete">Județe</a><a href="verifica/" class="verb">Verifică o primărie</a></nav></div></header>
+<main>
+  <section class="scena"><img class="pz" src="assets/img/judete/romania.svg" alt=""><div class="sc-z"><p id="sal"></p><div class="semn" style="--n:11"><div class="semn-p"><div class="semn-i"><h1><span>România azi</span></h1><p class="ziua" id="sal2" style="display:none"></p></div></div><div class="stalpi" aria-hidden="true"><i></i><i></i></div></div><p>Ce se hotărăște<br>la tine în localitate</p></div></section>
+  <form class="cautare" id="cf" role="search"><div class="sec"><label for="q">Caută localitatea sau județul tău</label><div class="ci"><input class="camp" id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="ex. Câmpia Turzii"><ul class="sug" id="sug" role="listbox" aria-label="Localități" hidden></ul></div><button class="btn3" type="submit">Deschide</button><div class="repede" id="rep"></div></div></form>
+  <section id="azi" aria-label="Azi în România" hidden>
+    <div class="sec fata" id="a-fata"></div>
+    <div class="sec doua" id="a-duo"><div class="st1"><section id="a-sed"></section><section><h2 class="mare">Ce au mai hotărât consiliile</h2><div id="a-dec"></div><p class="mai"><button type="button" class="btn2" id="a-mai" hidden>Arată mai multe</button></p></section>
+      <section id="tem" aria-labelledby="tem-h" hidden><h2 class="mare" id="tem-h">Ce ocupă consiliile acum</h2><p class="sub" id="tem-n"></p><div class="tmg" id="tem-l"></div></section></div>
+      <div class="st2"><section class="dir" aria-labelledby="dir-h"><div><h2 id="dir-h">Ce poți face</h2>
+      <a href="participa/" id="par"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(-90deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b id="par-h">Ce poți influența acum</b><small id="par-p">proiectele care primesc propuneri</small></span></a>
+      <a href="taxe/" id="tax"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(-45deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b>Taxele pe <span id="tax-an">2027</span></b><small>a votat consiliul tău?</small></span></a>
+      <a href="localitatea-mea/"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(0deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b>Fă cele cinci misiuni</b><small>pentru localitatea ta</small></span></a>
+      <a href="bani/"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(0deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b>Din ce bani se construiește</b><small>PNRR, Anghel Saligny, fonduri europene</small></span></a>
+      <a href="invata/"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(0deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b>Învață cum se hotărăște</b><small>zece întrebări, test și lecție</small></span></a>
+      <a href="verifica/"><svg viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(45deg)"><path d="M4 17h22M17 7l10 10-10 10"/></svg><span><b>Verifică o primărie</b><small>ce publică și ce lipsește</small></span></a>
+      </div></section>
+      <aside class="stiri" id="a-sti" aria-label="Știri locale"><div class="sh"><h2 class="mare">Știri locale</h2><button type="button" class="pauza" id="a-op" hidden>Oprește</button></div><div class="rol" id="a-rol" tabindex="0" role="region" aria-label="Lista știrilor"></div><p class="note">Titluri din presa locală. Articolul se deschide pe site-ul publicației.</p></aside></div></div>
   </section>
-  <form class="cautt" id="cf" role="search"><label for="q">Caută localitatea sau județul tău</label>
-    <div class="rand"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" placeholder="ex. Câmpia Turzii"><button type="submit">Deschide</button></div>
-    <ul id="sug" role="listbox" aria-label="Localități" hidden></ul><div class="rep" id="rep"></div></form>
-  <section id="azi" aria-labelledby="azi-h" hidden>
-    <h2 id="azi-h">Azi în România</h2>
-    <div class="kpi" id="a-kpi"></div>
-    <div class="aduo" id="a-duo"><div class="a1"><div id="a-sed"></div><h3>Ce au hotărât consiliile</h3><div id="a-dec"></div><button type="button" class="mai" id="a-mai" hidden>Arată mai multe</button></div>
-      <aside class="stl" id="a-sti" aria-label="Știri locale"><div class="stl-h"><h3>Știri locale din toată țara</h3><button type="button" id="a-op" hidden>Oprește</button></div><div class="rol" id="a-rol" tabindex="0" role="region" aria-label="Lista știrilor"></div><p class="note">Titluri din presa locală. Articolul se deschide pe site-ul publicației.</p></aside></div>
-  </section>
-  <section id="tem" aria-labelledby="tem-h" hidden><div class="h-row"><h2 id="tem-h">Ce ocupă consiliile acum</h2><a class="btn2" href="hotarari/">Caută în toate hotărârile</a></div><p class="note" id="tem-n"></p><div class="tmg" id="tem-l"></div></section>
-  <section class="inv" aria-labelledby="inv-h"><div><h2 id="inv-h">Ce s-a hotărât la tine anul ăsta?</h2><p>Alege localitatea și vezi anul în câteva cartonașe. Apoi cinci misiuni de câteva minute: găsești o hotărâre, afli cine te reprezintă, mergi la o ședință.</p></div><a class="btn2" href="localitatea-mea/">Deschide localitatea mea</a></section>
-  <section class="inv" id="par" style="background:var(--t4);margin:16px 0" aria-labelledby="par-h"><div><h2 id="par-h">Ce poți influența acum</h2><p id="par-p">Înainte de vot, primăria publică proiectul și primește propuneri. Vezi la ce proiecte mai poți scrie și până când.</p></div><a class="btn2" href="participa/">Vezi proiectele deschise</a></section>
-  <section class="inv" id="tax" style="background:var(--t6);margin-bottom:16px" aria-labelledby="tax-h"><div><h2 id="tax-h">Taxele pe <span id="tax-an">2027</span>: a votat consiliul tău?</h2><p>Impozitul pe casă, pe teren și pe mașină se hotărăște la tine, în consiliul local. Vezi hotărârea sau proiectul și ce să cauți în el.</p></div><a class="btn2" href="taxe/">Vezi la tine</a></section>
-  <section class="inv ban-n" aria-labelledby="ban-h"><div><h2 id="ban-h">Din ce bani se construiește la tine?</h2><p>PNRR, Anghel Saligny, fonduri europene, Fondul pentru mediu: ce proiecte are primăria ta, cât valorează și la ce programe mai putea cere bani.</p></div><a class="btn2" href="bani/">Vezi banii atrași</a></section>
-  <p class="invl">Vrei întâi regulile? <a href="invata/">Zece întrebări despre cum se hotărăște, cu test și lecție pentru clasă</a></p>
+  <div class="banda"><div class="sec"><h2 class="mare">Vrei toate documentele? <span id="b-n">Hotărârile din toată țara</span> te așteaptă în Monitor</h2><a class="btn" href="hotarari/">Deschide Monitorul</a><p>Scris automat din documentele publicate de primării. Titlurile sunt scurtate; fiecare articol duce la hotărârea lui.</p></div></div>
+  <div class="wrap" style="padding-top:60px;padding-bottom:70px">
   <section aria-labelledby="judete" id="jd" style="margin-bottom:40px">
     <div class="h-row"><h2 id="judete">Alege județul</h2><span class="note" id="jd-n"></span></div>
     <a class="jdc" id="jd-c" hidden href="judete/consilii-judetene/"><b>Consiliile județene și Primăria Capitalei</b><span></span></a>
@@ -270,7 +213,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
     </div>
   </section>
 </div></main>
-<footer><div class="wrap"><p style="margin:0 0 10px"><a href="despre/">Despre portal</a> · <a href="despre/#date">Datele tale</a> · <a href="despre/#contact">Scrie-ne</a></p>Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original.</div></footer>
+<footer><div class="wrap"><p class="fl"><a href="despre/">Despre portal</a><a href="despre/#date">Datele tale</a><a href="despre/#contact">Scrie-ne</a></p>Un proiect al <a href="https://radautiulcivic.ro" rel="noopener">Asociației Rădăuțiul Civic</a>, parte din AccessInfo. Datele sunt strânse automat de pe site-urile primăriilor, cu trimitere la documentul original.</div></footer>
 <script>
 (function () {
   "use strict";
@@ -441,7 +384,7 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
       document.getElementById("rz").innerHTML =
         '<div class="g"><svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Scor ' + esc(ex.scor) + ' din 100, nota ' + esc(ex.nota) + '">' +
           '<circle cx="66" cy="66" r="54" stroke="var(--track)" stroke-width="14"/><circle cx="66" cy="66" r="54" stroke="' + (CULN[ex.nota] || "#888") + '" stroke-width="14" stroke-dasharray="' + dash + ' 339.3" transform="rotate(-90 66 66)"/>' +
-          '<text x="66" y="68" text-anchor="middle" font-family="Nunito, sans-serif" font-size="38" font-weight="800" fill="currentColor" stroke="none">' + esc(ex.scor) + '</text>' +
+          '<text x="66" y="68" text-anchor="middle" font-family="Overpass, sans-serif" font-size="38" font-weight="800" fill="currentColor" stroke="none">' + esc(ex.scor) + '</text>' +
           '<text x="66" y="92" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" opacity=".7">din 100</text></svg>' +
           "<div><b>" + esc(ex.nume) + '</b><span class="note">' + esc(ex.tip) + ', jud. Suceava</span><br><span class="ntb tsc ' + esc(ex.nota) + '">Nota ' + esc(ex.nota) + " · locul " + loc + " din " + n + "</span></div></div>" +
         '<div class="cnt"><div><b style="color:#1d6b45">' + esc(ex.gasit) + "</b><span>găsite pe site</span></div><div><b style=\"color:#a8322a\">" + esc(ex.negasit) + "</b><span>negăsite</span></div>" +
@@ -454,8 +397,10 @@ nav.sus a.verb{white-space:nowrap}.brand em{font-style:normal}
   }
 })();
 </script>
-<script src="assets/titlu.js?v=18"></script>
-<script src="assets/teme.js?v=1"></script>
-<script src="assets/acasa.js?v=5"></script>
+<script src="assets/titlu.js?v=19"></script>
+<script src="assets/teme.js?v=2"></script>
+<script src="assets/termeni.js?v=3"></script>
+<script src="assets/ziar.js?v=1"></script>
+<script src="assets/acasa.js?v=6"></script>
 </body>
 </html>

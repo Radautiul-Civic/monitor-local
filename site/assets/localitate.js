@@ -132,22 +132,22 @@
   /* ---------- imaginea de trimis și diploma ---------- */
   function imagine(salv, diploma) {
     var Z = X.Z, W = 1080, H = 1350, c = document.createElement("canvas"), g, y; c.width = W; c.height = H; g = c.getContext("2d");
-    var f = function (p, w, fam) { return (w || 800) + " " + p + 'px "' + (fam || "Nunito") + '", sans-serif'; };
+    var f = function (p, w, fam) { return (w || 800) + " " + p + 'px "' + (fam || "Overpass") + '", sans-serif'; };
     function rand(t, x, y0, lat, pas) { var L = t.split(" "), r = ""; L.forEach(function (w) { if (g.measureText(r + w).width > lat && r) { g.fillText(r.trim(), x, y0); y0 += pas; r = ""; } r += w + " "; }); g.fillText(r.trim(), x, y0); return y0 + pas; }
-    return Promise.all([document.fonts.load(f(80)), document.fonts.load(f(40, 400, "Nunito Sans"))]).catch(function () {}).then(function () {
+    return Promise.all([document.fonts.load(f(80)), document.fonts.load(f(40, 400, "Overpass"))]).catch(function () {}).then(function () {
       g.fillStyle = diploma ? "#137a55" : "#1c5cab"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic"; g.fillStyle = "#fff";
       var p = 118; g.font = f(p); while (g.measureText(Z.D.nume).width > W - 160 && p > 60) { p -= 6; g.font = f(p); }
       if (diploma) {
-        g.font = f(46, 700, "Nunito Sans"); g.fillText("Am făcut cele cinci misiuni", 80, 190); g.font = f(p); g.fillText(Z.D.nume, 80, 330); y = 470;
+        g.font = f(46, 700, "Overpass"); g.fillText("Am făcut cele cinci misiuni", 80, 190); g.font = f(p); g.fillText(Z.D.nume, 80, 330); y = 470;
         X.A.forEach(function (k) { g.fillStyle = "#f4c14f"; g.beginPath(); g.arc(104, y - 16, 24, 0, 7); g.fill(); g.strokeStyle = "#123"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(93, y - 16); g.lineTo(102, y - 7); g.lineTo(116, y - 25); g.stroke(); g.fillStyle = "#fff"; g.font = f(48); g.fillText(M[k].n, 156, y); y += 112; });
-        g.font = f(44, 400, "Nunito Sans"); y = rand("Tu știi ce s-a hotărât la tine?", 80, 1130, W - 160, 58);
+        g.font = f(44, 400, "Overpass"); y = rand("Tu știi ce s-a hotărât la tine?", 80, 1130, W - 160, 58);
       } else {
-        g.font = f(46, 700, "Nunito Sans"); g.fillText(Z.incheiat ? "Anul " + Z.an + " la noi" : Z.an + " la noi, până azi", 80, 170); g.font = f(p); g.fillText(Z.D.nume, 80, 300);
+        g.font = f(46, 700, "Overpass"); g.fillText(Z.incheiat ? "Anul " + Z.an + " la noi" : Z.an + " la noi, până azi", 80, 170); g.font = f(p); g.fillText(Z.D.nume, 80, 300);
         if (Z.n) {
           g.fillStyle = "#f4c14f"; g.font = f(230); g.fillText(String(Z.putine ? Z.max : Z.n), 72, 560); g.fillStyle = "#fff"; g.font = f(48); g.fillText(Z.putine ? "e numărul ultimei hotărâri găsite" : "hotărâri găsite ale consiliului local", 80, 640); y = 770;
-          if (Z.tot && Z.cuT >= 6 && Z.cuT > Z.n * .4) Z.teme.slice(0, 3).forEach(function (t) { g.fillStyle = "#fff"; g.font = f(42, 700, "Nunito Sans"); g.fillText(T.nume(t[0]), 80, y); g.textAlign = "right"; g.fillText(String(t[1]), W - 80, y); g.textAlign = "left"; g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(80, y + 20, W - 160, 16); g.fillStyle = "#f4c14f"; g.fillRect(80, y + 20, (W - 160) * t[1] / Z.teme[0][1], 16); y += 118; });
+          if (Z.tot && Z.cuT >= 6 && Z.cuT > Z.n * .4) Z.teme.slice(0, 3).forEach(function (t) { g.fillStyle = "#fff"; g.font = f(42, 700, "Overpass"); g.fillText(T.nume(t[0]), 80, y); g.textAlign = "right"; g.fillText(String(t[1]), W - 80, y); g.textAlign = "left"; g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(80, y + 20, W - 160, 16); g.fillStyle = "#f4c14f"; g.fillRect(80, y + 20, (W - 160) * t[1] / Z.teme[0][1], 16); y += 118; });
           else { g.font = f(52); rand("Știi ce scrie în ele? Aflăm împreună.", 80, y, W - 160, 68); }
-        } else { g.fillStyle = "#f4c14f"; g.font = f(84); y = rand("Ce s-a hotărât la noi anul ăsta?", 80, 520, W - 160, 100); g.fillStyle = "#fff"; g.font = f(48, 400, "Nunito Sans"); rand("Nu am găsit pe internet nicio hotărâre. Întrebăm împreună.", 80, y + 30, W - 160, 64); }
+        } else { g.fillStyle = "#f4c14f"; g.font = f(84); y = rand("Ce s-a hotărât la noi anul ăsta?", 80, 520, W - 160, 100); g.fillStyle = "#fff"; g.font = f(48, 400, "Overpass"); rand("Nu am găsit pe internet nicio hotărâre. Întrebăm împreună.", 80, y + 30, W - 160, 64); }
       }
       g.fillStyle = "#fff"; g.font = f(40); g.fillText("monitor.accessinfo.ro/localitatea-mea", 80, H - 80);
       return new Promise(function (ok) { c.toBlob(function (b) { var n = (diploma ? "Misiuni " : "Anul " + Z.an + " ") + Z.D.nume + ".png"; if (salv) salveaza(b, n); ok(new File([b], n, { type: "image/png" })); }, "image/png"); });

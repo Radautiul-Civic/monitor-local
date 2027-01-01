@@ -1,0 +1,129 @@
+/* Stilul AccessInfo (1.01.2027, macheta „Ziarul și Monitorul”, aprobată de Luca): indicatorul de intrare în localitate, albastru și galben.
+   Se încarcă primul, pe toate paginile portalului. Culorile, fonturile, antetul, butoanele și piesele comune stau aici; fiecare pagină are doar ce e numai al ei.
+   Monitoarele de oraș (app.css) îl primesc prin stil-oras.css. monitor.radautiulcivic.ro nu îl folosește. */
+@font-face{font-family:"Overpass";src:url("fonts/overpass.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Overpass";src:url("fonts/overpass-ext.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2020}
+@font-face{font-family:"Sofia Ingust";src:url("fonts/sofia-ingust.woff2") format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0000-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Ingust";src:url("fonts/sofia-ingust-ext.woff2") format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2020}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--ink:#14213a;--ink-2:#33415b;--muted:#46546b;--line:#c9d5e3;--linie:#9fb2c6;--track:#dde6f0;--chip:#e9f1fa;--accent:#0b4296;--accent-ink:#fff;--soft:#e9f1fa;--soft-ink:#14213a;
+  --galben:#ffc21a;--pe-galben:#14213a;--panou:#0b4296;--panou-2:#0e51b5;--cer:#dcebf8;--stalp:#7c8ca0;--fix:#14213a;
+  --ok:#0f6b49;--ok-soft:#ddf0e6;--bad:#a33127;--bad-soft:#fbe6e4;--warn:#6b4a00;--warn-soft:#fff0c4;--cald:#0b4296;--foot:#14213a;--foot-ink:#fff;
+  --t1:#e9f1fa;--i1:#0b4296;--t2:#fff0c4;--i2:#7a5200;--t3:#ddf0e6;--i3:#0f6b49;--t4:#e7e9f6;--i4:#3b3f96;--t5:#fbe6e4;--i5:#a33127;--t6:#fff0c4;--i6:#7a5200;
+  --text:"Overpass","Trebuchet MS",system-ui,sans-serif;--ziar:"Sofia Ingust","Arial Narrow",Impact,sans-serif;--marg:clamp(18px,5vw,80px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1626;--card:#16213a;--ink:#f2f6fb;--ink-2:#cfdaea;--muted:#aebccf;--line:#2e3d59;--linie:#4a5d7c;--track:#26344f;--chip:#1c2a45;--accent:#8db8ff;--accent-ink:#0e1626;--soft:#1c2a45;--soft-ink:#f2f6fb;
+  --cer:#c4d6e8;--ok:#7fd9b3;--ok-soft:#133528;--bad:#f5a79f;--bad-soft:#43201d;--warn:#ffd666;--warn-soft:#3a2f12;--cald:#8db8ff;--foot:#080d18;--foot-ink:#dbe4f0;
+  --t1:#1c2a45;--i1:#9cc1ff;--t2:#3a2f12;--i2:#ffd666;--t3:#133528;--i3:#7fd9b3;--t4:#262a52;--i4:#b9bdf7;--t5:#43201d;--i5:#f5a79f;--t6:#3a2f12;--i6:#ffd666}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--text)}
+h1,h2,h3{font-family:var(--text);font-weight:900;letter-spacing:-.015em;text-wrap:balance}
+a{color:var(--accent);text-underline-offset:4px}
+b,strong{font-weight:800}
+:focus-visible{outline:3px solid var(--galben);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--marg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+/* antetul */
+header{background:var(--bg);border-bottom:3px solid var(--ink)}
+header .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:1.4rem;line-height:1;text-decoration:none;letter-spacing:-.01em;margin-right:0}
+.brand svg{width:34px;height:34px;flex:none;stroke:none}
+.comut{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;font-weight:800;flex:none}
+.comut a{display:flex;align-items:center;min-height:44px;padding:3px 20px 0;color:var(--ink);background:var(--bg);text-decoration:none}
+.comut a:hover{background:var(--chip)}.comut a[aria-current]{background:var(--ink);color:var(--bg)}
+.comut a:focus-visible{outline-offset:-5px}
+nav.sus{display:flex;gap:2px;align-items:center;margin-left:auto;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav.sus::-webkit-scrollbar{display:none}
+nav.sus a{display:inline-flex;align-items:center;min-height:44px;padding:3px 11px 0;border-radius:6px;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
+nav.sus a:hover{background:var(--chip)}nav.sus a[aria-current]{box-shadow:inset 0 -4px 0 var(--galben)}
+nav.sus a.verb{background:var(--accent);color:var(--accent-ink);margin-left:8px;padding:3px 16px 0;font-weight:800}
+nav.sus :focus-visible{outline-offset:-3px}
+.altl{position:relative;margin-left:auto;display:flex;align-items:center;gap:10px}
+.altl label{margin:0;font-size:.95rem;font-weight:600;white-space:nowrap}
+.altl input{width:200px;height:44px;border:2px solid var(--ink);border-radius:6px;padding:2px 12px 0;background:var(--bg);color:var(--ink);font:inherit}
+.altl ul{position:absolute;right:0;top:50px;z-index:20;width:310px;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--ink);border-radius:8px}
+.altl li a,.altl li.gol{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:3px 10px 0;border-radius:5px;color:var(--ink);text-decoration:none;line-height:1.2}
+.altl li a:hover,.altl li.al a{background:var(--chip)}.altl li span{color:var(--muted);font-size:.9rem;text-align:right}
+@media (max-width:860px){header .wrap{gap:8px 14px}.altl{margin-left:auto}.altl label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.altl input{width:150px}nav.sus{order:5;flex:1 1 100%;margin:0 calc(var(--marg)*-1);padding:0 calc(var(--marg) - 10px)}}
+@media (max-width:480px){.brand{font-size:0;gap:0}.comut a{padding:3px 15px 0}.altl{flex:1}.altl input{width:100%;min-width:0}}
+/* indicatorul: numele localității, pe stâlpi, peste peisaj */
+.scena{position:relative;overflow:hidden;background:var(--cer);color:var(--fix);isolation:isolate;container-type:inline-size}
+.scena .pz{position:absolute;z-index:-1;left:0;right:0;bottom:0;width:100%;height:340px;object-fit:cover;object-position:50% 100%}
+.scena svg.pz{stroke:none}
+.semn{width:fit-content;max-width:100%}
+.semn-p{background:#fff;border-radius:14px;padding:clamp(6px,.8cqw,9px);box-shadow:0 2px 0 #9fb2c6}
+.semn-i{border:clamp(4px,.55cqw,6px) solid #14213a;border-radius:8px;padding:clamp(14px,1.9cqw,24px) clamp(16px,3.2cqw,46px) clamp(8px,1cqw,14px);text-align:center;color:#14213a}
+.semn h1{margin:0;font-size:clamp(30px,calc((min(100cqw,1060px) - 130px) / (var(--n,10) * .57)),var(--max,120px));line-height:.98;letter-spacing:-.02em;font-weight:900}
+.semn h1 span{display:block;white-space:nowrap}
+.semn p{margin:6px 0 0;font-weight:700;font-size:clamp(.95rem,1.4cqw,1.1rem);line-height:1.3}
+.stalpi{display:flex;justify-content:space-between;padding:0 17%;height:var(--st,200px)}.stalpi i{width:clamp(10px,1cqw,14px);background:var(--stalp)}
+.camp{width:100%;height:52px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:400 1.1rem var(--text);padding:3px 14px 0}
+/* butoane, câmpuri, panoul de direcții */
+.btn,.btn2,.btn3{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:3px 22px 0;border-radius:8px;border:2px solid transparent;font:800 1rem/1.2 var(--text);text-decoration:none;text-align:center;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink)}.btn:hover{filter:brightness(1.15)}
+.btn2{background:transparent;border-color:var(--ink);color:var(--ink)}.btn2:hover{background:var(--chip)}.btn2[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn3{background:#14213a;color:#fff}.btn3:hover{background:#22345a}
+.dir{align-self:start;background:var(--panou);border-radius:14px;padding:8px;color:#fff}
+.dir>div{border:3px solid #fff;border-radius:9px;padding-top:18px;overflow:hidden}
+.dir h2{margin:0;padding:0 24px 12px;font-size:1.7rem;line-height:1.15;color:#fff}
+.dir a,.dir button{display:flex;align-items:center;gap:18px;width:100%;min-height:52px;padding:13px 24px 11px;border:0;border-top:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.dir a:hover,.dir button:hover{background:var(--panou-2)}.dir a[aria-current]{background:#fff;color:#0b4296}
+.dir :focus-visible{outline-offset:-4px}
+.dir svg{flex:none;width:32px;height:32px;stroke-width:5;stroke-linecap:butt;stroke-linejoin:miter}
+.dir b{display:block;font-size:1.13rem;line-height:1.25}.dir small{display:block;font-size:.95rem;line-height:1.35}
+.dir .nr{margin-left:auto;font-weight:800}
+/* piesele „Ziarului”, aceleași pe prima pagină, la județ și la localitate */
+.sec{max-width:1440px;margin:0 auto;padding:0 var(--marg)}
+.mare{font-family:var(--ziar);font-weight:900;letter-spacing:-.005em;line-height:1}
+h2.mare{font-size:clamp(2.5rem,4.4vw,3.75rem)}
+/* scena: indicatorul pe peisaj */
+.sc-z{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px 36px;align-items:start;max-width:1440px;margin:0 auto;padding:30px var(--marg) 0;font-weight:700;font-size:1.15rem;line-height:1.35}
+.sc-z>p{margin:0;padding-top:4px}.sc-z>p:last-child{text-align:right}.sc-z a{color:#0b4296}.sc-z .ste{display:block;height:64px;width:auto;margin-bottom:10px}
+.sc-m{max-width:1440px;margin:0 auto;padding:26px var(--marg) 0;--st:74px;--max:78px}.sc-m .semn-i{min-width:300px}.scena.mic .pz{height:280px}
+.sc-m .semn p a{color:#0b4296}
+.scena .cade{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}.cade i{position:absolute;top:-14px;animation:cade 8s linear infinite}.cade.zap i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 2px #9db3c6}.cade.zap i:nth-child(3n){width:5px;height:5px}.cade.plo i{width:2px;height:15px;border-radius:2px;background:#6f9cc4;opacity:.6}
+@keyframes cade{to{transform:translate(-26px,520px)}}@media (prefers-reduced-motion:reduce){.cade{display:none}}
+/* articolul din față */
+.nou{margin:0;padding:20px 0 0;font-weight:700}
+.fata{padding-top:34px}
+.fata h2{max-width:22em;font-family:var(--ziar);font-weight:900;letter-spacing:-.01em;line-height:.93;text-wrap:balance}.fata h2 a{color:inherit;text-decoration:none}.fata h2 a:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px}
+.l1{font-size:clamp(3.1rem,7.9vw,7.1rem)}.l2{font-size:clamp(2.7rem,6.2vw,5.5rem)}.l3{font-size:clamp(2.3rem,4.8vw,4.3rem);line-height:.97!important}
+.fata-c{display:flex;flex-wrap:wrap;gap:28px 56px;margin-top:24px}
+.art{flex:999 1 520px;min-width:0;font-size:1.12rem;columns:2 270px;column-gap:40px}.art p{margin:0 0 13px;break-inside:avoid;overflow-wrap:anywhere}.art p:last-child{margin:0}.art a{font-weight:800}
+.galb{flex:1 1 330px;align-self:flex-start;background:var(--galben);color:var(--pe-galben);border-radius:10px;padding:22px 28px 26px}
+.galb p{margin:0}.galb .g1{font-weight:800;font-size:1.15rem}.galb .g2{margin:6px 0 0;font-size:clamp(3.2rem,5.4vw,4.9rem);line-height:.95}.galb .g3{margin:6px 0 18px}
+/* celelalte */
+.trei{display:flex;flex-wrap:wrap;gap:34px 48px;margin-top:52px;padding-top:20px;border-top:6px solid var(--ink)}
+.trei article{flex:1 1 280px;min-width:0}.trei h3{margin:0;font-family:var(--ziar);font-size:clamp(2rem,3.3vw,2.85rem);line-height:.97;letter-spacing:-.005em;overflow-wrap:anywhere}.trei h3 a{color:inherit;text-decoration:none}.trei h3 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.trei p{margin:11px 0 0}.trei .lk{font-weight:800}
+.doua{display:flex;flex-wrap:wrap;gap:52px 56px;padding-top:58px;padding-bottom:64px}
+.doua>.st1{flex:999 1 480px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-content:start}.doua>.st2{flex:1 1 350px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-content:start}
+.sub{margin:6px 0 16px;max-width:44em}
+.sant{list-style:none;margin:0;padding:0}.sant li{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px;gap:4px 24px;align-items:center;padding:13px 0 11px;border-top:1px solid var(--linie)}.sant b{font-size:1.13rem;line-height:1.3;overflow-wrap:anywhere}.sant i{height:12px;border-radius:3px;background:var(--track);overflow:hidden}.sant i u{display:block;height:100%;background:var(--accent)}.sant span{font-weight:600}
+.mai{margin:14px 0 0;font-weight:800}
+/* știrile: coloană care se derulează singură */
+.stiri .sh{display:flex;align-items:center;gap:12px}.stiri h2{margin-right:auto;font-size:2.6rem}
+.pauza{min-height:44px;padding:3px 14px 0;border-radius:6px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 .95rem var(--text);cursor:pointer}.pauza:hover{background:var(--chip)}
+.rol{height:520px;margin-top:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.sti{display:block;padding:13px 4px 11px 0;border-bottom:1px solid var(--linie);color:var(--ink);text-decoration:none;line-height:1.35}.sti:hover b{text-decoration:underline}.sti b{display:block;font-size:1.06rem}.sti span{display:block;margin-top:3px;font-size:.93rem;color:var(--muted)}.sti em{font-style:normal;font-weight:700;color:var(--accent)}
+.stiri .note{margin:8px 0 0;font-size:.88rem}
+.urm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0 0}
+.sed{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;align-items:center;min-height:76px;color:var(--ink);text-decoration:none}a.sed:hover strong{text-decoration:underline}.sed strong{display:block;font-size:1.1rem;line-height:1.25}.sed span{color:var(--ink-2)}
+.foaie{border-radius:8px;background:var(--panou);color:#fff;padding:4px;text-align:center;font-weight:900;line-height:1}.foaie>div{border:2px solid #fff;border-radius:5px;padding:7px 2px 3px}.foaie b{display:block;font-size:1.6rem;font-weight:900}.foaie i{display:block;font-style:normal;font-size:.86rem;font-weight:700;padding:3px 0 2px}
+.banda{background:var(--fix);color:#fff}.banda .sec{display:flex;flex-wrap:wrap;align-items:center;gap:18px 60px;padding-top:40px;padding-bottom:42px}.banda h2{flex:999 1 420px;text-wrap:balance}.banda .btn{background:var(--galben);color:#14213a;min-height:54px;padding:3px 26px 0;font-size:1.1rem}.banda p{flex:1 1 100%;margin:0;font-size:.98rem}
+.cautare{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--panou);color:#fff}
+.cautare .sec{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-top:18px;padding-bottom:18px}.cautare label{font-weight:900;font-size:1.35rem}.cautare .ci{position:relative;flex:1 1 300px;max-width:520px}.cautare .camp{border-color:#fff;background:#fff;color:#14213a}
+.sug{position:absolute;left:0;right:0;top:58px;z-index:9;list-style:none;margin:0;padding:6px;background:var(--card);border:2px solid var(--ink);border-radius:8px}.sug a{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 10px 0;border-radius:5px;color:var(--ink);font-weight:700;text-decoration:none}.sug a:hover,.sug a:focus{background:var(--chip)}.sug small{margin-left:auto;font-weight:400;color:var(--muted);font-size:.93rem}.sug .stc{height:30px;margin:0}.sug .note{padding:10px 12px}
+.repede{display:flex;flex-wrap:wrap;gap:4px 18px}.repede a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700}
+@media (max-width:980px){.rol{height:420px}}
+@media (max-width:760px){.sc-z{display:block;padding-top:20px;--st:112px;text-align:center}.sc-z>p{display:none}.sc-z .semn{margin:0 auto}.sc-z .ziua{display:block!important}.scena .pz{height:190px}.scena.mic .pz{height:170px}.sc-m{--st:60px}.sc-m .semn-i{min-width:0}
+  .sant li{grid-template-columns:minmax(0,1fr) 120px}.sant b{grid-column:1/-1}.art{columns:auto}.trei{margin-top:38px}.doua{padding-top:44px;gap:44px}}
+/* tabele simple și tabla cu date */
+.tb{width:100%;border-collapse:separate;border-spacing:0;text-align:left}
+.tb th,.tb td{padding:14px 14px 12px 0;border-bottom:1px solid var(--linie);vertical-align:top;font-weight:400}
+.tb thead th{padding:8px 14px 8px 0;border-bottom:3px solid var(--ink);font-weight:800}
+.tb tbody th{font-weight:800}
+footer{background:var(--foot);color:var(--foot-ink);font-size:.95rem}
+footer .wrap{padding-top:30px;padding-bottom:30px}footer a{color:inherit}.fl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 10px;font-weight:700}.fl a{display:inline-flex;align-items:center;min-height:44px}
+@media print{header,footer,.altl{display:none}}

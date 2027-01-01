@@ -215,8 +215,8 @@ def _fara(s):
     return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower()).strip()
 
 
-def adresa_invata(u):
-    """„Învață pe viu” pentru orașul ăsta (site_accessinfo/invata/): județul și localitatea din lista națională."""
+def loc_national(u):
+    """(județul, localitatea) orașului înrolat, din lista națională; None pentru Capitală."""
     if u.get("tip") != "capitala":
         for f in sorted(glob.glob(os.path.join(RADACINA, "surse", "judete", "*.json"))):
             with open(f, encoding="utf-8") as g:
@@ -224,8 +224,25 @@ def adresa_invata(u):
             if isinstance(d, dict) and d.get("judet") == u.get("judet") and d.get("uat"):
                 for x in d["uat"]:
                     if _fara(x["nume"]) == _fara(u["nume"]):
-                        return f"https://monitor.accessinfo.ro/invata/?judet={os.path.basename(f)[:-5]}&amp;loc={x['slug']}"
-    return "https://monitor.accessinfo.ro/invata/"
+                        return os.path.basename(f)[:-5], x["slug"]
+    return None
+
+
+def adresa_invata(u):
+    """„Învață pe viu” pentru orașul ăsta (site_accessinfo/invata/): județul și localitatea din lista națională."""
+    x = loc_national(u)
+    return "https://monitor.accessinfo.ro/invata/" + (f"?judet={x[0]}&amp;loc={x[1]}" if x else "")
+
+
+def adresa_ziar(u):
+    """„Ziarul” orașului (judete/index.php); al Capitalei e chiar pagina bucuresti.accessinfo.ro."""
+    x = loc_national(u)
+    if not x:
+        return "https://bucuresti.accessinfo.ro/"
+    return f"https://sector{x[1][-1]}.accessinfo.ro/ziar/" if x[0] == "bucuresti" else f"https://{x[0]}.accessinfo.ro/{x[1]}/ziar/"
+
+
+SEMN = '''<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'''
 
 
 def pagina_uat(u, toate, v, intern=False):
@@ -254,6 +271,10 @@ def pagina_uat(u, toate, v, intern=False):
     t = t.replace('<nav class="main" id="nav"', '<select class="uat-sel" aria-label="Alege localitatea" onchange="if(this.value)location.href=this.value" '
                   'style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c9d3df;margin-right:8px;max-width:200px">' + opt + "</select>\n  "
                   '<nav class="main" id="nav"', 1)
+    if not intern:   # stilul portalului și comutatorul „Ziarul / Monitorul” (1.01.2027); monitor.radautiulcivic.ro nu le are
+        t = t.replace("</head>", f'<link rel="stylesheet" href="{rad}assets/stil-oras.css?v={v}">\n</head>', 1)
+        t = t.replace('<header class="top">', f'<div class="ai-bar"><div class="wrap"><a class="ai" href="https://monitor.accessinfo.ro/">{SEMN}AccessInfo</a>\n  '
+                      f'<nav class="comut" aria-label="Alege vederea"><a href="{adresa_ziar(u)}">Ziarul</a><a href="#acasa" aria-current="page">Monitorul</a></nav></div></div>\n<header class="top">', 1)
     if intern:
         t = re.sub(r"(<body[^>]*>)", r'\1\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">Versiune internă, cu parolă: '
                    r'pe lângă ce e public, are litigiile. <a href="../" style="color:#fff">Toate orașele (intern)</a> · <a href="../../" style="color:#fff">Varianta publică</a>' + (f' · <a href="../uat/{slug}/sedinte/" style="color:#fff">Transcrierile ședințelor</a>' if are_transcrieri(slug) else "") + "</div>", t, count=1)
@@ -310,8 +331,8 @@ def pagina(copiaza=False):
     from .intern_ftp import Intern
     toate, publice = inrolate(), inrolate(True)
     assets = os.path.join(RADACINA, "site", "assets")
-    with open(os.path.join(assets, "app.js"), "rb") as f1, open(os.path.join(assets, "app.css"), "rb") as f2:
-        v = hashlib.sha1(f1.read() + f2.read()).hexdigest()[:10]
+    with open(os.path.join(assets, "app.js"), "rb") as f1, open(os.path.join(assets, "app.css"), "rb") as f2, open(os.path.join(assets, "stil-oras.css"), "rb") as f3:
+        v = hashlib.sha1(f1.read() + f2.read() + f3.read()).hexdigest()[:10]
     with Intern() as I:
         Z = Schimbate(I)
         for n in PAGINA:
