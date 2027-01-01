@@ -564,7 +564,7 @@ def indreapta(r, spune=None):
                 continue
             are.add((an - 1, nr))
             if spune:
-                spune(f"nr. {nr}: {an} -> {an - 1} (urcată la începutul lui {an}) {x[3][:110]}")
+                spune(f"nr. {nr}: {an} -> {an - 1} (urcată la începutul lui {an}) {'(numește o persoană)' if numeste_persoana(x[3]) else x[3][:110]}")
             x = [nr, an - 1] + x[2:]
         elif v:
             m, S = v[0], sigur.get(an) or []
@@ -575,7 +575,7 @@ def indreapta(r, spune=None):
                 are.add((an - 1, nr))
                 x = [nr, an - 1] + x[2:]
                 if spune:
-                    spune(f"nr. {nr}: {an} -> {an - 1} ({'urcată în ' + m.group(1) + '/' + m.group(2) if urcat else 'celelalte din an: cel mult ' + str(max(S or [0]))}) {x[3][:110]}")
+                    spune(f"nr. {nr}: {an} -> {an - 1} ({'urcată în ' + m.group(1) + '/' + m.group(2) if urcat else 'celelalte din an: cel mult ' + str(max(S or [0]))}) {'(numește o persoană)' if numeste_persoana(x[3]) else x[3][:110]}")
         out.append(x)
     out = list({(x[1], x[0]): x for x in out}.values())
     out.sort(key=lambda x: (-x[1], -x[0]))
