@@ -54,6 +54,15 @@ for cheie in sys.argv[1:]:
     print("   pagina:", len(h), "car.")
     txt = h.replace("\\/", "/")
     print("   adresele din pagină:", sorted({x for x in re.findall(r'"([\w.\-]+":\s*"[^"]{1,90})"', txt) if re.search(r"articl|page|mol|media|categor|attach|registr|record", x)})[:60])
+    a = ia((re.findall(r'src="([^"]+/app\.js[^"]*)"', h) or ["/js/app.js"])[0])
+    if isinstance(a, str):
+        print("   fișierul:", [a[max(0, x.start() - 500):x.end() + 30] for x in re.finditer(r"/storage/images/", a)][:2])
+    m = ia("/api/client/mol/article/attachments?slug=hotararile-autoritatii-deliberative&page=1")
+    print("   mol:", json.dumps(forma(m), ensure_ascii=False)[:1500] if isinstance(m, (dict, list)) else m and m[:100])
+    for s in ("hotarari-consiliu-local-2025", "hotarari-consiliul-local-2023"):
+        m = ia("/api/articles/show?slug=" + s)
+        print("   articol:", json.dumps(forma(m), ensure_ascii=False)[:1800] if isinstance(m, (dict, list)) else m and m[:100])
+    continue
     for b in ("page", "article", "mol", "category"):
         a = ia(f"/js/{b}.js")
         if isinstance(a, str):
