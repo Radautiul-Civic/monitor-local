@@ -308,7 +308,7 @@
     var l = new Date().getMonth();
     if (!CAP && !TARA && (l < 4 || l > 9)) get("taxe.json").then(function (T) {
       var x = slug && T.loc[slug], L = Object.keys(T.loc).map(function (k) { return T.loc[k]; }), v = L.filter(function (y) { return y.s === "votat"; }).length; if (slug ? !x : !v) return;
-      pune("tax", directie(N + "taxe/" + (slug ? sq : ""), slug ? "Taxele pe " + T.an + (x.s === "votat" ? ", votate" : x.s === "proiect" ? ", în proiect" : "") : "Taxele pe " + T.an + ": cine a votat", slug ? (x.s === "votat" ? "documentul și ce să cauți în el" : x.s === "proiect" ? "vezi ce a publicat primăria" : "ce știm până acum") : pl(v, "localitate", "localități") + " din " + nr(L.length), -45));
+      pune("tax", directie(N + "taxe/" + (slug ? sq : "?judet=" + encodeURIComponent(JUD)), "Cât plătești în " + T.an + "?", slug ? (x.s === "votat" ? "taxele sunt votate; compară cu alte localități" : x.s === "proiect" ? "taxele sunt în proiect; compară cu alte localități" : "casa și mașina, față de alte localități") : "casa și mașina, în localitățile din județ", -45));
     }).catch(function () {});
     if (TARA || CONS) return;
     get("finantari.json").then(function (F) {

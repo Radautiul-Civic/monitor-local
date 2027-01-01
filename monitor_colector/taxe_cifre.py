@@ -142,7 +142,7 @@ def cota(t):
 
     def numar(s):
         v = float(s.replace("O", "0").replace("o", "0").replace(",", ".").replace(" ", ""))
-        return v if 0.05 <= v <= 0.35 else None
+        return v if 0.05 <= v <= 0.25 else None   # 0,3% e cota din lege când proprietarul nu declară ce parte din clădire e firmă, nu cota caselor
     for m in R_ANCORA.finditer(p):
         s = R_STOP.search(q, m.end())
         e = min(m.end() + 420, s.start() if s else len(q))
@@ -150,6 +150,8 @@ def cota(t):
             v, a = numar(c.group(1)), m.end() + c.start()
             b = re.match(r"[\s|]{0,40}" + _P, q[m.end() + c.end():e])   # două coloane alăturate (anul trecut și anul nou), cu cote diferite: nu se știe care e care
             if b and numar(b.group(1)) not in (None, v):
+                break
+            if re.search(r"(?:\bintre|\bcuprins\w*|\bp\.?j\.?)\W*$", q[max(0, a - 24):a]):   # „cuprinse între 0,08%”, cu restul intervalului stricat de scanare
                 break
             if v and not R_ALTA.search(q[max(m.end(), a - 60):a]):
                 L.append((v, _citat(t, m.start(), a + c.end() - c.start())))
@@ -187,6 +189,8 @@ def adaos(t, v, m):
     T = set()
     for x in ([a / CLADIRE_2026 for a, _ in v]) + [k for _, k, _ in m]:
         T.add("da" if abs(x - 1.073) < 0.0035 else "nu" if abs(x - 1) < 0.003 else "alt")
+    if {"da", "nu"} <= T:   # și coloana legii, și cea cu 7,3%: hotărăște doar textul
+        return "nu" if nu and not da else "da" if da and not nu else None
     if "da" in T:   # coloana cu 7,3% apare doar unde se aplică; la „nu” ar fi o coloană de comparație
         return None if nu and not da else "da"
     if T == {"nu"}:
@@ -240,6 +244,8 @@ def gunoi(t):
     for m in R_GUNOI.finditer(p):
         if re.search(r"salubr|deseuri|menajer|gunoi", p[max(0, m.start() - 420):m.end() + 60]):
             v = val(m.group(1) or m.group(2))
+            if re.search(r"fara contract|nu (?:au|are|a) incheiat", p[max(0, m.start() - 160):m.end() + 130]):
+                continue   # taxa celor fără contract, alta decât tariful obișnuit
             if 1 < v < 60:
                 L.add(v)
     return L.pop() if len(L) == 1 else None
@@ -278,6 +284,8 @@ def cifre(texte, an, zi=None):
     else:
         M = [(0, a, b) for a, b in auto_vechi(t)]
         m = _alege([a for _, a, _ in M], an, 1)
+    if an < 2026 and v and m and abs(v / 1000 / m - 1) > 0.05:   # până în 2025 toate nivelurile se indexau la fel; dacă nu se potrivesc, unul e citit greșit ori are o majorare
+        m = None
     s = adaos(t, C, M) if an == 2027 else None
     if an == 2027:
         if s == "nu" and v is None and any(abs(a - CLADIRE_2026) < 2 for a, _ in C):
@@ -286,6 +294,12 @@ def cifre(texte, an, zi=None):
             m = 1.0
         if s == "nu" and v and abs(v / CLADIRE_2026 - 1.073) < 0.003:
             v = None
+        if s is None:   # tabelele și textul se contrazic: nu știm care se aplică
+            v = None if v and abs(v / CLADIRE_2026 - 1.073) < 0.003 else v
+            m = None if m and abs(m - 1.073) < 0.005 else m
+    for x in (1.0, 1.073):   # valorile din tabel sunt rotunjite, deci factorul iese 1,069 sau 1,071
+        if m and an >= 2026 and abs(m / x - 1) < 0.006:
+            m = x
     if v and 900 < v < 6000:
         out["v"] = round(v, 2)
         p = next((b for a, b in C if abs(a - v) < 2), None)

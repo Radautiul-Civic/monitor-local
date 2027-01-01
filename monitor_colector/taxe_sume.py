@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import unquote, urljoin, urlparse
 
 from . import national as N
@@ -45,7 +45,8 @@ def judetul(I, j):
         H, P = [], []
         if u.get("inrolat"):
             b = "date" if u["inrolat"] == "radauti" else f"accessinfo/uat/{u['inrolat']}/date"
-            H, P = T._randuri(I.json(f"{b}/liste.json", None) or {})
+            m = I.json(f"{b}/liste.json", None) or {}
+            H, P = T._randuri(dict(m, hcl=[dict(h, pagina=h.get("pdf") or h.get("pagina")) for h in m.get("hcl") or []]))   # documentul, nu pagina cu lista
         if not H and u.get("hcl"):
             r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) or {}
             H, P = r.get("hcl") or [], r.get("proiecte") or []
@@ -84,8 +85,18 @@ def e_verificare(h):
     return bool(re.search(r"imunify|one moment, please|just a moment|checking your browser|bot protection", h[:20000], re.I) and n < 8 or re.search("captcha", h[:20000], re.I) and n < 3)
 
 
-def documentele_paginii(h, url):
-    """Documentele dintr-o pagină a hotărârii: hotărârea și anexele ei, fără proiect, referat sau raport."""
+NUME = {}   # adresa documentului: numele fișierului și textul legăturii
+
+
+def nume_pagina(url, nr):
+    """Pagina e a unei singure hotărâri? Adresa ei are numărul, vorbește despre taxe ori duce la un articol anume."""
+    u = norm(unquote(url))
+    return nr is None or bool(re.search(rf"(?<!\d)0*{nr}(?!\d)|impoz|tax|[?&](?:p|id)=\w|get-file", u))
+
+
+def documentele_paginii(h, url, nr=None):
+    """Documentele dintr-o pagină a hotărârii: hotărârea și anexele ei, fără proiect, referat sau raport. O listă cu multe hotărâri dă doar
+    documentele care poartă numărul cerut; fără el nu se alege nimic, ca să nu se citească taxele altui an."""
     if len(h) < 3000 and "window.location" in h:   # emitent.ro: pagina doar trimite mai departe, la document
         L = re.findall(r"""https?://[^"'\s=]+\.(?:pdf|docx?|odt)(?=["'])""", h, re.I)
         if L:
@@ -101,7 +112,11 @@ def documentele_paginii(h, url):
         n = norm(unquote(u.split("/")[-1]) + " " + x)
         if not u.startswith("http") or not (N.DOC.search(u) or re.search(r"\bdescarca\b|\bdownload\b", n)) or u in bune + altele or re.search(r"proiect|referat|raport|expunere|anunt|convocator|proces.verbal", n) and not re.search(r"\bhcl\b", n):
             continue
+        NUME[u] = n
         (bune if re.search(r"hcl|hotar|\bhot\b|anex|tax|impoz|\bitl\b", n) else altele).append(u)
+    if len(bune) > 6 or not nume_pagina(url, nr):
+        r = re.compile(rf"(?<!\d)0*{nr}(?!\d)") if nr else None
+        return [u for u in bune if r and r.search(NUME.get(u, ""))][:4]
     return bune or altele[:2]
 
 
@@ -132,7 +147,7 @@ class Documente(Cititor):
                 return None
         return None
 
-    def intreg(self, url, adanc=True):
+    def intreg(self, url, adanc=True, nr=None):
         """(textul întreg, cum s-a citit). Scanările trec prin recunoaștere, pagină cu pagină, cu coloanele păstrate."""
         if "regista.ro/" in url and "#hcl-" in url:
             u = self.regista(url)
@@ -150,7 +165,7 @@ class Documente(Cititor):
                 h = b.decode("utf-8", "replace")
                 if e_verificare(h):
                     raise Refuz("verificare anti-robot")
-                D = documentele_paginii(h, url) if adanc else []
+                D = documentele_paginii(h, url, nr) if adanc else []
                 T = []
                 for u in D[:6]:
                     try:
@@ -161,7 +176,7 @@ class Documente(Cititor):
                         T.append(("", type(e).__name__))
                 if any(x for x, _ in T):
                     return "\f".join(x for x, _ in T), "+".join(sorted({c for x, c in T if x}))
-                return din_pagina(f, url)[1] or "", "pagina"
+                return (din_pagina(f, url)[1] or "", "pagina") if nume_pagina(url, nr) else ("", "lista")
             if not f.endswith(".pdf"):
                 return text_office(f) or "", "office"
             t = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", f, "-"], capture_output=True, timeout=120).stdout.decode("utf-8", "replace")
@@ -256,7 +271,7 @@ def texte(parte, minute, ani, cate=None, iesire="/tmp/texte", fara=""):
             out = []
             for zi, nr, fel, url, titlu, st in D[:2]:
                 try:
-                    t, cum = C.intreg(url)
+                    t, cum = C.intreg(url, nr=nr)
                     if len(t) < 1500 and "regista" not in url:
                         print(f"   scurt: {cum} {len(t)} {urlparse(url).hostname}", flush=True)
                 except Refuz as e:
@@ -274,9 +289,57 @@ def texte(parte, minute, ani, cate=None, iesire="/tmp/texte", fara=""):
     print(len(K), "localități,", len(os.listdir(iesire)), "hotărâri anuale;", cifre)
 
 
+def aduna(minute, ani):
+    """Zilnic: hotărârile anuale care nu sunt încă în comparator. Se păstrează doar cifrele și citatul lor; documentul și textul lui nu se păstrează."""
+    from .intern_ftp import Intern
+    from .taxe_cifre import cifre
+    from .taxe_comparator import NOI, citeste
+    L = [x for x in lista(_judetele()) if x[4] in ani]
+    with Intern() as I:
+        stiute, noi = citeste(I), I.json(NOI, None) or {}
+    inc = noi.setdefault("_incercate", {})
+    veche = (date.today() - timedelta(days=14)).isoformat()
+    F = {}
+    for j, s, nume, tip, an, D in L:
+        x = (stiute.get(f"{j}/{s}") or {}).get(str(an)) or {}
+        if x.get("u") == D[0][3] or inc.get(D[0][3], "") > veche:
+            continue
+        F.setdefault((j, s), []).append((an, D))
+    print(len(L), "hotărâri anuale;", sum(map(len, F.values())), "de citit", flush=True)
+    pana, cate = time.time() + minute * 60, {"citite": 0, "cu cifre": 0, "refuz": 0, "eroare": 0}
+
+    def una(k):
+        C = Documente()
+        for an, D in sorted(F[k], key=lambda x: -x[0]):
+            if time.time() > pana:
+                return
+            T_ = []
+            try:
+                T_ = [C.intreg(d[3], nr=d[1])[0] for d in D[:2]]
+            except Refuz:
+                cate["refuz"] += 1
+                inc[D[0][3]] = AZI
+                return
+            except Exception:   # noqa: BLE001 - un document care nu se deschide se mai încearcă peste două săptămâni
+                cate["eroare"] += 1
+            inc[D[0][3]] = AZI
+            cate["citite"] += bool(T_)
+            x = cifre(T_, an) if T_ else {}
+            if x:
+                cate["cu cifre"] += 1
+                noi.setdefault("/".join(k), {})[str(an)] = dict(x, u=D[0][3], nr=D[0][1], z=D[0][0])
+                print(f"{k[0]}/{k[1]} {an}:", {a: b for a, b in x.items() if a != "ref"}, flush=True)
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(una, sorted(F)))
+    print(cate)
+    noi["_incercate"] = {u: z for u, z in inc.items() if z > veche}
+    with Intern() as I:
+        I.scrie(NOI, noi)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("ce", choices=("inventar", "texte"))
+    ap.add_argument("ce", choices=("inventar", "texte", "aduna"))
     ap.add_argument("--parte", default="1/1")
     ap.add_argument("--minute", type=float, default=60)
     ap.add_argument("--ani", default="2026 2027")
@@ -285,5 +348,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.ce == "inventar":
         inventar()
+    elif a.ce == "aduna":
+        aduna(a.minute, {int(x) for x in a.ani.split()})
     else:
         texte(a.parte, a.minute, {int(x) for x in a.ani.split()}, a.cate, fara=a.fara)

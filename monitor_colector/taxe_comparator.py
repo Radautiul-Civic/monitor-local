@@ -41,6 +41,11 @@ def aduna(C):
         A = C.get(f"{j}/{u['slug']}")
         if not A:
             continue
+        A = {an: dict(x) for an, x in A.items()}
+        for an in ("2026", "2027"):   # cota nu putea scădea (Codul fiscal, art. 457 alin. (1^1)): dacă pare că a scăzut, una dintre ele e citită greșit
+            p = next((A[b] for b in sorted(A, reverse=True) if b < an and A[b].get("c")), {})
+            if p.get("c") and (A.get(an) or {}).get("c") and A[an]["c"] < p["c"]:
+                p.pop("c"), A[an].pop("c")
         r, trecut, ani = rang(j, u), None, {}
         for an in sorted(A, key=int):
             x = A[an]
@@ -70,7 +75,12 @@ def citeste(I=None):
     with open(CIFRE, encoding="utf-8") as f:
         C = json.load(f)
     for k, A in ((I.json(NOI, None) or {}) if I else {}).items():
-        C.setdefault(k, {}).update(A)
+        if "/" in k:   # „_incercate”: documentele deschise de curând
+            C.setdefault(k, {}).update(A)
+    with open(os.path.join(os.path.dirname(CIFRE), "verificate.json"), encoding="utf-8") as f:
+        for k, A in json.load(f).items():
+            if "/" in k:
+                C.setdefault(k, {}).update(A)
     return C
 
 

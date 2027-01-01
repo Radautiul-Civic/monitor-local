@@ -1,12 +1,15 @@
 name: Taxe - nivelurile din hotărâri
 
 # Comparatorul de taxe (monitor_colector/taxe_sume.py). „inventar”: câte hotărâri anuale avem. „texte”: textul documentelor publice, criptat cu cheia
-# dată, pe ramura previzualizare-taxe, doar pentru lucrul la cititor („sterge” o șterge).
+# dată, pe ramura previzualizare-taxe, doar pentru lucrul la cititor („sterge” o șterge). „aduna”: hotărârile noi, zilnic, apoi „scrie”: fișierele
+# paginii monitor.accessinfo.ro/taxe/ (monitor_colector/taxe_comparator.py).
 on:
+  schedule:
+    - cron: "23 6 * * *"   # după noutățile de dimineață
   workflow_dispatch:
     inputs:
       ce:
-        description: "inventar, texte, registre (adresele în „cheie”) sau sterge"
+        description: "aduna, scrie, inventar, texte, registre (adresele în „cheie”) sau sterge"
         default: inventar
       cheie:
         description: "texte: cheia publică RSA (PEM)"
@@ -28,7 +31,7 @@ permissions:
 
 jobs:
   lucreaza:
-    name: ${{ inputs.ce }} ${{ matrix.parte }}
+    name: ${{ inputs.ce || 'aduna' }} ${{ matrix.parte }}
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
@@ -53,13 +56,13 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          CE: ${{ inputs.ce }}
-          ANI: ${{ inputs.ani }}
+          CE: ${{ inputs.ce || 'aduna' }}
+          ANI: ${{ inputs.ani || '2026 2027' }}
           CATE: ${{ inputs.cate }}
-          MINUTE: ${{ inputs.minute }}
+          MINUTE: ${{ inputs.minute || '60' }}
           FARA: ${{ inputs.fara }}
           ADRESE: ${{ inputs.ce == 'registre' && inputs.cheie || '' }}
-        run: echo "$FARA" > /tmp/fara.txt; if [ "$CE" = registre ]; then python tools/proba_registre_fisiere.py $ADRESE; else python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"} --fara /tmp/fara.txt; fi
+        run: echo "$FARA" > /tmp/fara.txt; if [ "$CE" = scrie ]; then python -m monitor_colector.taxe_comparator scrie; elif [ "$CE" = aduna ]; then python -m monitor_colector.taxe_sume aduna --ani "$ANI" --minute "$MINUTE" && python -m monitor_colector.taxe_comparator scrie; elif [ "$CE" = registre ]; then python tools/proba_registre_fisiere.py $ADRESE; else python -m monitor_colector.taxe_sume "$CE" --parte ${{ matrix.parte }}/12 --ani "$ANI" --minute "$MINUTE" ${CATE:+--cate "$CATE"} --fara /tmp/fara.txt; fi
       - name: Arhiva criptată
         if: inputs.ce == 'texte' && !cancelled()
         env:

@@ -47,7 +47,7 @@
     if (o && x.g) o += "<li>" + ico("gunoi") + "<div><b>Gunoiul, de persoană</b><small>taxa de salubrizare din aceeași hotărâre</small></div><p><b>" + NE.format(x.g) + " lei</b><small>pe lună</small></p></li>";
     if (!o) return "";
     return '<div class="bon"><p class="bc">' + esc(nume) + ", taxele pe " + an + "</p><ul>" + o + "</ul>" + (x.s === "vechi" ? '<p class="bt2">Sumele au în ele cei 7,3%. Vezi alături de ce s-ar putea să nu se mai aplice.</p>' : "") + (x.b ? '<p class="bt2">Dacă plătești tot anul până la 31 martie, ai o reducere de ' + x.b + "%.</p>" : "") +
-      '<p class="bs">' + (x.nr ? "Hotărârea nr. " + x.nr + (x.z ? " din " + x.z.split("-").reverse().join(".") : "") : "Hotărârea consiliului") + ", citită automat. " + (url(x.u) ? '<a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank">Verifică în document</a>' : "") + "</p></div>";
+      '<p class="bs">' + (x.nr ? "Hotărârea nr. " + x.nr + (x.z ? " din " + x.z.split("-").reverse().join(".") : "") : "Hotărârea consiliului") + (x.u ? ", citită automat. " : ", cifre verificate de noi pe document.") + (url(x.u) ? '<a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank">Verifică în document</a>' : "") + "</p></div>";
   }
 
   // ---- ce a ales consiliul, ce a hotărât legea
@@ -58,7 +58,7 @@
       o += '<div class="al1"><h3>Cota pentru case: ' + procent(x.c) + "</h3><p>Legea lasă consiliul să aleagă între 0,08% și 0,2%. Cu cât cota e mai mare, cu atât plătești mai mult.</p>" +
         '<div class="rigla" role="img" aria-label="Cota de ' + procent(x.c) + ", pe o scară de la 0,08% la " + procent(max) + '"><i style="left:' + p + '%"></i></div><div class="rl"><span>0,08%<br>cea mai mică</span><span>' + (max > 0.2 ? "0,3%<br>cu tot cu majorări" : "0,2%<br>cea mai mare") + "</span></div></div>";
     }
-    if (z.s === "vechi" && (an === 2027 || z !== x)) o += '<div class="al1"><h3>Votată înainte să se schimbe regula</h3><p>Hotărârea' + (z.z ? " din " + z.z.split("-").reverse().join(".") : "") + " mărește cu 7,3% și casa, și mașina. La 11 decembrie 2026, Guvernul a hotărât că aceste impozite nu mai cresc singure: cei 7,3% se pot adăuga doar prin vot, până la 31 decembrie. Nu știm dacă aici s-a mai votat ceva după aceea. Întreabă la primărie.</p></div>";
+    if (z.s === "vechi" && (an === 2027 || z !== x)) o += '<div class="al1"><h3>' + (z.z ? "Votată înainte să se schimbe regula" : "Are cei 7,3%") + "</h3><p>Hotărârea" + (z.z ? " din " + z.z.split("-").reverse().join(".") : "") + " mărește cu 7,3% și casa, și mașina. Din 11 decembrie 2026, aceste impozite nu mai cresc singure: cei 7,3% se puteau adăuga doar prin vot, până la 31 decembrie. " + (z.z ? "Nu știm dacă aici s-a mai votat ceva după aceea." : "Nu am putut citi data votului.") + " Întreabă la primărie.</p></div>";
     else if (z.s && (an === 2027 || z !== x)) o += '<div class="al1"><h3>' + (z.s === "da" ? "A adăugat cei 7,3% pentru 2027" : "Nu a adăugat cei 7,3% pentru 2027") + "</h3><p>" + (z.s === "da" ?
       cine + " putea păstra nivelul din 2026 la casă, teren și mașină. A ales să adauge 7,3%, cât inflația." : "Consiliile puteau adăuga 7,3% la casă, teren și mașină. " + cine + " a păstrat nivelul din 2026.") + "</p></div>";
     if (x.ad) o += '<div class="al1"><h3>Are cote adiționale</h3><p>' + cine + " a pus un procent în plus peste unele taxe" + (x.ad > 0 ? " (până la " + procent(x.ad) + ")" : "") + ". Nu știm sigur peste care, așa că nu socotim casa și mașina. Caută în document „cotă adițională”.</p></div>";
@@ -141,6 +141,11 @@
       });
     }).catch(function () { /* fără comparator, pagina rămâne cu hotărârea */ });
   }
-  function inceput() { toate().then(function (L) { var o = tara(L); if (o && !CER) { $("cmp-t").innerHTML = o; $("cmp-t").hidden = false; } }).catch(function () {}); }
+  function inceput() {
+    var j = new URLSearchParams(location.search).get("judet") || "", l = new URLSearchParams(location.search).get("loc"); if (l || !/^[a-z-]{3,20}$/.test(j)) j = "";
+    Promise.all([toate(), j ? window.Alege.get("localitati.json") : []]).then(function (d) {
+      var L = d[0], J = d[1].filter(function (x) { return x[0] === j; })[0], o = J ? judet(L, j, J[1], "") : ""; if (J) $("h").textContent = "Cât plătești în " + (/bucure/i.test(J[1]) ? J[1] : "județul " + J[1]) + "?"; if (!o) o = tara(L); if (o && !CER) { $("cmp-t").innerHTML = o; $("cmp-t").hidden = false; }
+    }).catch(function () {});
+  }
   window.Comparator = { arata: arata, inceput: inceput, seamana: seamana, fata: fata, bon: bon, ales: ales };
 })();

@@ -56,6 +56,7 @@
   pL = get("localitati.json").then(function (T) { T.forEach(function (j) { j[2].forEach(function (u) { L.push({ j: j[0], jn: j[1], nume: u[0], s: u[1], v: u[3], n: norm(u[0]) }); }); }); if (document.activeElement === q) cauta(); }).catch(function () {});
   window.Alege = { get: get, incarca: incarca, porneste: function (f) {
     GATA = f; var P = new URLSearchParams(location.search), ok = function (s) { return /^[a-z0-9-]{2,60}$/.test(s || ""); }, a = [P.get("judet"), P.get("loc")];
+    if (!ok(a[1]) && ok(a[0]) && window.Comparator) return;   // /taxe/?judet=...: tot județul, nu ultima localitate
     if (!ok(a[1])) try { a = JSON.parse(localStorage.getItem("invata") || "[]"); } catch (e) { a = []; }
     if (ok(a[0]) && ok(a[1])) incarca(a[0], a[1]);
   } };
