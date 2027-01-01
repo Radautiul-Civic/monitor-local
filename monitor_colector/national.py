@@ -1700,6 +1700,8 @@ if __name__ == "__main__":
         reface_noutati([x for x in re.split(r"[\s,]+", a.judet.strip()) if x])
         scrie_azi()
         scrie_cautare()
+        import resource   # la 31.12.2026 mașina a pierdut legătura cu GitHub la jumătatea rulării: se vede de aici dacă nu cumva rămânea fără memorie
+        print("vârful de memorie:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 10, "MB")
     elif a.ce == "cautare":
         scrie_cautare()
     elif a.ce == "azi":

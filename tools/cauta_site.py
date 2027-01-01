@@ -34,12 +34,13 @@ PAGINA_CJ = {jl.gazda("http://" + h) for x in jl.SITE_CJ.values() for h in x.spl
 
 
 def fara_site():
-    out = []
+    """Localitățile fără site; cu CAUTA în mediu, doar cele numite, chiar dacă au o adresă (de exemplu una pierdută)."""
+    out, numite = [], os.environ.get("CAUTA", "").split()
     with open(os.path.join(jl.DIR, "index.json"), encoding="utf-8") as f:
         for j in json.load(f)["judete"]:
             if not j.get("consilii"):
                 with open(os.path.join(jl.DIR, j["slug"] + ".json"), encoding="utf-8") as g:
-                    out += [dict(u, js=j["slug"]) for u in json.load(g)["uat"] if not u.get("site")]
+                    out += [dict(u, js=j["slug"]) for u in json.load(g)["uat"] if (j["slug"] + "/" + u["slug"] in numite if numite else not u.get("site"))]
     return out
 
 

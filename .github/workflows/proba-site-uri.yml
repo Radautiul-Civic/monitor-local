@@ -8,6 +8,12 @@ on:
       verifica:
         description: "doar verifică județul site-urilor deja trecute în listă: judet/localitate, separate prin spațiu"
         default: ""
+      domenii:
+        description: "da = site-urile din toată lista mai sunt ale primăriilor? (domenii expirate, vândute, mutate); deschide doar prima pagină"
+        default: "nu"
+      cauta:
+        description: "caută adresa și pentru aceste localități, chiar dacă au deja una: judet/localitate, separate prin spațiu (gol = cele fără site)"
+        default: ""
 
 permissions:
   contents: read
@@ -26,8 +32,24 @@ jobs:
       - env:
           L: ${{ inputs.verifica }}
         run: python tools/cauta_site.py verifica $L
+  domenii:
+    if: inputs.domenii == 'da'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python tools/domenii.py ${{ matrix.parte }}/6
   surse:
-    if: inputs.verifica == ''
+    if: inputs.verifica == '' && inputs.domenii != 'da'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -36,7 +58,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python tools/cauta_site.py surse gasite
+      - env:
+          CAUTA: ${{ inputs.cauta }}
+        run: python tools/cauta_site.py surse gasite
       - uses: actions/upload-artifact@v4
         with:
           name: candidate
@@ -60,4 +84,6 @@ jobs:
         with:
           name: candidate
           path: gasite
-      - run: python tools/cauta_site.py proba gasite ${{ matrix.parte }}/4
+      - env:
+          CAUTA: ${{ inputs.cauta }}
+        run: python tools/cauta_site.py proba gasite ${{ matrix.parte }}/4

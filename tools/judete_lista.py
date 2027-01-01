@@ -165,7 +165,7 @@ def pagina(url):
         return None, "", type(e).__name__
 
 
-PARCARE = re.compile(r"domain (is )?for sale|domeniu (de vanzare|parcat)|parkingcrew|sedoparking|this domain|buy this domain", re.I)
+PARCARE = re.compile(r"domain (is )?for sale|domeniu(l)?( este| e)? (de v[aâ]nzare|parcat)|parkingcrew|sedoparking|nameshift|afternic|hugedomains|//(www\.)?dan\.com|this domain|buy this domain", re.I)
 # domenii de primării expirate, cumpărate de altcineva și umplute cu reclame la jocuri de noroc (29.12.2026: primarianucsoara.ro)
 OCUPAT = re.compile(r"<title[^>]*>[^<]*(?:casino|cazino|\bslots?\b|pariuri|betting|poker|jackpot|viagra)", re.I)
 
