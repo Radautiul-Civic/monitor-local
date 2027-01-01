@@ -5,7 +5,7 @@ import sys
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
-JUDET = ("judet", "noutati", "consilii", "bani", "taxe", "propuneri", "vreme", "vecini", "stiri/judet")
+JUDET = ("judet", "noutati", "consilii", "bani", "finantari", "taxe", "propuneri", "vreme", "vecini", "stiri/judet")
 TARA = ("judete/azi", "judete/localitati", "judete/teme", "judete/taxe", "judete/propuneri", "judete/date/index", "judete/judete", "judete/consilii", "uat/index", "clasament/index")
 
 
@@ -17,7 +17,7 @@ def fisiere(L):
         b = f"accessinfo/judete/date/{j}"
         out += [f"{b}/{n}.json" for n in JUDET] + [f"accessinfo/clasament/{j}.json", f"accessinfo/judete/date/consilii-judetene/loc/{j}.json", "accessinfo/judete/date/consilii-judetene/judet.json"]
         if s:
-            out += [f"{b}/loc/{s}.json", f"{b}/stiri/{s}.json", f"{b}/bani/{s}.json"]
+            out += [f"{b}/loc/{s}.json", f"{b}/stiri/{s}.json"]
     return list(dict.fromkeys(out))
 
 
