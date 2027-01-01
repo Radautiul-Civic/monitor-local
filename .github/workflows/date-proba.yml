@@ -1,0 +1,35 @@
+name: Date de probă pentru pagini
+
+# Datele deja publice ale localităților cerute, ca arhivă de o zi a rulării: paginile se lucrează și se probează pe ele (tools/date_proba.py).
+on:
+  workflow_dispatch:
+    inputs:
+      localitati:
+        description: "judet/localitate, separate prin spațiu"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  date:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          LOCALITATI: ${{ inputs.localitati }}
+        run: python tools/date_proba.py date-proba $LOCALITATI
+      - uses: actions/upload-artifact@v4
+        with:
+          name: date-proba
+          path: date-proba
+          retention-days: 1
