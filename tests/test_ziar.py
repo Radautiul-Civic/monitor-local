@@ -23,6 +23,9 @@ def test_titlul_scurt():
          ("Stabilirea valorilor impozabile pentru anul 2027", 3, "X", "Valorile impozabile pentru anul 2027"),
          ("Aprobarea bugetului local și a listei de investiții", 4, "X", "Aprobarea bugetului local și a listei de investiții"),   # nesigur: rămâne cum e
          ("Hotărârea nr. 107/2026 privind stabilirea impozitelor și taxelor locale, precum și a unor taxe speciale pentru anul 2027, la nivelul comunei Oituz, județul Bacău Anexă 1", 107, "Oituz", "Impozitele și taxele locale pentru anul 2027"),
+         ("Hotărârea nr. 12 din 20.12.2026 Privid majorarea taxei speciale de salubrizare", 12, "Z", "Majorarea taxei speciale de salubrizare"),
+         ("Stabilirea impozitelor si taxelor locale pentru anul 2027 Vezi hotărârea", 13, "Z", "Impozitele si taxele locale pentru anul 2027"),
+         ("Caută Acasă › HCL 37 – Profil Administratori – Societatea APA CANAL 12/06/2026 anunt", 37, "Z", ""),
          ("PDF: 6 HCL 62 modificare retea scolara 2025-2026", 62, "Y", "Modificare retea scolara 2025-2026")]
     assert node("%s.map(x=>window.Ziar.titlu(window.Titlu.curat(x[0],x[1]),x[2]))" % json.dumps([t[:3] for t in T])) == [t[3] for t in T]
 
