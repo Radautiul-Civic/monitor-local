@@ -3466,7 +3466,7 @@
       unanim: /unanim/.test(t) };
   }
   function cuvTitlu(t) { return norm(t || "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3 && !/^(privind|pentru|aprobarea|aprobare|municipiului|radauti|proiect|hotarare|consiliului|local)$/.test(w); }); }
-  function asemTitlu(a, b) { var A = cuvTitlu(a), B = {}, c = 0; cuvTitlu(b).forEach(function (w) { B[w] = 1; }); A.forEach(function (w) { if (B[w]) c++; }); return A.length ? c / Math.max(A.length, Object.keys(B).length) : 0; }
+  function asemTitlu(a, b) { if (a === MASCA || b === MASCA) return 0; var A = cuvTitlu(a), B = {}, c = 0; cuvTitlu(b).forEach(function (w) { B[w] = 1; }); A.forEach(function (w) { if (B[w]) c++; }); return A.length ? c / Math.max(A.length, Object.keys(B).length) : 0; }
   function verificaPv(R, s) {
     var P = ((R || {}).puncte || []).filter(function (p) { return p.vot && /^(adoptat|respins)$/.test(p.vot.rezultat || ""); });
     if (!P.length) return { stare: "fara-voturi", dif: [], ok: 0, total: 0 };
@@ -6241,7 +6241,19 @@
   // datele se cer cu un parametru care se schimbă la 10 minute: o copie veche ținută de Cloudflare sau de hosting
   // (cum s-a întâmplat după recuperarea din 02.12.2026) nu mai poate fi servită mai mult de atât
   function proaspat(u) { return /\.(json|ics|xml)$/.test(u) ? u + "?v=" + Math.floor(Date.now() / 600000) : u; }
-  function get(u) { return fetch(proaspat(u), { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error(u); return x.json(); }); }
+  // monitoarele publice ale celorlalte orașe: titlul care numește o persoană nu se scrie pe pagină (se pot găsi pe Google); numele rămâne în documentul primăriei.
+  // Aceeași regulă ca pe paginile localităților (assets/titlu.js, pus doar în paginile lor de uat_intern.py). Rădăuțiul și versiunea internă rămân cum erau.
+  var FARA_NUME = ALT && !INTERN && window.Titlu && window.Titlu.nume, MASCA = "Numește o persoană. Detaliile sunt în document.";
+  function faraNume(d) {
+    if (Array.isArray(d)) d.forEach(faraNume);
+    else if (d && typeof d === "object") Object.keys(d).forEach(function (k) {
+      if (typeof d[k] !== "string") faraNume(d[k]);
+      else if (/^(titlu|obiect|text|descriere|rezumat|subiect)$/.test(k) && d[k].length < 2000 && FARA_NUME(d[k])) d[k] = MASCA;
+    });
+    return d;
+  }
+  function get(u) { return fetch(proaspat(u), { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error(u); return x.json(); })
+    .then(function (d) { return FARA_NUME && /\/(liste|noutati|acasa|sedinte|teme|voturi)\.json$/.test(u) ? faraNume(d) : d; }); }
   if (!ALT) nav(route());
   Promise.all([get(DATA + "indicatori.json"), get(DATA + "liste.json"),
     INTERN ? get("texte/index.json").catch(function () { return []; }) : Promise.resolve([]),

@@ -241,7 +241,7 @@ def pagina_uat(u, toate, v, intern=False):
     t = t.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
                   '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">')
     t = re.sub(r"<title>[^<]*</title>", f"<title>Monitor local {html.escape(nume)}</title>", t)
-    t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('src="assets/app.js"', f'src="{rad}assets/app.js?v={v}"')
+    t = t.replace('href="assets/app.css"', f'href="{rad}assets/app.css?v={v}"').replace('<script src="assets/app.js"', ("" if intern or u.get("principal") else f'<script src="{rad}assets/titlu.js?v={v}"></script>\n') + f'<script src="{rad}assets/app.js?v={v}"')
     t = t.replace('"assets/', f'"{rad}assets/')
     t = re.sub(r"<body[^>]*>", f'<body data-base="{rad}" data-mode="public" data-uat="{html.escape(slug)}" data-invata="{adresa_invata(u)}" data-oras="{html.escape(nume)}" data-admin="{GENITIV.get(u.get("tip"), "municipiului")}" data-stema="{"" if u.get("principal") else "assets/embleme/bucuresti.png" if u.get("judet") == "București" else f"assets/steme/{u['stema']}.webp" if u.get("stema") else ""}" data-presa="{"" if u.get("principal") else _slug(u.get("judet") or "") + "/stiri/" + _slug(nume)}" data-judet="{_slug(u.get("judet") or "")}" data-date="{html.escape(date)}">', t)
     t = t.replace("<span>Rădăuți · Asociația Rădăuțiul Civic</span>", f"<span>{html.escape(nume)} · Asociația Rădăuțiul Civic</span>")

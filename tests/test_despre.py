@@ -53,3 +53,22 @@ def test_legaturile():
             t = g.read()
         assert "#contact" in t and "Datele tale" in t, f
         assert '<a href="https://radautiulcivic.ro" rel="noopener">Scrie-ne' not in t, f
+
+
+def test_numele_din_monitoarele_oraselor():
+    """Filtrul de nume ajunge doar în monitoarele publice ale celorlalte orașe: nu la Rădăuți și nu pe intern."""
+    from monitor_colector import uat_intern as U
+    T = U.inrolate(True)
+    for u in T:
+        pub, pe_intern = U.pagina_uat(u, T, "1"), U.pagina_uat(u, T, "1", intern=True)
+        assert ("titlu.js" in pub) == (not u.get("principal")), u["slug"]
+        assert "titlu.js" not in pe_intern and pub.count("<script src") == (1 if u.get("principal") else 2), u["slug"]
+    if shutil.which("node"):
+        with open(os.path.join(RAD, "site", "assets", "app.js"), encoding="utf-8") as f:
+            t = f.read()
+        i = t.index("  var FARA_NUME = ")
+        js = "global.window={};require(%s);var ALT=true,INTERN=false;%s;console.log(JSON.stringify(faraNume(%s)))" % (
+            json.dumps(os.path.join(RAD, "site", "assets", "titlu.js")), t[i:t.index("  function get(u)", i)],
+            json.dumps({"hcl": [{"nr": 1, "titlu": "Vânzarea terenului către Popescu Ion"}, {"nr": 2, "titlu": "Aprobarea bugetului local"}], "consilieri": [{"nume": "Popescu Ion"}]}))
+        d = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        assert d["hcl"][0]["titlu"].startswith("Numește o persoană") and d["hcl"][1]["titlu"] == "Aprobarea bugetului local" and d["consilieri"][0]["nume"] == "Popescu Ion"
