@@ -210,7 +210,7 @@ def strain(n, cj=False):
     """E act al altcuiva (Guvern, AGA, birou electoral)? La „Hotărârea nr. 12 din 3.02.2026 privind ...” subiectul nu contează:
     poate vorbi despre Guvern sau despre o adunare generală și tot a consiliului este."""
     n = re.sub(r"[_\-]+", " ", n)
-    if R_ELECT.search(n):
+    if R_ELECT.search(n) or re.search(r"masuri\w* pentru limitarea si prevenirea raspandirii", n):   # a doua: hotărârile comitetelor pentru situații de urgență, din 2020
         return True
     m = R_SUBIECT.match(n)
     return bool((NU_CJ if cj else NU_CL).search(n[:m.end()] if m else n))
@@ -268,9 +268,11 @@ def hotarare(texte, an_pagina=None, cj=False):
         if re.match(r"[._](0?[1-9]|1[0-2])[._](19|20)\d\d", n[m.end():]) and int(m.group(1)) <= 31:   # „HCL.19.03.2018”: data, nu numărul
             continue
         inainte = n[max(0, m.start() - 45):m.start()].replace("_", " ")
-        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|revoc\w*|anexa|conform|baza|guvern|judet\w*\s*$|\bregistru\w*\W*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr[._\- ]*hcl|\bphcl", n[:m.end()]):
+        if re.search(r"proiect|modific\w*|complet\w*|abrog\w*|revoc\w*|anexa|conform|baza|guvern|judet\w*\s*$|\bregistru\w*\W*$|\b(ale?|la|prin|din|a|cu|si|sau|anunt)\W*$", inainte) or re.search(r"\bpr?[._\- ]*hcl", n[:m.end()]):
             continue
         nr, dupa = int(m.group(1)), n[m.end():]
+        if re.match(r"\.\d{3}(?!\d)", dupa):   # „Hotărârea nr. 1.154 din 2022”: a Guvernului; consiliile locale nu trec de mie
+            continue
         cu_nr = re.search(r"\bnr|numar", m.group(0))
         if not cu_nr and re.match(r"[.\s]*(" + "|".join(LUNI_T) + r")\w*[.\s]+(19|20)\d\d", dupa) and "_" not in t and "-" not in t[:m.end()]:   # „Hotărâri 1 august 2017”: data ședinței
             continue
@@ -915,7 +917,10 @@ class Colectare:
         L, text = forme.lista_publica(ia, self.site, lambda: time.time() - self.t0 > MAX_SECUNDE - 10)
         registre.cauta(text, self.registre, self.inchise)
         for u, t, tit, ctx in L:
-            self.link(u, t, ctx, "", tit, an_din(tit), True)
+            n = norm(tit + " " + re.sub(r"^.* ", "", ctx))
+            if "proiect" in norm(tit) or "proiect" in ctx and "hotarari" not in n and "proiect" not in norm(t):   # fișierul se numește „HCL 12”, dar stă la proiecte
+                t = "Proiect de hotărâre " + t
+            self.link(u, re.sub(r"^\W*P\.?\s+(?=H\.?C\.?L)", "P", t), ctx, "", tit, an_din(tit), True)
 
     def wordpress(self):
         """Toate documentele încărcate (wp-json/wp/v2/media), dacă site-ul are interfața deschisă."""
@@ -1017,7 +1022,7 @@ class Colectare:
         ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
         return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
                 "stare": stare, **({"pierdut": 1} if pierdut else {}), "pagini_citite": self.pagini, "wp_documente": wp, **({"din_registru": din_registre} if din_registre else {}),
-                **({"registru": next(iter(([self.registru_citit] if din_registre and self.registru_citit else []) + list(self.inchise.values()) + list(self.registre)))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
+                **({"registru": next(iter(([self.registru_citit] if din_registre and self.registru_citit else []) + [x or self.site for x in self.inchise.values()] + list(self.registre)))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
                 "hcl": [intregeste([x["nr"], x["an"], x["data"], x["titlu"], x["url"]]) for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
                 "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],

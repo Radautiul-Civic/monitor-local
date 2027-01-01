@@ -37,7 +37,8 @@ R_AQPA = re.compile(r"https?://primarii\.aqpa\.ro/hcl/formulare/list1\.php\?ic=[
 R_CITYON = re.compile(r"https?://([\w-]+)\.cityon\.ro/MonitorulOficialLocal", re.I)
 R_CITYMANAGER = re.compile(r"https?://(?!(?:[\w-]+\.)?citymanager\.online)[\w.\-]+/_Extern/listaHotarari\.aspx\?ID=[\w-]+", re.I)
 R_EMITENT = re.compile(r"https?://(?:www\.)?emitent\.ro/[\w/]+/module\.php\?[^\"'\s<>]*\bmod=monitor_hcl[^\"'\s<>]*", re.I)
-CU_CHEIE = ("mol.edigitalizare.ro",)   # publicate, dar lista vine doar cu o cheie de acces: nu o folosim
+R_SOFTPUBLIC = re.compile(r"https?://api\.softpublic\.ro/assets/js/", re.I)   # pagina e făcută în întregime de softpublic.ro (multe comune din Vrancea)
+CU_CHEIE = ("mol.edigitalizare.ro", "softpublic.ro")   # publicate, dar lista vine doar cu o cheie de acces: nu o folosim
 API_HIRAMA = "https://apiprimarii.hirama.ro/api"
 MAX_RANDURI = 1500
 
@@ -53,6 +54,8 @@ def cauta(h, gasite, inchise):
             gasite.setdefault(m.group(0).lower().replace("http://", "https://"), m.group(2).lower())
     for m in R_INCHIS.finditer(h):
         inchise.setdefault((m.group(1) or m.group(2) or m.group(3)).lower(), m.group(0))
+    if R_SOFTPUBLIC.search(h):
+        inchise.setdefault("softpublic.ro", "")
     for m in R_AQPA.finditer(h):
         gasite.setdefault(m.group(0), "aqpa")
     for m in R_CITYON.finditer(h):

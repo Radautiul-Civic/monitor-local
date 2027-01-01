@@ -207,3 +207,9 @@ def test_lista_publica_a_site_urilor_goale():
     L, text = forme.lista_publica(ia, "https://primaria.ro/", lambda: False)
     assert [x[0] for x in L] == ["https://primaria.ro/storage/7/H%2040.pdf", "https://primaria.ro/storage/3/H39.pdf"] and L[0][2] == "Hotărâri 2025"
     assert "mol-uat.ro" in text and not any("publicatie" in c for c in cerute) and cerute.index("/api/articles/show?slug=hotarari-2025") < cerute.index("/api/articles/show?slug=hotarari-2024")
+
+
+def test_hotararile_altora_nu_trec_drept_locale():
+    from monitor_colector import national as n
+    assert not n.hotarare(("Hotararea nr. 1.154 din 2022 pentru aprobarea Normelor metodologice",)) and not n.hotarare(("Hotararea nr.4 privind stabilirea unor masuri pentru limitarea si prevenirea raspandirii virusului COVID-19 13.10.2020",))
+    assert not n.hotarare(("P HCL nr. 22 din 20.02.2025",)) and n.hotarare(("HCL nr. 22 din 20.02.2025",)) == (22, 2025, "2025-02-20")
