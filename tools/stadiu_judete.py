@@ -48,6 +48,7 @@ def judet(j):
 def main():
     with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
         L = [j for j in json.load(f)["judete"]]
+    pierdute = []
     an, T, E, tot = AN_VAZUT, collections.Counter(), collections.Counter(), collections.Counter()
     print("județ | trecut la | localități | cu site | cu hotărâri | cu hotărâri din", an, "| cu notă | clasament din")
     with ThreadPoolExecutor(3) as ex:
@@ -59,11 +60,13 @@ def main():
                 for k, v in zip(("localități", "cu site", "cu hotărâri", "an", "cu notă"), a):
                     tot[k] += v
                 T += M
+                pierdute += [s + "/" + u["slug"] + " " + (u.get("site") or "") for u in U if u.get("pierdut")]
                 tot["fără hotărâri numărate din an, dar cu documente care au mai multe la un loc"] += sum(1 for u in U if u.get("grupe") and not (u.get("ani") or {}).get(str(an)))
                 for x in (c or {}).get("uat") or []:
                     if "scor" not in x:
                         E[re.sub(r"\d+", "#", str(x.get("eroare")))[:70]] += 1
     print("total:", dict(tot))
+    print("adrese pierdute de primării (domeniu expirat sau ocupat), de căutat altele:", pierdute or "niciuna")
     print("fără hotărâri, de ce:", T.most_common())
     print("citite fără hotărâri, după numărul paginilor deschise:", sorted(collections.Counter("0-2" if p[0] < 3 else "3-9" if p[0] < 10 else "10-29" if p[0] < 30 else "30+" for p in PAG).items()))
     for p in random.Random(7).sample(PAG, min(30, len(PAG))):

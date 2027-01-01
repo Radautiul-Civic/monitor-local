@@ -25,7 +25,7 @@ from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 
 import requests
 
-from . import config, forme, grupe, registre
+from . import config, domeniu, forme, grupe, registre
 from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din, randuri_robots
 from .parse import norm
 
@@ -891,7 +891,7 @@ class Colectare:
             self.pune(p, 95)
         stare = "ok"
         prima = True
-        wp = 0
+        wp = pierdut = 0
         while self.coada and self.pagini < MAX_PAGINI and time.time() - self.t0 < MAX_SECUNDE:
             _, _, u = heapq.heappop(self.coada)
             if not self.permis(u):
@@ -908,6 +908,9 @@ class Colectare:
                 prima = False
                 continue
             self.pagini += 1
+            if prima and domeniu.pierdut(r):   # domeniul a expirat și l-a luat altcineva: nu citim mai departe și nu mai trimitem oamenii acolo
+                stare, pierdut = PIERDUT, 1
+                break
             registre.cauta(r, self.registre, self.inchise)
             if prima and re.search(r"wp-content|wp-json|wp-includes", r):
                 wp = self.wordpress()
@@ -947,13 +950,16 @@ class Colectare:
             pe_ani[str(x["an"])] = pe_ani.get(str(x["an"]), 0) + 1
         ord_ = lambda D: sorted(D.values(), key=lambda x: x["data"] or "", reverse=True)   # noqa: E731
         return {"v": VERSIUNE, "slug": self.u["slug"], "nume": self.u["nume"], "tip": self.u["tip"], "judet": self.u["judet"], "site": self.site, "actualizat": AZI,
-                "stare": stare, "pagini_citite": self.pagini, "wp_documente": wp, **({"din_registru": din_registre} if din_registre else {}),
+                "stare": stare, **({"pierdut": 1} if pierdut else {}), "pagini_citite": self.pagini, "wp_documente": wp, **({"din_registru": din_registre} if din_registre else {}),
                 **({"registru": next(iter(([self.registru_citit] if din_registre and self.registru_citit else []) + list(self.inchise.values()) + list(self.registre)))} if self.registre or self.inchise else {}), "hcl_pe_ani": dict(sorted(pe_ani.items())),
                 "hcl": [intregeste([x["nr"], x["an"], x["data"], x["titlu"], x["url"]]) for x in hcl],
                 "pv": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.pv)[:300]],
                 "proiecte": [[x["data"], x["titlu"], x["url"]] for x in ord_(self.proiecte)[:300]],
                 **({"grupe": randul_grupelor(self.grupe.values())} if self.grupe else {}),
                 "sedinte": [[d, x["ora"], x["titlu"], x["url"]] for d, x in sorted(self.sedinte.items(), reverse=True)[:30]]}
+
+
+PIERDUT = "la adresa primăriei apare acum altceva (reclame sau un domeniu de vânzare)"
 
 
 def randul_grupelor(L):
@@ -1196,6 +1202,8 @@ def rand(u, r, c):
         g = sum(1 for y in r.get("grupe") or [] if y[3] == AN_VAZUT)
         if g:
             x["grupe"] = g   # documente din anul în curs cu mai multe hotărâri la un loc: se arată, nu se numără
+    if (r or {}).get("pierdut"):
+        x["pierdut"] = 1
     if r and not r["hcl"] and not re.match(r"ok$|fără site", r.get("stare") or ""):
         x["refuz"] = 1   # nu am putut citi site-ul: nu spunem că primăria nu publică
     if c and c.get("scor") is not None:

@@ -21,10 +21,12 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import judete_lista as jl  # noqa: E402
+from monitor_colector import domeniu  # noqa: E402
 from monitor_colector.alte_orase import randuri_robots  # noqa: E402
 
 ANTIROBOT = re.compile(r"captcha|imunify|one moment|just a moment|cf-chl", re.I)
 SUSPENDAT = re.compile(r"account (?:has been )?suspended|cont(?:ul)? (?:a fost )?suspendat|site(?:-ul)? (?:este )?suspendat|domeniu(?:l)? (?:a )?expirat|domain (?:has )?expired", re.I)
+GOL = re.compile(r"hello world|mindblown a blog|just another wordpress site|portalul primariilor din romania")
 IMPLICITA = re.compile(r"welcome to nginx|apache2? (?:ubuntu |debian )?default page|it works!|index of /|default web site page|plesk|site (?:is )?under construction|in constructie", re.I)
 
 
@@ -69,7 +71,7 @@ def judeca(u, f, t):
     d = {"la": f, "titlu": titlu, "semne": semne, "nume": are_nume, "car": len(c)}
     if ANTIROBOT.search(t[:20000]) and len(c) < 1500:
         return "anti-robot", d
-    if jl.PARCARE.search(t[:60000]) or jl.OCUPAT.search(t[:60000]):
+    if domeniu.pierdut(t):
         return "de vânzare sau ocupat", d
     if nou != vechi:
         return ("trimite la alt domeniu, al primăriei" if are_nume and semne >= 3 else "trimite la alt domeniu"), dict(d, text=c[:160])
@@ -77,6 +79,8 @@ def judeca(u, f, t):
         return "suspendat", dict(d, text=c[:160])
     if len(c) < 1500 and IMPLICITA.search(c) and semne < 2:
         return "pagină goală de server", dict(d, text=c[:120])
+    if GOL.search(c) and semne < 2:   # WordPress abia instalat, cu numele localității: nu e site-ul primăriei
+        return "pagină de probă, goală", dict(d, text=c[:160])
     if semne >= 3 or are_nume and (semne or re.search(r"primari|comuna|consiliu|polgarmester|kozseg", c)):
         return "bun", d
     if len(c) < 600:

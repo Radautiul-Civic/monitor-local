@@ -34,3 +34,45 @@ def test_trimiterea_la_noul_site():
 def test_ce_nu_e_domeniu_pierdut():
     assert v("https://comunahelesteni.ro/", "<title>One moment, please...</title>") == "anti-robot"
     assert v("https://comunahelesteni.ro/", "<div id=app></div>") == "puțin text"
+
+
+def test_wordpress_gol_cu_numele_localitatii():
+    u = {"nume": "Petrova", "site": "http://petrova.ro/"}
+    assert v("http://petrova.ro/", "<title>Petrova Maramures - Just another WordPress site</title><p>Sample Page. Hello world!</p>", u) == "pagină de probă, goală"
+
+
+def test_pierdut_la_colectare():
+    from monitor_colector.domeniu import pierdut
+    assert pierdut("<title>Cele mai bune cazinouri online, casino 2026</title>" + PRIMARIE)
+    assert pierdut("<title>x.ro</title><p>Buy this domain</p>")
+    assert pierdut("<title>x</title><script src='//www.nameshift.com/a.js'></script>")
+    assert not pierdut(PRIMARIE)
+    assert not pierdut("")
+    # o primărie care scrie despre jocuri de noroc sau despre un domeniu
+    assert not pierdut("<title>Primăria Slobozia</title><p>Hotărâri, declarații de avere, urbanism. Taxa pentru casino, slots, poker, betting, jackpot. Domain for sale</p>")
+
+
+def test_colectorul_se_opreste_la_un_domeniu_pierdut():
+    from monitor_colector import national
+
+    class Ses:
+        cerute = []
+
+        class s:
+            @staticmethod
+            def get(*a, **k):
+                return type("R", (), {"status_code": 404, "text": "", "json": lambda self: []})()
+
+        def html(self, u):
+            self.cerute.append(u)
+            return "<title>Casino online</title><a href='/hotarari'>Hotărâri</a>"
+    u = {"slug": "x", "nume": "X", "tip": "comună", "judet": "Iași", "site": "https://comunax.ro/", "siruta": "1"}
+    r = national.Colectare(u, ses=Ses()).ruleaza()
+    assert r["pierdut"] and r["stare"] == national.PIERDUT and len(Ses.cerute) == 1
+    x = national.rand(u, r, None)
+    assert x["pierdut"] and x["refuz"]
+    # ce știam rămâne, iar când site-ul revine, semnul dispare
+    vechi = dict(r, hcl=[[1, 2026, "2026-01-10", "HCL 1", "https://comunax.ro/1.pdf"]])
+    assert national.imbina(vechi, r)["hcl"] and national.imbina(vechi, r)["pierdut"]
+    bun = {k: v for k, v in r.items() if k != "pierdut"}
+    assert "pierdut" not in national.imbina(vechi, dict(bun, stare="ok"))
