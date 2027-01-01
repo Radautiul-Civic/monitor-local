@@ -50,6 +50,8 @@ def aduna(C):
                 y["m"] = x["m"]
             if x.get("v"):
                 y["v"] = x["v"]
+            if an == "2027" and x.get("s") == "da" and not (x.get("z") or "") >= "2026-12-11":   # votată când indexarea era obligatorie: nu e o alegere și poate nu se mai aplică (OUG 52/2026, art. II)
+                y["s"] = "vechi"
             if x.get("ref"):
                 y["ref"] = x["ref"]
             if set(y) - {"u", "nr", "z", "ref", "ad"}:
@@ -58,7 +60,7 @@ def aduna(C):
         if not ani:
             continue
         judete.setdefault(j, {})[u["slug"]] = ani
-        scurt = {an: [ani[an].get(k) for k in ("casa", "mica", "diesel", "c", "s", "g")] for an in ("2026", "2027") if an in ani}
+        scurt = {an: [ani[an].get(k) for k in ("casa", "mica", "diesel", "c", "s", "g")] for an in ("2026", "2027") if an in ani and ani[an].get("s") != "vechi"}
         if scurt:
             tara.append([j, u["slug"], u["nume"], {"municipiu": "m", "oraș": "o"}.get(u.get("tip"), "c"), u.get("alegatori") or 0, scurt])
     return tara, judete
