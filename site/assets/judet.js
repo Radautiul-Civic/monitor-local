@@ -319,7 +319,7 @@
       else if (RUTE[h]) { v = RUTE[h][0]; t = RUTE[h][1] && document.getElementById(RUTE[h][1]); }
       else if (V[h]) v = h;
       else { t = document.getElementById(h); var c = t && t.closest("[data-v]"); v = c ? c.getAttribute("data-v") : COMPLET ? "" : "acasa"; }
-      if (!V[v]) { if (COMPLET) { location.replace(COMPLET + "#" + ({ hotarari: "consiliu/hcl", bani: "bani", consiliul: "consiliu" }[v] || h)); return; } v = "acasa"; }
+      if (!V[v]) { if (COMPLET) { location.replace(COMPLET + "#" + ({ hotarari: "consiliu/hcl", bani: "bani", consiliul: "consiliu" }[v || h] || h)); return; } v = "acasa"; }
       if (acum) pozitie[acum] = window.pageYOffset;
       var alta = acum !== v; acum = v;
       Object.keys(V).forEach(function (k) { V[k].hidden = k !== v; });

@@ -242,11 +242,15 @@ def adresa_oras(u):
     return f"https://sector{x[1][-1]}.accessinfo.ro/" if x[0] == "bucuresti" else f"https://{x[0]}.accessinfo.ro/{x[1]}/"
 
 
+# secțiunea deschisă, marcată în meniul de sus
+MENIU_JS = """<script>(function(){function m(){var h=location.hash,c=/^#consiliu\\/(hcl|proiecte)/.test(h)?"m-hotarari":/^#bani/.test(h)?"m-bani":/^#consiliu/.test(h)?"m-consiliul":"";Array.prototype.forEach.call(document.querySelectorAll("nav.meniu a"),function(a){if(a.className===c)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}addEventListener("hashchange",m);m()})()</script>"""
+
+
 def meniu(u):
     """Același meniu ca pe paginile portalului: primele trei cuvinte duc în secțiunile monitorului complet, celelalte la pagina orașului."""
     a = adresa_oras(u)
-    L = (("acasa", a, "Acasă", ""), ("hotarari", "#consiliu/hcl", "Hotărâri", ""), ("bani", "#bani", "Bani", "bani"), ("consiliul", "#consiliu", "Consiliul", "consiliu"), ("implica", a + "#implica", "Implică-te", ""))
-    return '<nav class="meniu" aria-label="Meniu">' + "".join(f'<a class="m-{k}" href="{h}">{t}</a>' for k, h, t, _ in L) + "</nav>"
+    L = (("acasa", a, "Acasă"), ("hotarari", "#consiliu/hcl", "Hotărâri"), ("bani", "#bani", "Bani"), ("consiliul", "#consiliu", "Consiliul"), ("implica", a + "#implica", "Implică-te"))
+    return '<nav class="meniu" aria-label="Meniu">' + "".join(f'<a class="m-{k}" href="{h}">{t}</a>' for k, h, t in L) + "</nav>" + MENIU_JS
 
 
 SEMN = '''<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#0b4296"/><rect x="3" y="3" width="28" height="28" rx="4" stroke="#fff" stroke-width="1.6"/><circle cx="15.5" cy="15.5" r="5.5" stroke="#fff" stroke-width="3"/><path d="M20 20l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'''
