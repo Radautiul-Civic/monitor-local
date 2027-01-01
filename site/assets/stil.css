@@ -27,6 +27,9 @@ header{background:var(--bg);border-bottom:3px solid var(--ink)}
 header .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:1.4rem;line-height:1;text-decoration:none;letter-spacing:-.01em;margin-right:0}
 .brand svg{width:34px;height:34px;flex:none;stroke:none}
+/* logoul Monitor Local: fiecare cifră e o casă (logo.js) */
+.logo{display:flex;align-items:center;gap:13px;min-height:46px;color:var(--ink);text-decoration:none}.logo .lg{flex:none;height:46px;width:auto;stroke:none}.logo b{display:block;font-weight:900;font-size:1.5rem;line-height:1;letter-spacing:-.02em;white-space:nowrap}.logo small{display:block;margin-top:5px;font-size:.9rem;font-weight:600;line-height:1.1;white-space:nowrap;color:var(--ink-2)}
+.lg .lc{fill:var(--accent)}.lg .lu{fill:var(--galben)}.lg text{font:900 30px var(--text);text-anchor:middle;stroke:none}.lg .tc{fill:var(--accent-ink)}.lg .tu{fill:#14213a}
 nav.meniu{display:flex;gap:2px;margin-left:auto}
 nav.meniu a{display:inline-flex;align-items:center;min-height:44px;padding:3px 14px 0;border-radius:6px;color:var(--ink);font-weight:800;font-size:1.06rem;text-decoration:none;white-space:nowrap}
 nav.meniu a:hover{background:var(--chip)}nav.meniu a[aria-current]{box-shadow:inset 0 -4px 0 var(--galben)}nav.meniu a:focus-visible{outline-offset:-3px}

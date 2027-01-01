@@ -86,3 +86,12 @@ def test_meniul_acelasi_peste_tot():
         assert ">" + x + "<" in m
     php = open(os.path.join(RAD, "site_accessinfo", "judete", "index.php"), encoding="utf-8").read()
     assert all("'" + x + "'" in php for x in ("Acasă", "Hotărâri", "Bani", "Consiliul", "Implică-te")) and "/detalii/" in php
+
+
+def test_logoul_are_cate_o_casa_pentru_fiecare_cifra():
+    js = open(os.path.join(RAD, "site", "assets", "logo.js"), encoding="utf-8").read()
+    r = subprocess.run(["node", "-e", "global.window={};" + js + ";console.log(JSON.stringify([7,15,343,1730].map(n=>window.Logo.intreg(n)).concat(window.Logo.intreg(0))))"], capture_output=True, text=True, check=True)
+    L = json.loads(r.stdout)
+    for n, x in zip(("7", "15", "343", "1730"), L):
+        assert "".join(re.findall(r">(\d)</text>", x)) == n and x.count('class="lu"') == 1 and "în 7 zile" in x
+    assert "<text" not in L[4] and "ce se hotărăște la tine" in L[4]
