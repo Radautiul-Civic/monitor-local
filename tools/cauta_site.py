@@ -375,9 +375,33 @@ def proba(dosar, parte):
     print("total:", V.most_common())
 
 
+TEL = dict(x.split("=") for x in "alba=58 arad=57 arges=48 bacau=34 bihor=59 bistrita-nasaud=63 botosani=31 brasov=68 braila=39 buzau=38 caras-severin=55 calarasi=42 cluj=64 constanta=41 covasna=67 dambovita=45 dolj=51 galati=36 giurgiu=46 gorj=53 harghita=66 hunedoara=54 ialomita=43 iasi=32 maramures=62 mehedinti=52 mures=65 neamt=33 olt=49 prahova=44 satu-mare=61 salaj=60 sibiu=69 suceava=30 teleorman=47 timis=56 tulcea=40 vaslui=35 valcea=50 vrancea=37".split())
+
+
+def dovezi(k, adrese):
+    """Adrese găsite de om sau de o căutare: titlul, începutul textului, județele pomenite și prefixul telefonului (0266 = Harghita)."""
+    j, s = k.split("/")
+    with open(os.path.join(jl.DIR, j + ".json"), encoding="utf-8") as f:
+        u = next(x for x in json.load(f)["uat"] if x["slug"] == s)
+    for a in adrese.split(","):
+        r = incearca(dict(u, js=j), a) or {"verdict": "nu există"}
+        f, t, st = jl.pagina("https://" + a) if r.get("adresa") else ("", "", "")
+        if not t and r.get("adresa"):
+            f, t, st = jl.pagina(r["adresa"])
+        for m in list(dict.fromkeys(re.findall(r"href=[\"']([^\"'#]*(?:contact|kapcsolat|elerhet|despre)[^\"'#]*)[\"']", t or "", re.I)))[:2]:
+            if jl.gazda(urljoin(f, m)) == jl.gazda(f):
+                t += jl.pagina(urljoin(f, m))[1] or ""
+        c = jl.text_simplu(t or "")
+        T = collections.Counter(re.findall(r"(?<!\d)(?:0|40 ?|0040 ?)[23](\d\d)[\s./\-]*\d{3}", re.sub(r"<[^>]+>", " ", t or "")))
+        print("@@" + json.dumps({"k": k, "a": a, "verdict": r["verdict"], "adresa": r.get("adresa"), "titlu": r.get("titlu"), "judete": r.get("judete"), "tel": T.most_common(3), "tel_bun": TEL.get(j) in T, "hcl": len(re.findall(r"hotar|hataroz", c)), "text": c[:160]}, ensure_ascii=False), flush=True)
+
+
 def verifica(chei):
     """Site-urile deja trecute în listă la localitățile numite: numesc județul lor? (nume care se repetă în țară)"""
     for k in chei:
+        if "=" in k:   # „harghita/racu=csikrakos.ro,racu.ro”
+            dovezi(*k.split("="))
+            continue
         j, s = k.split("/")
         with open(os.path.join(jl.DIR, j + ".json"), encoding="utf-8") as f:
             u = next((dict(x, js=j) for x in json.load(f)["uat"] if x["slug"] == s), None)
