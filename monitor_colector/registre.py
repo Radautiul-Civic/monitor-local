@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from . import prin_browser
 from .parse import norm
 
 BUC = ZoneInfo("Europe/Bucharest")
@@ -38,6 +39,7 @@ R_CITYON = re.compile(r"https?://([\w-]+)\.cityon\.ro/MonitorulOficialLocal", re
 R_CITYMANAGER = re.compile(r"https?://(?!(?:[\w-]+\.)?citymanager\.online)[\w.\-]+/_Extern/listaHotarari\.aspx\?ID=[\w-]+", re.I)
 R_EMITENT = re.compile(r"https?://(?:www\.)?emitent\.ro/[\w/]+/module\.php\?[^\"'\s<>]*\bmod=monitor_hcl[^\"'\s<>]*", re.I)
 R_SOFTPUBLIC = re.compile(r"https?://api\.softpublic\.ro/assets/js/", re.I)   # pagina e făcută în întregime de softpublic.ro (multe comune din Vrancea)
+R_EDIGITALIZARE = re.compile(r"https?://(?:mol\.edigitalizare\.ro|your-mol\.herokuapp\.com)/[^\s\"'<>\\]{3,80}", re.I)
 CU_CHEIE = ("mol.edigitalizare.ro", "softpublic.ro")   # publicate, dar lista vine doar cu o cheie de acces: nu o folosim
 API_HIRAMA = "https://apiprimarii.hirama.ro/api"
 MAX_RANDURI = 1500
@@ -54,6 +56,8 @@ def cauta(h, gasite, inchise):
             gasite.setdefault(m.group(0).lower().replace("http://", "https://"), m.group(2).lower())
     for m in R_INCHIS.finditer(h):
         inchise.setdefault((m.group(1) or m.group(2) or m.group(3)).lower(), m.group(0))
+    for m in R_EDIGITALIZARE.finditer(H.unescape(h)) if prin_browser.exista() else ():
+        gasite.setdefault(m.group(0).split("#")[0].replace("http://", "https://").replace("your-mol.herokuapp.com", "mol.edigitalizare.ro"), "edigitalizare")
     if R_SOFTPUBLIC.search(h):
         inchise.setdefault("softpublic.ro", "")
     for m in R_AQPA.finditer(h):
@@ -405,4 +409,31 @@ def emitent(ses, adresa, permis, azi, hotarare, pana, nume):
     return out
 
 
-CITITORI = {"aqpa": aqpa, "cityon": cityon, "emitent": emitent, "regista": regista, "regis-online": regis_online, "hirama": hirama, "mol-uat": mol_uat}
+def randuri_edigitalizare(L, baza, hotarare):
+    """Lista pe care o primește pagina: [{"id", "name", "category"}]. Doar dosarul hotărârilor; un proiect sau un proces-verbal nu e hotărâre."""
+    out = []
+    for x in L:
+        c, t = norm(x.get("category") or ""), " ".join(str(x.get("name") or "").split())
+        if "hotarar" not in c or re.search(r"proiect|procese|minut", c) or not t or re.match(r"\W*(anexa|proiect|proces)", norm(t)):
+            continue
+        d = hotarare((t,))
+        if d:
+            out.append([d[0], d[1], d[2], fara_proiect(t, d[0], d[1]), f"{baza}#hcl-{d[0]}-{d[1]}"])
+    return out
+
+
+def edigitalizare(ses, adresa, permis, azi, hotarare, pana, nume):
+    """mol.edigitalizare.ro: pagina publică a comunei, deschisă într-un browser ca de un vizitator; lista vine singură în pagină (cheia ei nu o atingem)."""
+    if not permis(adresa):
+        return []
+    b = prin_browser.PrinBrowser(delay=1.0)
+    try:
+        text, L = b.primite(adresa, r"/api/file/client/slim/\d+$")
+    finally:
+        b.inchide()
+    if not al_localitatii(text, nume):
+        raise ValueError("registrul altei localități")
+    return randuri_edigitalizare([x for y in L if isinstance(y, list) for x in y if isinstance(x, dict)], adresa, hotarare)
+
+
+CITITORI = {"edigitalizare": edigitalizare, "aqpa": aqpa, "cityon": cityon, "emitent": emitent, "regista": regista, "regis-online": regis_online, "hirama": hirama, "mol-uat": mol_uat}

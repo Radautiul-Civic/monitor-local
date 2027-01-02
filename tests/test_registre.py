@@ -130,3 +130,14 @@ def test_hirama_si_mol_uat(monkeypatch):
         assert False
     except ValueError:
         pass
+
+
+def test_edigitalizare():
+    from monitor_colector import registre as R
+    from monitor_colector.national import hotarare
+    L = [{"id": 1, "name": "HOTĂRÂREA NR. 45 din 18.12.2026 privind aprobarea taxei de salubrizare", "category": "Hotărârile Autorității Deliberative"},
+         {"id": 2, "name": "HCL nr. 12/2025 privind rectificarea bugetului", "category": "Registru pentru evidența Hotărârilor autorității deliberative"},
+         {"id": 3, "name": "Proiect de hotărâre nr. 9 din 01.12.2026", "category": "Registru pentru evidența proiectelor de hotărâri"},
+         {"id": 4, "name": "DISPOZIȚIA nr. 7/2026", "category": "Dispozițiile Autorității Executive"}]
+    O = R.randuri_edigitalizare(L, "https://mol.edigitalizare.ro/x", lambda T, an=None: hotarare(T, an, False))
+    assert [(x[0], x[1], x[2]) for x in O] == [(45, 2026, "2026-12-18"), (12, 2025, None)] and O[0][4].endswith("#hcl-45-2026")

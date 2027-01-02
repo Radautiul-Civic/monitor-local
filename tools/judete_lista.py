@@ -117,7 +117,7 @@ def baza(dosar):
             raise SystemExit(f"slug-uri dublate în {j}")
         for u in L:
             v = dict(vechi.get(u["siruta"]) or {}, **{k: x for k, x in (sv.get(u["siruta"]) or {}).items() if x})
-            for k in ("slug", "site", "sursa_site", "wikidata", "inrolat", "nu_site", "alias", "registre"):
+            for k in ("slug", "site", "sursa_site", "wikidata", "inrolat", "nu_site", "alias", "registre", "browser"):
                 if v and v.get(k):
                     u[k] = v[k]
         L.sort(key=lambda u: slug(u["nume"]))

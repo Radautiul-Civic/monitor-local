@@ -25,7 +25,7 @@ from urllib.parse import unquote, unquote_plus, urldefrag, urljoin, urlparse
 
 import requests
 
-from . import config, domeniu, forme, grupe, registre
+from . import config, domeniu, forme, grupe, prin_browser, registre
 from .alte_orase import DOC as DOC_, PERSONALE, Sesiune, data_din, randuri_robots
 from .parse import norm
 
@@ -647,7 +647,8 @@ class Colectare:
         self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
         m = R_SPATIU.match(urlparse(self.site).path)   # mai multe comune pe același site (judetularges.ro/web/leresti): doar paginile ei și documentele
         self.spatiu = m.group(1) if m else ""
-        self.ses = ses or (PrinServer(delay=1.0) if u.get("prin_server") else Sesiune(delay=0.3))
+        self.browser = not ses and bool(u.get("browser")) and prin_browser.exista()   # liste care apar abia pe ecran (prin_browser.py)
+        self.ses = ses or (PrinServer(delay=1.0) if u.get("prin_server") else prin_browser.PrinBrowser() if self.browser else Sesiune(delay=0.3))
         self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
         self.recente = (str(AN), str(AN - 1))
         self.dosare = {}   # hotărâri fără an scris, dintr-un dosar pe an și lună („.../2026/12/HCL_260.pdf”): (an, nr) -> (luna, rândul)
@@ -956,6 +957,13 @@ class Colectare:
         return n
 
     def ruleaza(self):
+        try:
+            return self._ruleaza()
+        finally:
+            if self.browser:
+                self.ses.inchide()
+
+    def _ruleaza(self):
         for x in self.initiale:   # ce a găsit deja verificatorul
             u = x.get("url") or ""
             if u.startswith("http"):
@@ -967,7 +975,7 @@ class Colectare:
         stare = "ok"
         prima = True
         wp = pierdut = 0
-        while self.coada and self.pagini < MAX_PAGINI and time.time() - self.t0 < MAX_SECUNDE:
+        while self.coada and self.pagini < MAX_PAGINI and time.time() - self.t0 < MAX_SECUNDE * (2 if self.browser else 1):
             _, _, u = heapq.heappop(self.coada)
             if not self.permis(u):
                 stare = "robots.txt nu permite citirea" if prima else stare

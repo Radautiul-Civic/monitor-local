@@ -10,7 +10,7 @@ import requests
 from . import config
 from .alte_orase import Sesiune
 
-VERIFICARE = re.compile(r"imunify|one moment|just a moment|checking your browser|bot protection|cf-chl|bot verification", re.I)
+VERIFICARE = re.compile(r"imunify|one moment|just a moment|checking your browser|bot protection|cf-chl|bot verification|cererea dvs\. este verificat|wsidchk", re.I)
 GREU = {"image", "media", "font"}
 LEGATURI = """() => [...document.querySelectorAll('a[href], [data-href], [data-url], iframe[src], embed[src], object[data]')].map(a => {
   const u = a.href || a.getAttribute('data-href') || a.getAttribute('data-url') || a.src || a.data || '';
@@ -18,6 +18,15 @@ LEGATURI = """() => [...document.querySelectorAll('a[href], [data-href], [data-u
   return [String(u), (a.innerText || a.title || a.getAttribute('aria-label') || '').trim().slice(0, 400), (r.innerText || '').trim().slice(0, 330)];
 }).filter(x => /^https?:/.test(x[0]))"""
 MAI_MULTE = re.compile(r"^\s*(încarcă|incarca|arată|arata|vezi|afișează|afiseaza)?\s*(mai multe|mai mult|toate|următoarele|urmatoarele)\s*(\.\.\.|documente|hotărâri)?\s*$", re.I)
+
+
+def exista():
+    """Browserul e instalat pe mașina asta? (fluxurile care citesc localități îl instalează)"""
+    try:
+        import playwright   # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 class PrinBrowser(Sesiune):
@@ -76,6 +85,8 @@ class PrinBrowser(Sesiune):
             except Exception:   # noqa: BLE001 - încă se schimbă
                 g.wait_for_timeout(3000)
                 t = g.content()
+            if VERIFICARE.search(t[:20000]) and len(t) < 30000 and not g.query_selector("a[href]"):   # softpublic.ro verifică dacă vizitatorul e un program: ne oprim
+                return "<html><title>bot protection</title></html>"
             extra = []
             for f in g.frames:
                 try:
@@ -84,6 +95,34 @@ class PrinBrowser(Sesiune):
                     continue
             sir = "".join(f'<p>{H.escape(rd)} <a href="{H.escape(u, quote=True)}">{H.escape(tx or rd)}</a></p>' for u, tx, rd in extra[:3000])
             return t.replace("</body>", sir + "</body>", 1) if "</body>" in t else t + sir
+        finally:
+            g.close()
+
+    def primite(self, url, r_adresa):
+        """Textul paginii și listele (JSON) pe care pagina le-a primit singură de la serverul ei, cât s-a deschis ca pentru un vizitator."""
+        g, out = self._pagina(), []
+
+        def vazut(r):
+            if re.search(r_adresa, r.url) and r.status == 200:
+                try:
+                    out.append(r.json())
+                except Exception:   # noqa: BLE001
+                    pass
+        g.on("response", vazut)
+        try:
+            r = g.goto(url, wait_until="domcontentloaded", timeout=40000)
+            if not r or r.status >= 400:
+                raise requests.HTTPError(f"{r.status if r else 0} la {url}")
+            try:
+                g.wait_for_load_state("networkidle", timeout=15000)
+            except Exception:   # noqa: BLE001
+                pass
+            g.wait_for_timeout(1500)
+            return g.inner_text("body"), out
+        except requests.RequestException:
+            raise
+        except Exception as e:   # noqa: BLE001
+            raise requests.ConnectionError(type(e).__name__) from None
         finally:
             g.close()
 
