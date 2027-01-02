@@ -1,9 +1,8 @@
-"""Localitățile care arată aceleași hotărâri: același număr, aceeași zi și același titlu (sau aceeași adresă, fără gazdă). De obicei, una dintre ele are hotărârile celeilalte.
+"""Localitățile care arată aceleași hotărâri: același număr, aceeași zi și același titlu. Adresele seamănă și din întâmplare („HCL-46-2026.pdf”), deci nu se numără. De obicei, una dintre ele are hotărârile celeilalte.
    python tools/proba_dubluri.py [3]      cel puțin atâtea în comun. Se citesc datele publicate pentru căutare; titlurile nu se scriu în jurnal."""
 import os
 import re
 import sys
-from urllib.parse import unquote, urlparse
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAD)
@@ -15,12 +14,8 @@ def perechi(R, cel_putin=3):
     A, P = {}, {}
     for loc, nr, an, zi, t, u in R:
         t = re.sub(r"[^a-z]+", "", norm(t or ""))
-        p = urlparse(u or "")
-        chei = [("t", nr, zi, t[:120])] if zi and len(t) > 30 else []
-        if len(p.path) > 25 and not p.fragment:
-            chei.append(("u", unquote(p.path + "?" + p.query).lower()))
-        for k in chei:
-            A.setdefault(k, {})[loc] = (nr, an)
+        if zi and len(t) > 30:
+            A.setdefault((nr, zi, t[:120]), {})[loc] = (nr, an)
     for L in A.values():
         K = sorted(L)
         for i, a in enumerate(K if len(K) < 6 else []):   # un titlu comun la multe localități nu spune nimic
