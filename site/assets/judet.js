@@ -249,7 +249,7 @@
   function sumele(ar) { return (ar.cifre || []).length ? '<dl class="sume">' + ar.cifre.map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : ""; }
   function fata(h, H, deLa, et, ar) {   // hotărârea din față; deLa: numele localității, pe pagina județului sau când vine de la vecini
     var a = adr(h);
-    return window.Ziar.fata({ et: et, t: (deLa ? deLa + ": " : "") + (ar ? ar.t : scurt(h)), a: a, brut: h.t || h.brut, e: esentialul(h), ar: ar, nr: "Hotărârea nr. " + h.nr + " din " + (h.d ? dt(h.d).getDate() + " " + LUNI[dt(h.d).getMonth()] + " " + h.d.slice(0, 4) : h.an) + ", " + (deLa ? (/^CJ /.test(deLa) ? "Consiliul Județean " + esc(deLa.slice(3)) : "Consiliul Local " + esc(deLa)) : cine()),
+    return window.Ziar.fata({ et: et, t: ar ? (deLa && cheie(ar.t).indexOf(cheie(deLa)) < 0 ? deLa + ": " : "") + ar.t : (deLa ? deLa + ": " : "") + scurt(h), a: a, brut: h.t || h.brut, e: esentialul(h), ar: ar, nr: "Hotărârea nr. " + h.nr + " din " + (h.d ? dt(h.d).getDate() + " " + LUNI[dt(h.d).getMonth()] + " " + h.d.slice(0, 4) : h.an) + ", " + (deLa ? (/^CJ /.test(deLa) ? "Consiliul Județean " + esc(deLa.slice(3)) : "Consiliul Local " + esc(deLa)) : cine()),
       ins: ar ? alineate(ar.ins.slice(0, 1)) : inseamna(h, 1), face: (ar ? alineate(ar.fa.slice(0, 1)) : "<p>" + esc(window.Ziar.face(h.t)) + "</p>") + '<p class="ac"><a href="' + a + '/intreaba">Întreabă ' + ceInst() + "</a></p>" });
   }
   function dinFata(A, art) { var i = window.Ziar.inFata(A, esentialul, art); if (i) A.unshift(A.splice(i, 1)[0]); return A; }   // cea cu ceva concret trece prima
