@@ -14,7 +14,8 @@ from .national import AN_VAZUT, JUDETE
 MOTIVE = {
     "gol": ("Site citit, dar fără hotărâri găsite", "Site-ul s-a deschis, dar nu am găsit lista hotărârilor: ori e pusă într-o formă pe care nu o citim încă, ori chiar lipsește.", "Ce urmează: lucrăm noi la citire"),
     "platforma": ("Pe o platformă care interzice citirea automată", "Hotărârile sunt pe emol.ro, citymanager.online sau o aplicație la fel. Nu ocolim interdicția; pagina localității duce la platformă.", "Ce urmează: acordul platformelor, cerut doar dacă hotărăște Luca"),
-    "cheie": ("Pe o platformă care cere o cheie de acces", "mol.edigitalizare.ro și softpublic.ro dau lista doar cu o cheie aflată în pagina lor.", "Ce urmează: Luca hotărăște dacă folosim cheia"),
+    "cheie": ("Pe o platformă care cere dovada că ești om", "softpublic.ro, folosit de multe comune din Vrancea, verifică dacă vizitatorul e om. Nu ocolim verificarea.", "Ce urmează: acordul platformei sau al primăriilor"),
+    "fara_numar": ("Publicate fără număr și dată", "Pe mol.edigitalizare.ro documentele apar doar cu titlul, fără numărul și data hotărârii. Pagina localității duce la registru.", "Ține de primărie"),
     "fara_site": ("Fără site oficial găsit", "Nu știm adresa site-ului primăriei. Dacă o afli, localitatea poate fi citită.", "Ce urmează: adresa, de la cineva care o știe"),
     "tacut": ("Site-ul refuză sau nu răspunde", "Serverul primăriei respinge cererile noastre sau nu răspunde la timp. Se reîncearcă în fiecare săptămână.", "Ce urmează: reîncercăm singuri"),
     "js": ("Site-ul merge doar cu JavaScript", "Prima pagină vine goală și se umple abia în browser. Colectorul nostru nu o poate citi încă.", "Ce urmează: lucrăm noi la citire"),
@@ -29,9 +30,9 @@ ISTORIC = {"2026-12-31": [2421, 1720], "2027-01-01": [2428, 1730]}
 def motiv(stare):
     """(codul motivului, platforma) din starea scrisă de colector în fișa localității."""
     s = stare or ""
-    m = re.search(r"publicate pe (\S+?),? care (?:nu permite|își arată)", s)
+    m = re.search(r"publicate pe (\S+?), (care nu permite|care își arată|care cere dovada|unde lista)", s)
     if m:
-        return "cheie" if "cheie" in s else "platforma", m.group(1)
+        return {"care nu permite": "platforma", "unde lista": "fara_numar"}.get(m.group(2), "fara_numar" if "edigitalizare" in m.group(1) else "cheie"), m.group(1)
     for k, c in (("fără site", "fara_site"), ("anti-robot", "robot"), ("robots", "robot"), ("nu a răspuns", "tacut"), ("JavaScript", "js"), ("necitit", "necitit")):
         if k in s:
             return c, ""

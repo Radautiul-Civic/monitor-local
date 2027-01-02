@@ -7,7 +7,7 @@ RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def test_motivele():
-    for s, c in (("ok", "gol"), ("hotărârile sunt publicate pe emol.ro, care nu permite citirea automată", "platforma"), ("hotărârile sunt publicate pe mol.edigitalizare.ro, care își arată lista doar cu o cheie de acces", "cheie"),
+    for s, c in (("ok", "gol"), ("hotărârile sunt publicate pe emol.ro, care nu permite citirea automată", "platforma"), ("hotărârile sunt publicate pe mol.edigitalizare.ro, unde lista nu arată numărul și data fiecăreia", "fara_numar"), ("hotărârile sunt publicate pe softpublic.ro, care cere dovada că ești om", "cheie"),
                  ("fără site oficial", "fara_site"), ("site-ul nu a răspuns la citirea automată", "tacut"), ("pagina de start nu se poate citi fără JavaScript", "js"), ("robots.txt interzice", "robot"), ("necitit", "necitit"), (None, "necitit"), ("ceva nou", "altele")):
         assert S.motiv(s)[0] == c and c in S.MOTIVE, s
     assert S.motiv("hotărârile sunt publicate pe emol.ro, care nu permite citirea automată")[1] == "emol.ro"

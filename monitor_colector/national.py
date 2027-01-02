@@ -1028,7 +1028,7 @@ class Colectare:
         self.inchise = {g: a for g, a in self.inchise.items() if g != "emol.ro" or re.sub(r"[^a-z]", "", a.rsplit("emol.ro/", 1)[-1].rsplit("-", 1)[0].lower()) in (scurt, "comuna" + scurt, "oras" + scurt)}
         if not self.hcl and self.inchise and stare == "ok":
             g = next(iter(self.inchise))
-            stare = f"hotărârile sunt publicate pe {g}, care nu permite citirea automată" if g not in registre.CU_CHEIE else f"hotărârile sunt publicate pe {g}, care își arată lista doar cu o cheie de acces"
+            stare = f"hotărârile sunt publicate pe {g}, " + registre.ALTFEL.get(g, "care nu permite citirea automată")
         hcl = sorted(self.hcl.values(), key=lambda x: (-x["an"], -x["nr"]))
         # un an cu un singur număr mare și nimic altceva vine de obicei dintr-o citare: îl lăsăm, dar numerele peste 600 nu
         hcl = [x for x in hcl if x["nr"] <= 600 or self.cj]

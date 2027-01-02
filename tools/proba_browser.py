@@ -59,6 +59,6 @@ def una(k):
 
 if __name__ == "__main__":
     a, t = map(int, sys.argv[1].split("/"))
-    L = (sys.argv[2:] or lista_goale(r"ok$|pagina de start|.*cheie de acces"))[a - 1::t]   # citite fără hotărâri, doar cu JavaScript, liste cu cheie
+    L = (sys.argv[2:] or lista_goale(r"ok$|pagina de start|.*unde lista"))[a - 1::t]   # citite fără hotărâri, doar cu JavaScript, liste cu cheie
     with ThreadPoolExecutor(3) as ex:
         print(collections.Counter(x[1] for x in ex.map(una, L)))

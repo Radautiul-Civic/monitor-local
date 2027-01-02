@@ -12,8 +12,9 @@ Legătura se urmează doar dacă e pe site-ul oficial al primăriei. robots.txt 
   cityon            <comuna>.cityon.ro: registrul hotărârilor, pe ani (numărul, data, titlul)
   emitent           lista emitent.ro pusă într-un cadru, pe ani
 
-softpublic.ro (multe comune din Vrancea) și mol.edigitalizare.ro (câteva din Suceava, Neamț, Botoșani) își cer lista cu o cheie de acces pusă în
-pagină: nu o folosim. La a doua, pagina localității dă legătura către registru.
+  edigitalizare     mol.edigitalizare.ro: pagina publică a comunei, deschisă într-un browser; cele mai multe documente nu au număr și dată, deci ies puține
+
+softpublic.ro (multe comune din Vrancea) cere dovada că ești om: nu o ocolim.
 
 Nu permit citirea automată (27.12.2026) și sunt lăsate în pace: emol.ro (403), citymanager.online și aceeași aplicație
 ținută pe domeniul primăriei, app.<primărie>.ro/_Extern/ (robots.txt).
@@ -40,7 +41,9 @@ R_CITYMANAGER = re.compile(r"https?://(?!(?:[\w-]+\.)?citymanager\.online)[\w.\-
 R_EMITENT = re.compile(r"https?://(?:www\.)?emitent\.ro/[\w/]+/module\.php\?[^\"'\s<>]*\bmod=monitor_hcl[^\"'\s<>]*", re.I)
 R_SOFTPUBLIC = re.compile(r"https?://api\.softpublic\.ro/assets/js/", re.I)   # pagina e făcută în întregime de softpublic.ro (multe comune din Vrancea)
 R_EDIGITALIZARE = re.compile(r"https?://(?:mol\.edigitalizare\.ro|your-mol\.herokuapp\.com)/[^\s\"'<>\\]{3,80}", re.I)
-CU_CHEIE = ("mol.edigitalizare.ro", "softpublic.ro")   # publicate, dar lista vine doar cu o cheie de acces: nu o folosim
+# publicate, dar fără să le putem trece la noi. Pagina edigitalizare se deschide în browser (edigitalizare(), mai jos), însă la cele mai multe comune documentele
+# nu au nici număr, nici dată; softpublic cere dovada că ești om (2.01.2027) și nu o ocolim
+ALTFEL = {"mol.edigitalizare.ro": "unde lista nu arată numărul și data fiecăreia", "softpublic.ro": "care cere dovada că ești om"}
 API_HIRAMA = "https://apiprimarii.hirama.ro/api"
 MAX_RANDURI = 1500
 
