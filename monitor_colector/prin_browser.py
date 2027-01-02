@@ -46,7 +46,10 @@ class PrinBrowser(Sesiune):
             stare = r.status if r else 0
             if stare >= 400 or not stare:
                 raise requests.HTTPError(f"{stare} la {url}")
-            brut = r.text() if "html" in (r.headers.get("content-type") or "html") else ""
+            try:
+                brut = r.text() if "html" in (r.headers.get("content-type") or "html") else ""
+            except Exception:   # noqa: BLE001 - pagina s-a mutat singură la altă adresă înainte să-i citim sursa
+                brut = ""
             if VERIFICARE.search(brut[:20000]) and len(re.sub(r"<[^>]+>", "", brut)) < 6000:
                 return brut   # colectorul spune „verificare anti-robot” și se oprește; nu așteptăm să treacă singură
             try:
@@ -54,7 +57,10 @@ class PrinBrowser(Sesiune):
             except Exception:   # noqa: BLE001
                 pass
             for _ in range(6):   # „mai multe”, cât timp aduce ceva
-                n = g.evaluate("document.querySelectorAll('a[href]').length")
+                try:
+                    n = g.evaluate("document.querySelectorAll('a[href]').length")
+                except Exception:   # noqa: BLE001
+                    break
                 b = next((x for x in g.query_selector_all("button, a[role=button], a[href='#']") if MAI_MULTE.match(x.inner_text() or "") and x.is_visible()), None)
                 if not b:
                     break
@@ -65,7 +71,11 @@ class PrinBrowser(Sesiune):
                     break
                 if g.evaluate("document.querySelectorAll('a[href]').length") <= n:
                     break
-            t = g.content()
+            try:
+                t = g.content()
+            except Exception:   # noqa: BLE001 - încă se schimbă
+                g.wait_for_timeout(3000)
+                t = g.content()
             extra = []
             for f in g.frames:
                 try:

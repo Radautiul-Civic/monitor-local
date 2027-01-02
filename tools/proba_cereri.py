@@ -1,6 +1,7 @@
 """Ce cere un site public de la serverul lui când îl deschide un om: adresele cererilor JSON și forma răspunsului. Doar citește, o pagină pe adresă; cheile din cereri nu
 ajung în jurnal (depozitul e public).
-  python tools/proba_cereri.py <adresa> [...]"""
+  python tools/proba_cereri.py <adresa> [...]
+  „adresa>>Comuna_Agaș>>HOTĂRÂRI” apasă, pe rând, pe ce are textul dat (spațiile se scriu „_”) și spune ce a apărut."""
 import json
 import re
 import sys
@@ -21,6 +22,7 @@ def scurt(x, n=0):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for u in sys.argv[1:]:
+        u, *pasi = u.split(">>")
         c = b.new_context(user_agent=UA, locale="ro-RO")
         g = c.new_page()
         print("=====", u, flush=True)
@@ -39,8 +41,16 @@ with sync_playwright() as p:
             g.goto(u, wait_until="networkidle", timeout=45000)
         except Exception as e:   # noqa: BLE001
             print("  ", type(e).__name__, str(e)[:120])
+        for x in pasi:
+            try:
+                g.get_by_text(x.replace("_", " "), exact=False).first.click(timeout=8000)
+                g.wait_for_timeout(3500)
+                print("   >> apăsat", x, "| adresa acum:", g.url, flush=True)
+            except Exception as e:   # noqa: BLE001
+                print("   >> nu merge", x, type(e).__name__, str(e)[:150])
         try:
             g.wait_for_timeout(2500)
+            print("   butoane:", g.evaluate("[...document.querySelectorAll('a,button,[onclick],[ng-click]')].map(a => [(a.innerText||'').trim().slice(0,50), (a.getAttribute('href')||'').slice(0,90), (a.getAttribute('onclick')||a.getAttribute('ng-click')||'').slice(0,80)].join(' ~ ')).filter(x => x.length > 8).slice(0, 60)"))
             print("   text:", " ".join(g.inner_text("body").split())[:900])
             print("   legături:", g.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => /hotar|registr|mol|categor|pdf|storage/i.test(h)).slice(0, 25)"))
         except Exception as e:   # noqa: BLE001
