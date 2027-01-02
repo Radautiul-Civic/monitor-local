@@ -1577,7 +1577,8 @@ def azi_in_tara(N, S, azi=AZI):
         for i in range(cate):
             out += sorted((x[i] for x in L if len(x) > i), key=lambda x: x[0], reverse=True)
         return out
-    pe_jud, pe_st = [], []
+    pe_jud, pe_st, tari = [], [], []
+    d21 = (date.fromisoformat(azi) - timedelta(days=21)).isoformat()
     for j, n in N.items():
         if not n or j == "consilii-judetene":
             continue
@@ -1597,8 +1598,17 @@ def azi_in_tara(N, S, azi=AZI):
         L = [x for x in (s or {}).get("stiri") or [] if x.get("l") and x["d"][:10] >= d7]
         total["stiri"] += len(L)
         nume = (N.get(j) or {}).get("nume") or {}
+        for x in (s or {}).get("stiri") or []:   # banii și deciziile comunității, din toată țara, stau primele
+            if x.get("l") and x.get("i", 0) >= 3 and x["d"][:10] >= d21:
+                tari.append((x["i"], x["d"], [x["d"], j, x["l"][0], nume.get(x["l"][0], ""), x["t"], x["s"], x["u"]]))
         pe_st.append([[x["d"], j, x["l"][0], nume.get(x["l"][0], ""), x["t"], x["s"], x["u"]] for x in sorted(L, key=lambda x: (x["d"][:10], x.get("a", 0)), reverse=True)][:4])
     dec, sti = randuri(pe_jud, 3), randuri(pe_st, 3)
+    prime, loc = [], set()
+    for _, _, x in sorted(tari, key=lambda y: (y[0], y[1]), reverse=True):
+        if x[1] not in loc and len(prime) < 12:   # una de județ
+            loc.add(x[1])
+            prime.append(x)
+    sti = prime + [x for x in sti if x not in prime]
     return {"actualizat": azi, "total": total, "judete": noi, "decizii": dec[:70], "sedinte": sorted(sed, key=lambda x: (x[0], x[1] or "99"))[:60], "stiri": sti[:70]}
 
 

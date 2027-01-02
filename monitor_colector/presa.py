@@ -29,7 +29,7 @@ ZILE, CATE = 120, 40   # cât păstrăm la fiecare localitate
 DIVERS = re.compile(r"accident|acros|carambol|izbit|spulber|rasturnat|\bmort\b|\bmoart|\bmori|\bmurit|deced|deces|\bucis|omor|\bcrim[aei]|\bviol(?!et)|sinuci|spanzur|injungh|batut|bataie|agres|arest|retinut|perchezi|\bfur[at]|\bhot(?:i|ii|ul|ului)?\b|"
                     r"drog|canabis|cocain|tragedi|tragic|cadavr|inmorm|doliu|condoleant|talhar|inselator|inselat|escro|politi[aes]|jandarm|penal|procuror|condamnat|puscari|penitenciar|"
                     r"dispar|\bbeat\b|alcool la volan|volan|coliziune|impact|ranit|resuscit|victim|incatus|santaj|pedofil|minor[ae]?\b|abuz|scandal|horoscop|decese|comemor|s-a stins|s-a inecat|inecat|contraband|tigari|incendi|flacari|luat foc|\bars\b|\barde|hipoterm|ebriet|confisc|lovit|\bprins[ae]?\b|surprins|diagnosticat|bolnav|leucem|garsonier|camere|ce casa|dintr-un apartament|fictiv|evacuat|insolvent|judecat|inchisoare|palmuit|imbranc|ciocni|cap de pod|contrasens|in afara carosabilului")
-DIVERS2 = re.compile(r"palmui|ciocnire|ciocnit|fara permis|alcoolemi|mg/l|imbranc|\blovit[aei]?\b|agresat|amenintat|moped|trotinet|\bcutit|impuscat|explozi|intoxica|ambulant[ae]|smurd|descarcerar|elicopter")
+DIVERS2 = re.compile(r"palmui|ciocnire|ciocnit|fara permis|alcoolemi|mg/l|imbranc|\blovit[aei]?\b|agresat|amenintat|moped|trotinet|\bcutit|impuscat|explozi|intoxica|ambulant[ae]|smurd|descarcerar|elicopter|inghetat|\bdna\b|\bmit[aei]\b|corupti|\bsuspect|\bcercetat|\banchet|urlat|iesit din minti|ferrari|exploatat o persoana")
 BLAND = re.compile(r"scandal|abuz|impact|politia locala|volan(?!.*(?:sofer|masin))")   # singure, nu fac dintr-un articol despre primărie un fapt divers
 BANI = re.compile(r"\b\d[\d.,]*\s*(?:de\s+)?(?:mii|milioane|mil\.?|miliarde)?\s*(?:de\s+)?(?:lei|euro|ron)\b|\d\s*€|€\s*\d|\bbani(?:i|lor)?\b")
 PUTERE = re.compile(r"\bprimar(?:ul|ului|ita|i|ii)?\b|primari[aei]|\bconsilier|consiliul(?:ui)? (?:local|judetean)|viceprimar|\bedil|\bbuget|bani publici|\bhotarar|licitat|\bcontract(?:e|ul)?\b|\btax[ae]|impozit|referendum|curtea de conturi|prefect")
@@ -241,6 +241,8 @@ def scrie(I, j, pe, surse=None):
 LOCAL = re.compile(PUTERE.pattern + r"|\bcomun[ae]i?\b|\bsat(?:ul|ului|e|ele|elor)?\b|\bsaten|\boras(?:ul|ului|e|el)?\b|\blocalitat|\bmunicipi|\blocuitor|\boamenii?\b.*\b(?:apa|canalizare|drum|bani)\b|luminit|beculet|"
                    r"brad(?:ul)? de craciun|ornament|targ(?:ul)? de craciun|termoficare|salubri|\bgunoi|\bstrad[ae]|\bstrazi|asfalt|\bscoal|gradinit|dispensar|canalizare|\bparc(?:ul|uri)?\b")
 STRAIN = re.compile(r"/(?:extern[ae]?|international|sport|showbiz|monden|horoscop|lifestyle|stiri-externe|fotbal|retete|vremea|mapamond|entertainment|vedete|sanatate|tech|auto)(?:/|-)")
+# politica națională ajunge la o localitate doar dacă titlul o numește: „Kelemen Hunor: ... impozitele” nu e despre Cluj
+NATIONAL = re.compile(r"\bguvern|\bpremier|\bministr|parlament|\bsenat|\bdeputat|\b(?:psd|pnl|usr|aur|udmr)\b|cotroceni|\bccr\b|consiliul europei|motorin|carburant|benzin|comasar|comaseaz|reforma administrativa|\bromanii\b|apartamentelor|candidat|alegeri")
 TARE = r"(?:comun(?:a|ei|ele)|oras(?:ul|ului)?|orasel(?:ul|ului)?|municipi(?:ul|ului)|localitat(?:ea|ii)|satul(?:ui)?|primari(?:a|ei|ile)|primarul(?:ui)?|primarita|consiliul(?:ui)? local|consilier(?:ul|ului|ii|ilor)?(?:\s+locali?)?)"
 MOALE = r"(?:din|la|in|spre|langa)"
 NUME_LOC = r"([A-Z][a-z]+(?:[\s-]+(?:(?:de|din|cu|lui|la|pe|sub)[\s-]+)?[A-Z][a-z]+){0,4})"
@@ -257,6 +259,7 @@ class Tara:
                 for u in json.load(f)["uat"]:
                     if u["tip"] != "sector":
                         self.loc.setdefault(re.sub(r"[\s-]+", " ", fara_diacritice(u["nume"])).lower(), []).append((j, u["slug"], u["tip"]))
+        self.nume = {(j, k): n for n, L in self.loc.items() for j, k, _ in L}
         self.r = re.compile(rf"\b(?:((?i:{TARE}))\s+(?:(?i:comunei|orasului|municipiului|comunal|local|orasenesc|de\s+la|din|in|al|ai)\s+){{0,2}}|((?i:{MOALE}))\s+){NUME_LOC}")
 
     def _judet(self, t):
@@ -298,7 +301,7 @@ def textul(h):
     d = meta("article:published_time") or meta("datePublished") or (re.search(r'"datePublished"\s*:\s*"([^"]+)', h) or [0, ""])[1]
     corp = re.sub(r"(?is)<(script|style|nav|footer|header|aside|form|figure)\b.*?</\1>", " ", h)
     P = [curat(x) for x in re.findall(r"(?is)<(?:p|h2)\b[^>]*>(.*?)</(?:p|h2)>", corp)]
-    t = re.sub(r"\s+[|]\s+[^|]{2,40}$", "", curat(meta("og:title") or (re.search(r"(?is)<h1[^>]*>(.*?)</h1>", h) or [0, ""])[1]))
+    t = re.sub(r"\s+(?:[|•]|-\s+(?=Știrile ProTV|Stirile ProTV))\s*[^|•]{2,40}$", "", curat(meta("og:title") or (re.search(r"(?is)<h1[^>]*>(.*?)</h1>", h) or [0, ""])[1]))
     return t, d[:10], curat(meta("og:description")) + " " + " ".join(x for x in P if len(x) > 40)[:9000]
 
 
@@ -379,6 +382,9 @@ def tara(proba=False, zile=0):
                         continue
                     L, rez = T.gaseste(t, text), text[:600]
                 V[u] = azi.strftime("%Y-%m-%d")
+                tt = re.sub(r"[\s-]+", " ", fara_diacritice(t)).lower()
+                if NATIONAL.search(tt):
+                    L = [x for x in L if T.nume[x] in tt]
                 if L and re.match(r"20\d\d-\d\d-\d\d$", d) and d >= prag and importanta(t, rez) >= 1:
                     c["gasite"] += 1
                     out.append((L, {"t": t[:220], "u": u, "d": d, "s": x["nume"], "i": importanta(t, rez, True), "a": 1}))
