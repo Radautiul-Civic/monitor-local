@@ -105,11 +105,50 @@ def strange(R):
     return json.loads(subprocess.run(["node", "-e", js], input=json.dumps(R), capture_output=True, text=True, check=True).stdout)
 
 
+def scrie_note(I, j, C, R, lista, intoarse=(), erori=None):
+    """Rapoartele R = {localitate: raport} intră în clasamentul județului: locurile, istoricul, fișa fiecăreia și pagina județului. erori = de ce nu s-a putut citi, pentru
+    cele care rămân fără notă."""
+    from monitor_colector import clasament as K
+    from monitor_colector.verificator_noapte import istoric_nou
+    baze, L = ["intern/clasament", "accessinfo/clasament"], []
+    for x in C["uat"]:
+        s = x["slug"]
+        u = lista.get(s) or x
+        if s in R:
+            if R[s]["scor"] < K.SCOR_NESIGUR and not u.get("inrolat"):
+                x = dict(K.rand(u, None), eroare=K.NESIGUR)
+            else:
+                x = K.rand(u, R[s])
+        elif "scor" not in x and (erori or {}).get(s):
+            x = dict(x, eroare=erori[s])
+        L.append({k: v for k, v in x.items() if k != "loc"})
+    cu = sorted([x for x in L if "scor" in x], key=lambda x: (-x["scor"], x["nume"]))
+    for i, x in enumerate(cu, 1):
+        x["loc"] = i
+    C.update(uat=cu + sorted([x for x in L if "scor" not in x], key=lambda x: x["nume"]), scanate=len(cu))
+    H = I.json(f"accessinfo/clasament/{j}-istoric.json", {}) or {}
+    for x in cu:
+        if x["slug"] in R:
+            vechi = [y for y in H.get(x["slug"]) or [] if not (x["slug"] in intoarse and (y.get("data") or "") > x["data"])]
+            H[x["slug"]] = istoric_nou(vechi, {"data": x["data"], "scor": x["scor"], "nota": x["nota"], "numar": {k: x[k] for k in ("gasit", "vechi", "partial", "negasit")}})
+    for b in baze:
+        I.scrie(f"{b}/{j}.json", C)
+        I.scrie(f"{b}/{j}-istoric.json", H)
+        for s in R:
+            I.scrie(f"{b}/{j}/{s}.json", R[s])
+    J, D = I.json(f"accessinfo/judete/date/{j}/judet.json", None), {x["slug"]: x for x in cu}   # nota apare și pe pagina județului și a localității
+    if J:
+        for x in J.get("uat") or []:
+            for k in ("scor", "nota", "loc"):
+                x.pop(k, None)
+                if x["slug"] in D:
+                    x[k] = D[x["slug"]].get(k)
+        I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
+
+
 def indreapta(I, j, lista, V):
     """Notele unui județ, socotite din nou din rapoartele lor. Rapoartele orașelor înrolate sunt ale verificatorului de noapte, dar locul în clasament se reface."""
     from monitor_colector import clasament as K
-    from monitor_colector.verificator_noapte import istoric_nou
-    baze = ["intern/clasament", "accessinfo/clasament"]
     C = I.json(f"accessinfo/clasament/{j}.json", None)
     if not C:
         return print(f"== {j}: fără clasament")
@@ -121,38 +160,8 @@ def indreapta(I, j, lista, V):
     for s in intoarse:
         R[s] = dict(V[s], din_rularea_anterioara=True, eroare_acum="site-ul nu a putut fi citit până la capăt")
         R[s].pop("itemi", None)
-    L, schimbate = [], [s for s in R if R[s]["scor"] != inainte[s] or s in scoase or s in intoarse]
-    for x in C["uat"]:
-        s = x["slug"]
-        if s in schimbate:
-            u = lista.get(s) or x
-            if R[s]["scor"] < K.SCOR_NESIGUR and not u.get("inrolat"):
-                x = dict(K.rand(u, None), eroare=K.NESIGUR)
-            else:
-                x = K.rand(u, R[s])
-        L.append({k: v for k, v in x.items() if k != "loc"})
-    cu = sorted([x for x in L if "scor" in x], key=lambda x: (-x["scor"], x["nume"]))
-    for i, x in enumerate(cu, 1):
-        x["loc"] = i
-    C.update(uat=cu + sorted([x for x in L if "scor" not in x], key=lambda x: x["nume"]), scanate=len(cu))
-    H = I.json(f"accessinfo/clasament/{j}-istoric.json", {}) or {}
-    for x in cu:
-        if x["slug"] in schimbate:
-            vechi = [y for y in H.get(x["slug"]) or [] if not (x["slug"] in intoarse and (y.get("data") or "") > x["data"])]
-            H[x["slug"]] = istoric_nou(vechi, {"data": x["data"], "scor": x["scor"], "nota": x["nota"], "numar": {k: x[k] for k in ("gasit", "vechi", "partial", "negasit")}})
-    for b in baze:
-        I.scrie(f"{b}/{j}.json", C)
-        I.scrie(f"{b}/{j}-istoric.json", H)
-        for s in schimbate:
-            I.scrie(f"{b}/{j}/{s}.json", R[s])
-    J, D = I.json(f"accessinfo/judete/date/{j}/judet.json", None), {x["slug"]: x for x in cu}   # nota apare și pe pagina județului și a localității
-    if J:
-        for x in J.get("uat") or []:
-            for k in ("scor", "nota", "loc"):
-                x.pop(k, None)
-                if x["slug"] in D:
-                    x[k] = D[x["slug"]].get(k)
-        I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
+    schimbate = [s for s in R if R[s]["scor"] != inainte[s] or s in scoase or s in intoarse]
+    scrie_note(I, j, C, {s: R[s] for s in schimbate}, lista, intoarse)
     d = [R[s]["scor"] - inainte[s] for s in schimbate if s not in intoarse]
     print(f"== {j}: {len(schimbate)} note refăcute din {len(R)}; scoase {sum(map(len, scoase.values()))} potriviri greșite; în medie {sum(d) / max(1, len(d)):+.1f}, cel mai mult {min(d, default=0):+d}"
           f"; fără notă acum: {', '.join(s for s in schimbate if R[s]['scor'] < K.SCOR_NESIGUR) or 'niciuna în plus'}; întoarse la raportul dinainte: {', '.join(f'{s} ({inainte[s]} > {R[s]['scor']})' for s in intoarse) or 'niciuna'}", flush=True)

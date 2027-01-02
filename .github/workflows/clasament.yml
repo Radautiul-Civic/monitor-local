@@ -39,8 +39,9 @@ jobs:
       - name: Partea ${{ matrix.parte }} din 8
         env:
           VERIFICA_PROXY: http://127.0.0.1:8099/verifica/scanare.php
+          ADANC_SECUNDE: "90"   # aceleași două trepte ca în judete.yml: altfel duminica nota Sucevei ar scădea la loc
         run: |
-          node tools/verifica_site.js --lista "surse/uat/judet-${{ inputs.judet || 'suceava' }}.json" --parte ${{ matrix.parte }}/8 --dosar parte > /dev/null
+          node tools/verifica_site.js --lista "surse/uat/judet-${{ inputs.judet || 'suceava' }}.json" --parte ${{ matrix.parte }}/8 --adanc --dosar parte > /dev/null
           rm -f parte/*-linkuri.json
           cat parte/rezumat.md | head -40
       - uses: actions/upload-artifact@v4

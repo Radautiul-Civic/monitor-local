@@ -120,3 +120,44 @@ def test_notele_date_se_strang_si_se_urca(tmp_path):
     assert C["uat"][0]["anterior"] and [h["scor"] for h in F["accessinfo/clasament/z-istoric.json"]["b"]] == [83]
     assert F["intern/clasament/z/a.json"]["indicatori"][0]["stare"] == "negasit" and F["accessinfo/clasament/z/b.json"]["din_rularea_anterioara"]
     assert F["accessinfo/judete/date/z/judet.json"]["uat"] == [{"slug": "a", "hcl": 3, "scor": 75, "nota": "B", "loc": 2}, {"slug": "b", "scor": 83, "nota": "B", "loc": 1}, {"slug": "d"}]
+
+
+def test_ce_note_se_recitesc():
+    import sys
+    sys.path.insert(0, "tools")
+    from reia_note import de_recitit
+    L = [{"slug": s, "site": "https://x.ro"} for s in "abcde"] + [{"slug": "f"}]
+    C = {"uat": [{"slug": "a", "scor": 80, "pagini": 90}, {"slug": "b", "scor": 40, "pagini": 90}, {"slug": "c", "scor": 70, "pagini": 20}, {"slug": "d", "eroare": "Am găsit prea puțin"}, {"slug": "e", "eroare": "Site-ul nu permite citirea automată (robots.txt)."}]}
+    assert [u["slug"] for u in de_recitit(C, L)] == ["b", "c", "d"]
+
+
+def test_urcarea_notelor_recitite(tmp_path, monkeypatch):
+    import json
+    import sys
+    sys.path.insert(0, "tools")
+    import reia_note as c
+    from monitor_colector import intern_ftp
+    r = {"scor": 84, "nota": "B", "data": "2027-01-02", "url": "https://x.ro/", "pagini": 250, "numar": {"gasit": 30}, "indicatori": [{"id": "buget"}]}
+    (tmp_path / "z").mkdir()
+    for n, x in {"a.json": r, "b.json": dict(r, scor=40, pagini=10), "d.eroare.json": {"eroare": "Site-ul cere o verificare anti-robot, pe care nu o ocolim."}, "a-linkuri.json": []}.items():
+        (tmp_path / "z" / n).write_text(json.dumps(x))
+    F = {"accessinfo/clasament/z.json": {"uat": [{"slug": "b", "nume": "B", "tip": "comună", "scor": 90, "loc": 1}, {"slug": "a", "nume": "A", "tip": "comună", "eroare": "x"}, {"slug": "d", "nume": "D", "tip": "comună", "eroare": "x"}]},
+         "accessinfo/clasament/z/b.json": dict(r, scor=90, pagini=80)}
+
+    class I:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def json(self, p, implicit=None):
+            return F.get(p, implicit)
+
+        def scrie(self, p, x):
+            F[p] = x
+    monkeypatch.setattr(intern_ftp, "Intern", I)
+    monkeypatch.setattr(c, "lista", lambda j: {"uat": [{"slug": s, "nume": s.upper(), "tip": "comună"} for s in "abd"]})
+    c.urca(str(tmp_path))
+    assert [(x["slug"], x.get("scor"), x.get("loc")) for x in F["accessinfo/clasament/z.json"]["uat"]] == [("b", 90, 1), ("a", 84, 2), ("d", None, None)]
+    assert "anti-robot" in F["accessinfo/clasament/z.json"]["uat"][2]["eroare"] and F["accessinfo/clasament/z/a.json"]["scor"] == 84
