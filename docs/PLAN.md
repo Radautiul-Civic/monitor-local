@@ -26,7 +26,7 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [ ] 2.01, chatul: la 1.01 proba subdomeniilor a văzut, de două ori, toate cele 64 de adrese, plus robots.txt și sitemap.xml; la 31.12 nu se vedea niciuna. Nu se știe cauza: se repetă la poartă.
 - [x] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate (546 de descoperiri citite, 34 de dovezi deschise, toate schimbările de peste 15 puncte). Reparate patru greșeli ale verificatorului; 18 localități au
   primit notă, 15 o notă mai mare, pe drept. În cele șapte județe au rămas fără notă 52 de localități: cele mai multe au refuzat citirea azi și trec la rândul lor săptămânal.
-- [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
+- [x] 2.01, runda de prânz, fără funcție nouă: „Taxele pe 2027”, documentul original la 89 de localități din cele șase județe și la încă 159 din restul țării. 241 din 248 aveau răspunsul și documentul bune; restul, reparate (jurnalul de mai jos).
 - [x] 2.01, chatul: poarta de lansare, trecută: 64 din 64 de adrese văzute, cu robots.txt și sitemap.xml; resturi în cel mult 0,25% din titluri, niciun nume; 25 din 27 de documente bune; testele trec. La cererea lui Luca („deschidem”),
   Bacău, Botoșani, Buzău, Cluj, Olt și Vâlcea sunt în lansare.php: pot fi găsite pe Google și au contorul misiunilor pornit.
 - [x] 2.01, chatul: articolele cu sume (ARTICOLE.md): primele 12 ciorne, toate din Suceava, sunt în zona internă, la „Articole de aprobat”. Apar pe site doar după aprobarea lui Luca.
@@ -68,6 +68,8 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 - [ ] Localitățile care publică anunțuri de consultare (87 la 30.12, lista e în `judete/date/<județ>/propuneri.json`): de recitit mai des de o dată pe săptămână, doar pagina lor cu proiecte. Un termen
   e de obicei de 10 zile, deci unele anunțuri se închid înainte să le vedem.
 - [ ] Data din subiect luată drept data ședinței: la Horezu, hotărârea 139 („execuția bugetului ... la data de 30.06.2026”) apare ca adoptată pe 30 iunie 2026, iar pagina spune „ultima ședință: 30 iunie”. De verificat și la alte localități.
+- [ ] Hotărârile altei localități (găsite la prânz, 2.01, cu `proba-invata.yml`, „dubluri 2”): Cilieni și Slobozia Conachi, reparate. De văzut: la Cilieni (Olt) recitirea nu a adus nicio hotărâre din 2026;
+  Slobozia Conachi (Galați) a rămas cu patru documente din 2018; Dragomirești și Motăieni (Dâmbovița) au 12 documente la fel, iar Mașloc și Ortișoara (Timiș), trei: nu se știe ale cui sunt. Proba se reia lunar.
 - [ ] Orașele de reîncercat: Motru, Urziceni, Salonta, Calafat (`_de_reincercat` din sectiuni.json).
 - [ ] Cititoare pentru registrele cu JavaScript: Craiova, Brașov, Constanța, Galați, apoi restul.
 - [ ] În căutare, și hotărârile cu subiect, dar fără dată (cele mai vechi de 30 pe localitate, de exemplu la Sebeș): așezate după an și număr.
@@ -77,7 +79,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 
 O singură funcție pe rundă, dusă până la capăt. Întâi se verifică pe date că se poate și cât de exact iese; sub 9 exemple corecte din 10, funcția nu apare pe site, iar cauza se notează aici.
 
-- [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026): un control pe documentul original la zece hotărâri (la 29.12 s-au citit doar titlurile); din ianuarie, textele trec singure la „termenul a fost”; termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal dintr-o sursă oficială (art. 462, 467, 472; la 1.01 doar site-ul privat a putut fi citit). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
+- [ ] „Taxele pe 2027”, continuarea (pagina e publică din 29.12.2026; controlul pe documentul original, făcut la 2.01.2027): termenele de plată și reducerea de la 31 martie, după ce se citește Codul fiscal dintr-o sursă oficială (art. 462, 467, 472; la 2.01 legislatie.just.ro a dat eroare, mfinante.gov.ro nu a răspuns, iar pe static.anaf.ro s-a deschis doar forma din 2016). Se face la controlul de duminică, nu ține rândul funcțiilor noi.
 - [ ] „Ce poți influența acum”, continuarea (pagina e publică din 30.12.2026, rândul funcțiilor noi trece mai departe): anunțurile puse ca pagină, nu ca document, nu intră încă; la anunțurile fără subiect în titlu (Iernut,
   Isaccea) obiectul se citește la prima deschidere reușită; textul din „Învață pe viu” despre propuneri să ducă la /participa/.
 - [ ] „Ce înseamnă”, continuarea (publică din 31.12.2026, rândul funcțiilor noi trece mai departe): și în listele monitoarelor de oraș (app.js are GLOSAR-ul lui, scris pentru Rădăuți: „Municipiul Rădăuți”,
@@ -189,3 +191,8 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   pagini cu liste, fără textul în ele. 86 de site-uri au refuzat azi citirea; nu s-a insistat.
 - 2.01.2027: pagina „Verifică o primărie” avea textul închis la culoare pe fond albastru, după schimbarea de stil de ieri: reparată.
 - 2.01.2027, colectarea de noapte (Bihor, Bistrița-Năsăud, Brăila, Brașov, Caraș-Severin, Dâmbovița): fără erori. Rulările eșuate din ultima zi erau probe, reluate cu bine în aceeași zi.
+- 2.01.2027, la prânz: taxele pe 2027, controlate pe document, nu pe titlu. Deschise hotărârile a 331 din cele 406 localități la care spuneam că am găsit votul; la 248 s-a putut citi textul: 241 bune (în cele șase județe, 84 din 89). Greșite: la
+  Hemeiuș, Aghireșu, Roma și Ormeniș documentul pus la hotărâri e un proiect; la Cilieni era hotărârea altei comune; la Robeasca, alt document era pus în față; la Căldăraru, o modificare a taxelor pe 2026. De acum documentul deschis are
+  ultimul cuvânt: un proiect nu mai trece drept vot și nu mai dă cifre (TAXE.md).
+- 2.01.2027: din 461 de hotărâri arătate la Cilieni (Olt, județ lansat), 332 erau ale comunei Giuvărăști, iar la Slobozia Conachi (Galați), 260 din 264 erau ale comunei Teliucu Inferior (Hunedoara): site-urile celor două primării trimit la ele.
+  Scoase, cu regulă și teste. Proba pe toată țara (129.403 hotărâri, 1.887 de localități) nu a mai găsit alt caz mare.

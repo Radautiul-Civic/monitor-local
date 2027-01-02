@@ -42,7 +42,7 @@ Pagina: `monitor.accessinfo.ro/taxe/` (site_accessinfo/taxe/, site/assets/taxe.j
 `date/<județ>/taxe.json` și `judete/taxe.json`. Intrări: prima pagină, pagina județului și a localității, monitoarele de oraș (din noiembrie până în aprilie).
 
 - Patru răspunsuri: votat, probabil (titlul nu spune anul), doar proiectul, nu am găsit. „Nu am găsit” nu devine niciodată „nu s-a votat”.
-- Se spune doar ce scrie în titlu. Nu se dau sume sau cote din document.
+- Răspunsul vine din titlu, iar documentul deschis îl poate îndrepta: un proiect pus printre hotărâri nu e vot (TAXE.md, 2.01.2027). Sumele sunt treaba comparatorului.
 - Nu răspund la întrebare: taxa pe camioane, scutirile, majorările pentru o singură clădire, hotărârile revocate. Taxele speciale (salubrizare) apar separat.
 - La București, răspunsul e al Consiliului General, pentru toate sectoarele.
 - Pagina vorbește din mai despre anul următor. Textele despre lege sunt în `LEGE` din taxe.js, pe ani: pentru 2028 se scriu abia după ce legea e citită; până atunci pagina arată doar regulile generale.

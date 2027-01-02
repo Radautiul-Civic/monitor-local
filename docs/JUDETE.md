@@ -151,3 +151,9 @@ Craiova, Galați, Focșani, Brăila, Zalău, Constanța.
 - „Stabilirea impozitelor pentru anul X”, fără dată, cu număr peste 30 și peste celelalte din an, e din anul X - 1. Modificările și rectificările rămân în anul lor.
 - O hotărâre cu dată din viitor nu se arată.
 - Ce ar schimba regula, fără să scrie nimic: `proba-invata.yml` cu „numere mutate valcea olt” (slug-urile județelor). La 1.01: 71 de hotărâri din 7 județe (53 la Horezu). Citite cu ochiul, 26 dintre ele: toate plauzibile; documentele originale nu au fost deschise.
+
+## Hotărârile altei localități (2.01.2027)
+
+Două feluri de site-uri aduceau hotărârile altcuiva: platforma din Olt, unde adresa spune localitatea (`/portal-administratie-publica/<localitate>/`), iar Cilieni trimite și la Giuvărăști; și șablonul rămas cu documentele primei comune (Slobozia
+Conachi, cu cele din Teliucu Inferior). `al_altei_localitati` din national.py le oprește la citire, la noutăți și la taxe; șabloanele se trec în `NU_ALE_EI`. Proba: `proba-invata.yml` cu „dubluri 2” (același număr, aceeași zi, același titlu la
+două localități; titlurile nu se scriu în jurnal). Întâi se deschide documentul, ca să se vadă a cui e hotărârea.

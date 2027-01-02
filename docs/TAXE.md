@@ -21,6 +21,9 @@ comparație cu localități asemănătoare și anii din urmă. Sub comparator r�
 
 - O pagină cu multe hotărâri (o listă) dă doar documentul cu numărul căutat; altfel nu se citește nimic, ca să nu se ia taxele altui an.
 
+- **Documentul are ultimul cuvânt** (2.01.2027, `felul_documentului` și `dupa_document` din taxe_an.py): când antetul spune „proiect de hotărâre”, rândul trece la proiecte și nu dă cifre; când documentul nu e despre impozite, pagina
+  spune că legătura duce la altceva. Lista: `surse/taxe/documente.json` (controlul) și `_documente` din `judete/taxe-citite.json` (citirea zilnică). Rândurile din regista.ro nu se judecă drept „alta”: rândul poate fi al altui document.
+
 ## Reguli
 
 - O sumă apare doar dacă toate numerele ei sunt citite din hotărâre sau vin din lege. Altfel pagina spune că nu am putut citi.
@@ -32,6 +35,8 @@ comparație cu localități asemănătoare și anii din urmă. Sub comparator r�
 - Diferența dintre oraș și comună vine din coeficient, deci nu se compară între ele.
 
 ## Cât de sigur e
+
+„A votat consiliul?”, control pe document la 2.01.2027: 331 de localități, 248 cu text citit, 241 bune (97%). Se reia cu `taxe-sume.yml`: „texte”, anul și `judete` (textele și ce arată pagina azi, criptate cu cheia dată); „sterge” la sfârșit.
 
 Control la 1-2.01.2027, pe citatul din document: cota, la 175 de localități, cinci greșite (limita legii luată drept cotă votată, cota firmelor, clădirea mixtă); păstrat nivelul (fără 7,3%), 24 din 24;
 cu 7,3%, 18 citite toate, una greșită; mașini, 24 din 24. La Rădăuți, citirea automată a dat exact cifrele verificate de om. Comparația de la un an la altul a 936 de cote a scos încă nouă greșeli, aproape
