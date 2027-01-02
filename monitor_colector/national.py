@@ -660,6 +660,8 @@ class Colectare:
         self.initiale = linkuri or []
         self.cj = str(u.get("siruta") or "").startswith("cj-")
         self.registre, self.inchise, self._robots_altii = {}, {}, {}   # monitorul oficial local ținut pe alt site (registre.py)
+        for x in u.get("registre") or []:   # registrul știut din listă, când site-ul primăriei nu se lasă citit automat
+            registre.cauta(x, self.registre, self.inchise)
         w = re.findall(r"[a-z]+", norm(u.get("nume") or ""))
         n = r"[\s._\-]+".join(w)
         if len(w) > 1 and len(w[-1]) > 3:   # și prescurtat: „hcl-gh-doja-nr-21-din-28-05-2026”
