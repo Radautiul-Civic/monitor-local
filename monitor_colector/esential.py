@@ -96,7 +96,7 @@ def concret(s):
 R_NUMAR = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?|\d{1,2}\.\d{1,2}\.(?:20)?\d\d")
 R_TAIAT = re.compile(r"\b(?:prevederile|prevazute?|la|de|din|cu|si|in|nr|art|alin|lit|conform|catre|pentru|al|ale)\W*$")
 R_NU = re.compile(r"^sum\w*\s+(?:prevazut|mention|aprobat)|inmatricul|\bseri[ae]\b|sasiu|\bse\s+completeaza\s+cu\s+prevederile|etichet|\bsemnez|lei\s*/\s*me\b|calitate\s+de\s+proprietar|mai\s+sus|se\s+regasesc\s+in|\b(?:este|sunt|astfel)\W*$|\bmodel\w*\s*-?\s*cadru")
-R_SLAB = re.compile(r"creante\w*\s+(?:fiscale\s+)?restante|\bcurs(?:ul|ului)?\b.{0,40}(?:euro|eur|lei)|12\s+tone|\bcod(?:ul)?\s+(?:indicator\s+)?\d|capitol(?:ul|ului)?\s+(?:de\s+venituri|bugetar)|documentelor\s+justificative|\btva\b.{0,8}$")
+R_SLAB = re.compile(r"creante\w*\s+(?:fiscale\s+)?restante|\bcurs(?:ul|ului)?\b.{0,40}(?:euro|eur|lei)|12\s+tone|\bcod(?:ul)?\s+(?:indicator\s+)?\d|capitol(?:ul|ului)?\s+(?:de\s+venituri|bugetar)|documentelor\s+justificative")
 R_OM_PLATESTE = re.compile(r"/\s?(?:persoan|luna|an\b|zi|gospodar|mp|mc|m3|elev|copil)|pe\s+(?:persoana|luna|gospodarie|elev|copil)|de\s+persoana")
 
 
