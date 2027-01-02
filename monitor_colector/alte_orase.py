@@ -15,6 +15,7 @@ import re
 import sys
 import time
 from html.parser import HTMLParser
+from datetime import date
 from urllib.parse import urljoin, unquote
 
 import requests
@@ -67,7 +68,15 @@ def linkuri(html, baza):
 
 
 def data_din(text):
-    """Prima dată dintr-un text: 25.02.2026, 25-02-2026, „25 februarie 2026”."""
+    """Prima dată dintr-un text: 25.02.2026, 25-02-2026, „25 februarie 2026”. „31.30.2026” (greșit chiar pe site) nu e o dată."""
+    z = _data_din(text)
+    try:
+        return date.fromisoformat(z).isoformat() if z else None
+    except ValueError:
+        return None
+
+
+def _data_din(text):
     t = norm(unquote(text or ""))
     m = re.search(r"(\d{1,2})[.\-/_](\d{1,2})[.\-/_](20\d\d)", t)
     if m:

@@ -229,7 +229,7 @@
     var K = {};
     return H.map(function (x) {
       var k = x[0] + "-" + x[1], c = curat(x[3], x[0]), t = c ? faraNume(c) : ""; K[k] = (K[k] || 0) + 1; if (K[k] > 1) k += "-" + K[k];
-      return { k: k, nr: x[0], an: x[1], d: x[2] || "", t: t, tk: window.Teme.din(t || String(x[3] || "")), brut: faraNume(String(x[3] || "").replace(/^\s*pdf:\s*/i, "")), u: x[4], loc: loc };
+      return { k: k, nr: x[0], an: x[1], d: /^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(x[2] || "") ? x[2] : "", t: t, tk: window.Teme.din(t || String(x[3] || "")), brut: faraNume(String(x[3] || "").replace(/^\s*pdf:\s*/i, "")), u: x[4], loc: loc };
     });
   }
   function scurt(h) { return h.t ? window.Ziar.titlu(h.t, h.loc) : ""; }

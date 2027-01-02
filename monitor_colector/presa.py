@@ -9,6 +9,7 @@ Un articol ajunge la o localitate doar dacă o numește limpede, în titlu sau �
 iar astfel de titluri numesc adesea persoane private.
 """
 import calendar
+import functools
 import html
 import json
 import os
@@ -89,6 +90,8 @@ def potrivit(titlu, rezumat):
 def importanta(titlu, rezumat="", tara=False):
     """0-4: cât de mult ține articolul de banii și deciziile comunității. De la 3 în sus stă primul, până la 30 de zile."""
     t, r = fara_diacritice(titlu).lower(), fara_diacritice(rezumat).lower()
+    if NATIONAL.search(re.sub(r"[\s-]+", " ", t)) or PARTID.search(t):   # partidele nu stau primele, oricâți bani ar fi în titlu
+        return 1
     return min(4, 2 * bool(BANI.search(t)) + (2 if PUTERE.search(t) else 1 if ADMIN.search(t) or PUTERE.search(r) else 0) + (1 if tara else 0))
 
 
@@ -203,10 +206,20 @@ def colecteaza(slug, candidate, arata=False):
     return pe, surse
 
 
+@functools.lru_cache(1)
+def _nationale():
+    with open(os.path.join(RAD, "surse", "presa", "publicatii.json"), encoding="utf-8") as f:
+        return frozenset(x["nume"] for x in json.load(f).get("nationale", []))
+
+
 def imbina(vechi, noi):
     prag = (datetime.now(timezone.utc) - timedelta(days=ZILE)).strftime("%Y-%m-%d")
     out, v, tt = [], set(), []
     for x in sorted(noi + vechi, key=lambda x: x["d"], reverse=True):
+        x.pop("i", None)
+        i = importanta(x["t"], "", x.get("s") in _nationale())   # după regula de acum, și la cele vechi
+        if i > 1:
+            x["i"] = i
         c = {w for w in re.findall(r"\w+", fara_diacritice(x["t"]).lower()) if len(w) > 2}
         if x["u"] in v or any(len(c & y) >= 0.6 * max(1, min(len(c), len(y))) for y in tt) or x["d"] < prag or not potrivit(x["t"], ""):
             continue
@@ -238,6 +251,7 @@ def scrie(I, j, pe, surse=None):
 
 
 # ---------- publicațiile naționale (2.01.2027: articolul din Observator despre luminițele de la Isaccea, „Un oraș cu 4.500 de oameni...”, fusese ratat) ----------
+PARTID = re.compile(r"\bpartid|\bbaron|\bliberal\w*\b|social[- ]democrat|trucat")
 LOCAL = re.compile(PUTERE.pattern + r"|\bcomun[ae]i?\b|\bsat(?:ul|ului|e|ele|elor)?\b|\bsaten|\boras(?:ul|ului|e|el)?\b|\blocalitat|\bmunicipi|\blocuitor|\boamenii?\b.*\b(?:apa|canalizare|drum|bani)\b|luminit|beculet|"
                    r"brad(?:ul)? de craciun|ornament|targ(?:ul)? de craciun|termoficare|salubri|\bgunoi|\bstrad[ae]|\bstrazi|asfalt|\bscoal|gradinit|dispensar|canalizare|\bparc(?:ul|uri)?\b")
 STRAIN = re.compile(r"/(?:extern[ae]?|international|sport|showbiz|monden|horoscop|lifestyle|stiri-externe|fotbal|retete|vremea|mapamond|entertainment|vedete|sanatate|tech|auto)(?:/|-)")

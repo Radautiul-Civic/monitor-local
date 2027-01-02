@@ -166,7 +166,7 @@
   var SUMA = /\d[\d.]*(?:,\d+)?\s?(?:de\s)?(?:(?:mii|milioane)\s(?:de\s)?)?(?:lei|euro)(?:\s(?:cu|fără)\sTVA)?(?:\s?\/\s?[a-zăâîșț]+(?:\s?\/\s?[a-zăâîșț]+)?)?|\d+(?:,\d+)?\s?%/gi;
   function marcat(q) { return esc(q).replace(SUMA, function (x) { return "<mark>" + x + "</mark>"; }); }
   // care merge în față: ordinea din `alege`, dar una cu explicație aprobată sau cu ceva concret în document trece înaintea uneia despre care știm doar titlul
-  function inFata(A, es, art) { var b = 0, m = 1e9; A.forEach(function (h, i) { var e = es(h), g = i - (art && art(h) ? 9 : e ? 1.5 + e.c : 0); if (g < m) { m = g; b = i; } }); return b; }
+  function inFata(A, es, art) { var b = 0, m = 1e9; A.forEach(function (h, i) { var e = es(h), g = i - (art && art(h) ? 12 : e ? 4 + e.c : 0); if (g < m) { m = g; b = i; } }); return b; }
   // o: { et, t (titlul), a (adresa), nr (rândul cu numărul și data), e (citatele), ar (articolul aprobat), brut (titlul din document), ins, face, intreaba, inst }
   function fata(o) {
     var Q = o.ar ? "" : o.e ? '<blockquote>' + o.e.q.map(function (q) { return "<p>„" + marcat(q.replace(/["„”“]/g, "’")) + "”</p>"; }).join("") + "</blockquote>"

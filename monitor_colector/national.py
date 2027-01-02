@@ -1344,6 +1344,9 @@ def rand(u, r, c):
     return x
 
 
+R_ZI = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$")   # datele vechi, greșite chiar pe site („31.30.2026”), nu intră în noutăți
+
+
 def noutati(J, rezultate, monitoare=None, azi=AZI):
     """Ce e nou în județ, pentru pagina lui: ultimele hotărâri, proiectele, calendarul ședințelor. rezultate: {slug: fișa localității};
     monitoare: {slug: sedinte.json al monitorului complet}. O zi în care s-au adoptat hotărâri a fost zi de ședință."""
@@ -1358,7 +1361,7 @@ def noutati(J, rezultate, monitoare=None, azi=AZI):
                     v[a] = b
     for s in nume:
         r = rezultate.get(s) or {}
-        H_ = sorted((x for x in r.get("hcl") or [] if x[2] and de_la <= x[2] <= azi), key=lambda x: (x[2], x[0]), reverse=True)
+        H_ = sorted((x for x in r.get("hcl") or [] if x[2] and R_ZI.match(x[2]) and de_la <= x[2] <= azi), key=lambda x: (x[2], x[0]), reverse=True)
         cate = {}
         for x in H_:
             cate[x[2]] = cate.get(x[2], 0) + 1
@@ -1586,7 +1589,7 @@ def azi_in_tara(N, S, azi=AZI):
         noi[j] = sum(x["n"] for x in n.get("sedinte") or [] if d7 <= x["d"] <= azi)   # harta din capul primei pagini
         total["hotarari7"] += noi[j]
         for x in n.get("decizii") or []:
-            if x[1] in vazut or x[0] > azi or len(re.sub(r"[\W\d]+", "", x[4])) < 40 or not re.search(r"\bprivind|\bpentru|\baprob|referito", norm(x[4])):
+            if x[1] in vazut or x[0] > azi or not R_ZI.match(x[0]) or len(re.sub(r"[\W\d]+", "", x[4])) < 40 or not re.search(r"\bprivind|\bpentru|\baprob|referito", norm(x[4])):
                 continue   # câte una de la fiecare localitate, doar cele al căror obiect se înțelege
             vazut.add(x[1])
             L.append([x[0], j, x[1], nume.get(x[1], x[1]), x[2], x[3], x[4][:230], x[5]])

@@ -56,7 +56,7 @@
     return pL.then(function () {
       var T = A.total || {}, S = (A.sedinte || []).filter(function (x) { return x[0] >= AZI; });
       function jn(j) { return j === "bucuresti" ? "București" : NUMEJ[j] || j; }
-            var Z = window.Ziar, D = (A.decizii || []).map(function (x) { var t = curat(x[6], x[4]); return t && { t: t, d: x[0], nr: x[4], an: x[5], j: x[1], s: x[2], n: x[3], l: x[1] + "/" + x[2], u: x[7], x: x }; }).filter(Boolean), F = Z.alege(D, AZI, 7);
+            var Z = window.Ziar, D = (A.decizii || []).map(function (x) { var t = curat(x[6], x[4]); return t && /^\d{4}-(0[1-9]|1[0-2])-/.test(x[0]) && { t: t, d: x[0], nr: x[4], an: x[5], j: x[1], s: x[2], n: x[3], l: x[1] + "/" + x[2], u: x[7], x: x }; }).filter(Boolean), F = Z.alege(D, AZI, 7);
       function pag(h) { return adresa(h.j, h.s) + "#h/" + h.nr + "-" + h.an; }
       function mie(n, u, m) { return n === 1 ? "1 " + u : nr(n) + (n % 100 > 19 || n % 100 === 0 ? " de " : " ") + m; }
       function inte(t) { var T_ = window.Termeni, K = T_ ? T_.gaseste(t, 1) : []; return T_ ? T_.L.filter(function (x) { return x.k === K[0]; })[0] : null; }
