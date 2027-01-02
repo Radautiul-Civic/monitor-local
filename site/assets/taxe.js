@@ -39,13 +39,15 @@
       var b = H.filter(function (y) { return y[2] === "n"; })[0] || h, m = H.filter(function (y) { return y[2] === "m"; })[0], A = H.filter(function (y) { return y !== b; });
       o = cap("votat", "Votate", "Da, taxele pe " + an + " sunt votate", cine + " a votat hotărârea" + (b[0] ? " " + pe(b[0]) : " în " + (an - 1) + " (ziua nu apare pe site)") + (m && m !== b ? " și a modificat-o" + (m[0] ? " " + pe(m[0]) : " apoi") : "") + ". Sumele sunt în anexele ei." +
         (b[3] === "mentinute" ? " Titlul spune că taxele <b>rămân la nivelul de acum</b>." : b[3] === "indexate" ? " Titlul spune că taxele sunt <b>indexate</b>, adică mărite cu inflația." : "")) +
-        doc(b[2] === "m" ? "Modificarea hotărârii" : "Hotărârea", titlu(b), b[5], "Deschide hotărârea");
+        doc(b[2] === "m" ? "Modificarea hotărârii" : "Hotărârea", titlu(b), b[5], b[6] ? "Deschide documentul" : "Deschide hotărârea");
+      if (b[6]) o += '<p class="nota">Titlul de pe site vorbește despre taxe, dar documentul din spatele lui pare să fie altul. Hotărârea o poți <a href="#cerere">cere primăriei</a>.</p>';
       if (L && h[0] && h[0] < L.din) o += '<p class="nota">Votul e dinainte de ' + C.zi(L.din) + ", când s-au schimbat regulile pentru " + an + ". " + (inca ? "Consiliul mai poate modifica hotărârea" : "Consiliul o putea modifica") + " până pe " + C.zi(L.pana) + ". Dacă apare o hotărâre nouă pe site, o vei vedea aici.</p>";
       if (A.length) o += alte("Tot despre taxele pe " + an, A);
     } else if (x.s === "posibil") {
       o = cap("posibil", "De verificat", "Probabil da, dar titlul nu spune anul", cine + " a votat " + pe(h[0]) + " o hotărâre despre impozite și taxe locale. Titlul nu spune pentru ce an, așa că deschide documentul și caută „" + an + "”.") + doc("Hotărârea", titlu(h), h[5], "Deschide hotărârea");
     } else if (x.s === "proiect") {
       o = cap("proiect", "Proiect", "Am găsit proiectul, nu și votul", "Primăria a publicat documente despre taxele pe " + an + (P[0][0] ? "; cel de mai jos e din " + C.zi(P[0][0]) : "") + ". Hotărârea votată nu am găsit-o încă." + termen) + doc("Ce a publicat primăria", titlu([0, 0, 0, 0, P[0][1]]), P[0][2], "Deschide documentul");
+      if (P[0][3]) o += '<p class="nota">Titlul de pe site e al unei hotărâri, dar în document scrie „proiect de hotărâre”. De aceea nu îl socotim vot.</p>';
     } else {
       o = cap("gol", "Nu știm încă", "Nu am găsit hotărârea pentru " + an, (x.x === "registru" ? "Primăria își ține hotărârile pe un site care nu permite citirea automată. Le poți căuta tu acolo." : x.x === "refuz" ? "Site-ul primăriei nu s-a lăsat citit automat. Asta nu spune nimic despre vot: caută pe site, la hotărâri." : x.x === "fara" ? "Nu știm care e site-ul oficial al primăriei, așa că nu am avut unde căuta." :
         "Asta nu înseamnă că nu s-a votat. " + (x.u ? "Cea mai nouă hotărâre cu dată pe care o avem de aici e din " + C.zi(x.u) + "." : "De aici nu avem nicio hotărâre cu dată.")) + termen) +

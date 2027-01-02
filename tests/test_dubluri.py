@@ -30,3 +30,11 @@ def test_perechi():
     t = "Hotărârea nr. 5 privind aprobarea bugetului local al comunei"
     R = [(l, n, 2026, "2026-05-05", t, f"https://{l}.ro/a") for l in ("a", "b") for n in (1, 2, 3)] + [("c", 1, 2026, "2026-05-05", t + " altul", "")]
     assert [x[:3] for x in perechi(R)] == [(3, "a", "b")]
+
+
+def test_sablonul_altei_comune_si_proiectul_scris_gresit():
+    assert N.al_altei_localitati("https://primariaslobozia-conachi.ro/dbmol/files/hotarari/hcl/2023/139.pdf", "slobozia-conachi", "Galați")
+    assert not N.al_altei_localitati("https://primariaslobozia-conachi.ro/wp-content/uploads/2024/10/HCL-78-82.pdf", "slobozia-conachi", "Galați")
+    r = {"slug": "hemeius", "judet": "Bacău", "hcl": [[128, 2026, "2026-11-27", "Hotărârea nr. 128/2026 privind impozitele", "https://x.ro/Proeiect-de-hotarare-nr.128-din-27.11.2026.pdf"]]}
+    assert N.indreapta(r)["hcl"] == []
+    assert N.intregeste([30, 2026, None, "Hotărârea nr. 30 din 28.04. 2026 privind indexarea impozitelor", "u"])[2] == "2026-04-28"

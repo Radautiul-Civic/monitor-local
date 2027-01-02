@@ -84,7 +84,7 @@ def _an_strain(t, u, an):
     """Titlul vorbește despre alt an (nu data ședinței): „taxe și impozite 2026”, „modificarea H.C.L. nr. 290/2025”."""
     T = [re.sub(r"(?<!\d)\d{1,2}[ .]\d{1,2}[ .]20\d\d", " ", x) for x in text(t, u)]
     T[0] = re.sub(r"^\W*(?:hot\w*|h\.? ?c\.? ?l\.?)\D{0,40}\d{1,3}\D{0,8}20\d\d", " ", T[0])   # „Hotărârea nr. 12/2026 privind ...”: anul hotărârii
-    return bool(re.search(r"(?:pentru|pe|in|an|anul|anului|fiscal|taxe|impozite|locale|cu) (?:anul )?(?:fiscal )?(?!%d)20\d\d" % an, " ".join(T)) or R_MODIF.search(T[0]))
+    return bool(re.search(r"(?:pentru|pe|in|an|anul|anului|fiscal|taxe|impozite|imp|locale|cu) (?:anul )?(?:fiscal )?(?!%d)20\d\d" % an, " ".join(T)) or R_MODIF.search(T[0]))
 
 
 def localitate(hcl, proiecte, an, azi):
@@ -136,22 +136,64 @@ def localitate(hcl, proiecte, an, azi):
     return out
 
 
+R_LITERE = re.compile(r"\b(?:[a-z] ){4,}[a-z]\b")   # „H O T Ă R Â R E”
+
+
+def felul_documentului(t):
+    """Ce e, de fapt, documentul, după antetul lui: „proiect” (proiect de hotărâre, nu hotărâre), „alta” (nu e despre impozite) sau "".
+    Antetul se oprește la „privind”: orice hotărâre adoptată pomenește mai jos proiectul ei. Control pe 278 de documente, 2.01.2027: patru proiecte, toate adevărate."""
+    n = " ".join(norm((t or "")[:6000]).split())
+    if len(n) < 300:
+        return ""
+    n = R_LITERE.sub(lambda m: m[0].replace(" ", ""), n)
+    m = re.search(r"\bprivind|\bprivito|\breferito|\bcu privire|\bavand in vedere|\bintrunit|\bpentru (?:stabil|aprob)", n[:2500])
+    if re.search(r"\bpro[ei]{1,3}ct (?:de ?)?hot|\bhotarare\w* proiect\b", n[:m.start()] if m else n[:500]):
+        return "proiect"
+    return "alta" if re.search(r"\bhotarar", n[:1500]) and not re.search(r"impozit|\btax", n[:3000]) else ""
+
+
+def documente_citite(noi=None):
+    """{adresa: „proiect” | „alta”}: surse/taxe/documente.json (controlul din 2.01.2027) și ce a găsit de atunci citirea zilnică (taxe_sume.py)."""
+    with open(os.path.join(SURSE, "documente.json"), encoding="utf-8") as f:
+        D = {u: x for u, x in json.load(f).items() if u != "_"}
+    return dict(D, **((noi or {}).get("_documente") or {}))
+
+
+def dupa_document(x, D):
+    """Răspunsul unei localități, îndreptat după documentele deschise: un proiect nu e vot, iar o legătură greșită pe site-ul primăriei se spune."""
+    H = x.get("h") or []
+    if not any(D.get(h[5]) for h in H):
+        return x
+    x, pr = dict(x), [h for h in H if D.get(h[5]) == "proiect"]
+    H = [h for h in H if D.get(h[5]) != "proiect"]
+    bune = [h for h in H if D.get(h[5]) != "alta"]
+    x.pop("h")
+    if H:
+        x["h"] = bune or [h[:6] + ["alta"] for h in H]
+    else:
+        x["s"], x["p"] = "proiect", ([[h[0], h[4], h[5], 1] for h in pr] + (x.get("p") or []))[:3]
+    return x
+
+
 def _randuri(m):
     """liste.json al unui monitor complet, în forma fișei naționale."""
     return ([[h.get("nr"), h.get("an"), h.get("data"), h.get("titlu"), h.get("pagina") or h.get("pdf")] for h in m.get("hcl") or []],
             [[p.get("postat") or p.get("data"), p.get("titlu"), p.get("pagina") or p.get("pdf")] for p in m.get("proiecte") or []])
 
 
+SURSE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "taxe")
+
+
 def verificate():
     """surse/taxe/verificate.json: cifrele și voturile verificate de om."""
     try:
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "taxe", "verificate.json"), encoding="utf-8") as f:
+        with open(os.path.join(SURSE, "verificate.json"), encoding="utf-8") as f:
             return json.load(f)
     except OSError:
         return {}
 
 
-def judet(J, rezultate, liste=None, azi=None):
+def judet(J, rezultate, liste=None, azi=None, documente=None):
     """taxe.json al unui județ. rezultate: {slug: fișa localității}; liste: {slug: liste.json al monitorului complet}, mai nou decât fișa națională.
     La București taxele le stabilește Consiliul General: liste["bucuresti"] răspunde pentru toate sectoarele."""
     azi = azi or date.today().isoformat()
@@ -161,7 +203,7 @@ def judet(J, rezultate, liste=None, azi=None):
         H, P = _randuri(m)
         if not cg:
             H, P = H or r.get("hcl") or [], P or r.get("proiecte") or []
-        x = dict(localitate(H, P, an, azi), n=u["nume"])
+        x = dict(dupa_document(localitate(H, P, an, azi), documente or {}), n=u["nume"])
         ultima = max((h[2] for h in H if h[2] and h[2] <= azi), default=None)
         if ultima:
             x["u"] = ultima

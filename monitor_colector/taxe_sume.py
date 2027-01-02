@@ -308,7 +308,7 @@ def aduna(minute, ani):
     L = [x for x in lista(_judetele()) if x[4] in ani]
     with Intern() as I:
         stiute, noi = citeste(I), I.json(NOI, None) or {}
-    inc = noi.setdefault("_incercate", {})
+    inc, fel = noi.setdefault("_incercate", {}), noi.setdefault("_documente", {})
     veche = (date.today() - timedelta(days=14)).isoformat()
     F = {}
     for j, s, nume, tip, an, D in L:
@@ -320,13 +320,20 @@ def aduna(minute, ani):
     pana, cate = time.time() + minute * 60, {"citite": 0, "cu cifre": 0, "refuz": 0, "eroare": 0}
 
     def una(k):
-        C = Documente()
+        C, j_s = Documente(), "/".join(k)
         for an, D in sorted(F[k], key=lambda x: -x[0]):
             if time.time() > pana:
                 return
             T_ = []
             try:
-                T_ = [C.intreg(d[3], nr=d[1])[0] for d in D[:2]]
+                for d in D[:2]:
+                    t = C.intreg(d[3], nr=d[1])[0]
+                    f = T.felul_documentului(t)
+                    if f == "proiect" or f and "#hcl-" not in d[3]:   # în registrele regista.ro rândul poate fi al altui document. Un proiect sau alt document decât spune titlul: nu se iau cifre din el, iar pagina nu-l mai dă drept vot (taxe_an.dupa_document)
+                        fel[d[3]] = f
+                        print(f"{j_s} {an}: documentul e „{f}”", flush=True)
+                    else:
+                        T_.append(t)
             except Refuz:
                 cate["refuz"] += 1
                 inc[D[0][3]] = AZI

@@ -107,3 +107,43 @@ def test_pagina_ramane_ascunsa():
     with open(os.path.join(RAD, "site_accessinfo", "taxe", "index.html"), encoding="utf-8") as f:
         t = f.read()
     assert '<meta name="robots" content="noindex">' in t and "—" not in t
+
+
+def test_felul_documentului():
+    """Antete reale, din documentele deschise la 2.01.2027."""
+    rest = " privind stabilirea impozitelor și taxelor locale pentru anul 2027. Consiliul local, întrunit în ședință ordinară, având în vedere proiectul de hotărâre nr. 12 și referatul de aprobare al primarului, " + "text " * 60
+    for a in ("PROIECT DE H O T A R Â R E nr.65 din data de 10.11.2026", "ROMÂNIA JUDETUL BOTOŞANI HOTĂRÂRE PROIECT Nr. din 30.12.2026", "Date: 2026.08.20 PROIECT DEHOTARARE Nr. 27"):
+        assert X.felul_documentului(a + rest) == "proiect"
+    assert X.felul_documentului("CONSILIUL LOCAL HOTĂRÂREA NR. 45 din 22.12.2026" + rest) == ""
+    assert X.felul_documentului("CONSILIUL LOCAL HOTĂRÂRE privind aprobarea Programului anual al achizițiilor publice pe anul 2027" + " text" * 90) == "alta"
+    assert X.felul_documentului("Anexa nr. 1 la HCL 134, clădiri" + " cote" * 90) == "" and X.felul_documentului("") == ""
+
+
+def test_dupa_document():
+    T = "Hotărârea nr. 128/2026 privind stabilirea impozitelor si taxelor locale in anul fiscal 2027"
+    J = {"slug": "bacau", "uat": [{"slug": "hemeius", "nume": "Hemeiuș", "site": "https://x"}]}
+    f = lambda hcl, D: X.judet(J, {"hemeius": {"stare": "ok", "hcl": hcl}}, None, "2027-01-02", D)["loc"]["hemeius"]   # noqa: E731
+    a, b = h(128, "2026-11-27", T, "https://x/p.pdf"), h(130, "2026-12-20", T, "https://x/h.pdf")
+    x = f([a], {"https://x/p.pdf": "proiect"})
+    assert x["s"] == "proiect" and "h" not in x and x["p"] == [["2026-11-27", T, "https://x/p.pdf", 1]]
+    x = f([a, b], {"https://x/p.pdf": "proiect"})
+    assert x["s"] == "votat" and [y[5] for y in x["h"]] == ["https://x/h.pdf"]
+    alta = f([a], {"https://x/p.pdf": "alta"})
+    assert alta["s"] == "votat" and alta["h"][0][6] == "alta" and f([a], {})["h"][0][6:] == []
+    if shutil.which("node"):
+        js = """global.window={};global.document={addEventListener(){},getElementById(){return null}};const A=%s;for(const f of ['titlu','civic','taxe'])require(A+f+'.js');
+        for(const x of %s)console.log(window.Taxe.raspuns(x,2027,'2027-01-02').replace(/<[^>]+>/g,' '))""" % (json.dumps(os.path.join(RAD, "site", "assets", "")), json.dumps([f([a], {"https://x/p.pdf": "proiect"}), alta]))
+        p, d = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip().split("\n")
+        assert "nu și votul" in p and "scrie „proiect de hotărâre”" in p and "sunt votate" not in p
+        assert "pare să fie altul" in d
+
+
+def test_taxe_imp_alt_an():
+    u = "https://www.judetularges.ro/documents/Hotararea_nr_61_din_17.11.2026_Taxe_imp_2026.pdf/0b9a75ab"   # modifică taxele pe 2026 (Căldăraru)
+    assert X.localitate([h(61, "2026-11-17", "Hotararea nr 61 din 17.11.2026 Taxe imp 2026", u)], [], 2027, AZI)["s"] == ""
+
+
+def test_comparatorul_nu_ia_cifre_din_proiecte():
+    from monitor_colector.taxe_comparator import aduna
+    C = {"bacau/hemeius": {"2027": {"c": 0.1, "v": 2677, "m": 1.0, "s": "nu", "u": "https://x/p.pdf", "nr": 128, "z": "2026-12-27"}}}
+    assert aduna(C)[1]["bacau"]["hemeius"]["2027"]["casa"] and not aduna(C, {"https://x/p.pdf": "proiect"})[1]

@@ -9,7 +9,8 @@ import os
 import sys
 from datetime import date
 
-from .national import JUDETE
+from .national import JUDETE, al_altei_localitati
+from .taxe_an import documente_citite
 from .taxe_cifre import sume
 
 RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,14 +45,14 @@ def localitati():
                 yield x["slug"], u
 
 
-def aduna(C):
-    """(rândurile naționale, {județ: {localitate: {an: cifre}}})"""
+def aduna(C, rele=None):
+    """(rândurile naționale, {județ: {localitate: {an: cifre}}}). rele: documentele care nu sunt hotărârea taxelor (taxe_an.documente_citite)."""
     tara, judete = [], {}
     for j, u in localitati():
         A = C.get(f"{j}/{u['slug']}")
         if not A:
             continue
-        A = {an: dict(x) for an, x in A.items() if not alt_an(x, an)}
+        A = {an: dict(x) for an, x in A.items() if not alt_an(x, an) and x.get("u") not in (rele or {}) and not al_altei_localitati(x.get("u"), u["slug"], u.get("judet"))}
         for an in ("2026", "2027"):   # cota nu putea scădea (Codul fiscal, art. 457 alin. (1^1)): dacă pare că a scăzut, una dintre ele e citită greșit
             p = next((A[b] for b in sorted(A, reverse=True) if b < an and A[b].get("c")), {})
             if p.get("c") and (A.get(an) or {}).get("c") and A[an]["c"] < p["c"]:
@@ -97,7 +98,7 @@ def citeste(I=None):
 def main():
     azi = date.today().isoformat()
     if sys.argv[1] == "local":
-        T, J = aduna(citeste())
+        T, J = aduna(citeste(), documente_citite())
         d = sys.argv[2]
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "taxe-comparator.json"), "w", encoding="utf-8") as f:
@@ -109,7 +110,7 @@ def main():
     else:
         from .intern_ftp import Intern
         with Intern() as I:
-            T, J = aduna(citeste(I))
+            T, J = aduna(citeste(I), documente_citite(I.json(NOI, None)))
             I.scrie("accessinfo/judete/taxe-comparator.json", {"la": azi, "L": T})
             for j, L in J.items():
                 I.scrie(f"accessinfo/judete/date/{j}/taxe-cifre.json", {"la": azi, "loc": L})

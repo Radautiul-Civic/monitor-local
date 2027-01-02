@@ -432,6 +432,7 @@ def titlu_bun(t, rand, fis):
     return (t if len(t) > 5 and not R_GENERIC.match(norm(t)) else fis or t)[:260]
 
 
+R_PROIECT_GRESIT = re.compile(r"^pro(?:ei|ie)?ect\w*[\W_]+de[\W_]+hot", re.I)   # „Proeiect-de-hotarare-nr.128.pdf” (Hemeiuș); „proiect” scris bine îl vede link()
 R_SECTIUNE = re.compile(r"\bevidenta[\s\-]+(?:proiectelor|hotararilor)|\btotal hotarari\b")   # numele unei secțiuni a site-ului, nu obiectul hotărârii
 R_OBIECT_ADR = re.compile(r"(?:^|-)(privind|pentru|referitoare|cu-privire|aprob\w*|rectificare\w*|modificare\w*|stabilire\w*)-[a-z0-9-]{8,}")
 
@@ -449,6 +450,11 @@ def intregeste(rand, azi=None):
         m = re.match(rf"\W*(?:\d{{1,5}}\s+)?0*{nr}\s+(\d{{1,2}}[./]\d{{1,2}}[./]20\d\d)\b", n)
         d = data_din(m.group(1)) if m else None
         if d and d[:4] == str(an) and d <= (azi or AZI) and data_text(m.group(1)):
+            zi = d
+    if not zi:   # „Hotărârea nr. 30 din 28.04. 2026 privind ...” (Gârbău): un spațiu rătăcit în dată
+        m = re.match(rf"\W*(?:hotarare\w*|hcl)\W*(?:nr\W*)?0*{nr} din (\d{{1,2}}\. ?\d{{1,2}}\. ?20\d\d)\b", n)
+        d = data_din(m.group(1).replace(" ", "")) if m else None
+        if d and d[:4] == str(an) and d <= (azi or AZI):
             zi = d
     if not zi:
         m = None if R_POSTAT.search(n) else re.search(r"\bsedint\w*\b[^\d]{0,60}(\d{1,2}[.\-/]\d{1,2}[.\-/]20\d\d|\d{1,2} [a-z]+ 20\d\d)", n)
@@ -468,12 +474,19 @@ def intregeste(rand, azi=None):
 # platforma județului Olt (și alte câteva comune) pune localitatea în adresă; site-ul Cilieni trimite, din greșeală, și la paginile din Giuvărăști
 R_CHIRIAS = re.compile(r"/portal-administratie-publica/([a-z\-]+)/")
 _SLUGURI = {}
+# documentele altei comune, rămase pe site din șablonul firmei care l-a făcut: la Slobozia Conachi, hotărârile din 2022-2024 sunt ale comunei Teliucu Inferior (Hunedoara)
+NU_ALE_EI = {("galati", "slobozia-conachi"): re.compile(r"/dbmol/files/hotarari/|/uploads/2025/01/")}
 
 
 def al_altei_localitati(url, slug, judet):
     """Adresa e a altei localități din același județ, de pe aceeași platformă? Doar când numele din adresă e chiar al alteia: „gircov” rămâne la Gârcov."""
+    if not slug:
+        return False
+    r = NU_ALE_EI.get((norm(judet or ""), slug))
+    if r and r.search(url or ""):
+        return True
     m = R_CHIRIAS.search(url or "")
-    if not m or not slug or m.group(1) == slug:
+    if not m or m.group(1) == slug:
         return False
     if not _SLUGURI:
         for x in os.listdir(JUDETE):
@@ -574,7 +587,7 @@ def indreapta(r, spune=None):
         fis = nume_fisier(u or "")
         if zi and zi > AZI:   # o hotărâre nu poate fi din viitor: „HCL nr.3-15.01.2027-test.pdf”, urcată în decembrie (Huedin)
             continue
-        if R_CLSU.search(norm(t)) or R_CLSU.search(norm(fis)) or R_GOV.search(fis):
+        if R_CLSU.search(norm(t)) or R_CLSU.search(norm(fis)) or R_GOV.search(fis) or R_PROIECT_GRESIT.search(nume_fisier(u or "")):
             continue
         n = re.sub(r"[_\-+]+", " ", norm(t + " " + fis))
         if not zi and not an_scris(nr, an, t, fis):
@@ -794,7 +807,7 @@ class Colectare:
             self.hcl[(an, nr)] = {"nr": nr, "an": an, "data": zi, "titlu": ti if ti and len(re.sub(r"[\W\d]+", "", ti)) > 14 and "descarca" not in norm(ti) else f"Hotărârea nr. {nr}/{an}",
                                   "url": u, "doc": True, "k": re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), "sigur": True}
             return 1
-        if e_doc and not re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
+        if e_doc and not re.search(r"pro[ei]{1,3}ct\w*\s+(de\s+)?hot|\bphcl", tot):
             if param and re.search(r"\banexa", norm(fis)):
                 return 0
             if self.r_nume and self.r_nume.search(norm(t + " " + rand_scurt)):   # „HCL Ulmeni nr. 106 din ...”: în titlu rămâne „HCL nr. 106 din ...”
@@ -855,7 +868,7 @@ class Colectare:
             ctx = norm(s + " " + pag)
             if re.search(r"proces[\s\-_]*verbal|\bpv\b", tot) and re.search(r"sedint|consili|\bcl\b", tot + " " + ctx) and not re.search(r"afisare|licitat|receptie|predare", tot):
                 self.pv.setdefault(u, {"data": zi, "titlu": titlu_bun(t, rand_scurt, fis), "url": u})
-            elif re.search(r"proiect\w*\s+(de\s+)?hot|\bphcl", tot):
+            elif re.search(r"pro[ei]{1,3}ct\w*\s+(de\s+)?hot|\bphcl", tot):
                 self.proiecte.setdefault(u, {"data": zi, "titlu": titlu_bun(t, rand_scurt, fis), "url": u})
             return 0
         n = norm(t + " " + unquote(urlparse(u).path + " " + urlparse(u).query))
@@ -1378,7 +1391,7 @@ def scrie_noutati(I, J, rezultate):
     I.scrie(f"accessinfo/judete/date/{J['slug']}/noutati.json", n)
     I.scrie(f"accessinfo/judete/date/{J['slug']}/cautare.json", {"nume": n["nume"], "r": randuri_cautare(J, rezultate)})
     if J["slug"] != CONSILII:
-        I.scrie(f"accessinfo/judete/date/{J['slug']}/taxe.json", taxe_an.judet(J, rezultate, liste))
+        I.scrie(f"accessinfo/judete/date/{J['slug']}/taxe.json", taxe_an.judet(J, rezultate, liste, documente=taxe_an.documente_citite(I.json("accessinfo/judete/taxe-citite.json", None))))
     print(J["judet"], "noutăți:", len(n["decizii"]), "hotărâri,", len(n["proiecte"]), "proiecte,", len(n["sedinte"]), "zile de ședință")
 
 
