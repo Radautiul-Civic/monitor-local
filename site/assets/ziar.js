@@ -57,7 +57,7 @@
     var K = window.Teme ? window.Teme.din(t) : [], w = K.length ? Math.max.apply(null, K.map(function (k) { return GREU[k] || 2; })) : 0, l = String(t).length;
     return w - zile / 5 + (l < 90 ? 1 : l > 170 ? -2 : 0) - (/impozit|\btax/i.test(t) && an && (t.match(/20\d\d/g) || []).length && Math.max.apply(null, t.match(/20\d\d/g)) < an ? 6 : 0) - (/modificarea|complet[aă]rea|[iî]ndreptarea|abrogarea|revocarea|anex/i.test(t) ? 3 : 0) - (/reprezentan|comisi|mandat|exprimarea acordului|jocuri\w* de noroc|acordului? (?:de principiu|pentru realizarea)|pre[sș]edinte|demisi|dezmembr|apartenen/i.test(t) ? 4 : 0);
   }
-  function procedura(t) { return /pre[sș]edinte\w* de [sș]edin|ordin\w+ de zi|proces\w*[- ]verbal|validarea|validare consilier|^lista hcl|numele scos|nume omis/i.test(t); }   // nu merg niciodată în față
+  function procedura(t) { return /pre[sș]edinte\w* de [sș]edin|ordin\w+ de zi|proces\w*[- ]verbal|validarea|validare consilier|^lista hcl|admiterea propuner|candidatur|numele scos|nume omis/i.test(t); }   // nu merg niciodată în față
   // L: [{t: titlul curățat, d: data, ...}], azi: AAAA-LL-ZZ; întâi cea mai importantă, apoi din teme diferite
   function alege(L, azi, n) {
     var cuData = L.filter(function (x) { return x.d; }).length > L.length / 2, M = 0, an0 = +azi.slice(0, 4) - 1; L.forEach(function (x) { if (x.an >= an0) M = Math.max(M, x.an * 1e4 + x.nr); });

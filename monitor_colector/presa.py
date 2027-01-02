@@ -78,7 +78,7 @@ class Judet:
 
 
 def potrivit(titlu, rezumat):
-    if re.search(r"[\[(]\s*(?:P|A|Adv|publicitate|advertorial)\s*[\])]|\badvertorial|\bcazino|\bcasino|pariuri", titlu, re.I):   # reclame
+    if re.search(r"[\[(]\s*(?:P|A|Adv|publicitate|advertorial)\s*[\])]|\badvertorial|\bcazino|\bcasino|pariuri|^\W*(?:anun[tțţ]|mesaj(?:ul)?|felicitar\w*|urar\w*)\b|la mul[tțţ]i ani", titlu, re.I):   # reclame, anunțuri și urări plătite
         return False
     t = fara_diacritice(titlu).lower()
     if PUTERE.search(t):   # „Scandal la primărie pe banii pentru drum” e despre administrație
