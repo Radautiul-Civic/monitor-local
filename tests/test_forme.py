@@ -119,8 +119,9 @@ def test_hotararile_biroului_electoral_nu_intra():
     assert not c.hcl
 
 
-def test_adresele_noi():
+def test_adresele_noi(monkeypatch):
     g, i = {}, {}
+    monkeypatch.setattr(R.prin_browser, "exista", lambda: False)   # fără browser pe mașină, edigitalizare nu se încearcă
     R.cauta("""<iframe src="https://primarii.aqpa.ro/hcl/formulare/list1.php?ic=GY~A6iw"></iframe><a href="https://sag.cityon.ro/MonitorulOficialLocal/DispozitiileAutoritatiiExecutive">d</a>
         <iframe src="https://app.primaria-v.ro/_Extern/listaHotarari.aspx?ID=899b-3"></iframe><iframe src="https://app.citymanager.online/_Extern/listaHotarari.aspx?ID=1-2"></iframe>
         <iframe src="https://www.emitent.ro/imitucitiu/site_shared/module.php?mod=monitor_hcl&amp;pag=hcl&amp;n=primaria_m&amp;an=2026&amp;g=15&amp;t=1"></iframe><a href="https://mol.edigitalizare.ro/TazlauNT">m</a>""", g, i)
