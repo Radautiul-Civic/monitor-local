@@ -93,6 +93,17 @@ Doar site-urile care nu au răspuns: `judete-reluare.yml` cu `necitite`.
 - Până la 30 aprilie nu se cere bilanțul sau buletinul anului abia încheiat.
 - Proba, 1.01.2027, pe peste 50 de site-uri citite, la trei rulări, cu regula strânsă după fiecare: la ultima, 26 din 29 de descoperiri noi erau bune. Se reia cu `verificator.yml`, „adanc”.
 
+**Ce a învățat verificatorul la 2.01.2027** (înainte, zeci de primării care publică mult nu aveau notă sau aveau una prea mică):
+- `<base href="/">`: o bază scurtă pierdea toate legăturile paginii (multe comune din Vâlcea: Dăești, Racovița, Stoilești).
+- Site-urile Hirama (Nuxt): categoriile și articolele se iau din datele paginii (`dinDate`), ca în colector. Cele mai vechi ale firmei vin goale și își cer conținutul de la `/api/...` (`listaPublica`: Cășeiu, Culciu, Ardud).
+- „429, prea multe cereri”: așteaptă 25 de secunde și merge mai departe rar, câte o cerere; la site-urile Hirama merge rar de la început, fiindcă stau toate pe același server.
+- Confuziile celei de-a doua trepte (`CONFUZII_TITLU`, `TREBUIE`): din 546 de descoperiri publicate, citite toate cu ochiul, cam una din patru era altceva (formularul de certificat de urbanism luat drept lista
+  certificatelor, strategia de contractare a iluminatului, recensământul). Regulile noi se aplică notelor deja date cu `control-judete.yml`, `note: --indreapta`, fără să se deschidă vreun site.
+- Nota care scade cu peste 15 puncte după o citire mai scurtă decât cea dinainte nu se publică (`citit_pe_jumatate` în clasament.py): rămâne raportul vechi, cu data lui (Buzău, 83).
+- Site-ul care cere o verificare anti-robot spune asta, în loc de „nu are conținut”.
+- După ce verificatorul învață o formă nouă: `note-reluare.yml` cu județele (tools/reia_note.py) recitește doar localitățile fără notă, cu nota sub 50 sau cu sub 25 de pagini citite. Controlul: `control-judete.yml` cu `note: da`
+  (ce s-a schimbat, cine nu are notă și de ce) sau `note: --deschide 10` (dovezi deschise).
+
 **Lanțul colectării**: `judete.yml` pornește singur următoarea rundă doar cât sunt județe fără date. La 30.12.2026 site-ul nu a răspuns unui server GitHub, toate județele păreau fără
 date și a pornit o rundă în plus. Acum stadiul se citește și prin FTP, iar fără răspuns lanțul nu pornește. Recitirea (`judete-reluare.yml`) citește imediat; doar scrisul așteaptă
 colectarea de noapte.

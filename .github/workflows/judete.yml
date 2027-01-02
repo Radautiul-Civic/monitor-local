@@ -61,7 +61,7 @@ jobs:
     if: needs.alege.outputs.judete != '[]'
     name: ${{ matrix.x.judet }} ${{ matrix.x.parte }}/8
     runs-on: ubuntu-24.04
-    timeout-minutes: 125
+    timeout-minutes: 160
     strategy:
       fail-fast: false
       max-parallel: 8   # rămân mașini libere și pentru celelalte fluxuri
@@ -79,7 +79,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Verificatorul de transparență
         continue-on-error: true
-        timeout-minutes: 75
+        timeout-minutes: 110   # site-urile de pe același server se citesc rar (2.01.2027)
         env:
           ADANC_SECUNDE: "90"   # a doua treaptă: cel mult un minut și jumătate pe site, doar pentru ce nu s-a găsit din prima
           VERIFICA_PROXY: http://127.0.0.1:8099/verifica/scanare.php

@@ -150,8 +150,7 @@ def din_anterior(dosar, lista, zile=35):
                     if not citit_pe_jumatate(nou, v):
                         continue
                     scazute.append(f"{u['nume']} ({v['scor']} > {nou['scor']})")
-            elif not os.path.isfile(e):
-                continue
+            # fără raport și fără eroare: s-a terminat timpul înainte să-i vină rândul; rămâne tot raportul dinainte
             if os.path.isfile(e):
                 with open(e, encoding="utf-8") as f:
                     if "robots.txt" in (json.load(f).get("eroare") or ""):   # site-ul nu vrea să fie citit automat: nici raportul vechi nu mai rămâne
