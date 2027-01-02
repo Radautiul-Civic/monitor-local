@@ -101,18 +101,18 @@ def domenii_ro():
 
 
 def wiki(sirute):
-    """{siruta: {gazdă: de unde}} din Wikidata (site-ul) și din legăturile externe ale articolelor ro și hu."""
+    """{siruta: {gazdă: de unde}} din legăturile externe ale articolelor în română, maghiară și engleză (cele în engleză au site-ul în casetă)."""
     out = collections.defaultdict(dict)
-    titluri = {"ro": {}, "hu": {}}
+    titluri = {"ro": {}, "hu": {}, "en": {}}
     for i in range(0, len(sirute), 150):
-        q = ("SELECT ?s ?ro ?hu WHERE { VALUES ?s { %s } ?u wdt:P843 ?s . OPTIONAL { ?a schema:about ?u ; schema:isPartOf <https://ro.wikipedia.org/> ; schema:name ?ro } "
-             "OPTIONAL { ?b schema:about ?u ; schema:isPartOf <https://hu.wikipedia.org/> ; schema:name ?hu } }") % " ".join(f'"{x}"' for x in sirute[i:i + 150])
+        q = ("SELECT ?s ?ro ?hu ?en WHERE { VALUES ?s { %s } ?u wdt:P843 ?s . OPTIONAL { ?a schema:about ?u ; schema:isPartOf <https://ro.wikipedia.org/> ; schema:name ?ro } "
+             "OPTIONAL { ?b schema:about ?u ; schema:isPartOf <https://hu.wikipedia.org/> ; schema:name ?hu } OPTIONAL { ?c schema:about ?u ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?en } }") % " ".join(f'"{x}"' for x in sirute[i:i + 150])
         for k in range(3):
             try:
                 r = requests.post("https://query.wikidata.org/sparql", data={"query": q, "format": "json"}, headers=H, timeout=90)
                 r.raise_for_status()
                 for b in r.json()["results"]["bindings"]:
-                    for l in ("ro", "hu"):
+                    for l in ("ro", "hu", "en"):
                         if l in b:
                             titluri[l][b[l]["value"]] = b["s"]["value"]
                 break
@@ -242,8 +242,13 @@ def surse(dosar):
     for s, x in wiki([u["siruta"] for u in U]).items():
         for g, de in x.items():
             u = next(u for u in U if u["siruta"] == s)
-            if lipit(u["nume"])[:6] in lipit(g) or re.search(r"primari|comuna|polgarm", g):
+            if lipit(u["nume"])[:6] in lipit(g) or re.search(r"primari|comuna|polgarm", g) or de == "wikipedia en" and g.endswith((".ro", ".eu")):
                 pune(s, g, de)
+    K = certificate(U)
+    print("certificate:", sum(1 for x in K.values() if x), "localități", flush=True)
+    for s, G in K.items():
+        for g in G:
+            pune(s, g, "certificat")
     with cf.ThreadPoolExecutor(8) as ex:
         for x in ex.map(lambda js: din_judet(js, pe_judet[js]), list(pe_judet)):
             for s, G in x.items():
@@ -259,6 +264,30 @@ def surse(dosar):
     with open(os.path.join(dosar, "candidate.json"), "w", encoding="utf-8") as f:
         json.dump(C, f, ensure_ascii=False)
     print("adrese de la surse:", collections.Counter(d for x in C.values() for d in x.values() for d in d).most_common())
+
+
+def certificate(U):
+    """Domeniile care au cerut un certificat și poartă numele localității (jurnalul public al certificatelor, crt.sh): vede și site-urile pe care nu le leagă nimeni."""
+    out = collections.defaultdict(set)
+    for u in U:
+        for n in forme(u["nume"]):
+            if len(n) < 5:
+                continue
+            for k in range(3):
+                try:
+                    r = requests.get("https://crt.sh/", params={"q": f"%{n}%.ro", "output": "json", "exclude": "expired"}, headers=H, timeout=60)
+                    if r.status_code == 200:
+                        for x in r.json():
+                            for d in (x.get("name_value") or "").split():
+                                d = re.sub(r"^(\*|www|mail|webmail|cpanel|webdisk|autodiscover|cpcalendars|cpcontacts)\.", "", d.lower())
+                                if d.endswith(".ro") and se_potriveste(d, u["nume"], u["js"]):
+                                    out[u["siruta"]].add(d)
+                        break
+                except (requests.RequestException, ValueError):
+                    pass
+                time.sleep(8 * (k + 1))
+            time.sleep(1.5)
+    return out
 
 
 def exista(h):
