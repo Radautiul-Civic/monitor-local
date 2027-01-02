@@ -1,0 +1,45 @@
+"""Localitățile din care nu iese nimic la citirea obișnuită, citite prin browser (monitor_colector/prin_browser.py). Doar citește; scrie în jurnal numerele, nu titlurile care numesc persoane.
+   python tools/proba_browser.py <parte/total> judet/localitate ..."""
+import collections
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+RAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAD)
+sys.path.insert(0, os.path.join(RAD, "tools"))
+from fara_hotarari import curat, lista_goale  # noqa: E402
+from monitor_colector import national as n  # noqa: E402
+from monitor_colector.prin_browser import PrinBrowser  # noqa: E402
+
+n.MAX_PAGINI, n.MAX_SECUNDE = 25, 200
+
+
+def una(k):
+    j, s = k.split("/")
+    u = next((x for x in n.lista(j)["uat"] if x["slug"] == s), None)
+    if not u or not u.get("site"):
+        return k, "fără site"
+    b = PrinBrowser()
+    t0 = time.time()
+    try:
+        c = n.Colectare(u, ses=b)
+        r = c.ruleaza()
+        v = list(c.vazute)
+        L = r["hcl"]
+        print("##", k, u["site"], "|", r["stare"][:70], "| hcl", len(L), r["hcl_pe_ani"], "| pr", len(r["proiecte"]), "pv", len(r["pv"]), "| pagini", r["pagini_citite"], int(time.time() - t0), "s",
+              *([f"\n      {x[0]}/{x[1]} {x[2]} {curat(x[3])[:110]} > {x[4][:80]}" for x in L[:2] + L[len(L) // 2:len(L) // 2 + 1]] if L else ["\n      " + " ".join(x.split("/", 1)[-1][:60] for x in v[:12])]), flush=True)
+        return k, "are" if L else "nimic"
+    except Exception as e:   # noqa: BLE001
+        print("##", k, type(e).__name__, str(e)[:120], flush=True)
+        return k, "eroare"
+    finally:
+        b.inchide()
+
+
+if __name__ == "__main__":
+    a, t = map(int, sys.argv[1].split("/"))
+    L = (sys.argv[2:] or lista_goale(r"ok$|pagina de start|.*cheie de acces"))[a - 1::t]   # citite fără hotărâri, doar cu JavaScript, liste cu cheie
+    with ThreadPoolExecutor(3) as ex:
+        print(collections.Counter(x[1] for x in ex.map(una, L)))

@@ -22,8 +22,8 @@ n.MAX_PAGINI, n.MAX_SECUNDE = 12, 60
 CHEIE = re.compile(r"hotar|\bhc[lj]|monitor|consili|deliberat|sedint|transparen|legislat|acte\b|documente")
 
 
-def lista_goale():
-    """Din datele publicate: localitățile cu site citit („ok”) și nicio hotărâre."""
+def lista_goale(stare=r"ok$"):
+    """Din datele publicate: localitățile cu site și nicio hotărâre, a căror stare se potrivește („ok” = site citit)."""
     from monitor_colector.intern_ftp import Intern
     with open(os.path.join(RAD, "surse", "judete", "index.json"), encoding="utf-8") as f:
         L = [j["slug"] for j in json.load(f)["judete"] if not j.get("consilii")]
@@ -34,7 +34,7 @@ def lista_goale():
             for u in (I.json(f"accessinfo/judete/date/{j}/judet.json", None) or {}).get("uat") or []:
                 if not u.get("hcl") and not u.get("inrolat") and u.get("site"):
                     r = I.json(f"accessinfo/judete/date/{j}/loc/{u['slug']}.json", None) or {}
-                    if r.get("stare") == "ok":
+                    if re.match(stare, r.get("stare") or ""):
                         out.append(f"{j}/{u['slug']}")
         return out
     with ThreadPoolExecutor(3) as ex:
