@@ -93,7 +93,7 @@ def sume(t):
 
 def fara_dovada(a, text):
     """Numerele din ciornă care nu apar în textul hotărârii (nici în citate, pentru documentele scanate): se verifică de om înainte de trimitere."""
-    S = sume(text + " " + " ".join(a["citate"]) + f" {a['nr']} {a['an']} {a['data'][:4]} {int(a['data'][8:])} 544 10 30")
+    S = sume(text + " " + " ".join(a["citate"]) + f" {' '.join(ID.match(a['id']).groups()[2:])} {a['data'][:4]} {int(a['data'][8:])} 544 10 30")
     return sorted(sume(" ".join(a["hot"] + [" ".join(x) for x in a.get("cifre") or []])) - S)
 
 

@@ -124,6 +124,7 @@ h2.mare{margin:0;font-size:clamp(1.75rem,2.9vw,2.3rem);line-height:1.15}
 .nod{position:absolute;left:0;top:0;display:grid;place-items:center;width:60px;height:60px;padding-top:4px;border-radius:50%;background:var(--panou);border:4px solid #fff;outline:3px solid var(--panou);outline-offset:-1px;color:#fff;font-weight:900;font-size:1.5rem;line-height:1}
 .drum h3{margin:0 0 6px;font-size:1.55rem;line-height:1.2}.drum p{margin:0 0 12px;overflow-wrap:anywhere}.drum .of{color:var(--muted);font-size:.97rem}.drum .ac{margin:16px 0 0}.drum .ac a:not(.btn):not(.btn2){display:inline-flex;align-items:center;min-height:44px;font-weight:800}
 .drum .cau{list-style:none;margin:0 0 12px;padding:0}.drum .cau li{padding:9px 0 7px;border-top:1px solid var(--linie);font-weight:700;line-height:1.35}
+.drum .sume{margin:14px 0 16px;padding:0}.drum .sume div{border-top:1px solid var(--linie);padding:9px 0 7px}.drum .sume dt{line-height:1.35}.drum .sume dd{margin:0;font-weight:900;font-size:1.3rem;line-height:1.25;font-variant-numeric:tabular-nums}.sub.semnat{margin-top:30px}
 @media (prefers-color-scheme:dark){.drum>li::before{background-color:#4a5d7c}}
 /* hotărârile, în listă */
 .hl{list-style:none;margin:14px 0 0;padding:0}.hl li{border-top:1px solid var(--linie)}

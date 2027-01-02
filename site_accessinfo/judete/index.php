@@ -95,6 +95,7 @@ if ($sec === 'date' && $rest === 'consiliu-noi.json') {   // cele mai noi hotăr
     usort($H, function ($a, $b) { $x = !empty($a[2]) ? $a[2] : $a[1] . '-00'; $y = !empty($b[2]) ? $b[2] : $b[1] . '-00'; return $x === $y ? (int)$b[0] - (int)$a[0] : strcmp($y, $x); });
     raspuns_json(array('hcl' => array_slice($H, 0, 30)));
 }
+if ($sec === 'date' && $rest === 'articole.json' && !is_file($AICI . '/date/' . $judet . '/articole.json')) raspuns_json(new stdClass);   // niciun articol aprobat în județ
 if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');
 if ($sec === 'date') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($AICI . '/date/' . $judet, $rest); }
 if ($sec === 'verifica') {

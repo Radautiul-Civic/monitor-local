@@ -49,7 +49,7 @@ def test_mesajul_ajunge_la_echipa(tmp_path):
 
 def test_legaturile():
     for f in glob.glob(os.path.join(RAD, "site_accessinfo", "**", "*.html"), recursive=True):
-        if "/stadiu/" in f:   # tabloul intern, cu parolă
+        if "/stadiu/" in f or "/articole/" in f:   # pagini interne, cu parolă
             continue
         with open(f, encoding="utf-8") as g:
             t = g.read()

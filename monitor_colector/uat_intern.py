@@ -432,7 +432,7 @@ def pagina(copiaza=False):
                 t = f.read()
             t = t.replace('"hotarari/', '"../hotarari/').replace('"invata/', '"../invata/').replace('"localitatea-mea/', '"../localitatea-mea/').replace('"bani/', '"../bani/').replace('"taxe/', '"../taxe/').replace('"participa/', '"../participa/').replace('"assets/', '"../assets/').replace("url(\"assets/", "url(\"../assets/").replace('"verifica/', '"../verifica/').replace('"despre/', '"../despre/')
             t = t.replace("<body>", '<body data-rad="../" data-intern>\n<div style="background:#7a1f1f;color:#fff;padding:6px 16px;font-size:.85rem">'
-                          'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="stadiu/" style="color:#fff">Stadiul citirii: ce avem și ce lipsește</a>&nbsp;&nbsp; <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
+                          'Versiune internă, cu parolă: monitoarele orașelor au și litigiile. <a href="stadiu/" style="color:#fff">Stadiul citirii: ce avem și ce lipsește</a>&nbsp;&nbsp; <a href="articole/" style="color:#fff">Articole de aprobat</a>&nbsp;&nbsp; <a href="../" style="color:#fff">Varianta publică</a></div>', 1)
             I.scrie(f"{INTERN_AI}/index.html", t)
             for u in toate:
                 if not u.get("principal"):
@@ -440,6 +440,8 @@ def pagina(copiaza=False):
             I.scrie(f"{INTERN_AI}/uat/index.json", {"uat": toate})
             with open(os.path.join(RADACINA, "site_accessinfo", "stadiu", "index.html"), encoding="utf-8") as f:   # tabloul de bord al citirii; datele: stadiu_citire.py
                 I.scrie(f"{INTERN_AI}/stadiu/index.html", f.read())
+            for n in ("index.html", "api.php"):   # aprobarea articolelor scurte (docs/ARTICOLE.md)
+                I.urca(os.path.join(RADACINA, "site_accessinfo", "articole", n), f"{INTERN_AI}/articole/{n}")
             print("intern: monitor.accessinfo.ro/intern/ cu", ", ".join(u["slug"] for u in toate if not u.get("principal")))
         else:
             print("::notice::monitor.accessinfo.ro/intern/ nu cere parola: nu urc acolo nimic intern")

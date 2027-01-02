@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<!-- Aprobarea articolelor: se urcă doar la monitor.accessinfo.ro/intern/articole/ (cu parolă). Salvarea: api.php, lângă ea. Regulile: docs/ARTICOLE.md. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Articole de aprobat - AccessInfo, intern</title>
+<link rel="icon" type="image/png" href="../../assets/img/accessinfo-icon.png">
+<link rel="stylesheet" href="../../assets/stil.css?v=7">
+<style>
+.sus{display:flex;gap:6px 20px;margin-left:auto}.sus a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
+body{padding-bottom:0!important}main{padding-bottom:90px}h1{margin:34px 0 8px;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.05}
+.spune{margin:0;max-width:44em;font-size:1.1rem}.file{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.file button{min-height:44px;padding:3px 16px 0;border:2px solid var(--ink);border-radius:6px;background:none;color:var(--ink);font:800 1rem var(--text);cursor:pointer}.file button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.art{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);border-top:2px solid var(--ink);margin-top:34px;padding-top:18px;align-items:start}
+.art .unde{grid-column:1/-1;margin:0;font-weight:700}.art .unde a{font-weight:800}
+.art label{display:block;font-weight:800;margin:0 0 16px}.art textarea,.art input{display:block;width:100%;margin-top:5px;padding:9px 12px;border:1px solid var(--muted);border-radius:6px;background:var(--bg);color:var(--ink);font:400 1.06rem/1.5 var(--text);resize:vertical}
+.art input.t{font-weight:800;font-size:1.22rem}.dov h2{margin:0 0 4px;font-size:1.12rem}.dov ul{list-style:none;margin:8px 0 18px;padding:0}.dov li{border-top:1px solid var(--linie);padding:8px 0;font-size:.98rem;line-height:1.45;overflow-wrap:anywhere}.dov .of{font-size:.96rem;color:var(--ink-2)}
+.fapte{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.fapte .btn,.fapte .btn2{cursor:pointer}.fapte .spus{font-weight:700}
+@media (max-width:820px){.art{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../../assets/img/accessinfo.svg" alt="" width="46" height="38"><span class="nm"><b>AccessInfo</b><small>Monitor local</small></span></a>
+  <nav class="sus" aria-label="Meniu"><a href="../">Zona internă</a><a href="../../">Portalul public</a></nav></div></header>
+<main><div class="wrap">
+  <h1>Articole de aprobat</h1>
+  <p class="spune" id="s" aria-live="polite">Se încarcă...</p>
+  <div class="file" id="f" role="group" aria-label="Ce vezi"></div>
+  <div id="l"></div>
+</div></main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, C = {}, D = {}, F = "ciorna", NUME = { ciorna: "De aprobat", aprobat: "Publicate", respins: "Respinse" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function zi(d) { return String(d || "").split("-").reverse().join("."); }
+  function url(u) { return /^https?:\/\//i.test(u || "") ? esc(u) : "#"; }
+  function stare(id) { return (D[id] || {}).stare || "ciorna"; }
+  function text(id) { return (D[id] || {}).art || C[id]; }
+  function camp(k, et, v, r) { return "<label>" + et + '<textarea data-k="' + k + '" rows="' + r + '">' + esc((v || []).map(function (x) { return Array.isArray(x) ? x.join(": ") : x; }).join(k === "cifre" ? "\n" : "\n\n")) + "</textarea></label>"; }
+  function unul(id) {
+    var c = C[id], a = text(id), s = stare(id), p = id.split("/");
+    return '<article class="art" data-id="' + esc(id) + '"><p class="unde">' + esc(c.loc) + ", Hotărârea nr. " + esc(p[2].split("-")[0]) + " din " + zi(c.data) + (s === "aprobat" ? ' &nbsp; <a href="https://' + esc(p[0]) + ".accessinfo.ro/" + esc(p[1]) + "/#h/" + esc(p[2]) + '" target="_blank" rel="noopener">Vezi-l pe site</a>' : "") + "</p>" +
+      '<div><label>Titlul<input class="t" data-k="t" maxlength="110" value="' + esc(a.t) + '"></label>' + camp("hot", "Ce s-a hotărât", a.hot, 6) + camp("cifre", "Sumele (câte una pe rând: ce, apoi două puncte, apoi suma)", a.cifre, 4) + camp("ins", "Ce înseamnă", a.ins, 5) + camp("fa", "Ce poți face", a.fa, 4) + "</div>" +
+      '<div class="dov"><h2>Dovada din document</h2><ul>' + (c.citate || []).map(function (x) { return "<li>„" + esc(x) + "”</li>"; }).join("") + '</ul><p class="of">Titlul oficial: ' + esc(c.titlu) + '</p><p><a class="btn2" href="' + url(c.url) + '" target="_blank" rel="noopener nofollow">Deschide documentul</a></p>' + (c.nota ? '<p class="of">De verificat: ' + esc(c.nota) + "</p>" : "") + "</div>" +
+      '<p class="fapte">' + (s === "aprobat" ? '<button type="button" class="btn" data-s="aprobat">Salvează schimbările</button><button type="button" class="btn2" data-s="ciorna">Scoate de pe site</button>' : '<button type="button" class="btn" data-s="aprobat">Aprobă și publică</button>' + (s === "respins" ? '<button type="button" class="btn2" data-s="ciorna">Pune-l înapoi</button>' : '<button type="button" class="btn2" data-s="respins">Respinge</button>')) + '<span class="spus" aria-live="polite"></span></p></article>';
+  }
+  function deseneaza(mesaj) {
+    var K = Object.keys(C).sort(function (a, b) { return C[a].data < C[b].data ? 1 : -1; }), n = { ciorna: 0, aprobat: 0, respins: 0 }; K.forEach(function (k) { n[stare(k)]++; });
+    $("s").textContent = mesaj || (n.ciorna ? "Citește, corectează ce vrei, apoi aprobă. Pe site apare doar ce aprobi, în câteva minute." : "Nu mai e nimic de aprobat.");
+    $("f").innerHTML = Object.keys(NUME).map(function (k) { return '<button type="button" data-f="' + k + '" aria-pressed="' + (k === F) + '">' + NUME[k] + " (" + n[k] + ")</button>"; }).join("");
+    $("l").innerHTML = K.filter(function (k) { return stare(k) === F; }).map(unul).join("");
+  }
+  function bucati(t) { return t.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.f) { F = b.dataset.f; deseneaza(); return; }
+    if (!b.dataset.s) return;
+    var A = b.closest(".art"), id = A.dataset.id, v = function (k) { return A.querySelector('[data-k="' + k + '"]').value; }, sp = A.querySelector(".spus"), B = A.querySelectorAll("button");
+    var art = { t: v("t"), hot: bucati(v("hot")), ins: bucati(v("ins")), fa: bucati(v("fa")), cifre: v("cifre").split(/\n+/).map(function (x) { var i = x.lastIndexOf(": "); return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 2).trim()] : null; }).filter(Boolean) };
+    B.forEach(function (x) { x.disabled = true; }); sp.textContent = "Se salvează...";
+    fetch("api.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, stare: b.dataset.s, art: art }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.eroare); return j; }); }).then(function () {
+      D[id] = { stare: b.dataset.s, art: b.dataset.s === "aprobat" ? art : undefined }; deseneaza(b.dataset.s === "aprobat" ? "„" + art.t + "” e publicat." : b.dataset.s === "respins" ? "Respins. Nu apare pe site." : "Nu mai e pe site. L-am pus înapoi la „De aprobat”.");
+    }).catch(function (er) { sp.textContent = (er && er.message) || "Nu s-a salvat. Încearcă din nou."; B.forEach(function (x) { x.disabled = false; }); });
+  });
+  fetch("api.php", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (x) { C = x.ciorne || {}; D = x.decizii || {}; deseneaza(); }).catch(function () { $("s").textContent = "Nu am putut încărca ciornele. Reîncarcă pagina."; });
+})();
+</script>
+</body>
+</html>
