@@ -1,0 +1,78 @@
+name: Articole - texte și ciorne (criptate)
+
+# Articolele scurte despre hotărâri (docs/ARTICOLE.md). „texte”: textul hotărârilor recente, criptat cu cheia publică primită, pe o ramură temporară.
+# „preia”: ciornele trimise cu tools/articole.py ajung în zona internă, unde le aprobă Luca. Nimic nu se publică de aici; jurnalul are doar numere.
+on:
+  workflow_dispatch:
+    inputs:
+      ce:
+        description: "texte, preia sau sterge (ramurile temporare)"
+        default: texte
+      judet:
+        default: suceava
+      cate:
+        description: "câte hotărâri de localitate"
+        default: "2"
+      zile:
+        default: "120"
+      doar:
+        description: "doar aceste localități, separate prin spațiu"
+        default: ""
+      cheie:
+        description: "texte: cheia publică PEM; preia: cheia pachetului (o pune tools/articole.py)"
+        default: ""
+      ramura:
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  lucreaza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - if: inputs.ce == 'sterge'
+        run: for r in $(git ls-remote --heads origin 'previzualizare-articole-*' | sed 's#.*refs/heads/##'); do git push origin --delete "$r" || true; done
+      - uses: actions/setup-python@v6
+        if: inputs.ce != 'sterge'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: inputs.ce != 'sterge'
+        run: pip install -q -r requirements.txt
+      - name: Ciornele, în zona internă
+        if: inputs.ce == 'preia'
+        run: |
+          K=$(jq -r '.inputs.cheie' "$GITHUB_EVENT_PATH"); echo "::add-mask::$K"; B=$(jq -r '.inputs.ramura' "$GITHUB_EVENT_PATH")
+          [[ "$B" =~ ^articole/[0-9a-f]{12}$ ]] || { echo "::error::ramură greșită"; exit 1; }
+          git fetch -q --depth=1 origin "refs/heads/$B"; git show FETCH_HEAD:pachet.bin > /tmp/pachet.bin
+          CHEIE_PACHET="$K" python -m monitor_colector.articole preia /tmp/pachet.bin
+          git push -q origin --delete "$B"
+      - name: Textele
+        if: inputs.ce == 'texte'
+        env:
+          J: ${{ inputs.judet }}
+          CATE: ${{ inputs.cate }}
+          ZILE: ${{ inputs.zile }}
+          DOAR: ${{ inputs.doar }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null
+          python -m monitor_colector.articole texte --judet "$J" --cate "$CATE" --zile "$ZILE" --doar "$DOAR"
+      - name: Arhiva criptată
+        if: inputs.ce == 'texte' && !cancelled()
+        env:
+          P: ${{ github.run_id }}
+        run: |
+          jq -r '.inputs.cheie' "$GITHUB_EVENT_PATH" > /tmp/cheie.pem
+          tar -C /tmp -cJf /tmp/t.tar.xz texte
+          openssl rand -hex 32 > /tmp/k; openssl enc -aes-256-cbc -pbkdf2 -in /tmp/t.tar.xz -out /tmp/t.enc -pass file:/tmp/k
+          openssl pkeyutl -encrypt -pubin -inkey /tmp/cheie.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k -out /tmp/k.enc
+          git config user.name monitor; git config user.email monitor@users.noreply.github.com
+          git checkout -q --orphan "previzualizare-articole-$P"; git rm -rq --cached . ; rm -rf /tmp/w; mkdir /tmp/w; cp /tmp/t.enc /tmp/k.enc /tmp/w/
+          git --work-tree=/tmp/w add -A; git commit -qm "date criptate, temporare"; git push -qf origin "previzualizare-articole-$P"
