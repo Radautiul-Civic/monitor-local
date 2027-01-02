@@ -52,6 +52,10 @@ test("a doua treaptă: confuziile din controlul notelor nu trec, iar nota dată 
   assert.strictEqual(st("urbanism").stare, "negasit"); assert.strictEqual(st("bilant").stare, "vechi"); assert.match(st("bilant").nota, /2018/);
   assert.ok(r.scor < inainte); assert.deepStrictEqual(r.adanc, { gasite: ["bilant"], raman: 4 });
   assert.deepStrictEqual(V.strange(r, OBLIGATII), []);
+  const lege = { url: "https://descarcari.tntsoftware.ro/leg/ordonanta-nr-27-2002", text: "OG nr. 27/2002 privind petițiile", tip: "document" }, x = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), [lege], { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 }).indicatori.find((i) => i.id === "petitii");
+  assert.strictEqual(x.stare, "negasit", "textul legii nu e pagina de petiții");
+  const p = r.indicatori.find((i) => i.id === "petitii"); p.stare = "gasit"; p.dovezi = [lege];
+  assert.deepStrictEqual(V.strange(r, OBLIGATII), ["petitii"]);
 });
 
 test("site-urile făcute cu JavaScript: meniul din datele paginii și lista publică de articole", async () => {

@@ -169,10 +169,12 @@
     }
     return it;
   }
+  // textul unei legi, pe un site de legi (firma Hirama le ține la descarcari.tntsoftware.ro): nu e documentul primăriei, oricum s-ar numi
+  var LEGISLATIE = /^https?:\/\/(?:[\w-]+\.)*(?:tntsoftware\.ro\/leg\/|legislatie\.just\.ro|lege5\.ro|lege-online\.ro|legex\.ro|monitoruljuridic\.ro)/i;
   // 2: linkul însuși (textul sau adresa) se potrivește; 1: doar împreună cu contextul (meniul părinte, titlul secțiunii)
   function potriveste(ind, it) {
     if (!ind._re.length) return 0;
-    if (it.tip === "text" && !ind.in_text) return 0;
+    if (it.tip === "text" && !ind.in_text || LEGISLATIE.test(it.url || "")) return 0;
     textItem(it);
     for (var i = 0; i < ind._ex.length; i++) if (ind._ex[i].test(it._tc)) return 0;
     var prinContext = 0;
@@ -219,19 +221,21 @@
   function strange(raport, O) {
     O = compileaza(JSON.parse(JSON.stringify(O)));
     var ad = raport.adanc, scoase = [];
-    if (!ad || !ad.gasite || !ad.gasite.length) return scoase;
+    var gasite = (ad && ad.gasite) || [];
     var azi = new Date(raport.data + "T12:00:00");
     O.indicatori.forEach(function (ind) {
       var r = raport.indicatori.filter(function (x) { return x.id === ind.id; })[0];
-      if (!r || ad.gasite.indexOf(ind.id) < 0 || ["gasit", "vechi"].indexOf(r.stare) < 0) return;
-      var bune = r.dovezi.filter(function (d) { return potrivesteStrict(ind, { url: d.url, text: d.text === d.url ? "" : d.text, tip: d.tip }); });
+      if (!r || !r.dovezi || ["gasit", "vechi"].indexOf(r.stare) < 0) return;
+      var str = gasite.indexOf(ind.id) >= 0;
+      if (!str && !r.dovezi.some(function (d) { return LEGISLATIE.test(d.url); })) return;   // la prima treaptă ies doar textele de lege
+      var bune = r.dovezi.filter(function (d) { return !str ? !LEGISLATIE.test(d.url) : potrivesteStrict(ind, { url: d.url, text: d.text === d.url ? "" : d.text, tip: d.tip }); });
       if (bune.length === r.dovezi.length || !bune.length && r.dovezi.length >= 5) return;
       r.dovezi = bune;
       if (!bune.length) { r.stare = "negasit"; r.nota = ""; scoase.push(ind.id); return; }
       var as = asteptat(ind.actualitate, azi), max = bune.reduce(function (m, d) { return Math.max(m, d.an || 0); }, 0);
       if (as && max) { r.stare = max < as.an ? "vechi" : "gasit"; r.nota = max < as.an ? "Cel mai recent document găsit e din " + max + "; ne așteptam la " + (as.termen || as.an) + "." : ""; }
     });
-    if (scoase.length) { ad.gasite = ad.gasite.filter(function (i) { return scoase.indexOf(i) < 0; }); ad.raman = (ad.raman || 0) + scoase.length; }
+    if (scoase.length && ad && ad.gasite) { ad.gasite = ad.gasite.filter(function (i) { return scoase.indexOf(i) < 0; }); ad.raman = (ad.raman || 0) + scoase.length; }
     calculeaza(raport, {});
     return scoase;
   }
