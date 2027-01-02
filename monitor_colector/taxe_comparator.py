@@ -19,6 +19,16 @@ NOI = "accessinfo/judete/taxe-citite.json"   # hotărârile citite de rularea zi
 RANG1 = {"bacau/bacau", "brasov/brasov", "braila/braila", "galati/galati", "cluj/cluj-napoca", "constanta/constanta", "dolj/craiova", "iasi/iasi", "bihor/oradea", "prahova/ploiesti", "timis/timisoara"}
 
 
+# valoarea pe metru pătrat din lege, indexată (casă cu toate instalațiile, rang fără coeficient)
+LEGE_V = {2022: 1129, 2023: 1187, 2024: 1351, 2025: 1492}
+
+
+def alt_an(x, an):
+    """Până în 2025, hotărârea votată primăvara era pentru anul următor. Dacă are valoarea legii de anul viitor, nu e a anului `an`."""
+    v, z, t = x.get("v"), x.get("z"), LEGE_V.get(int(an) + 1)
+    return bool(v and t and abs(v - t) <= 2 and (not z or z >= f"{an}-01-01"))
+
+
 def rang(j, u):
     return 0 if j == "bucuresti" else 1 if f"{j}/{u['slug']}" in RANG1 else {"municipiu": 2, "oraș": 3}.get(u.get("tip"), 4)
 
@@ -41,7 +51,7 @@ def aduna(C):
         A = C.get(f"{j}/{u['slug']}")
         if not A:
             continue
-        A = {an: dict(x) for an, x in A.items()}
+        A = {an: dict(x) for an, x in A.items() if not alt_an(x, an)}
         for an in ("2026", "2027"):   # cota nu putea scădea (Codul fiscal, art. 457 alin. (1^1)): dacă pare că a scăzut, una dintre ele e citită greșit
             p = next((A[b] for b in sorted(A, reverse=True) if b < an and A[b].get("c")), {})
             if p.get("c") and (A.get(an) or {}).get("c") and A[an]["c"] < p["c"]:

@@ -65,6 +65,12 @@ def test_cotele_aditionale():
     assert T.aditional("Se stabilește o cotă adițională de 40% pentru clădirile persoanelor juridice.") is None
 
 
+def test_hotararea_de_primavara_e_a_anului_urmator():
+    from monitor_colector.taxe_comparator import alt_an
+    assert alt_an({"v": 1350, "z": "2023-04-27"}, "2023") and alt_an({"v": 1186}, "2022")
+    assert not alt_an({"v": 1187, "z": "2022-12-22"}, "2023") and not alt_an({"v": 1492, "z": "2024-12-20"}, "2025") and not alt_an({"c": 0.1}, "2023")
+
+
 def test_gunoiul():
     assert T.gunoi("Taxa de salubrizare, persoane fizice: 14 lei/persoană/lună") == 14
     assert T.gunoi("Taxa de salubrizare pentru cei care nu au încheiat contract: 30 lei/persoană/lună") is None

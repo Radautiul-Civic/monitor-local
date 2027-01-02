@@ -25,6 +25,7 @@ comparație cu localități asemănătoare și anii din urmă. Sub comparator r�
 
 - O sumă apare doar dacă toate numerele ei sunt citite din hotărâre sau vin din lege. Altfel pagina spune că nu am putut citi.
 - Cota adițională (art. 489): când documentul o are, casa și mașina nu se mai socotesc.
+- Până în 2025, hotărârea votată primăvara era pentru anul următor: dacă are valoarea pe metru pătrat a legii de anul viitor, nu se arată la anul acela (`alt_an`).
 - Cota din 2026 sau 2027 mai mică decât cea de dinainte: una dintre ele e citită greșit (art. 457 alin. (1^1) nu lasă cota să scadă), deci nu se arată niciuna.
 - Hotărârile pentru 2027 cu 7,3%, votate înainte de 11.12.2026 (OUG nr. 52/2026), nu se numără la „au adăugat” și nu intră în comparații: atunci indexarea era obligatorie, iar consiliul putea reveni până la 31.12.
 - Saltul din 2026 vine din Legea nr. 239/2025 (1.492 -> 2.677 lei/mp); se spune pe pagină, ca să nu pară alegerea consiliului.
