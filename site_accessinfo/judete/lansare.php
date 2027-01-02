@@ -1,7 +1,8 @@
 <?php
 /* Județele lansate: paginile lor pot fi găsite pe Google, iar contorul comun al misiunilor e pornit pentru localitățile lor. Restul rămân cu noindex.
-   Un județ se adaugă aici doar cu acordul lui Luca. Suceava: județul de probă, 25.12.2026. */
-if (!defined('JUDETE_LANSATE')) define('JUDETE_LANSATE', 'suceava');
+   Un județ se adaugă aici doar cu acordul lui Luca. Suceava: județul de probă, 25.12.2026.
+   Bacău, Botoșani, Buzău, Cluj, Olt și Vâlcea: 2.01.2027, după poarta de lansare (docs/PLAN.md). */
+if (!defined('JUDETE_LANSATE')) define('JUDETE_LANSATE', 'suceava bacau botosani buzau cluj olt valcea');
 
 function judet_lansat($judet) { return $judet !== '' && in_array($judet, explode(' ', JUDETE_LANSATE), true); }
 

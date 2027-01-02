@@ -36,7 +36,7 @@ def test_contor(tmp_path):
 
 def test_doar_judetele_aprobate():
     with open(os.path.join(RAD, "site_accessinfo", "judete", "lansare.php"), encoding="utf-8") as g:
-        assert "define('JUDETE_LANSATE', 'suceava')" in g.read()   # alt județ se adaugă doar cu acordul lui Luca
+        assert "define('JUDETE_LANSATE', 'suceava bacau botosani buzau cluj olt valcea')" in g.read()   # alt județ se adaugă doar cu acordul lui Luca
 
 
 def test_lansarea_paginilor(tmp_path):
@@ -46,13 +46,13 @@ def test_lansarea_paginilor(tmp_path):
     for n in ("index.php", "lansare.php", "judet.html"):
         shutil.copy(os.path.join(RAD, "site_accessinfo", "judete", n), J)
     shutil.copy(os.path.join(RAD, "surse", "judete", "index.json"), J / "judete.json")
-    U = [("falticeni", "Fălticeni", "Suceava"), ("suceava", "Suceava", "Suceava"), ("radauti", "Rădăuți", "Suceava"), ("campulung", "Câmpulung Moldovenesc", "Suceava"), ("slatina", "Slatina", "Olt")]
+    U = [("falticeni", "Fălticeni", "Suceava"), ("suceava", "Suceava", "Suceava"), ("radauti", "Rădăuți", "Suceava"), ("campulung", "Câmpulung Moldovenesc", "Suceava"), ("deva", "Deva", "Hunedoara")]
     (tmp_path / "uat").mkdir()
     (tmp_path / "uat/index.json").write_text(json.dumps({"uat": [{"slug": s, "nume": n, "judet": j} for s, n, j in U]}))
     for s, n, _ in U:
         (tmp_path / s).mkdir()
         (tmp_path / s / "index.html").write_text(f'<meta name="robots" content="noindex, nofollow"><title>{n}</title>')
-    for j, L in {"suceava": [("arbore", ""), ("falticeni", "falticeni"), ("suceava", "suceava"), ("radauti", "radauti"), ("campulung-moldovenesc", "campulung")], "olt": [("slatina", "slatina"), ("corabia", "")]}.items():
+    for j, L in {"suceava": [("arbore", ""), ("falticeni", "falticeni"), ("suceava", "suceava"), ("radauti", "radauti"), ("campulung-moldovenesc", "campulung")], "hunedoara": [("deva", "deva"), ("simeria", "")], "olt": [("corabia", "")]}.items():
         (J / "date" / j / "loc").mkdir(parents=True)
         (J / "date" / j / "judet.json").write_text(json.dumps({"uat": [{"slug": s, "inrolat": i} for s, i in L]}))
         for s, _ in L:
@@ -63,12 +63,12 @@ def test_lansarea_paginilor(tmp_path):
         return subprocess.run(["php", "-r", php], capture_output=True, text=True, check=True).stdout
     for g, c, a in (("suceava", "/", "suceava.accessinfo.ro/"), ("suceava", "/arbore/", "suceava.accessinfo.ro/arbore/"), ("suceava", "/suceava/", "suceava.accessinfo.ro/suceava/"),
                     ("suceava", "/falticeni/", "falticeni.accessinfo.ro/"), ("falticeni", "/", "falticeni.accessinfo.ro/"), ("suceava", "/campulung-moldovenesc/", "campulung.accessinfo.ro/"),
-                    ("radauti", "/", "monitor.radautiulcivic.ro/"), ("suceava", "/consiliul-judetean/", "suceava.accessinfo.ro/consiliul-judetean/"), ("monitor", "/judete/suceava/arbore/", "suceava.accessinfo.ro/arbore/")):
+                    ("radauti", "/", "monitor.radautiulcivic.ro/"), ("suceava", "/consiliul-judetean/", "suceava.accessinfo.ro/consiliul-judetean/"), ("monitor", "/judete/suceava/arbore/", "suceava.accessinfo.ro/arbore/"), ("olt", "/corabia/", "olt.accessinfo.ro/corabia/")):
         t = ia(g, c)
         assert "noindex" not in t and t.count('rel="canonical"') == 1 and f'href="https://{a}"' in t, (g, c)
-    for g, c in (("olt", "/"), ("olt", "/corabia/"), ("olt", "/slatina/"), ("slatina", "/"), ("bucuresti", "/")):
+    for g, c in (("hunedoara", "/"), ("hunedoara", "/simeria/"), ("hunedoara", "/deva/"), ("deva", "/"), ("bucuresti", "/")):
         t = ia(g, c)
         assert "noindex, nofollow" in t and "canonical" not in t, (g, c)
     h = ia("suceava", "/sitemap.xml")
     assert "/arbore/" in h and "/suceava/</loc>" in h and "falticeni" not in h and "radauti" not in h
-    assert "Sitemap:" in ia("suceava", "/robots.txt") and "Sitemap:" not in ia("olt", "/robots.txt")
+    assert "Sitemap:" in ia("suceava", "/robots.txt") and "Sitemap:" not in ia("hunedoara", "/robots.txt")

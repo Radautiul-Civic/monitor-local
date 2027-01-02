@@ -27,7 +27,8 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate (546 de descoperiri citite, 34 de dovezi deschise, toate schimbările de peste 15 puncte). Reparate patru greșeli ale verificatorului; 18 localități au
   primit notă, 15 o notă mai mare, pe drept. În cele șapte județe au rămas fără notă 52 de localități: cele mai multe au refuzat citirea azi și trec la rândul lor săptămânal.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
-- [ ] 2.01 seara, chatul: poarta de lansare, apoi cele șase județe în lansare.php.
+- [x] 2.01, chatul: poarta de lansare, trecută: 64 din 64 de adrese văzute, cu robots.txt și sitemap.xml; resturi în cel mult 0,25% din titluri, niciun nume; 25 din 27 de documente bune; testele trec. La cererea lui Luca („deschidem”),
+  Bacău, Botoșani, Buzău, Cluj, Olt și Vâlcea sunt în lansare.php: pot fi găsite pe Google și au contorul misiunilor pornit.
 - [ ] 3.01, chatul: controlul final și textul anunțului, arătat lui Luca. Seara, controlul de duminică.
 
 **Poarta de lansare**, toate patru: (1) robots.txt și sitemap.xml se văd din afară, fără pagina „One moment, please...” (excepția de la Romarg, cerută de Luca); (2) resturi în cel mult 1% din titlurile
