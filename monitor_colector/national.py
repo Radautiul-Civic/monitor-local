@@ -221,6 +221,7 @@ R_DOSAR_LUNA = re.compile(r"/(20[0-2]\d)/(0[1-9]|1[0-2])/[^/]+$")
 
 
 R_NR_INAINTE = re.compile(r"\W*0*(\d{1,3})[\s.]+(?:hcl|hotarare\w?)\s+(?!nr\b)[a-z]")
+R_FIS_INAINTE = re.compile(r"0*(\d{1,3})\.?-+(?:hcl|hotarare)-+(?!nr\b)[a-z][^\s/]*\.(?:pdf|docx?|odt|rtf)$")   # numele fișierului, nu rândul unei liste: „4.-HCL-cotizatie.odt” (Herăști)
 
 
 def cresc(L):
@@ -263,6 +264,9 @@ def hotarare(texte, an_pagina=None, cj=False):
         n = R_AN_NR0.sub(r"\1nr. \3/\2 ", R_AN_NR.sub(r"\1nr. \3/\2 ", n))
         if strain(n, cj):   # hotărâri ale Guvernului, ale birourilor electorale, AGA, procese-verbale
             return None
+        f = R_FIS_INAINTE.match(n.strip())
+        if f and int(f.group(1)) and an_pagina and not R_AN.search(n):
+            return int(f.group(1)), an_pagina, None
         m = (R_NR_CJ if cj else R_NR).search(n)
         if not m or int(m.group(1)) < 1:
             continue

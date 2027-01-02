@@ -52,7 +52,9 @@ def ce_scrie(b, site, v):
 
 
 def k_scurt(x):
-    return re.sub(r"^https?://[^/]+/", "", x)[-70:]
+    """Coada adresei; adresele poartă uneori nume de oameni, iar jurnalul e public: din numele fișierului rămân doar cifrele, extensia și cuvintele obișnuite."""
+    c = re.sub(r"^https?://[^/]+/", "", x).split("/")[-1]
+    return re.sub(r"[^\W\d_]{3,}", lambda m: m.group(0) if re.match(r"(?i)hot|hcl|cons|local|nr|din|priv|pdf|odt|doc|view|php|anex|sed|ord|extra|ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|noi|dec", m.group(0)) else "x", c)[-60:]
 
 
 def una(k):

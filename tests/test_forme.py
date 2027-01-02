@@ -214,3 +214,9 @@ def test_hotararile_altora_nu_trec_drept_locale():
     from monitor_colector import national as n
     assert not n.hotarare(("Hotararea nr. 1.154 din 2022 pentru aprobarea Normelor metodologice",)) and not n.hotarare(("Hotararea nr.4 privind stabilirea unor masuri pentru limitarea si prevenirea raspandirii virusului COVID-19 13.10.2020",))
     assert not n.hotarare(("P HCL nr. 22 din 20.02.2025",)) and n.hotarare(("HCL nr. 22 din 20.02.2025",)) == (22, 2025, "2025-02-20")
+
+
+def test_numarul_inaintea_sau_in_numele_fisierului():
+    from monitor_colector.national import hotarare
+    assert hotarare(("4.-HCL-cotizatie-EURO-APA.odt",), 2026) == (4, 2026, None)
+    assert hotarare(("4. HCL privind cotizatia",), 2026) is None and hotarare(("7.2.-Anexa-PROGRAM.odt",), 2026) is None   # un rând de listă își numără rândurile, nu hotărârile
