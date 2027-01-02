@@ -441,7 +441,7 @@ def intregeste(rand, azi=None):
     """Rândul unei hotărâri [nr, an, data, titlu, url], completat din ce scrie deja în el: data ședinței din titlu („HCL 100 Ședință Ordinară
     din 22.09.2026”) și obiectul din adresa documentului, când titlul e doar numărul sau textul butonului („Click to view content”)."""
     nr, an, zi, t, u = rand
-    t = R_PDF.sub("", t or "").strip()
+    t = re.sub(r"^(?:[0-9a-f]{20,}[\s_]+)+(?=\S)", "", R_PDF.sub("", t or "").strip())   # codul fișierului în fața numelui (Roma, Botoșani)
     n = norm(t)
     if R_SECTIUNE.search(n):
         t = f"Hotărârea nr. {nr}/{an}"

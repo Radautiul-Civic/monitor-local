@@ -38,3 +38,4 @@ def test_sablonul_altei_comune_si_proiectul_scris_gresit():
     r = {"slug": "hemeius", "judet": "Bacău", "hcl": [[128, 2026, "2026-11-27", "Hotărârea nr. 128/2026 privind impozitele", "https://x.ro/Proeiect-de-hotarare-nr.128-din-27.11.2026.pdf"]]}
     assert N.indreapta(r)["hcl"] == []
     assert N.intregeste([30, 2026, None, "Hotărârea nr. 30 din 28.04. 2026 privind indexarea impozitelor", "u"])[2] == "2026-04-28"
+    assert N.intregeste([62, 2026, None, "6b3215801a136dc6e33ec859 6b32151408eaf905b1f0b087 PR HCL Nr62 Impozite si taxe locale 2027", "u"])[3] == "PR HCL Nr62 Impozite si taxe locale 2027"

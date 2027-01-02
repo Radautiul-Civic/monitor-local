@@ -47,7 +47,7 @@
       o = cap("posibil", "De verificat", "Probabil da, dar titlul nu spune anul", cine + " a votat " + pe(h[0]) + " o hotărâre despre impozite și taxe locale. Titlul nu spune pentru ce an, așa că deschide documentul și caută „" + an + "”.") + doc("Hotărârea", titlu(h), h[5], "Deschide hotărârea");
     } else if (x.s === "proiect") {
       o = cap("proiect", "Proiect", "Am găsit proiectul, nu și votul", "Primăria a publicat documente despre taxele pe " + an + (P[0][0] ? "; cel de mai jos e din " + C.zi(P[0][0]) : "") + ". Hotărârea votată nu am găsit-o încă." + termen) + doc("Ce a publicat primăria", titlu([0, 0, 0, 0, P[0][1]]), P[0][2], "Deschide documentul");
-      if (P[0][3]) o += '<p class="nota">Titlul de pe site e al unei hotărâri, dar în document scrie „proiect de hotărâre”. De aceea nu îl socotim vot.</p>';
+      if (P[0][3]) o += '<p class="nota">Documentul e pus pe site printre hotărâri, dar în el scrie „proiect de hotărâre”. De aceea nu îl socotim vot.</p>';
     } else {
       o = cap("gol", "Nu știm încă", "Nu am găsit hotărârea pentru " + an, (x.x === "registru" ? "Primăria își ține hotărârile pe un site care nu permite citirea automată. Le poți căuta tu acolo." : x.x === "refuz" ? "Site-ul primăriei nu s-a lăsat citit automat. Asta nu spune nimic despre vot: caută pe site, la hotărâri." : x.x === "fara" ? "Nu știm care e site-ul oficial al primăriei, așa că nu am avut unde căuta." :
         "Asta nu înseamnă că nu s-a votat. " + (x.u ? "Cea mai nouă hotărâre cu dată pe care o avem de aici e din " + C.zi(x.u) + "." : "De aici nu avem nicio hotărâre cu dată.")) + termen) +
