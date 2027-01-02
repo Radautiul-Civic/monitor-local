@@ -238,6 +238,8 @@ def main():
             print(f" {x['scor'] - h['scor']:+d} | {x['slug']} | {h['scor']} ({h.get('data')}) > {x['scor']} ({x.get('data')}), fără a doua treaptă {scor(r, noi)} | pagini {(v or {}).get('pagini', '?')} > {r.get('pagini')}"
                   + (f" | ALT SITE: {g(v.get('url'))} > {g(r.get('url'))}" if v and g(v.get("url")) != g(r.get("url")) else "") + f" | {r.get('url')}"
                   + (f"\n      {'; '.join(schimbari(v, r)[:16])}" if v else ""))
+        if din:
+            print("   note:", ", ".join(f"{x['slug']} {x['scor']}" for x in cu))
         for x in fara:
             h = [y for y in H.get(x["slug"]) or [] if (y.get("data") or "") < a.inainte[:10]]
             print(f" fără | {x['slug']} | {LISTA.get(x['slug'], {}).get('site')} | {str(x.get('eroare'))[:90]}" + (f" | avea {h[-1]['scor']}" if h else ""))
