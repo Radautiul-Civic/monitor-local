@@ -30,6 +30,7 @@ STRAINE = re.compile(r"(^|\.)(wikipedia|wikimedia|wikidata|facebook|youtube|goog
 
 
 PLATFORME = {"vrancea": ["{}.primarievn.ro"], "olt": ["primaria{}.judetulolt.ro", "{}.judetulolt.ro"], "constanta": ["{}.judetul-constanta.ro"], "teleorman": ["{}.teleorman.org"]}
+# Argeș: „judetularges.ro/web/leresti” (Liferay); se citește doar partea comunei (national.Colectare.spatiu)
 PAGINA_CJ = {jl.gazda("http://" + h) for x in jl.SITE_CJ.values() for h in x.split(",")} | {"csjbacau.ro", "github.com", "ghidulprimariilor.ro"}
 
 
@@ -279,7 +280,7 @@ def urmeaza(f, t):
 def incearca(u, h):
     """Ce se vede la o adresă posibilă: verdictul și dovezile lui."""
     g, _, cale = h.partition("/")
-    if g in PAGINA_CJ or not exista(g):
+    if g in PAGINA_CJ and not cale.startswith("web/") or not exista(g):
         return None
     ultim = None
     for p in ("https://www.", "https://", "http://www.", "http://"):

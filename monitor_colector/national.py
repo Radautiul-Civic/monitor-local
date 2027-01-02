@@ -121,12 +121,13 @@ def citeste(h, baza):
         if not href or href.startswith(("mailto:", "tel:", "javascript:", "#", "data:")):
             continue
         try:
-            out.append((urldefrag(urljoin(baza, href.strip()))[0], t, s, r))
+            out.append((re.sub(r";jsessionid=\w+", "", urldefrag(urljoin(baza, href.strip()))[0]), t, s, r))
         except ValueError:
             continue
     return out
 
 
+R_SPATIU = re.compile(r"(/web/[\w-]+)(?:/|$)")
 # Liferay (cjarges.ro): „.../H.C.J_nr_167_din_28.05.2026.pdf/7eb346f3-3d9c-4e2f-93a5-9d0e02f06703”
 R_LIFERAY = re.compile(r"/([^/?]+\.(?:pdf|docx?|odt|rtf))/[0-9a-f]{8}-[0-9a-f-]{20,}", re.I)
 # cjbotosani.ro: „H285_20261222.pdf” = hotărârea 285 din 22.12.2026
@@ -644,6 +645,8 @@ class Colectare:
     def __init__(self, u, linkuri=None, ses=None):
         self.u, self.site = u, u["site"]
         self.gazda = re.sub(r"^www\.", "", urlparse(self.site).hostname or "")
+        m = R_SPATIU.match(urlparse(self.site).path)   # mai multe comune pe același site (judetularges.ro/web/leresti): doar paginile ei și documentele
+        self.spatiu = m.group(1) if m else ""
         self.ses = ses or (PrinServer(delay=1.0) if u.get("prin_server") else Sesiune(delay=0.3))
         self.hcl, self.pv, self.proiecte, self.ani_url = {}, {}, {}, {}
         self.recente = (str(AN), str(AN - 1))
@@ -721,7 +724,10 @@ class Colectare:
         return self.robots.can_fetch(config.USER_AGENT, url)
 
     def al_nostru(self, u):
-        return re.sub(r"^www\.", "", urlparse(u).hostname or "").endswith(self.gazda)
+        p = urlparse(u)
+        if not re.sub(r"^www\.", "", p.hostname or "").endswith(self.gazda):
+            return False
+        return not self.spatiu or bool(re.match(r"(?:/[a-z]{2})?" + re.escape(self.spatiu) + r"(?:/|$)|/documents/", p.path))
 
     def pune(self, u, prio):
         k = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
