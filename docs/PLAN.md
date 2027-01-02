@@ -37,7 +37,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 
 ## Dimineața: datele (05:26, zilnic)
 
-- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 2.01: 2.461 din 3.186 de localități au hotărâri (2.428 ieri), 1.749 au din 2026 (1.730 ieri), 2.578 au notă (2.493 ieri). Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
+- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 2.01, la prânz, după căutarea cerută de Luca: 2.538 au hotărâri, 1.805 au din 2026, 648 nu au nimic (735 în ajun), dintre care 265 pe eMOL sau CityManager și 35 fără site găsit. La 2.01, dimineața: 2.461 din 3.186 de localități au hotărâri (2.428 ieri), 1.749 au din 2026 (1.730 ieri), 2.578 au notă (2.493 ieri). Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
   - (a) site-uri citite fără nicio hotărâre: făcută în trei părți (27.12, 29.12 și 30.12). Din 316 dimineața au rămas 220. Ce mai e de făcut acolo: moflocal.ro (Namoloasa,
     Văcăreni), Curtea de Argeș (site nou găsit, lista nu se vede în pagină), fișierele cu toate hotărârile unei luni sau ședințe (vezi c). O parte chiar nu au nimic publicat sau
     au pagina goală. La 2.01: mol.edigitalizare.ro se citește prin browser, dar cele mai multe documente de acolo nu au număr și dată, deci ies puține; softpublic.ro
@@ -45,7 +45,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
     emol.ro (209) și citymanager.online (64) nu avem voie să citim automat: rămân cu legătura, iar mesajele către cele două platforme așteaptă acordul lui Luca;
   - (b) localități fără site oficial găsit: făcută la 29.12, completată la 30.12. Din 474 au rămas 121 (peste un sfert în Argeș); restul aveau site, dar la o adresă neobișnuită, cu scrierea veche
     („Rîmnicelu”) sau cu numele maghiar. Cele găsite azi care au refuzat citirea trec din nou la rândul lor săptămânal. Căutate din nou la 2.01 (motor de căutare, Wikipedia în engleză, certificate, spațiul comunelor pe judetularges.ro):
-    rămân vreo 55; multe din cele găsite atunci stau în spatele verificării „One moment, please” și intră la rândul lor când răspund;
+    rămân 35; multe din cele găsite atunci stau în spatele verificării „One moment, please” și intră la rândul lor când răspund;
   - (c) localități cu hotărâri, dar fără niciuna din 2026: făcută în două părți (28.12 și 31.12). Din 771 dimineața au rămas 701, citite toate la probă. Din cele 771: 276 își țin
     hotărârile pe emol.ro, citymanager.online sau edigitalizare.ro (nu avem voie să citim automat); vreo 40 au registrul pe regista.ro gol sau cu licența expirată; la restul
     paginile se opresc, de cele mai multe ori, la 2024 sau 2025. Documentele cu mai multe hotărâri la un loc se arată acum pe pagina localității, fără să fie numărate. Rămase: arhivele
