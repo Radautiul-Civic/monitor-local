@@ -10,9 +10,13 @@ on:
       documente:
         description: "câte documente originale se deschid pentru fiecare județ (0 = doar titlurile)"
         default: "0"
+      note:
+        description: "în loc de titluri, notele de transparență: „da” sau opțiunile din tools/control_note.py („--dovezi 30 --doar buget,pv”)"
+        default: ""
 
 permissions:
   contents: read
+  actions: read   # rapoartele vechi, păstrate de rulările colectării
 
 jobs:
   control:
@@ -35,4 +39,6 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           JUDETE: ${{ inputs.judete }}
           DOCUMENTE: ${{ inputs.documente }}
-        run: python tools/control_judete.py $JUDETE --documente "$DOCUMENTE"
+          NOTE: ${{ inputs.note }}
+          GH_TOKEN: ${{ github.token }}
+        run: if [ -n "$NOTE" ]; then python tools/control_note.py $JUDETE ${NOTE#da}; else python tools/control_judete.py $JUDETE --documente "$DOCUMENTE"; fi
