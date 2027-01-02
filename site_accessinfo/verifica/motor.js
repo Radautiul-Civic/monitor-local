@@ -220,7 +220,7 @@
   // deschidă vreun site. Lista unei obligații are cel mult cinci dovezi; când sunt cinci și nu mai trece niciuna, mai puteau fi altele: rămâne cum era.
   function strange(raport, O) {
     O = compileaza(JSON.parse(JSON.stringify(O)));
-    var ad = raport.adanc, scoase = [];
+    var ad = raport.adanc, scoase = [], atins = false;
     var gasite = (ad && ad.gasite) || [];
     var azi = new Date(raport.data + "T12:00:00");
     O.indicatori.forEach(function (ind) {
@@ -230,13 +230,13 @@
       if (!str && !r.dovezi.some(function (d) { return LEGISLATIE.test(d.url); })) return;   // la prima treaptă ies doar textele de lege
       var bune = r.dovezi.filter(function (d) { return !str ? !LEGISLATIE.test(d.url) : potrivesteStrict(ind, { url: d.url, text: d.text === d.url ? "" : d.text, tip: d.tip }); });
       if (bune.length === r.dovezi.length || !bune.length && r.dovezi.length >= 5) return;
-      r.dovezi = bune;
+      r.dovezi = bune; atins = true;
       if (!bune.length) { r.stare = "negasit"; r.nota = ""; scoase.push(ind.id); return; }
       var as = asteptat(ind.actualitate, azi), max = bune.reduce(function (m, d) { return Math.max(m, d.an || 0); }, 0);
       if (as && max) { r.stare = max < as.an ? "vechi" : "gasit"; r.nota = max < as.an ? "Cel mai recent document găsit e din " + max + "; ne așteptam la " + (as.termen || as.an) + "." : ""; }
     });
     if (scoase.length && ad && ad.gasite) { ad.gasite = ad.gasite.filter(function (i) { return scoase.indexOf(i) < 0; }); ad.raman = (ad.raman || 0) + scoase.length; }
-    calculeaza(raport, {});
+    if (atins) calculeaza(raport, {});   // altfel nota rămâne exact cum a fost dată
     return scoase;
   }
 
