@@ -43,7 +43,7 @@ def ce_scrie(b, site, v):
     P = sorted({x for x in v if re.search(r"hot|hcl", x.lower()) and not re.search(r"proiect|dispoz", x.lower())}, key=len)[:3]
     for x in P:
         try:
-            t = b.html(x)
+            t = b.html(x if x.startswith("http") else site.split("//")[0] + "//" + ("www." if "//www." in site and not x.startswith("www.") else "") + x)   # adresele văzute sunt ținute fără „https://www.”
             N = [a for a in L(t) if a[0] not in meniu]
             txt = " ".join(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>|<[^>]+>", " ", t).split())
             print("   >>", k_scurt(x), len(t), "car.", len(N), "legături noi:", " | ".join(f"{curat(a[1])[:60]} -> {k_scurt(a[0])}" for a in N[:7]) or "-", "|| text:", curat(txt[len(txt) // 2:len(txt) // 2 + 160]), flush=True)
