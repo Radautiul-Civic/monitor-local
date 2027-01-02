@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       localitati:
-        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil”, „stadiu”, „taxe”, „proiecte” sau „termeni”"
+        description: "judet/localitate, separate prin spațiu, un număr (atâtea, la întâmplare), „profil”, „stadiu”, „taxe”, „proiecte”, „dubluri” (localități cu aceleași hotărâri) sau „termeni”"
         default: "10"
 
 permissions:
@@ -27,4 +27,4 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           LOCALITATI: ${{ inputs.localitati }}
-        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; elif [ "$LOCALITATI" = taxe ]; then python tools/proba_taxe.py; elif [ "$LOCALITATI" = proiecte ]; then python tools/proba_proiecte.py; elif [ "${LOCALITATI#numere }" != "$LOCALITATI" ]; then python tools/proba_numere.py ${LOCALITATI#numere }; elif [ "$LOCALITATI" = termeni ]; then python tools/proba_termeni.py; else python tools/proba_invata.py $LOCALITATI; fi
+        run: if [ "$LOCALITATI" = profil ]; then python tools/profil_localitati.py; elif [ "$LOCALITATI" = stadiu ]; then python tools/stadiu_judete.py; elif [ "$LOCALITATI" = taxe ]; then python tools/proba_taxe.py; elif [ "${LOCALITATI%% *}" = dubluri ]; then python tools/proba_dubluri.py ${LOCALITATI#dubluri}; elif [ "$LOCALITATI" = proiecte ]; then python tools/proba_proiecte.py; elif [ "${LOCALITATI#numere }" != "$LOCALITATI" ]; then python tools/proba_numere.py ${LOCALITATI#numere }; elif [ "$LOCALITATI" = termeni ]; then python tools/proba_termeni.py; else python tools/proba_invata.py $LOCALITATI; fi

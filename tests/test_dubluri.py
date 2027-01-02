@@ -1,0 +1,32 @@
+import sys
+sys.path[:0] = [".", "tools"]
+from monitor_colector import national as N
+from proba_dubluri import perechi
+
+B = "https://www.primariacilieni.ro/portal-administratie-publica/{}/monitorul-oficial-local/hotararile-autoritatii-deliberative/458/x"
+
+
+def test_hotararea_altei_localitati_de_pe_aceeasi_platforma():
+    assert N.al_altei_localitati(B.format("giuvarasti"), "cilieni", "Olt")
+    assert not N.al_altei_localitati(B.format("cilieni"), "cilieni", "Olt")
+    assert not N.al_altei_localitati(B.format("gircov"), "garcov", "Olt")   # scrierea veche a aceluiași nume
+    assert not N.al_altei_localitati("https://x.ro/hcl/giuvarasti/1.pdf", "cilieni", "Olt")
+
+
+def test_hotararile_straine_ies_din_datele_stranse():
+    r = {"slug": "cilieni", "judet": "Olt", "hcl": [[77, 2026, "2026-12-30", "Hotărârea nr. 77/2026 privind aprobarea impozitelor", B.format("giuvarasti")],
+                                                 [69, 2025, "2025-12-31", "Hotărârea nr. 69/2025 privind aprobarea rețelei", B.format("cilieni")]]}
+    n = N.indreapta(r)
+    assert [x[0] for x in n["hcl"]] == [69] and n["hcl_pe_ani"] == {"2025": 1}
+
+
+def test_linkul_strain_nu_se_urmeaza():
+    C = N.Colectare({"slug": "cilieni", "nume": "Cilieni", "judet": "Olt", "site": "https://www.primariacilieni.ro/"}, ses=object())
+    assert C.link(B.format("giuvarasti"), "Hotărârea nr. 77 din 30.12.2026", "", "") == 0 and not C.hcl and not C.coada
+    assert C.link(B.format("cilieni"), "Hotărârea nr. 77 din 30.12.2026", "", "") == 1
+
+
+def test_perechi():
+    t = "Hotărârea nr. 5 privind aprobarea bugetului local al comunei"
+    R = [(l, n, 2026, "2026-05-05", t, f"https://{l}.ro/a") for l in ("a", "b") for n in (1, 2, 3)] + [("c", 1, 2026, "2026-05-05", t + " altul", "")]
+    assert [x[:3] for x in perechi(R)] == [(3, "a", "b")]

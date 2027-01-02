@@ -465,6 +465,26 @@ def intregeste(rand, azi=None):
     return [nr, an, zi, fara_persoane(t), u]
 
 
+# platforma județului Olt (și alte câteva comune) pune localitatea în adresă; site-ul Cilieni trimite, din greșeală, și la paginile din Giuvărăști
+R_CHIRIAS = re.compile(r"/portal-administratie-publica/([a-z\-]+)/")
+_SLUGURI = {}
+
+
+def al_altei_localitati(url, slug, judet):
+    """Adresa e a altei localități din același județ, de pe aceeași platformă? Doar când numele din adresă e chiar al alteia: „gircov” rămâne la Gârcov."""
+    m = R_CHIRIAS.search(url or "")
+    if not m or not slug or m.group(1) == slug:
+        return False
+    if not _SLUGURI:
+        for x in os.listdir(JUDETE):
+            if x.endswith(".json") and x != "index.json":
+                with open(os.path.join(JUDETE, x), encoding="utf-8") as f:
+                    d = json.load(f)
+                if isinstance(d, dict) and d.get("uat"):
+                    _SLUGURI[norm(d.get("judet") or "")] = {u["slug"] for u in d["uat"]}
+    return m.group(1) in _SLUGURI.get(norm(judet or ""), ())
+
+
 R_AN_OBIECT = re.compile(r"\b(?:tax[ae]\w*|impozit\w*)\b.*\b20\d\d|\b(?:anul|anului|pentru|pe|scolar)\W{1,3}20\d\d")
 R_URCAT = re.compile(r"/(?:uploads|atasamente)/(20\d\d)/(\d\d)/")
 R_POSTAT = re.compile(r"\b\d{1,2} (" + "|".join(LUNI_T) + r") (20\d\d)\W+vezi document\w*\W*$")   # lista care pune lângă titlu ziua urcării: „HCL 173 Aprobare taxe ... 15 ianuarie 2026 Vezi document” (Horezu)
@@ -548,7 +568,7 @@ def indreapta(r, spune=None):
     rețeaua școlară și masa lemnoasă, după număr, mult peste toate celelalte din an. Se poate rula de oricâte ori: pornește mereu de la anul citit din titlu."""
     H0 = r.get("hcl") or []
     H_, sigur, dosare, vagi = [], {}, set(), []
-    for x in numar_din_titlu(H0, spune):
+    for x in numar_din_titlu([x for x in H0 if not al_altei_localitati(x[4], r.get("slug"), r.get("judet"))], spune):
         nr, an, zi, t, u = x
         zi = fara_ziua_urcarii(zi, t)
         fis = nume_fisier(u or "")
@@ -748,6 +768,8 @@ class Colectare:
 
     def link(self, u, t, s, rand, pag="", an_pag=None, din_lista=False):
         """Un link: document (sau pagina unui document) de păstrat, ori pagină de citit."""
+        if al_altei_localitati(u, self.u.get("slug"), self.u.get("judet")):
+            return 0
         fis, doc = nume_fisier(u), bool(DOC.search(u))
         if not doc and R_NOR.match(u):
             r_ = re.sub(r"(?<=20\d\d)\s+\d\d\.\d\d\.20\d\d$", "", rand)
