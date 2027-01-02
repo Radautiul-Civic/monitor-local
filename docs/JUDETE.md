@@ -116,6 +116,9 @@ colectarea de noapte.
 `monitor_colector/presa.py` + `surse/presa/publicatii.json` + `presa.yml` (de patru ori pe zi): titlul, data, publicația și legătura,
 din fluxurile RSS ale presei locale. Un articol ajunge la o localitate doar dacă o numește limpede. Accidentele, infracțiunile și
 decesele nu se preiau. O publicație intră doar cu flux activ și cu articole despre județ. „~” în fața adresei: post regional (Radio România), din care intră doar articolele ce numesc și județul. Reclamele („[P]”, „advertorial”) nu intră. Fără publicații citite: Mehedinți (23.12.2026).
+- **Presa națională** (2.01.2027, după articolul ratat despre luminițele de la Isaccea): `presa.py tara`, la fiecare rulare, din 17 publicații (`nationale` în publicatii.json). Când titlul nu numește localitatea („Un oraș cu 4.500 de oameni...”), articolul se deschide, cu robots.txt respectat, doar ca să se afle localitatea; textul nu se păstrează. Un nume purtat de mai multe localități cere și județul. Politica de la centru intră doar dacă titlul numește localitatea. Zilele trecute: presa.yml cu „tara” și „30”; probă: „proba 30”.
+- **Ordinea**: `i` (0-4) spune cât ține titlul de bani și de deciziile locale. De la 3 în sus, până la 30 de zile, stau primele două în pagină; pe prima pagină națională, cel mult una de județ.
+- Nu se preiau faptele diverse, dosarele penale și anchetele.
 
 ## Paginile noi (23.12.2026)
 

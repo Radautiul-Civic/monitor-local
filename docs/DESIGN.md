@@ -32,7 +32,9 @@ Aprobat de Luca la 1.01.2027, pentru tot portalul. Înlocuiește varianta din ac
 ## Reguli
 - Titlul scurt nu spune nimic în plus față de titlul oficial, care apare întreg când diferă mult. Când trecerea de la „aprobarea taxei” la „taxa” nu e sigură, rămâne forma din act.
 - „Ce înseamnă” vine din dicționar (`termeni.js`); fără cuvânt potrivit, o explicație generală a temei, adevărată la orice hotărâre de felul ei. La consiliul județean, explicațiile vorbesc despre județ, nu despre primărie (`LA_JUDET`).
-- Fără sume scoase automat din documente. Un articol cu sume se verifică pe document și apare doar după ce îl aprobă Luca (ARTICOLE.md).
+- **Hotărârea din față** (refăcută la 2.01.2027; Luca: „Secțiunea 1 și 2 nu zic mare lucru”): în stânga, „Ce scrie în hotărâre”, una sau două fraze din articolele ei, cuvânt cu cuvânt, cu sumele marcate (`esential.json`, scris de `monitor_colector/esential.py`, fluxul esential.yml, zilnic); în dreapta, pe cine privește, ce înseamnă, ce poți face. Piesa e una singură, `Ziar.fata`, pentru prima pagină, județ și localitate. Când nu avem nimic concret, pagina o spune și arată ce să cauți în document.
+- **Cum se alege**: subiectul, cât de nouă e, apoi dacă documentul spune ceva concret (`Ziar.alege`, `Ziar.inFata`). Nu se mai numește „cea mai importantă”; explicația stă sub ea, la „De ce vezi hotărârea asta aici?”.
+- Sumele din documente apar singure doar în citate exacte; la scanări, numai dacă a doua recunoaștere dă aceleași cifre, iar frazele cu nume de persoane nu se iau. Un articol cu sume, scris de noi, apare doar după ce îl aprobă Luca (ARTICOLE.md); atunci ia locul citatului.
 - În față nu ajung: hotărârile de procedură, cele care numesc o persoană, cele mai vechi de 240 de zile.
 - „Implică-te, începe de aici” arată cel mult trei pași; restul sunt la „Implică-te”.
 - Culori: albastru #0b4296, galben #ffc21a, cerneală #14213a, cer #dcebf8. Font: Overpass, găzduit la noi (licență OFL).
