@@ -581,7 +581,7 @@
       S.innerHTML = '<div class="cauta"><div><label for="fl">' + (TARA ? "Scrie numele județului" : "Scrie numele localității") + '</label><input id="fl" type="search" autocomplete="off"></div></div><p class="sari">' + (TARA ? "" : '<a href="#harta">Alege de pe hartă</a>') + '<a href="#clasament">Compară cât publică fiecare</a></p><div id="ul"></div>';
       function cardul(u) {
         return '<li><a href="' + legatura(u) + '">' + (TARA ? '<img class="stc" loading="lazy" alt="" src="' + BAZA + "assets/embleme/" + esc(u.slug) + '.png">' : stemaLoc(u.slug, "stc")) + "<span><b>" + esc(u.nume) + "</b><small>" +
-          (UH[u.slug] ? "cea mai nouă: " + dt(UH[u.slug]).getDate() + " " + LUNI[dt(UH[u.slug]).getMonth()].slice(0, 3) + ". " + UH[u.slug].slice(0, 4) : u.hcl ? pl(u.hcl, "hotărâre găsită", "hotărâri găsite") : u.pierdut ? "căutăm adresa nouă a site-ului" : u.refuz ? "site-ul nu ne-a lăsat să-l citim" : u.site ? "nu am găsit hotărâri pe site" : "nu am găsit site-ul oficial") + "</small></span>" + sageata(0) + "</a></li>";
+          (UH[u.slug] ? "ultima găsită: " + dt(UH[u.slug]).getDate() + " " + (LUNI[dt(UH[u.slug]).getMonth()].slice(0, 3) + ". ").replace("mai.", "mai") + UH[u.slug].slice(0, 4) : u.hcl ? pl(u.hcl, "hotărâre găsită", "hotărâri găsite") : u.pierdut ? "căutăm adresa nouă a site-ului" : u.refuz ? "site-ul nu ne-a lăsat să-l citim" : u.site ? "nu am găsit hotărâri pe site" : "nu am găsit site-ul oficial") + "</small></span>" + sageata(0) + "</a></li>";
       }
       function grup(t, L) { return L.length ? (t ? "<h2>" + t + "</h2>" : "") + '<ul class="locg">' + L.map(cardul).join("") + "</ul>" : ""; }
       function lista(q2) {
