@@ -133,7 +133,7 @@ def esential(text, titlu=""):
             if g == 1 and not re.search(r"\bse\s+(?:aproba|stabil|infiint|interzic|institui|organiz|inchiri|concesion|vand)|durata|valabilitat", p):
                 continue
             if g >= 1 and (g == 3 or nou(s, titlu) > 0.25):
-                L.append((g + bool(R_OM_PLATESTE.search(p)) * (g == 3) - 1.5 * bool(R_SLAB.search(p)) + 0.5 * (len(s) < 200) - 0.5 * s.endswith("…") - 0.7 * bool(re.search(r"prevazut\w*\s+la\s+(?:alin|art)", p)) - 0.7 * ("neeligibil" in p and "total" not in p), -i, -j, s, g))
+                L.append((g + bool(R_OM_PLATESTE.search(p)) * (g == 3) - 1.5 * bool(R_SLAB.search(p)) - 1.5 * bool(re.search(r"fara\s+tva\W*$", p)) + 0.5 * (len(s) < 200) - 0.5 * s.endswith("…") - 0.7 * bool(re.search(r"prevazut\w*\s+la\s+(?:alin|art)", p)) - 0.7 * ("neeligibil" in p and "total" not in p), -i, -j, s, g))
     if not L:
         return None
     L.sort(reverse=True)
