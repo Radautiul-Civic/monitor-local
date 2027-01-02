@@ -24,8 +24,8 @@ gata de anunțat, iar momentul anunțului și celelalte pagini naționale le hot
 - [x] 1.01, chatul: recitirea celor 19 localități s-a scris; Bălș, Optași-Măgura, Sprâncenata și Beclean au din nou hotărârile, cu numerele bune (Bălș 2020 are doar două documente, fiecare cu mai multe hotărâri).
 - [x] 1.01, chatul: reparate titlurile care începeau cu luna sau cu „H. 120”, proiectul urcat de două ori și data de la care se aplică o taxă, luată drept data anunțului (Baia). Văzute în browser: Vâlcea, Botoșani, Salcea.
 - [ ] 2.01, chatul: la 1.01 proba subdomeniilor a văzut, de două ori, toate cele 64 de adrese, plus robots.txt și sitemap.xml; la 31.12 nu se vedea niciuna. Nu se știe cauza: se repetă la poartă.
-- [x] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate (546 de descoperiri citite, 34 de dovezi deschise, toate schimbările de peste 15 puncte). Reparate patru greșeli ale verificatorului; 21 de localități au
-  primit notă, 15 o notă mai dreaptă. În cele șapte județe au rămas fără notă 50 de localități: cele mai multe au refuzat citirea azi și trec la rândul lor săptămânal.
+- [x] 2.01, runda de dimineață: notele noi din cele șase județe și din Suceava, controlate (546 de descoperiri citite, 34 de dovezi deschise, toate schimbările de peste 15 puncte). Reparate patru greșeli ale verificatorului; 18 localități au
+  primit notă, 15 o notă mai mare, pe drept. În cele șapte județe au rămas fără notă 52 de localități: cele mai multe au refuzat citirea azi și trec la rândul lor săptămânal.
 - [ ] 2.01, runda de prânz: **fără funcție nouă**. „Taxele pe 2027”: documentul original la zece hotărâri din cele șase județe.
 - [ ] 2.01 seara, chatul: poarta de lansare, apoi cele șase județe în lansare.php.
 - [ ] 3.01, chatul: controlul final și textul anunțului, arătat lui Luca. Seara, controlul de duminică.
@@ -35,7 +35,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
 
 ## Dimineața: datele (05:26, zilnic)
 
-- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 2.01: 2.461 din 3.186 de localități au hotărâri (2.428 ieri), 1.749 au din 2026 (1.730 ieri), 2.580 au notă (2.493 ieri). Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
+- [ ] **Colectarea, pe primul loc (cerut de Luca la 25.12.2026).** La 2.01: 2.461 din 3.186 de localități au hotărâri (2.428 ieri), 1.749 au din 2026 (1.730 ieri), 2.578 au notă (2.493 ieri). Pe grupe, câte una pe zi, cu numărul de localități câștigate scris în jurnal:
   - (a) site-uri citite fără nicio hotărâre: făcută în trei părți (27.12, 29.12 și 30.12). Din 316 dimineața au rămas 220. Ce mai e de făcut acolo: moflocal.ro (Namoloasa,
     Văcăreni), Curtea de Argeș (site nou găsit, lista nu se vede în pagină), fișierele cu toate hotărârile unei luni sau ședințe (vezi c). O parte chiar nu au nimic publicat sau
     au pagina goală. Așteaptă hotărârea lui Luca: softpublic.ro (Vrancea) și mol.edigitalizare.ro (13 localități), unde lista vine cu o cheie de acces pusă în pagină. Pe
@@ -53,7 +53,7 @@ afișate și niciun nume de persoană recunoscut; (3) cel puțin 9 din 10 docume
   - (a), încă o dată: **următoarea** (3.01; la 2.01 rândul a fost al sprintului), cele 172 citite fără nicio hotărâre (`proba-goale.yml`), apoi cele 20 care cer JavaScript.
   Cele care refuză citirea automată (anti-robot, robots.txt) rămân în pace. Cifrele: fluxul „Învață pe viu - proba exemplelor”, cu „stadiu”.
 - [ ] **Notele de transparență, în restul țării.** Verificatorul citește din 2.01 site-urile Hirama, pe cele care vin goale și pe cele cu bază scurtă (JUDETE.md). Județele citite înainte de 2.01 au încă note vechi, unele pe nedrept mici:
-  se înnoiesc într-o săptămână, prin `judete.yml`. De controlat pe 3.01: Bihor, Bistrița-Năsăud, Brăila, Brașov, Caraș-Severin și Dâmbovița (recitite cu `note-reluare.yml` la 2.01). De văzut apoi, în ordine: Vâlcea și Cluj (multe au refuzat la 2.01).
+  se înnoiesc într-o săptămână, prin `judete.yml`. De controlat pe 3.01: Bihor, Bistrița-Năsăud, Brăila, Brașov, Caraș-Severin și Dâmbovița (recitite cu `note-reluare.yml` la 2.01). De văzut apoi: Vâlcea (20 fără notă, aproape toate au refuzat la 2.01) și Obârșia (Olt), a cărei notă a scăzut la recitire de la 48 la 34.
 - [ ] **Verificatorul de transparență greșea prea des cu „nu am găsit”.** La 1.01.2027 are o a doua treaptă, doar pentru ce nu s-a găsit din prima: toate fișierele și articolele site-urilor WordPress, până la 250 de pagini,
   cadrele și butoanele care deschid pagina prin JavaScript (`adanc` în `motor.js`; la `judete.yml` are cel mult un minut și jumătate pe site). Potrivirile ei sunt mai stricte (`CONFUZII`), iar un document fără an nu face la zi unul
   vechi. Proba: `verificator.yml` cu „adanc”, care nu scrie nimic. Notele se înnoiesc odată cu fiecare județ, într-o săptămână. Rămase: cuvinte pe care regulile nu le știu („2026” sub „Procese-verbale”, documente fără titlu);
@@ -181,7 +181,7 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   strategie de contractare în loc de strategia comunei): regulile sunt strânse, iar notele date au fost refăcute fără să se deschidă vreun site (scad, în medie, cu două puncte). Toate cele 17 schimbări de peste 15 puncte au explicație:
   Voineasa (Olt) avea nota altei comune, iar Municipiul Buzău fusese citit doar pe jumătate și a revenit la 83.
 - 2.01.2027: la localitățile fără notă cauza era, de multe ori, la noi: verificatorul pierdea toate legăturile unor site-uri (multe comune din Vâlcea) și nu vedea meniul celor făcute cu JavaScript. Reparat. Note noi: Dăești 83,
-  Titești 85, Râmnicelu (Buzău) 94, Asău 79, Satu Mare (Suceava) 79, Chiuiești 78; note care erau pe nedrept mici: Câțcău 25 > 76, Strejești 45 > 77, Icoana 38 > 67. Proba pe 21 dintre ele: 20 de dovezi deschise, 14 cu textul potrivit, 6 doar
+  Titești 85, Râmnicelu (Buzău) 94, Asău 79, Satu Mare (Suceava) 79, Chiuiești 78; note care erau pe nedrept mici: Câțcău 25 > 76, Strejești 45 > 77, Icoana 38 > 67. Proba pe 21 de localități: 20 de dovezi deschise, 14 cu textul potrivit, 6 doar
   pagini cu liste, fără textul în ele. 86 de site-uri au refuzat azi citirea; nu s-a insistat.
 - 2.01.2027: pagina „Verifică o primărie” avea textul închis la culoare pe fond albastru, după schimbarea de stil de ieri: reparată.
 - 2.01.2027, colectarea de noapte (Bihor, Bistrița-Năsăud, Brăila, Brașov, Caraș-Severin, Dâmbovița): fără erori. Rulările eșuate din ultima zi erau probe, reluate cu bine în aceeași zi.
