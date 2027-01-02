@@ -251,10 +251,21 @@ def inventar():
     print("gazde:", sorted(gazde.items(), key=lambda x: -x[1])[:25])
 
 
-def texte(parte, minute, ani, cate=None, iesire="/tmp/texte", fara=""):
+def texte(parte, minute, ani, cate=None, iesire="/tmp/texte", fara="", judete=""):
+    """Cu `judete`, doar ale lor, și lângă texte ce arată pagina azi (publicat-<județ>.json): controlul pe documentul original."""
     k, n = (int(x) for x in parte.split("/"))
-    L = [x for x in lista(_judetele()[k - 1::n]) if x[4] in ani]
+    J = [j for j in _judetele() if not judete or j in judete.split()][k - 1::n]
+    if not J:
+        os.makedirs(iesire, exist_ok=True)
+        return print("niciun județ în partea asta")
+    L = [x for x in lista(J) if x[4] in ani]
     os.makedirs(iesire, exist_ok=True)
+    if judete:
+        from .intern_ftp import Intern
+        with Intern() as I:
+            for j in J:
+                with open(os.path.join(iesire, f"publicat-{j}.json"), "w", encoding="utf-8") as f:
+                    json.dump({x: I.json(f"accessinfo/judete/date/{j}/{x}.json", None) for x in ("taxe", "taxe-cifre")}, f, ensure_ascii=False)
     AVUTE = set(open(fara).read().split()) if fara else set()
     L = [x for x in L if hashlib.sha1(f"{x[0]}__{x[1]}__{x[4]}".encode()).hexdigest()[:6] not in AVUTE]
     pana, cifre = time.time() + minute * 60, {}
@@ -345,10 +356,11 @@ if __name__ == "__main__":
     ap.add_argument("--ani", default="2026 2027")
     ap.add_argument("--cate", type=int)
     ap.add_argument("--fara", default="")
+    ap.add_argument("--judete", default="")
     a = ap.parse_args()
     if a.ce == "inventar":
         inventar()
     elif a.ce == "aduna":
         aduna(a.minute, {int(x) for x in a.ani.split()})
     else:
-        texte(a.parte, a.minute, {int(x) for x in a.ani.split()}, a.cate, fara=a.fara)
+        texte(a.parte, a.minute, {int(x) for x in a.ani.split()}, a.cate, fara=a.fara, judete=a.judete)
