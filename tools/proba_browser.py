@@ -2,6 +2,7 @@
    python tools/proba_browser.py <parte/total> judet/localitate ..."""
 import collections
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,10 +23,8 @@ def lista_primita(k):
     try:
         text, L = b.primite(k, r"/api/file/client/slim/\d+$")
         X = [x for y in L if isinstance(y, list) for x in y if isinstance(x, dict)]
-        G = collections.defaultdict(list)
-        for x in X:
-            G[str(x.get("category"))].append(str(x.get("name")))
-        print("##", k, len(text), "car.", len(L), "liste", len(X), "documente", *[f"\n   {len(v)} {c[:90]}: " + " | ".join(curat(t)[:80] for t in v[:3] + v[len(v) // 2:len(v) // 2 + 3] + v[-3:]) for c, v in G.items()], flush=True)
+        X = [x for x in X if re.search("hotarari(le|lor)", n.norm(str(x.get("category"))))]   # doar hotărârile: dispozițiile numesc oameni
+        print("##", k, len(text), "car.", len(L), "liste", len(X), "hotărâri", *[f"\n   {c}: " + " | ".join(re.sub(r"\d{6,}", "#", str(x.get(c)))[:40] for x in (X[0], X[len(X) // 2], X[-1])) for c in (X[0] if X else {}) if c != "name"], flush=True)
         return k, "listă" if X else "gol"
     except Exception as e:   # noqa: BLE001
         print("##", k, type(e).__name__, str(e)[:120], flush=True)
