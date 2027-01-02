@@ -208,6 +208,7 @@
   function potrivesteStrict(ind, it) {
     if (/\.(jpe?g|png|gif|tiff?)(?:$|[?#])/i.test(it.url || "") || potriveste(ind, it) !== 2) return 0;
     var c = CONFUZII[ind.id], t = it._t + " " + it._u;
+    if (/^(hg|h g|og|o g|oug|o u g|lege|legea|ordonanta|ordinul)( de urgenta)? (nr )?\d/.test(it._t) && !/raport|formular|cerere|anunt|respons|program|secti/.test(it._t)) return 0;   // textul unei legi, nu documentul primăriei
     if (ALEGERI.test(t) || DISTRIBUIRE.test(t) || c && c.test(t)) return 0;
     var d = CONFUZII_TITLU[ind.id], m = TREBUIE[ind.id], nume = norm(decodUrl(String(it.url || "").split("?")[0].replace(/\/+$/, "").split("/").pop()));
     return d && d.test(it._t + " " + nume) || m && !m.test(t) ? 0 : 2;
@@ -425,7 +426,18 @@
       if (!VOIE[o]) { var x = { ok: false }; cereri++; try { x = await aduce(o + "/robots.txt"); } catch (e) { } VOIE[o] = robots(x.ok ? x.corp : ""); }
       return VOIE[o](url);
     }
-    async function ia(url) { if (!(await voie(url))) return { ok: false, status: -1, url: url, robots: true }; cereri++; try { return await aduce(url); } catch (e) { return { ok: false, status: 0, url: url, eroare: String(e && e.message || e) }; } }
+    async function ia(url) { if (!(await voie(url))) return { ok: false, status: -1, url: url, robots: true }; return cu_pauza(url, 0); }
+    // „429 - prea multe cereri”: așteptăm și mergem mai rar până la capăt, câte o cerere. Site-urile făcute de aceeași firmă stau pe același server, deci la ele
+    // mergem rar de la început (2.01.2027: după câteva zeci de pagini cerute repede, serverul refuza toate primăriile de pe el).
+    var incet = false, coada = Promise.resolve(), prea = 0;
+    function stai(ms) { return new Promise(function (g) { setTimeout(g, ms); }); }
+    async function cu_pauza(url, a_cata) {
+      if (incet) { var rand = coada; coada = rand.then(function () { return stai(opt.pauzaIncet == null ? 900 : opt.pauzaIncet); }); await rand; }
+      var x; cereri++;
+      try { x = await aduce(url); } catch (e) { x = { ok: false, status: 0, url: url, eroare: String(e && e.message || e) }; }
+      if (x.status === 429) { incet = true; if (!a_cata && ++prea <= 6) { await stai(opt.pauza429 == null ? 25000 : opt.pauza429); return cu_pauza(url, 1); } }
+      return x;
+    }
 
     progres({ pas: "start", text: "Deschid " + start });
     var r0 = await ia(start);
@@ -453,6 +465,7 @@
       return p;
     }
     aduse[cheie(start)] = aduse[cheie(finala)] = 1;
+    if (/id="__NUXT_DATA__"/.test(r0.corp)) incet = true;
     adaugaPagina(r0, finala);
     progres({ pas: "pagina", text: "Pagina de start: " + items.length + " linkuri" });
 

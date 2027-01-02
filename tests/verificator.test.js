@@ -38,7 +38,7 @@ test("a doua treaptă: confuziile din controlul notelor nu trec, iar nota dată 
   const O = V.compileaza(JSON.parse(JSON.stringify(OBLIGATII))), I = Object.fromEntries(O.indicatori.map((i) => [i.id, i]));
   const trece = (id, text, url) => V.potrivesteStrict(I[id], { text, url: "https://x.ro/" + (url || "a.pdf"), tip: "document" }) > 0;
   for (const [id, t, u] of [["urbanism", "Cerere pentru emiterea certificatului de urbanism"], ["urbanism", "F_A_04 (Autorizatie de construire,desfiintare)"], ["formular_cerere", "Formular cerere alocație de stat"], ["strategii", "Strategia de contractare iluminat II"],
-    ["program", "Program de lucru autorecenzare 2021"], ["hcl", "Model proiect HCL aprobare SF"], ["organigrama", "HCL 22 – Organigrama Iluminat"], ["bilant", "Anexa-1-bilant-ter"], ["responsabil_544", "Comunicat sistare relatii cu publicul"], ["pv", "Proces verbal parcurgere etape de preemptiune"]])
+    ["program", "Program de lucru autorecenzare 2021"], ["hcl", "Model proiect HCL aprobare SF"], ["organigrama", "HCL 22 – Organigrama Iluminat"], ["bilant", "Anexa-1-bilant-ter"], ["responsabil_544", "Comunicat sistare relatii cu publicul"], ["pv", "Proces verbal parcurgere etape de preemptiune"], ["petitii", "OG nr. 27 / 2002 privind reglementarea activităților de soluționare a petițiilor"]])
     assert.ok(!trece(id, t, u), id + ": " + t);
   for (const [id, t, u] of [["urbanism", "Lista certificatelor de urbanism eliberate în anul 2025"], ["formular_cerere", "Formular de solicitare", "legea-544/anexa_1.doc"], ["strategii", "Strategia de dezvoltare 2021-2027"], ["buget", "Buget local 2026", "proiecte/buget.pdf"],
     ["responsabil_544", "Responsabili Legea 544"], ["pv", "Procese verbale de sedinta"], ["executie", "Cont de executie - Venituri"]])
@@ -66,6 +66,15 @@ test("site-urile făcute cu JavaScript: meniul din datele paginii și lista publ
   const pv = r.indicatori.find((i) => i.id === "pv");
   assert.strictEqual(pv.stare, "gasit"); assert.ok(pv.dovezi.some((d) => d.url === "https://p.ro/storage/3/PV%2012.pdf"));
   assert.ok(cerute.includes("/api/articles/show?slug=pv-2026") && !cerute.some((c) => /^\/ro\/(articol|category)/.test(c)));
+});
+
+test("429, prea multe cereri: așteptăm și mergem mai rar, nu renunțăm de la prima", async () => {
+  let n = 0, deodata = 0, max = 0;
+  const ad = async (u) => { const c = new URL(u).pathname; if (c === "/" && !n++) return { ok: false, status: 429, url: u, corp: "" }; deodata++; max = Math.max(max, deodata); await new Promise((g) => setTimeout(g, 2)); deodata--;
+    return /^\/(p\d)?$/.test(c) ? { ok: true, status: 200, url: u, tip: "text/html", corp: "<title>x</title>" + [1, 2, 3, 4, 5, 6].map((i) => `<a href="/p${i}">Informații de interes public ${i}</a>`).join("") } : { ok: false, status: 404, url: u, corp: "" }; };
+  const r = await V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI, pauza429: 1, pauzaIncet: 5 });
+  assert.ok(r.pagini >= 1); assert.ok(max <= 2, "cererile merg pe rând: " + max);
+  await assert.rejects(V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: async (u) => ({ ok: false, status: 429, url: u, corp: "" }), azi: AZI, pauza429: 1, pauzaIncet: 1 }), /429/);
 });
 
 test("monitorul oficial local pe alt site: spunem că nu am putut căuta acolo", () => {
