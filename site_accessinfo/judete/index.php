@@ -93,7 +93,12 @@ if ($sec === 'date' && $rest === 'consiliu-noi.json') {   // cele mai noi hotăr
     $C = json_decode((string)@file_get_contents($AICI . '/date/' . $CONS . '/loc/' . $judet . '.json'), true); $H = isset($C['hcl']) ? $C['hcl'] : array(); $azi = date('Y-m-d');
     $H = array_values(array_filter($H, function ($h) use ($azi) { return empty($h[2]) || $h[2] <= $azi; }));
     usort($H, function ($a, $b) { $x = !empty($a[2]) ? $a[2] : $a[1] . '-00'; $y = !empty($b[2]) ? $b[2] : $b[1] . '-00'; return $x === $y ? (int)$b[0] - (int)$a[0] : strcmp($y, $x); });
-    raspuns_json(array('hcl' => array_slice($H, 0, 30)));
+    $Z = array(); $de = date('Y-m-d', strtotime('-400 days'));   // zilele în care a votat, pentru calendarul județului; ședințele anunțate vin din noutățile consiliilor
+    foreach ($H as $h) if (!empty($h[2]) && $h[2] >= $de) $Z[$h[2]] = (isset($Z[$h[2]]) ? $Z[$h[2]] : 0) + 1;
+    $S = array(); foreach ($Z as $d => $n) $S[$d] = array('d' => $d, 's' => $judet, 'n' => $n);
+    $N = json_decode((string)@file_get_contents($AICI . '/date/' . $CONS . '/noutati.json'), true);
+    foreach (isset($N['sedinte']) ? $N['sedinte'] : array() as $e) if (isset($e['s'], $e['d']) && $e['s'] === $judet && $e['d'] >= $de) { if (empty($S[$e['d']])) $S[$e['d']] = array('d' => $e['d'], 's' => $judet, 'n' => 0); if (!empty($e['ora'])) $S[$e['d']]['ora'] = $e['ora']; }
+    raspuns_json(array('hcl' => array_slice($H, 0, 30), 'sedinte' => array_values($S)));
 }
 if ($sec === 'date' && $rest === 'articole.json' && !is_file($AICI . '/date/' . $judet . '/articole.json')) raspuns_json(new stdClass);   // niciun articol aprobat în județ
 if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');

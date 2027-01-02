@@ -39,6 +39,7 @@
     var L = sug.querySelectorAll("li[role]"); if (e.key === "Escape") { sug.hidden = true; return; }
     if ((e.key === "ArrowDown" || e.key === "ArrowUp") && L.length) { e.preventDefault(); ales = (ales + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length; Array.prototype.forEach.call(L, function (x, i) { x.className = i === ales ? "al" : ""; }); q.setAttribute("aria-activedescendant", "s" + ales); }
   });
+  if ($("incepe")) $("incepe").addEventListener("click", function (e) { e.preventDefault(); q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); });   // „Începe cu localitatea ta”, din ghid
   function mergi(u) { if (u && u.s) tine("a-mea-ro", u.j + "/" + u.s); }
   $("cf").addEventListener("submit", function (e) { e.preventDefault(); pL.then(function () { cauta(); var u = gasite[Math.max(0, ales)]; if (u) { mergi(u); location.href = leg(u); } }); });
   sug.addEventListener("click", function (e) { var li = e.target.closest("li[role]"); if (li) mergi(gasite[+li.id.slice(1)]); });
