@@ -29,7 +29,7 @@ Aprobat de Luca la 1.01.2027, pentru tot portalul. Înlocuiește varianta din ac
 ## Reguli
 - Titlul scurt nu spune nimic în plus față de titlul oficial, care apare întreg când diferă mult. Când trecerea de la „aprobarea taxei” la „taxa” nu e sigură, rămâne forma din act.
 - „Ce înseamnă” vine din dicționar (`termeni.js`); fără cuvânt potrivit, o explicație generală a temei, adevărată la orice hotărâre de felul ei. La consiliul județean, explicațiile vorbesc despre județ, nu despre primărie (`LA_JUDET`).
-- Fără sume scoase automat din documente. Un articol cu sume se scrie de om și se publică doar aprobat.
+- Fără sume scoase automat din documente. Un articol cu sume se verifică pe document și apare doar după ce îl aprobă Luca (ARTICOLE.md).
 - În față nu ajung: hotărârile de procedură, cele care numesc o persoană, cele mai vechi de 240 de zile.
 - „Implică-te, începe de aici” arată cel mult trei pași; restul sunt la „Implică-te”.
 - Culori: albastru #0b4296, galben #ffc21a, cerneală #14213a, cer #dcebf8. Font: Overpass, găzduit la noi (licență OFL).

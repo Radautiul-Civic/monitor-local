@@ -18,15 +18,19 @@
   spune unde e registrul și dă legătura (`registru` în fișa localității). De făcut: moflocal.ro (Namoloasa, Văcăreni).
 - **Site-urile cu JavaScript** (29.12.2026): meniul lor stă în datele paginii, nu în legături; de acolo se iau acum și trimiterile către registre (regista.ro, emol.ro). Se citesc
   în plus registrul din site-urile Hirama Tech (aceleași cereri pe care le face pagina, cu tot cu filtrul ei; 403 = primăria nu folosește registrul lor) și cel mai vechi al
-  aceleiași firme, `<comuna>.mol-uat.ro`. **softpublic.ro** (multe comune din Vrancea) își cere lista cu o cheie de acces pusă în scriptul paginii: nu o folosim fără acordul lui
-  Luca. Ce cere o pagină de la server se vede cu fluxul „Probă - registru public cu JavaScript”, `nuxt: cereri` (cheile nu ajung în jurnal).
+  aceleiași firme, `<comuna>.mol-uat.ro`. Ce cere o pagină de la server se vede cu fluxul „Probă - registru public cu JavaScript”, `nuxt: cereri` (cheile nu ajung în jurnal).
 - **Liste care nu stau în legături obișnuite** (30.12.2026, `monitor_colector/forme.py` și cititorii noi din `registre.py`): registrul multor comune din Bihor, pus într-un cadru
   (primarii.aqpa.ro); `<comuna>.cityon.ro`; lista emitent.ro pusă în cadru; categoriile și articolele site-urilor Hirama și monitorul oficial al site-urilor din Olt, din datele
   paginii; butoanele „Vezi lista de documente” ale site-urilor Pancarpatica (Iași, Vaslui, Galați), unde `ari_afisare_document.php?document=...` e chiar documentul; tabelele pe
   care pagina le cere de la propria adresă; prima pagină care doar trimite la „/ro/”; fișierele din contul Drive sau SharePoint al primăriei, când textul spune limpede ce
   hotărâre e. Coloana „dată” a unui tabel poate fi a urcării, deci nu dă anul. Când registrul și titlul spun numere diferite, hotărârea nu intră. Anul unui act citat („Legea
   416/2001”, „modificarea HCL 12 din 2019”) nu mai trece drept anul hotărârii. Ce are o pagină din care nu iese nimic: fluxul „Probă - registru public cu JavaScript”, `nuxt: forma`.
-- **Nu se citesc**: `mol.edigitalizare.ro` (13 localități) cere, ca și softpublic.ro, o cheie de acces pusă în pagină: rămâne legătura, până hotărăște Luca. Aplicația CityManager
+- **Prin browser** (2.01.2027, `monitor_colector/prin_browser.py`): un browser obișnuit, cu numele nostru, deschide pagina publică; se oprește dacă pagina cere dovada că ești om. Îl folosesc
+  `mol.edigitalizare.ro` (lista vine singură în pagină, cheia ei nu o atingem; cele mai multe documente nu au număr și dată, deci ies puține) și localitățile cu `"browser":1` în surse/judete.
+  Ce vede browserul pe o localitate: fluxul „Probă - localitățile citite prin browser”.
+- **Registrul știut dinainte**: câmpul `"registre":[...]` din surse/judete, pentru primăriile al căror site refuză citirea, dar registrul lor de pe altă platformă o permite (Iedera).
+- **Comunele din Argeș** cu pagina pe judetularges.ro/web/<comuna>: se citește doar spațiul comunei.
+- **Nu se citesc**: softpublic.ro (multe comune din Vrancea), care cere dovada că ești om. Aplicația CityManager
   ținută pe domeniul primăriei (app.<primărie>.ro/_Extern/) are robots.txt care interzice citirea: rămâne legătura.
 - **robots.txt cu un semn invizibil în față** (BOM): interdicția nu era recunoscută, deci s-au citit pagini care nu voiau asta. Reparat la 30.12.2026 peste tot (`randuri_robots`).
 - **Forme noi de publicare** (27.12.2026): fișierul numit într-un parametru (emitent.ro, `filep.php?fis=...`), fișierele de la cbn-aplicatie-comune (`ServeFile`, unde
