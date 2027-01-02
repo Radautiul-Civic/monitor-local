@@ -203,8 +203,10 @@ def main():
     a.add_argument("--doar", default="")
     a.add_argument("--indreapta", action="store_true")
     a.add_argument("--deschide", type=int, default=0)
+    a.add_argument("--din", default="", help="aschileu,asau: dovezile tuturor obligațiilor găsite la aceste localități, nu doar ale celei de-a doua trepte")
     a = a.parse_args()
     V, D, pe_id = rapoarte_vechi(a.judete, a.inainte), [], collections.Counter()
+    din = set(x for x in a.din.split(",") if x)
     doar = set(x for x in a.doar.split(",") if x)
     for j in a.judete:
         with open(os.path.join(RAD, "surse", "judete", j + ".json"), encoding="utf-8") as f:
@@ -216,11 +218,11 @@ def main():
         with Intern() as I:
             C = I.json(f"accessinfo/clasament/{j}.json", {}) or {}
             H = I.json(f"accessinfo/clasament/{j}-istoric.json", {}) or {}
-            R = {x["slug"]: I.json(f"accessinfo/clasament/{j}/{x['slug']}.json", None) or {} for x in C.get("uat") or [] if "scor" in x}
-        cu, fara, T = [x for x in C.get("uat") or [] if "scor" in x], [x for x in C.get("uat") or [] if "scor" not in x], []
+            R = {x["slug"]: I.json(f"accessinfo/clasament/{j}/{x['slug']}.json", None) or {} for x in C.get("uat") or [] if "scor" in x and (not din or x["slug"] in din)}
+        cu, fara, T = [x for x in C.get("uat") or [] if "scor" in x and x["slug"] in R], [x for x in C.get("uat") or [] if "scor" not in x and not din], []
         for x in cu:
             s, r, h = x["slug"], R[x["slug"]], [y for y in H.get(x["slug"]) or [] if (y.get("data") or "") < a.inainte[:10]]
-            noi = (r.get("adanc") or {}).get("gasite") or []
+            noi = [i["id"] for i in r.get("indicatori") or [] if i.get("pondere") and i["id"] != "https"] if din else (r.get("adanc") or {}).get("gasite") or []
             T.append((x, r, V[j].get(s), h[-1] if h else None, noi))
             for i in r.get("indicatori") or []:
                 if i["id"] in noi and i["stare"] != "negasit" and (not doar or i["id"] in doar):
