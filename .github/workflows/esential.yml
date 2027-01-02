@@ -1,0 +1,53 @@
+name: Județe - ce scrie în hotărâri
+
+# Una sau două fraze din articolele hotărârilor recente, cuvânt cu cuvânt, pentru „Ce s-a hotărât” (monitor_colector/esential.py).
+# Documentele se citesc o singură dată și nu se păstrează.
+on:
+  schedule:
+    - cron: "17 7 * * *"   # după noutățile de dimineață
+  workflow_dispatch:
+    inputs:
+      ce:
+        description: "proba (doar arată) sau aduna"
+        default: proba
+      judete:
+        description: "județe, separate prin spațiu (gol = toate)"
+        default: ""
+      minute:
+        default: "70"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: esential
+
+jobs:
+  citeste:
+    name: ${{ inputs.ce || 'aduna' }} ${{ matrix.parte }}/8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(inputs.judete && '[1]' || '[1,2,3,4,5,6,7,8]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null
+          pip install -q -r requirements.txt
+      - env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          CE: ${{ inputs.ce || 'aduna' }}
+          JUDETE: ${{ inputs.judete }}
+          PARTE: ${{ inputs.judete && '1/1' || format('{0}/8', matrix.parte) }}
+          MINUTE: ${{ inputs.minute || '70' }}
+        run: |
+          python -m monitor_colector.esential "$CE" "$JUDETE" --parte "$PARTE" --minute "$MINUTE" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
