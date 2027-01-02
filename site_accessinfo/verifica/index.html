@@ -147,7 +147,7 @@ h3{margin:0 0 4px;font-size:1.05rem}
         </div>
       </div>
       <div class="semnale" id="semnale"></div>
-      <div class="cardbtn"><button class="btn mic" type="button" id="cardBtn">Descarcă cardul</button><button class="btn mic al" type="button" id="shareBtn" hidden>Distribuie</button><a class="btn mic al" href="#clasament" id="laClasament" hidden>Vezi clasamentul</a></div>
+      <div class="cardbtn"><a class="btn mic" id="laMonitor" hidden>Deschide monitorul local</a><button class="btn mic al" type="button" id="cardBtn">Descarcă cardul</button><button class="btn mic al" type="button" id="shareBtn" hidden>Distribuie</button><a class="btn mic al" href="#clasament" id="laClasament" hidden>Vezi clasamentul</a></div>
       <div class="avert"><b>Cum să citești rezultatul.</b> Verificarea e automată: „nu am găsit” înseamnă că nu am găsit noi pe site, nu că primăria sigur nu publică. Dacă știi unde e o informație, marchează-o mai jos ca găsită: scorul se recalculează și punctul iese din petiție.</div>
     </div>
     <div id="zone"></div>
@@ -301,6 +301,7 @@ h3{margin:0 0 4px;font-size:1.05rem}
     var xr = randDin(r);
     $("loc").innerHTML = xr && xr.loc ? "Locul " + xr.loc + " din " + CLAS.scanate + esc(inJudet()) + " · " + esc(xr.tip) : "";
     $("laClasament").hidden = !CLAS;
+    $("laMonitor").hidden = !xr; if (xr) { $("laMonitor").href = CJ ? "https://" + xr.slug + ".accessinfo.ro/" + (xr.slug === "bucuresti" ? "" : "consiliul-judetean/") : JUDET === "bucuresti" ? "https://sector" + xr.slug.slice(-1) + ".accessinfo.ro/" : "https://" + JUDET + ".accessinfo.ro/" + xr.slug + "/"; $("laMonitor").textContent = CJ ? "Vezi ce a hotărât consiliul" : "Vezi ce s-a hotărât la " + xr.nume; }
     $("semnale").innerHTML = semnaleDin(r).map(function (s) { return '<div class="semnal' + (s.g ? " galben" : "") + '"><i>!</i><span>' + esc(s.t) + "</span></div>"; }).join("");
     $("shareBtn").hidden = !(navigator.canShare && window.File);
     $("rezultat").style.display = "block";
