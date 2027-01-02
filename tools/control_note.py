@@ -145,6 +145,14 @@ def indreapta(I, j, lista, V):
         I.scrie(f"{b}/{j}-istoric.json", H)
         for s in schimbate:
             I.scrie(f"{b}/{j}/{s}.json", R[s])
+    J, D = I.json(f"accessinfo/judete/date/{j}/judet.json", None), {x["slug"]: x for x in cu}   # nota apare și pe pagina județului și a localității
+    if J:
+        for x in J.get("uat") or []:
+            for k in ("scor", "nota", "loc"):
+                x.pop(k, None)
+                if x["slug"] in D:
+                    x[k] = D[x["slug"]].get(k)
+        I.scrie(f"accessinfo/judete/date/{j}/judet.json", J)
     d = [R[s]["scor"] - inainte[s] for s in schimbate if s not in intoarse]
     print(f"== {j}: {len(schimbate)} note refăcute din {len(R)}; scoase {sum(map(len, scoase.values()))} potriviri greșite; în medie {sum(d) / max(1, len(d)):+.1f}, cel mai mult {min(d, default=0):+d}"
           f"; fără notă acum: {', '.join(s for s in schimbate if R[s]['scor'] < K.SCOR_NESIGUR) or 'niciuna în plus'}; întoarse la raportul dinainte: {', '.join(f'{s} ({inainte[s]} > {R[s]['scor']})' for s in intoarse) or 'niciuna'}", flush=True)

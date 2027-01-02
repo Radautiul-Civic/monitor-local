@@ -105,7 +105,8 @@ def test_notele_date_se_strang_si_se_urca(tmp_path):
     v = {"scor": 83, "nota": "B", "data": "2026-12-29", "url": "https://www.y.ro/", "pagini": 80, "numar": {"gasit": 9}, "indicatori": ind[1:]}
     n = dict(v, scor=59, data="2027-01-01", pagini=68)
     F = {"accessinfo/clasament/z.json": {"uat": [{"slug": "a", "nume": "A", "tip": "comună", "scor": 100, "loc": 1}, {"slug": "b", "nume": "B", "tip": "municipiu", "scor": 59, "loc": 2}, {"slug": "d", "nume": "D", "tip": "comună", "eroare": "x"}]},
-         "accessinfo/clasament/z/a.json": r, "accessinfo/clasament/z/b.json": n, "accessinfo/clasament/z-istoric.json": {"b": [{"data": "2026-12-29", "scor": 83}, {"data": "2027-01-01", "scor": 59}]}}
+         "accessinfo/clasament/z/a.json": r, "accessinfo/clasament/z/b.json": n, "accessinfo/clasament/z-istoric.json": {"b": [{"data": "2026-12-29", "scor": 83}, {"data": "2027-01-01", "scor": 59}]},
+         "accessinfo/judete/date/z/judet.json": {"uat": [{"slug": "a", "hcl": 3, "scor": 100, "nota": "A", "loc": 1}, {"slug": "b"}, {"slug": "d", "scor": 30, "nota": "D", "loc": 3}]}}
 
     class I:
         def json(self, p, implicit=None):
@@ -118,3 +119,4 @@ def test_notele_date_se_strang_si_se_urca(tmp_path):
     assert [(x["slug"], x.get("scor"), x.get("loc")) for x in C["uat"]] == [("b", 83, 1), ("a", 75, 2), ("d", None, None)]
     assert C["uat"][0]["anterior"] and [h["scor"] for h in F["accessinfo/clasament/z-istoric.json"]["b"]] == [83]
     assert F["intern/clasament/z/a.json"]["indicatori"][0]["stare"] == "negasit" and F["accessinfo/clasament/z/b.json"]["din_rularea_anterioara"]
+    assert F["accessinfo/judete/date/z/judet.json"]["uat"] == [{"slug": "a", "hcl": 3, "scor": 75, "nota": "B", "loc": 2}, {"slug": "b", "scor": 83, "nota": "B", "loc": 1}, {"slug": "d"}]
