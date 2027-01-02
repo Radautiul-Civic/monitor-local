@@ -54,6 +54,20 @@ test("a doua treaptă: confuziile din controlul notelor nu trec, iar nota dată 
   assert.deepStrictEqual(V.strange(r, OBLIGATII), []);
 });
 
+test("site-urile făcute cu JavaScript: meniul din datele paginii și lista publică de articole", async () => {
+  const nuxt = [["Reactive", 1], { slug: 2, model: 3, model_id: 4, name: 5 }, "buget-local-2026", "category", 12, "Buget local 2026", { slug: 7, title: 8 }, "raport-544", "Raport anual Legea 544", "/web/ro/content/declaratii-de-avere", { slug: 99 }];
+  assert.deepStrictEqual(V.parseaza('<a href="/x">X</a><script type="application/json" id="__NUXT_DATA__" data-ssr="true">' + JSON.stringify(nuxt) + "</script>", "https://p.ro/").linkuri.map((l) => [l.url, l.text]),
+    [["https://p.ro/x", "X"], ["https://p.ro/categories/12/view/buget-local-2026", "Buget local 2026"], ["https://p.ro/articles/raport-544", "Raport anual Legea 544"], ["https://p.ro/web/ro/content/declaratii-de-avere", "declaratii de avere"]]);
+  assert.deepStrictEqual(V.parseaza('<script id="__NUXT_DATA__">[stricat</script>', "https://p.ro/").linkuri, []);
+  const cerute = [], J = { "/api/categories?float=left": { categories: [{ slug: "consiliu", name: { ro: "Consiliul local" }, articles: [], children: [{ slug: "procese-verbale", name: { ro: "Procese-verbale" }, articles: [{ slug: "pv-2026", title: { ro: "Procese verbale 2026" } }, { slug: "casatorii", title: { ro: "Publicații" } }] }] }] },
+    "/api/navigator-links": { navLinks: [{ url: "/ro/contact", name: { ro: "Contact" } }] }, "/api/articles/show?slug=pv-2026": { article: { media: [{ id: 7, name: "Proces verbal 12.11.2026", file_name: "PV 12.pdf", custom_properties: { original_id: 3 } }] } } };
+  const ad = async (u) => { const c = new URL(u), k = c.pathname + c.search; cerute.push(k); return k === "/" ? { ok: true, status: 200, url: u, tip: "text/html", corp: '<title>P</title><script>window.routes={"articles.show":"api\\/articles\\/show"}</script>' } : J[k] ? { ok: true, status: 200, url: u, tip: "application/json", corp: JSON.stringify(J[k]) } : { ok: false, status: 404, url: u, tip: "text/html", corp: "" }; };
+  const r = await V.scaneaza({ url: "https://p.ro/", obligatii: OBLIGATII, aduce: ad, azi: AZI });
+  const pv = r.indicatori.find((i) => i.id === "pv");
+  assert.strictEqual(pv.stare, "gasit"); assert.ok(pv.dovezi.some((d) => d.url === "https://p.ro/storage/3/PV%2012.pdf"));
+  assert.ok(cerute.includes("/api/articles/show?slug=pv-2026") && !cerute.some((c) => /^\/ro\/(articol|category)/.test(c)));
+});
+
 test("monitorul oficial local pe alt site: spunem că nu am putut căuta acolo", () => {
   const P = V.parseaza('<a href="https://www.emol.ro/comuna-x-sv/">Monitorul oficial local</a>', "https://x.ro/").linkuri.map((l) => Object.assign({ tip: "link" }, l));
   const r = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), P, { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 });

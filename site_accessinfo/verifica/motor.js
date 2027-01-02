@@ -44,7 +44,25 @@
   }
 
   // ---- HTML: linkurile, cu textul lor și contextul (titlul secțiunii și meniul părinte) ----
+  // Site-urile făcute cu JavaScript (2.01.2027): meniul, categoriile și articolele stau în datele paginii (__NUXT_DATA__), nu în legături. Aceleași adrese ca în
+  // colector (monitor_colector/forme.py, nuxt), dar toate, nu doar cele despre hotărâri. Fără ele, peste 20 de primării din șapte județe nu aveau notă.
+  function dinDate(html) {
+    var m = /<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html), L, out = [];
+    try { L = m ? JSON.parse(m[1]) : null; } catch (e) { }
+    if (!Array.isArray(L)) return out;
+    function v(i) { var x = typeof i === "number" && i >= 0 && i < L.length ? L[i] : null; return typeof x === "string" || typeof x === "number" ? x : null; }
+    L.forEach(function (x) {
+      if (x && typeof x === "object" && !Array.isArray(x) && "slug" in x) {
+        var s = v(x.slug), fel = v(x.model), nr = v(x.model_id), t = v(x.name) || v(x.title);
+        if (typeof s !== "string" || !s) return;
+        if (fel === "category" && nr != null) out.push(["/categories/" + nr + "/view/" + encodeURIComponent(s), String(t || s)]);
+        else if (fel === "article" || (fel == null && x.title != null)) out.push(["/articles/" + encodeURIComponent(s), String(t || s)]);
+      } else if (typeof x === "string" && /^(?:https?:\/\/[\w.\-]+)?\/(?:web\/)?ro\/[^\s"<>]{3,200}$/i.test(x)) out.push([x, decodUrl(x).replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop().replace(/[-_]+/g, " ")]);
+    });
+    return out;
+  }
   function parseaza(html, adresa) {
+    var ascunse = dinDate(String(html || ""));
     html = String(html || "").replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
     var titlu = curat((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "");
     var bazaDoc = attr((/<base\b([^>]*)>/i.exec(html) || [])[1], "href") || adresa;
@@ -101,6 +119,7 @@
       var parinti = li.slice(0, -1).filter(Boolean).slice(-2).join(" › ");
       linkuri.push({ url: abs.href, text: tx.slice(0, 300), ctx: (parinti ? parinti + " › " : "") + sectiune });
     }
+    ascunse.forEach(function (x) { li = []; sectiune = ""; adaugaLink(x[0], curat(x[1])); });
     var txt = curat(text.join(" "));
     (txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || []).forEach(function (e) { emailuri.push(e); });
     return { titlu: titlu, linkuri: linkuri, emailuri: emailuri, text: txt };
@@ -413,6 +432,7 @@
     if ((!r0.ok || !r0.corp) && /^https:/.test(start)) { var r1 = await ia(start.replace(/^https:/, "http:")); if (r1.ok && r1.corp) r0 = r1; }
     if (r0.robots) throw new Error("Site-ul nu permite citirea automată (robots.txt).");
     if (!r0.ok || !r0.corp) throw new Error("Nu am putut deschide site-ul" + (r0.status ? " (răspuns " + r0.status + ")" : "") + ".");
+    if (String(r0.corp).length < 40000 && !/<a\s[^>]*href/i.test(r0.corp) && /one moment, please|just a moment|checking your browser|este verificat|imunify360|cf-chl|captcha|verify you are human/i.test(r0.corp)) throw new Error("Site-ul cere o verificare anti-robot, pe care nu o ocolim.");
     var finala = r0.url || start, origine = new URL(finala).origin, gazda = gazdaDe(finala);
     function intern(u) { var h = gazdaDe(u); return h === gazda || h.slice(-gazda.length - 1) === "." + gazda; }
 
@@ -436,11 +456,44 @@
     adaugaPagina(r0, finala);
     progres({ pas: "pagina", text: "Pagina de start: " + items.length + " linkuri" });
 
+    if (/"api\/articles\/show"/.test(String(r0.corp).replace(/\\\//g, "/"))) await listaPublica();
+
+    // Site-uri care vin goale și își cer conținutul, ca JSON, de la ele însele (monitor_colector/forme.py, „lista publică”): categoriile, articolele, apoi
+    // fișierele articolelor care par să ducă la o obligație. Aceleași cereri ca în browserul unui vizitator, cu robots.txt respectat.
+    async function listaPublica() {
+      async function json(cale) { var x = await ia(origine + cale); try { return x.ok ? JSON.parse(x.corp) : null; } catch (e) { return null; } }
+      function ro(x) { return x && typeof x === "object" ? String(x.ro || x[Object.keys(x)[0]] || "") : String(x || ""); }
+      function pune(adresa, text, ctx, tip) { aduse[cheie(adresa)] = 1; items.push({ url: adresa, text: curat(text).slice(0, 300), ctx: ctx, tip: tip || "link", pe: finala }); }   // pagina lor vine goală: nu o mai cerem
+      var A = [], K = await json("/api/categories?float=left"), N = await json("/api/navigator-links");
+      (function umbla(L, parinte) {
+        (Array.isArray(L) ? L : []).forEach(function (c) {
+          var n = ro(c && c.name), ctx = (parinte ? parinte + " › " : "") + n;
+          if (c && c.slug) pune(origine + "/ro/category?slug=" + encodeURIComponent(c.slug), n || c.slug, parinte);
+          ((c && c.articles) || []).forEach(function (a) { if (a && a.slug) { pune(origine + "/ro/articol?slug=" + encodeURIComponent(a.slug), ro(a.title) || a.slug, ctx); A.push(items[items.length - 1]); } });
+          if (c) umbla(c.children, ctx);
+        });
+      })(K && K.categories, "");
+      ((N && N.navLinks) || []).forEach(function (x) { var t = x && ro(x.name || x.title); if (x && x.url && t) { try { items.push({ url: new URL(x.url, origine).href, text: curat(t), ctx: "", tip: "link", pe: finala }); } catch (e) { } } });
+      var MOL = ["statutul-unitatii-administrativ-teritoriale", "regulamentele-privind-procedurile-administrative", "hotararile-autoritatii-deliberative", "dispozitiile-autoritatii-executive", "documente-si-informatii-financiare", "alte-documente"];
+      for (var i = 0; i < MOL.length; i++) {
+        var M = await json("/api/client/mol?slug=" + MOL[i]), c = M && M.category;
+        if (c && (c.articles || []).length) { pune(origine + "/ro/mol?slug=" + MOL[i], ro(c.name) || MOL[i].replace(/-/g, " "), "Monitorul Oficial Local"); c.articles.forEach(function (a) { var t = a && ro(a.title); if (t) pune(origine + "/ro/mol?slug=" + MOL[i] + "#" + (a.slug || ""), t, ro(c.name)); }); }
+        else if (!i && !M) break;   // site fără monitor în lista publică
+      }
+      function an(x) { return Math.max.apply(null, [0].concat((x.text.match(/20[0-3]\d/g) || []).map(Number))); }
+      var D = A.filter(function (x) { return O.indicatori.some(function (ind) { return ind._re.length && potriveste(ind, x); }); }).sort(function (a, b) { return an(b) - an(a); }).slice(0, 60);
+      progres({ pas: "pagini", text: "Site care își cere singur conținutul: " + A.length + " articole" });
+      for (var q = 0; q < D.length; q += paralel) {
+        var grup = D.slice(q, q + paralel), R = await Promise.all(grup.map(function (x) { return json("/api/articles/show?slug=" + x.url.split("slug=")[1]); }));
+        R.forEach(function (x, k) { if (!x) return; pagini++; (function fis(y) { if (!y || typeof y !== "object") return; if (!Array.isArray(y) && y.file_name && y.id) { var cp = y.custom_properties; pune(origine + "/storage/" + ((cp && cp.original_id) || y.id) + "/" + encodeURIComponent(y.file_name), String(y.name || y.file_name), grup[k].text, "document"); return; } Object.keys(y).forEach(function (z) { fis(y[z]); }); })(x); });
+      }
+    }
+
     // lista paginilor WordPress și harta site-ului: titluri și adrese, fără să deschidem fiecare pagină
     var wpPagini = await ia(origine + "/wp-json/wp/v2/pages?per_page=100&_fields=link,title");
     if (wpPagini.ok && /^\s*\[/.test(wpPagini.corp || "")) {
       wp = true;
-      try { JSON.parse(wpPagini.corp).forEach(function (p) { items.push({ url: p.link, text: curat(String((p.title && p.title.rendered) || "").replace(/<[^>]+>/g, " ")), ctx: "", tip: "wp" }); }); } catch (e) { }
+      try { JSON.parse(wpPagini.corp).forEach(function (p) { if (p && p.link) items.push({ url: p.link, text: curat(String((p.title && p.title.rendered) || "").replace(/<[^>]+>/g, " ")), ctx: "", tip: "wp" }); }); } catch (e) { }
       progres({ pas: "wp", text: "Site WordPress: am citit lista paginilor" });
     }
     var harta = await ia(origine + "/sitemap.xml");
@@ -522,7 +575,7 @@
         var rr = await Promise.all(grup.map(function (g) { return ia(origine + "/wp-json/wp/v2/search?per_page=10&_fields=title,url&search=" + encodeURIComponent(g.wp)); }));
         rr.forEach(function (r) {
           if (!(r.ok && /^\s*\[/.test(r.corp || ""))) return;
-          try { JSON.parse(r.corp).forEach(function (x) { items.push({ url: x.url, text: curat(String(x.title || "").replace(/<[^>]+>/g, " ")), ctx: "căutare pe site", tip: "wp" }); }); } catch (e) { }
+          try { JSON.parse(r.corp).forEach(function (x) { if (x && x.url) items.push({ url: x.url, text: curat(String(x.title || "").replace(/<[^>]+>/g, " ")), ctx: "căutare pe site", tip: "wp" }); }); } catch (e) { }
         });
       }
     }
