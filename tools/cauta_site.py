@@ -268,14 +268,14 @@ def surse(dosar):
 
 def certificate(U):
     """Domeniile care au cerut un certificat și poartă numele localității (jurnalul public al certificatelor, crt.sh): vede și site-urile pe care nu le leagă nimeni."""
-    out = collections.defaultdict(set)
+    out, gata = collections.defaultdict(set), time.time() + 25 * 60   # jurnalul răspunde greu: cât încape în 25 de minute
     for u in U:
         for n in forme(u["nume"]):
-            if len(n) < 5:
+            if len(n) < 5 or time.time() > gata:
                 continue
-            for k in range(3):
+            for k in range(2):
                 try:
-                    r = requests.get("https://crt.sh/", params={"q": f"%{n}%.ro", "output": "json", "exclude": "expired"}, headers=H, timeout=60)
+                    r = requests.get("https://crt.sh/", params={"q": f"%{n}%.ro", "output": "json", "exclude": "expired"}, headers=H, timeout=30)
                     if r.status_code == 200:
                         for x in r.json():
                             for d in (x.get("name_value") or "").split():
