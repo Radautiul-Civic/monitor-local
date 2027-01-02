@@ -77,6 +77,11 @@ test("429, prea multe cereri: așteptăm și mergem mai rar, nu renunțăm de la
   await assert.rejects(V.scaneaza({ url: "https://x.ro/", obligatii: OBLIGATII, aduce: async (u) => ({ ok: false, status: 429, url: u, corp: "" }), azi: AZI, pauza429: 1, pauzaIncet: 1 }), /429/);
 });
 
+test("baza paginii scrisă scurt sau greșit nu pierde legăturile", () => {
+  for (const [b, u] of [["/", "https://x.ro/p.php"], ["/ro/", "https://x.ro/ro/p.php"], ["http://", "https://x.ro/a/p.php"], ["https://y.ro/", "https://y.ro/p.php"]])
+    assert.deepStrictEqual(V.parseaza(`<base href="${b}"><a href="p.php">P</a>`, "https://x.ro/a/b").linkuri.map((l) => l.url), [u], b);
+});
+
 test("monitorul oficial local pe alt site: spunem că nu am putut căuta acolo", () => {
   const P = V.parseaza('<a href="https://www.emol.ro/comuna-x-sv/">Monitorul oficial local</a>', "https://x.ro/").linkuri.map((l) => Object.assign({ tip: "link" }, l));
   const r = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), P, { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 });

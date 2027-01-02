@@ -65,7 +65,8 @@
     var ascunse = dinDate(String(html || ""));
     html = String(html || "").replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
     var titlu = curat((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "");
-    var bazaDoc = attr((/<base\b([^>]*)>/i.exec(html) || [])[1], "href") || adresa;
+    var bazaDoc = adresa, b0 = attr((/<base\b([^>]*)>/i.exec(html) || [])[1], "href");
+    try { if (b0) bazaDoc = new URL(entitati(b0).trim(), adresa).href; } catch (e) { }   // „<base href="/">” sau o bază greșită: înainte se pierdeau toate legăturile paginii (Dăești, 2.01.2027)
     var re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)/g, m;
     var linkuri = [], emailuri = [], text = [], sectiune = "", tCurent = null, a = null, li = [];
     var TITLURI = { h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, h6: 1, summary: 1, legend: 1, caption: 1 };
