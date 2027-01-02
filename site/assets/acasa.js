@@ -77,7 +77,7 @@
         $("a-dec").innerHTML = '<ul class="hl">' + R_.slice(0, cate).map(function (h) { var x = inte(Z.titlu(h.t, h.n)), d = dt(h.d), k = window.Teme.din(h.t)[0]; return '<li><a class="r" href="' + pag(h) + '"><span class="foi"><u>' + d.getDate() + "</u><i>" + LUNI[d.getMonth()].slice(0, 3) + ".</i></span><span><b>" + esc(h.n) + ": " + esc(Z.titlu(h.t, h.n)) + "</b><small>" + (h.j === "bucuresti" ? "București" : "Județul " + esc(jn(h.j))) + ". " + (es(h) ? "„" + Z.marcat(es(h).q[0].replace(/["„”“]/g, "’")) + "”" : x ? esc(x.r) : k ? esc(Z.inseamna(h.t)) : "Hotărârea " + h.nr + ".") + "</small></span></a></li>"; }).join("") + "</ul>";
         $("a-mai").hidden = cate >= R_.length;
       }
-      Promise.all(JF.map(function (j) { return get("judete/date/" + j + "/esential.json").then(function (e) { ES[j] = e; }, function () {}); })).then(function () {
+      Promise.all(JF.map(function (j) { return get("judete/" + j + "/date/esential.json").then(function (e) { ES[j] = e; }, function () {}); })).then(function () {
         inFata(); R_ = F.slice(1).concat(D.filter(function (h) { return F.indexOf(h) < 0; })); dec();
       }); $("a-mai").addEventListener("click", function () { cate += 10; dec(); });
       var L = A.stiri || [];
