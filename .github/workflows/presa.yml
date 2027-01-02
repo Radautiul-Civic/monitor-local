@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       ce:
-        description: "proba (doar arată) sau urca"
+        description: "proba (doar arată), urca sau tara (presa națională; la județe: proba, 30 = ultimele 30 de zile)"
         default: proba
       judete:
         description: "slug-uri de județe (gol = toate)"
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q requests
+      - run: pip install -q -r requirements.txt
       - env:
           CE: ${{ inputs.ce || 'urca' }}
           JUDETE: ${{ inputs.judete }}
@@ -36,5 +36,6 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          python -m monitor_colector.presa "$CE" $JUDETE
-          if [ "$CE" = urca ]; then pip install -q -r requirements.txt; python -m monitor_colector.national azi; fi
+          if [ "$CE" = tara ]; then python -m monitor_colector.presa tara $JUDETE; [[ "$JUDETE" == *proba* ]] && exit 0; else python -m monitor_colector.presa "$CE" $JUDETE; fi
+          if [ "$CE" = urca ]; then python -m monitor_colector.presa tara; fi
+          if [ "$CE" != proba ]; then python -m monitor_colector.national azi; fi

@@ -315,5 +315,104 @@
    "bucurestifm.ro",
    "hotnews.ro"
   ]
- }
+ },
+ "_nationale": "Publicații naționale (2.01.2027): articolul își găsește singur localitatea, și când titlul nu o numește. flux: RSS; harta: harta site-ului, doar pentru recuperarea zilelor trecute ({a} anul, {l:02d} luna). Scoase după probă: ziare.com, evz.ro, capital.ro, b1tv.ro (refuză citirea automată).",
+ "nationale": [
+  {
+   "site": "observatornews.ro",
+   "nume": "Observator News",
+   "flux": "https://observatornews.ro/rss/",
+   "harta": "https://observatornews.ro/o_cache/sitemap/sitemap.xml",
+   "bucata": "sitemap_articole_"
+  },
+  {
+   "site": "www.digi24.ro",
+   "nume": "Digi24",
+   "flux": "https://www.digi24.ro/rss",
+   "harta": "https://www.digi24.ro/sitemaps/sitemap-articles-{a}-{l:02d}.xml"
+  },
+  {
+   "site": "stirileprotv.ro",
+   "nume": "Știrile ProTV",
+   "flux": "https://stirileprotv.ro/rss/",
+   "harta": "https://stirileprotv.ro/sitemap/{a}.{l:02d}.xml"
+  },
+  {
+   "site": "www.libertatea.ro",
+   "nume": "Libertatea",
+   "flux": "https://www.libertatea.ro/feed"
+  },
+  {
+   "site": "adevarul.ro",
+   "nume": "Adevărul",
+   "flux": "https://adevarul.ro/rss/index"
+  },
+  {
+   "site": "www.g4media.ro",
+   "nume": "G4Media",
+   "flux": "https://www.g4media.ro/feed",
+   "harta": "https://www.g4media.ro/sitemaps/index.xml",
+   "bucata": "posts-"
+  },
+  {
+   "site": "hotnews.ro",
+   "nume": "HotNews",
+   "flux": "https://hotnews.ro/feed"
+  },
+  {
+   "site": "www.mediafax.ro",
+   "nume": "Mediafax",
+   "flux": "https://www.mediafax.ro/feed",
+   "harta": "https://www.mediafax.ro/sitemaps/archive/index.xml",
+   "bucata": "posts-"
+  },
+  {
+   "site": "www.news.ro",
+   "nume": "News.ro",
+   "flux": "https://www.news.ro/rss"
+  },
+  {
+   "site": "www.gandul.ro",
+   "nume": "Gândul",
+   "flux": "https://www.gandul.ro/feed"
+  },
+  {
+   "site": "newsweek.ro",
+   "nume": "Newsweek România",
+   "flux": "https://newsweek.ro/rss",
+   "harta": "https://newsweek.ro/storage/sitemap/files/articles-{a}-{l:02d}.xml"
+  },
+  {
+   "site": "recorder.ro",
+   "nume": "Recorder",
+   "flux": "https://recorder.ro/feed/"
+  },
+  {
+   "site": "snoop.ro",
+   "nume": "Snoop",
+   "flux": "https://snoop.ro/rss"
+  },
+  {
+   "site": "www.economica.net",
+   "nume": "Economica.net",
+   "flux": "https://www.economica.net/feed"
+  },
+  {
+   "site": "www.antena3.ro",
+   "nume": "Antena 3 CNN",
+   "flux": "https://www.antena3.ro/rss",
+   "harta": "https://www.antena3.ro/sitemap-articles-{a}-{l:02d}.xml"
+  },
+  {
+   "site": "www.euronews.ro",
+   "nume": "Euronews România",
+   "flux": "https://www.euronews.ro/api/feed/toate-stirile",
+   "harta": "https://www.euronews.ro/sitemap-articole/{a}-{l:02d}.xml"
+  },
+  {
+   "site": "spotmedia.ro",
+   "nume": "SpotMedia",
+   "flux": "https://spotmedia.ro/feed"
+  }
+ ]
 }

@@ -141,9 +141,11 @@
   // știrile: la sfârșitul paginii, primele șase; restul la cerere
   function stiriHtml(L, nume, titlu) {
     if (!L || !L.length) return "";
+    var IM = L.filter(function (x) { return x.i >= 3 && String(x.d) >= deAcum(30); }).sort(function (a, b) { return b.i - a.i || (a.d < b.d ? 1 : -1); }).slice(0, 2);   // banii și deciziile comunității stau întâi
+    L = IM.concat(L.filter(function (x) { return IM.indexOf(x) < 0; }));
     return '<section class="stiri sec" id="stiri" style="padding-top:50px;padding-bottom:60px"><h2 class="mare">' + titlu + '</h2><div class="stl">' + L.slice(0, 40).map(function (x, i) {
       return '<a class="sti" href="' + url(x.u) + '" rel="noopener nofollow" target="_blank"' + (i > 5 ? " hidden" : "") + "><b>" + esc(x.t) + "</b><span>" + (nume && (x.l || []).length ? "<em>" + (x.l.length > 2 ? esc(nume[x.l[0]] || "") + " și alte " + (x.l.length - 1) : x.l.map(function (k) { return esc(nume[k] || ""); }).filter(Boolean).join(", ")) + "</em>, " : "") + esc(x.s || "") + ", " + cand(String(x.d).slice(0, 10)) + "</span></a>";
-    }).join("") + "</div>" + (L.length > 6 ? '<p class="mai"><button type="button" class="btn2">Arată mai multe știri</button></p>' : "") + '<p class="note">Titluri din presa locală. Articolul se deschide pe site-ul publicației.</p></section>';
+    }).join("") + "</div>" + (L.length > 6 ? '<p class="mai"><button type="button" class="btn2">Arată mai multe știri</button></p>' : "") + '<p class="note">Titluri din presa locală și națională. Cele despre banii și deciziile comunității stau primele. Articolul se deschide pe site-ul publicației.</p></section>';
   }
   function stiriPorneste() { var b = document.querySelector("#stiri .btn2"); if (b) b.addEventListener("click", function () { Array.prototype.forEach.call(document.querySelectorAll("#stiri .sti"), function (x) { x.hidden = false; }); b.parentNode.remove(); }); }
   // calendarul: E = [{d, s, n, ora, u, pv}]; o zi cu hotărâri adoptate a fost zi de ședință

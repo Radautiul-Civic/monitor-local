@@ -37,3 +37,26 @@ def test_acelasi_subiect_la_doua_publicatii():
     b = {"t": "Copiii din Corocăiești au colindat pentru școala lor din sat", "u": "https://y.ro/2", "d": z, "s": "Y"}
     assert len(p.imbina([a], [b])) == 1
     assert p.Judet("bucuresti").localitati("PMB aprobă bugetul", "") == ["bucuresti"]
+
+
+def test_articolul_isi_gaseste_localitatea_si_fara_ea_in_titlu():
+    T = p.Tara()
+    titlu = "Un oraș cu 4.500 de oameni și-a pus luminițe de 18.000 € de la un consilier"
+    text = "La primăria orașului Isaccea, din județul Tulcea, s-au cheltuit 18.000 de euro. La Isaccea trăiesc 4.500 de oameni."
+    assert p.LOCAL.search(p.fara_diacritice(titlu).lower()) and p.potrivit(titlu, "")
+    assert T.gaseste(titlu, text) == [("tulcea", "isaccea")] and p.importanta(titlu, text, True) >= 3
+    assert T.gaseste("Primarul comunei Unirea a cerut bani", "") == []   # sunt mai multe comune Unirea
+    assert T.gaseste("Primarul comunei Unirea a cerut bani", "Comuna Unirea, județul Călărași") == [("calarasi", "unirea")]
+    assert T.gaseste("Ninge la Suceava", "în Suceava ninge") == []
+
+
+def test_faptele_diverse_scapate():
+    for t in ("Nepotul de 25 de ani și-a pălmuit bunica", "Ciocnire între două mașini la Milișăuți", "Doi conducători auto fără permis, la Todirești"):
+        assert not p.potrivit(t, "")
+    assert p.potrivit("Scandal la primăria Siret pe banii pentru asfalt", "")
+
+
+def test_pagina_articolului():
+    h = '<meta property="og:title" content="Luminițe la oraș | Observator"><script>{"datePublished":"2026-12-12T18:00:00"}</script><p>' + "La Isaccea s-au cheltuit 18.000 de euro pe luminițe. " * 2 + "</p>"
+    t, d, x = p.textul(h)
+    assert t == "Luminițe la oraș" and d == "2026-12-12" and "Isaccea" in x
