@@ -16,7 +16,27 @@ from monitor_colector.prin_browser import PrinBrowser  # noqa: E402
 n.MAX_PAGINI, n.MAX_SECUNDE = 25, 200
 
 
+def lista_primita(k):
+    """Un registru care își primește lista singur în pagină: câte documente pe categorii și cum arată numele lor."""
+    b = PrinBrowser()
+    try:
+        text, L = b.primite(k, r"/api/file/client/slim/\d+$")
+        X = [x for y in L if isinstance(y, list) for x in y if isinstance(x, dict)]
+        G = collections.defaultdict(list)
+        for x in X:
+            G[str(x.get("category"))].append(str(x.get("name")))
+        print("##", k, len(text), "car.", len(L), "liste", len(X), "documente", *[f"\n   {len(v)} {c[:90]}: " + " | ".join(curat(t)[:80] for t in v[:3] + v[len(v) // 2:len(v) // 2 + 3] + v[-3:]) for c, v in G.items()], flush=True)
+        return k, "listă" if X else "gol"
+    except Exception as e:   # noqa: BLE001
+        print("##", k, type(e).__name__, str(e)[:120], flush=True)
+        return k, "eroare"
+    finally:
+        b.inchide()
+
+
 def una(k):
+    if k.startswith("http"):
+        return lista_primita(k)
     j, s = k.split("/")
     u = next((x for x in n.lista(j)["uat"] if x["slug"] == s), None)
     if not u or not u.get("site"):
