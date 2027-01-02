@@ -172,10 +172,47 @@
     salarii: /\bhcl\b|hotarare|proiect/, buget: /cont de executie|executi/, executie: /camer\w* de conturi|functi\w* (?:publice? |contractual\w* )*de executie|concurs|ocupar/, bilant: /camer\w* de conturi|insusir|\bhcl\b|hotarar/, pv: /licitati|receptie|selecti|concurs|contraventi|afisare/,
     strategii: /anexa|comisi|raport|delegar|achiziti|atribuir/, integritate: /concurs|recrut|referent|diseminare|avertizare (?:general|meteo)|fenomen|meteo|cod (?:galben|portocaliu|rosu)|srpv/, conducere: /raport|concurs|referent|post(?:ul|uri)? vacant/ };
   CONFUZII.accesibilitate = /plan de accesibilit/;
+  // confuziile găsite la controlul din 2.01.2027 (toate cele 546 de descoperiri din șapte județe, citite cu ochiul): aici contează doar titlul și numele
+  // fișierului, nu și dosarul în care stă. Formularul de cerere nu e lista certificatelor, strategia de contractare a iluminatului nu e strategia localității.
+  var CONFUZII_TITLU = { achizitii_contracte: /comisi|expert|anunt|raport\w* (al )?procedur|asociere|examen|guard|norm\w* procedur|deviz|documentati|deseuri/,
+    anunturi_52: /proiectare|lansare proiect|fise\w* de proiect|ordin\w* de zi|program\w* regional/, accesibilitate: /chestionar|acord|depuner/, bilant: /bilant ter\b/, buget: /excedent|deficit|\bproiect/, buletin: /\bms ro\b|covid/,
+    conducere: /ocupare|aleger|rapoart|\bhcl\b/, dispozitii: /\bhcl\b|hotarar|procedura \d|validarea/, executie: /achiziti|probatiune|contract\w* de executi/, finantari: /participarea|invitatie|servicii de intocmire/,
+    hcl: /\bmodel|\bproiect|candida/, integritate: /\bproiect/, intreprinderi: /anticorupti|selecti|mandat|\bproiect/, mol_regulamente: /simplificarea|\bsmis\b/, ordine_zi: /prefect|constituire|despagubiri|\bminut/, organigrama: /iluminat/,
+    petitii: /desemnare|redacted|petitie \d/, program: /autorecenz|\bbec\b|afisare/, proiecte_hcl: /\bpv\b/, pv: /preem|publicitate|rezultat/, raport_544: /macheta/, raport_activitate: /consilier|comisi/,
+    responsabil_544: /confidential|petiti|stare civila|comunicat|formulare/, rof: /caiet\w* de sarcini|\bsal(a|ii)\b|aditional|\bproiect|asistenta|\bcas\b/, salarii: /regulament/, sectiune_52: /urbanis|\bpuz|desemnare/,
+    sectiune_544: /raport|desemnare|macheta|formular|cerere/, strategii: /contractare|iluminat|\bfise/, subordonate: /control intern/,
+    urbanism: /cerere|necesar|necesit|asistent|formular|\bf ?a? ?\d\d?\b|\bfu \d|\bf not\b|\bmodel|\bsrl\b/ };
+  // ce trebuie să apară undeva în titlu sau în adresă: „formular de cerere” e și cel pentru alocația copilului, „relații cu publicul” e și un anunț oarecare
+  var TREBUIE = { formular_cerere: /544|informati|interes public/, responsabil_544: /544|informati|responsabil|desemnat/ };
+  var DISTRIBUIRE = /\b(linkedin|facebook|twitter|whatsapp)\b/;
   var ALEGERI = /votare|electoral|alegeri|\baep\b|recensam/;
   function potrivesteStrict(ind, it) {
     if (/\.(jpe?g|png|gif|tiff?)(?:$|[?#])/i.test(it.url || "") || potriveste(ind, it) !== 2) return 0;
-    var c = CONFUZII[ind.id], t = it._t + " " + it._u; return ALEGERI.test(t) || c && c.test(t) ? 0 : 2;
+    var c = CONFUZII[ind.id], t = it._t + " " + it._u;
+    if (ALEGERI.test(t) || DISTRIBUIRE.test(t) || c && c.test(t)) return 0;
+    var d = CONFUZII_TITLU[ind.id], m = TREBUIE[ind.id], nume = norm(decodUrl(String(it.url || "").split("?")[0].replace(/\/+$/, "").split("/").pop()));
+    return d && d.test(it._t + " " + nume) || m && !m.test(t) ? 0 : 2;
+  }
+  // Regulile celei de-a doua trepte, strânse după ce nota a fost dată: dovezile care nu mai trec ies, iar starea și nota se socotesc din nou, fără să se
+  // deschidă vreun site. Lista unei obligații are cel mult cinci dovezi; când sunt cinci și nu mai trece niciuna, mai puteau fi altele: rămâne cum era.
+  function strange(raport, O) {
+    O = compileaza(JSON.parse(JSON.stringify(O)));
+    var ad = raport.adanc, scoase = [];
+    if (!ad || !ad.gasite || !ad.gasite.length) return scoase;
+    var azi = new Date(raport.data + "T12:00:00");
+    O.indicatori.forEach(function (ind) {
+      var r = raport.indicatori.filter(function (x) { return x.id === ind.id; })[0];
+      if (!r || ad.gasite.indexOf(ind.id) < 0 || ["gasit", "vechi"].indexOf(r.stare) < 0) return;
+      var bune = r.dovezi.filter(function (d) { return potrivesteStrict(ind, { url: d.url, text: d.text === d.url ? "" : d.text, tip: d.tip }); });
+      if (bune.length === r.dovezi.length || !bune.length && r.dovezi.length >= 5) return;
+      r.dovezi = bune;
+      if (!bune.length) { r.stare = "negasit"; r.nota = ""; scoase.push(ind.id); return; }
+      var as = asteptat(ind.actualitate, azi), max = bune.reduce(function (m, d) { return Math.max(m, d.an || 0); }, 0);
+      if (as && max) { r.stare = max < as.an ? "vechi" : "gasit"; r.nota = max < as.an ? "Cel mai recent document găsit e din " + max + "; ne așteptam la " + (as.termen || as.an) + "." : ""; }
+    });
+    if (scoase.length) { ad.gasite = ad.gasite.filter(function (i) { return scoase.indexOf(i) < 0; }); ad.raman = (ad.raman || 0) + scoase.length; }
+    calculeaza(raport, {});
+    return scoase;
   }
 
   // ---- date ----
@@ -750,5 +787,5 @@
   function textDin(B) { return B.map(function (b) { return (b.stanga ? "   " : "") + b.t; }).join("\n\n").replace(/;\n\n(?=\s{3}[a-z]\))/g, ";\n"); }
 
   return { termene: termene, reclamatie: reclamatie, plangere: plangere, textDin: textDin, zi: zi,
-    norm: norm, robots: robots, parseaza: parseaza, compileaza: compileaza, pentruConsiliu: pentruConsiliu, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
+    norm: norm, robots: robots, parseaza: parseaza, compileaza: compileaza, pentruConsiliu: pentruConsiliu, asteptat: asteptat, scaneaza: scaneaza, evalueaza: evalueaza, calculeaza: calculeaza, strange: strange, potrivesteStrict: potrivesteStrict, lipsuri: lipsuri, petitie: petitie, adresaStart: adresaStart };
 });

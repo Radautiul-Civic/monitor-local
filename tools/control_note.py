@@ -2,7 +2,10 @@
    python tools/control_note.py bacau olt                          notele schimbate cu peste 15 puncte, cu cauza; localitățile fără notă; dovezi de deschis
    python tools/control_note.py suceava --inainte 2027-01-01       nota dinainte = ultima de dinaintea acestei zile
    python tools/control_note.py bacau --dovezi 30 --doar buget,pv  doar dovezile acestor obligații
-Rapoartele vechi vin din rulările păstrate de GitHub (cinci zile), când mai sunt; altfel rămâne doar cifra din istoric. Nu schimbă nimic.
+   python tools/control_note.py suceava --indreapta               regulile celei de-a doua trepte, așa cum sunt acum, aplicate și notelor deja date; o notă căzută fiindcă
+                                                                   site-ul s-a citit pe jumătate revine la raportul dinainte. Nu deschide niciun site; scrie pe hosting.
+   python tools/control_note.py olt --deschide 10                  zece dovezi la întâmplare, deschise: ce fel de fișier e și dacă textul lui vorbește despre ce trebuie
+Rapoartele vechi vin din rulările păstrate de GitHub (cinci zile), când mai sunt; altfel rămâne doar cifra din istoric. Fără --indreapta nu schimbă nimic.
 Jurnalul e public: o dovadă al cărei titlu sau a cărei adresă pare să numească o persoană nu se scrie."""
 import argparse
 import collections
@@ -94,6 +97,85 @@ def fara_nume(L):
     return [bool(a or numeste_persoana(t)) for a, t in zip(N, L)]
 
 
+def strange(R):
+    """Motorul, cu regulile de azi, peste rapoartele {localitate: raport}: (rapoartele, {localitate: obligațiile scoase})."""
+    js = ("const fs=require('fs'),V=require(%s),O=JSON.parse(fs.readFileSync(%s)),R=JSON.parse(fs.readFileSync(0)),S={};"
+          "for(const k in R){const x=V.strange(R[k],O);if(x.length)S[k]=x;}process.stdout.write(JSON.stringify([R,S]))") % tuple(
+              json.dumps(os.path.join(RAD, "site_accessinfo", "verifica", f)) for f in ("motor.js", "obligatii.json"))
+    return json.loads(subprocess.run(["node", "-e", js], input=json.dumps(R), capture_output=True, text=True, check=True).stdout)
+
+
+def indreapta(I, j, lista, V):
+    """Notele unui județ, socotite din nou din rapoartele lor. Rapoartele orașelor înrolate sunt ale verificatorului de noapte, dar locul în clasament se reface."""
+    from monitor_colector import clasament as K
+    from monitor_colector.verificator_noapte import istoric_nou
+    baze = ["intern/clasament", "accessinfo/clasament"]
+    C = I.json(f"accessinfo/clasament/{j}.json", None)
+    if not C:
+        return print(f"== {j}: fără clasament")
+    R = {x["slug"]: I.json(f"accessinfo/clasament/{j}/{x['slug']}.json", None) for x in C["uat"] if "scor" in x}
+    R = {s: r for s, r in R.items() if r and r.get("indicatori")}
+    inainte = {s: r["scor"] for s, r in R.items()}
+    R, scoase = strange(R)
+    intoarse = [s for s, r in R.items() if s in V and not r.get("din_rularea_anterioara") and K.gazda(V[s].get("url")) == K.gazda(r.get("url")) and K.citit_pe_jumatate(r, V[s])]
+    for s in intoarse:
+        R[s] = dict(V[s], din_rularea_anterioara=True, eroare_acum="site-ul nu a putut fi citit până la capăt")
+        R[s].pop("itemi", None)
+    L, schimbate = [], [s for s in R if R[s]["scor"] != inainte[s] or s in scoase or s in intoarse]
+    for x in C["uat"]:
+        s = x["slug"]
+        if s in schimbate:
+            u = lista.get(s) or x
+            if R[s]["scor"] < K.SCOR_NESIGUR and not u.get("inrolat"):
+                x = dict(K.rand(u, None), eroare=K.NESIGUR)
+            else:
+                x = K.rand(u, R[s])
+        L.append({k: v for k, v in x.items() if k != "loc"})
+    cu = sorted([x for x in L if "scor" in x], key=lambda x: (-x["scor"], x["nume"]))
+    for i, x in enumerate(cu, 1):
+        x["loc"] = i
+    C.update(uat=cu + sorted([x for x in L if "scor" not in x], key=lambda x: x["nume"]), scanate=len(cu))
+    H = I.json(f"accessinfo/clasament/{j}-istoric.json", {}) or {}
+    for x in cu:
+        if x["slug"] in schimbate:
+            vechi = [y for y in H.get(x["slug"]) or [] if not (x["slug"] in intoarse and (y.get("data") or "") > x["data"])]
+            H[x["slug"]] = istoric_nou(vechi, {"data": x["data"], "scor": x["scor"], "nota": x["nota"], "numar": {k: x[k] for k in ("gasit", "vechi", "partial", "negasit")}})
+    for b in baze:
+        I.scrie(f"{b}/{j}.json", C)
+        I.scrie(f"{b}/{j}-istoric.json", H)
+        for s in schimbate:
+            I.scrie(f"{b}/{j}/{s}.json", R[s])
+    d = [R[s]["scor"] - inainte[s] for s in schimbate if s not in intoarse]
+    print(f"== {j}: {len(schimbate)} note refăcute din {len(R)}; scoase {sum(map(len, scoase.values()))} potriviri greșite; în medie {sum(d) / max(1, len(d)):+.1f}, cel mai mult {min(d, default=0):+d}"
+          f"; fără notă acum: {', '.join(s for s in schimbate if R[s]['scor'] < K.SCOR_NESIGUR) or 'niciuna în plus'}; întoarse la raportul dinainte: {', '.join(f'{s} ({inainte[s]} > {R[s]['scor']})' for s in intoarse) or 'niciuna'}", flush=True)
+
+
+def deschide(D, cate):
+    """Deschide câteva dovezi, după robots.txt. În jurnal ajung doar felul fișierului și ce cuvinte ale obligației apar în text, nu textul."""
+    from monitor_colector.subiecte import Cititor
+    from monitor_colector.parse import norm
+    with open(os.path.join(RAD, "site_accessinfo", "verifica", "obligatii.json"), encoding="utf-8") as f:
+        O = {i["id"]: [re.compile(x) for x in i.get("cauta") or []] for i in json.load(f)["indicatori"]}
+    da = nu = 0
+    for j, s, i, stare, t, u in D:
+        if da + nu >= cate:
+            break
+        try:
+            T = [x for x in Cititor().texte(u) if x and x.strip()]
+        except Exception as e:   # noqa: BLE001 - un site care refuză e lăsat în pace, se ia altă dovadă
+            print(f" nu se deschide | {j} | {s} | {i} | {type(e).__name__} {str(e)[:60] if type(e).__name__ == 'Refuz' else ''}", flush=True)
+            continue
+        if not T:
+            print(f" fără text | {j} | {s} | {i}")
+            continue
+        tot = re.sub(r"[^a-z0-9]+", " ", norm(" ".join(T)))
+        g = sorted({m.group(0)[:50] for r in O[i] for m in [r.search(tot)] if m})
+        ani = [a for a, _ in collections.Counter(re.findall(r"\b20[0-3]\d\b", tot[:6000])).most_common(3)]
+        da, nu = da + bool(g), nu + (not g)
+        print(f" {'DA' if g else 'NU'} | {j} | {s} | {i} ({stare}) | {len(tot)} litere, ani {ani} | în text: {g[:3]} | {u[:200]}", flush=True)
+    print(f"== dovezi deschise: {da} potrivite, {nu} de văzut")
+
+
 def main():
     from monitor_colector.intern_ftp import Intern
     a = argparse.ArgumentParser()
@@ -102,12 +184,18 @@ def main():
     a.add_argument("--prag", type=int, default=15)
     a.add_argument("--dovezi", type=int, default=40)
     a.add_argument("--doar", default="")
+    a.add_argument("--indreapta", action="store_true")
+    a.add_argument("--deschide", type=int, default=0)
     a = a.parse_args()
     V, D, pe_id = rapoarte_vechi(a.judete, a.inainte), [], collections.Counter()
     doar = set(x for x in a.doar.split(",") if x)
     for j in a.judete:
         with open(os.path.join(RAD, "surse", "judete", j + ".json"), encoding="utf-8") as f:
             LISTA = {u["slug"]: u for u in json.load(f)["uat"]}
+        if a.indreapta:
+            with Intern() as I:
+                indreapta(I, j, LISTA, V[j])
+            continue
         with Intern() as I:
             C = I.json(f"accessinfo/clasament/{j}.json", {}) or {}
             H = I.json(f"accessinfo/clasament/{j}-istoric.json", {}) or {}
@@ -134,8 +222,13 @@ def main():
         for x in fara:
             h = [y for y in H.get(x["slug"]) or [] if (y.get("data") or "") < a.inainte[:10]]
             print(f" fără | {x['slug']} | {LISTA.get(x['slug'], {}).get('site')} | {str(x.get('eroare'))[:90]}" + (f" | avea {h[-1]['scor']}" if h else ""))
+    if a.indreapta:
+        return
     print("\n== ce a găsit în plus a doua treaptă, pe obligații:", ", ".join(f"{k} {n}" for k, n in pe_id.most_common()))
     random.shuffle(D)
+    if a.deschide:
+        ok = fara_nume([d[4] + " " + re.sub(r"[-_/.%+]+", " ", urllib.parse.unquote(d[5])) for d in D])
+        return deschide([d for d, x in zip(D, ok) if not x], a.deschide)
     D = D[:a.dovezi]
     ASC = fara_nume([d[4] for d in D])
     ADR = fara_nume([re.sub(r"[-_/.%+]+", " ", urllib.parse.unquote(d[5])) for d in D])

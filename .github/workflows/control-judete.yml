@@ -1,6 +1,6 @@
 name: Județe - controlul dinaintea lansării
 
-# Titlurile afișate și câteva documente originale ale unui județ, pe datele publicate (tools/control_judete.py). Nu schimbă nimic.
+# Titlurile afișate și câteva documente originale ale unui județ, pe datele publicate (tools/control_judete.py). Nu schimbă nimic, în afară de notele refăcute cu „--indreapta” (tools/control_note.py).
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
         description: "câte documente originale se deschid pentru fiecare județ (0 = doar titlurile)"
         default: "0"
       note:
-        description: "în loc de titluri, notele de transparență: „da” sau opțiunile din tools/control_note.py („--dovezi 30 --doar buget,pv”)"
+        description: "în loc de titluri, notele de transparență: „da” sau opțiunile din tools/control_note.py („--dovezi 30 --doar buget,pv”, „--deschide 10”; „--indreapta” scrie)"
         default: ""
 
 permissions:
@@ -29,10 +29,11 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: |
-          [ "$DOCUMENTE" = 0 ] || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null)
+          [[ "$DOCUMENTE" = 0 && "$NOTE" != *--deschide* ]] || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ron antiword >/dev/null)
           pip install -q -r requirements.txt
         env:
           DOCUMENTE: ${{ inputs.documente }}
+          NOTE: ${{ inputs.note }}
       - env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}

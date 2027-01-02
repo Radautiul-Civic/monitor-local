@@ -34,6 +34,26 @@ test("cadrele și butoanele JavaScript se văd ca legături", () => {
   assert.deepStrictEqual(p.linkuri.map((l) => [l.url, l.text]), [["https://x.ro/docs/buget-2026.pdf", "Buget"], ["https://x.ro/docs/raport-544.pdf", "Raport 544"], ["https://x.ro/pv/", "Procese-verbale"]]);
 });
 
+test("a doua treaptă: confuziile din controlul notelor nu trec, iar nota dată înainte se strânge fără să se deschidă site-ul", () => {
+  const O = V.compileaza(JSON.parse(JSON.stringify(OBLIGATII))), I = Object.fromEntries(O.indicatori.map((i) => [i.id, i]));
+  const trece = (id, text, url) => V.potrivesteStrict(I[id], { text, url: "https://x.ro/" + (url || "a.pdf"), tip: "document" }) > 0;
+  for (const [id, t, u] of [["urbanism", "Cerere pentru emiterea certificatului de urbanism"], ["urbanism", "F_A_04 (Autorizatie de construire,desfiintare)"], ["formular_cerere", "Formular cerere alocație de stat"], ["strategii", "Strategia de contractare iluminat II"],
+    ["program", "Program de lucru autorecenzare 2021"], ["hcl", "Model proiect HCL aprobare SF"], ["organigrama", "HCL 22 – Organigrama Iluminat"], ["bilant", "Anexa-1-bilant-ter"], ["responsabil_544", "Comunicat sistare relatii cu publicul"], ["pv", "Proces verbal parcurgere etape de preemptiune"]])
+    assert.ok(!trece(id, t, u), id + ": " + t);
+  for (const [id, t, u] of [["urbanism", "Lista certificatelor de urbanism eliberate în anul 2025"], ["formular_cerere", "Formular de solicitare", "legea-544/anexa_1.doc"], ["strategii", "Strategia de dezvoltare 2021-2027"], ["buget", "Buget local 2026", "proiecte/buget.pdf"],
+    ["responsabil_544", "Responsabili Legea 544"], ["pv", "Procese verbale de sedinta"], ["executie", "Cont de executie - Venituri"]])
+    assert.ok(trece(id, t, u), id + ": " + t);
+  const r = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), [{ url: "https://x.ro/cerere.pdf", text: "Cerere certificat de urbanism 2026", tip: "document" }, { url: "https://x.ro/b.pdf", text: "Bilanț 2018", tip: "document" }, { url: "https://x.ro/b26.pdf", text: "Bilant ter 2026", tip: "document" }],
+    { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 });
+  r.adanc = { gasite: ["urbanism", "bilant"], raman: 3 };
+  const inainte = r.scor;
+  assert.deepStrictEqual(V.strange(r, OBLIGATII), ["urbanism"]);
+  const st = (id) => r.indicatori.find((i) => i.id === id);
+  assert.strictEqual(st("urbanism").stare, "negasit"); assert.strictEqual(st("bilant").stare, "vechi"); assert.match(st("bilant").nota, /2018/);
+  assert.ok(r.scor < inainte); assert.deepStrictEqual(r.adanc, { gasite: ["bilant"], raman: 4 });
+  assert.deepStrictEqual(V.strange(r, OBLIGATII), []);
+});
+
 test("monitorul oficial local pe alt site: spunem că nu am putut căuta acolo", () => {
   const P = V.parseaza('<a href="https://www.emol.ro/comuna-x-sv/">Monitorul oficial local</a>', "https://x.ro/").linkuri.map((l) => Object.assign({ tip: "link" }, l));
   const r = V.evalueaza(JSON.parse(JSON.stringify(OBLIGATII)), P, { azi: new Date(AZI), url: "https://x.ro/", pagini: 1 });

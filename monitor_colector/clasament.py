@@ -116,6 +116,16 @@ def gazda(u):
     return re.sub(r"^https?://(www\.)?", "", u or "").split("/")[0].lower()
 
 
+CADERE = 15
+
+
+def citit_pe_jumatate(nou, vechi):
+    """Nota scade mult, iar site-ul s-a citit mai puțin decât data trecută: de regulă a început să refuze la mijloc, nu a scos documentele.
+    La Primăria Buzău, 1.01.2027, nota ar fi căzut de la 83 la 59 pentru că s-au deschis 68 de pagini în loc de 80."""
+    return bool(vechi and nou.get("scor") is not None and vechi.get("scor") is not None and vechi["scor"] - nou["scor"] > CADERE
+                and ((nou.get("pagini") or 0) < (vechi.get("pagini") or 0) or (nou.get("adanc") or {}).get("oprita")))
+
+
 def din_anterior(dosar, lista, zile=35):
     """Site-urile care n-au răspuns acum (403, întrerupere) păstrează raportul din rularea anterioară, dacă are cel mult
     `zile` zile; rândul arată data acelui raport. Unele găzduiri refuză din când în când adresele GitHub."""
@@ -123,15 +133,23 @@ def din_anterior(dosar, lista, zile=35):
     from .intern_ftp import Intern
     with open(lista, encoding="utf-8") as f:
         L = json.load(f)
-    j, azi, puse = slug_judet(L["judet"]), datetime.date.today(), []
+    j, azi, puse, scazute = slug_judet(L["judet"]), datetime.date.today(), [], []
     with Intern() as I:
+        ist = I.json(f"intern/clasament/{j}-istoric.json", {}) or {}
         for u in L["uat"]:
             e = os.path.join(dosar, f"{u['slug']}.eroare.json")
             acum = os.path.join(dosar, f"{u['slug']}.json")
             if os.path.isfile(acum):
                 with open(acum, encoding="utf-8") as f:
-                    if n_gasit(json.load(f)):
-                        continue   # a răspuns; altfel (nimic găsit: pagină anti-robot) încercăm raportul dinainte
+                    nou = json.load(f)
+                if n_gasit(nou):   # a răspuns; altfel (nimic găsit: pagină anti-robot) încercăm raportul dinainte
+                    h = [x for x in ist.get(u["slug"]) or [] if x.get("scor") is not None]
+                    if not h or h[-1]["scor"] - (nou.get("scor") or 0) <= CADERE:
+                        continue
+                    v = I.json(f"intern/clasament/{j}/{u['slug']}.json", None)
+                    if not citit_pe_jumatate(nou, v):
+                        continue
+                    scazute.append(f"{u['nume']} ({v['scor']} > {nou['scor']})")
             elif not os.path.isfile(e):
                 continue
             if os.path.isfile(e):
@@ -150,10 +168,12 @@ def din_anterior(dosar, lista, zile=35):
             if r.get("site") and gazda(r["site"]) != gazda(u["site"]):   # între timp am aflat că site-ul oficial e altul
                 continue
             r["din_rularea_anterioara"] = True
-            r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare") if os.path.isfile(e) else "pagina de start nu a putut fi citită"
+            r["eroare_acum"] = json.load(open(e, encoding="utf-8")).get("eroare") if os.path.isfile(e) else "site-ul nu a putut fi citit până la capăt"
             with open(os.path.join(dosar, f"{u['slug']}.json"), "w", encoding="utf-8") as f:
                 json.dump(r, f, ensure_ascii=False)
             puse.append(u["nume"])
+    if scazute:
+        print(f"Citite pe jumătate, cu nota în cădere: {', '.join(scazute)}\n")
     if puse:
         print(f"Din rularea anterioară (site-ul n-a răspuns acum): {', '.join(puse)}\n")
 
