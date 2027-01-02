@@ -14,7 +14,7 @@ on:
         description: "județe, separate prin spațiu (gol = toate)"
         default: ""
       minute:
-        default: "70"
+        default: "110"
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
   citeste:
     name: ${{ inputs.ce || 'aduna' }} ${{ matrix.parte }}/8
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +47,7 @@ jobs:
           CE: ${{ inputs.ce || 'aduna' }}
           JUDETE: ${{ inputs.judete }}
           PARTE: ${{ inputs.judete && '1/1' || format('{0}/8', matrix.parte) }}
-          MINUTE: ${{ inputs.minute || '70' }}
+          MINUTE: ${{ inputs.minute || '110' }}
         run: |
           python -m monitor_colector.esential "$CE" "$JUDETE" --parte "$PARTE" --minute "$MINUTE" | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}

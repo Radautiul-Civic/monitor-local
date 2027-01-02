@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -24,7 +25,7 @@ from .taxe_sume import Documente
 
 VERSIUNE = 1
 AZI = date.today().isoformat()
-LUNG, ZILE, CATE = 340, 60, 2
+LUNG, ZILE, CATE = 340, 60, 4
 
 R_HOT = re.compile(r"h\s?o\s?t\s?[a-z]\s?r\s?[a-z]\s?[sz$]\s?t\s?[eaă]\b\s*:?|\badopta\s+(?:prezenta\s+|urmatoarea\s+)?hotarare[ao]?\s*:?|hotarare\s*:")
 R_ART = re.compile(r"(?:^|(?<=[.;:]))\W{0,4}art(?:icolul)?[\s.,]{0,3}([1-9]\d?|[il\]|]|unic)(?!\d)(?!\s*(?:alin|lit|din\b|si\b|,\s*art))[\s.,:;)\]\-–]*", re.M)
@@ -93,6 +94,7 @@ def concret(s):
 
 
 R_NUMAR = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?|\d{1,2}\.\d{1,2}\.(?:20)?\d\d")
+R_TAIAT = re.compile(r"\b(?:prevederile|prevazute?|la|de|din|cu|si|in|nr|art|alin|lit|conform|catre|pentru|al|ale)\W*$")
 R_NU = re.compile(r"^sum\w*\s+(?:prevazut|mention|aprobat)|inmatricul|\bseri[ae]\b|sasiu|\bse\s+completeaza\s+cu\s+prevederile|etichet|\bsemnez|\bmodel\w*\s*-?\s*cadru")
 R_SLAB = re.compile(r"creante\w*\s+(?:fiscale\s+)?restante|\bcurs(?:ul)?\b.{0,40}(?:euro|eur|lei)|\btva\b.{0,8}$")
 R_OM_PLATESTE = re.compile(r"/\s?(?:persoan|luna|an\b|zi|gospodar|mp|mc|m3|elev|copil)|pe\s+(?:persoana|luna|gospodarie|elev|copil)|de\s+persoana")
@@ -101,6 +103,8 @@ R_OM_PLATESTE = re.compile(r"/\s?(?:persoan|luna|an\b|zi|gospodar|mp|mc|m3|elev|
 def _bun(s):
     p, w = plat(s), s.split()
     if len(w) < 6 or not s[0].isupper() or re.match(r"(?:din|si|sau|pentru\s+care)\b", p) or "|" in s or R_ADMIN.search(p) or R_NU.search(p) or R_STOP.search(p) or S.persoana(s):
+        return False
+    if R_TAIAT.search(p):
         return False
     if any(not R_NUMAR.fullmatch(x) for x in cifre(s)):   # „2.403.943.09 lei”: număr recunoscut greșit
         return False
@@ -126,8 +130,10 @@ def esential(text, titlu=""):
             if not s or not _bun(s):
                 continue
             g, p = concret(s), plat(s)
+            if g == 1 and not re.search(r"\bse\s+(?:aproba|stabil|infiint|interzic|institui|organiz|inchiri|concesion|vand)|durata|valabilitat", p):
+                continue
             if g >= 1 and (g == 3 or nou(s, titlu) > 0.25):
-                L.append((g + bool(R_OM_PLATESTE.search(p)) * (g == 3) - 1.5 * bool(R_SLAB.search(p)) + 0.5 * (len(s) < 200) - 0.5 * s.endswith("…") - 0.7 * ("neeligibil" in p and "total" not in p), -i, -j, s, g))
+                L.append((g + bool(R_OM_PLATESTE.search(p)) * (g == 3) - 1.5 * bool(R_SLAB.search(p)) + 0.5 * (len(s) < 200) - 0.5 * s.endswith("…") - 0.7 * bool(re.search(r"prevazut\w*\s+la\s+(?:alin|art)", p)) - 0.7 * ("neeligibil" in p and "total" not in p), -i, -j, s, g))
     if not L:
         return None
     L.sort(reverse=True)
@@ -156,13 +162,26 @@ class Cititorul(Documente):
             return ""
         t = super().pagina(f, i, d)
         self.unu.append(t)
-        q = os.path.join(d, f"q{i}")
-        try:
-            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-f", str(i), "-l", str(i), "-singlefile", "-png", f, q], check=True, capture_output=True, timeout=90)
-            self.doi.append(self._ocr(q + ".png", self.rotire))
-        except (subprocess.SubprocessError, OSError):
-            pass
+        for r in ("300", "400"):
+            q = os.path.join(d, f"q{i}-{r}")
+            try:
+                subprocess.run(["pdftoppm", "-r", r, "-gray", "-f", str(i), "-l", str(i), "-singlefile", "-png", f, q], check=True, capture_output=True, timeout=90)
+                with open(q + ".png", "rb") as g:
+                    self.doi.append((g.read(), self.rotire))
+            except (subprocess.SubprocessError, OSError):
+                pass
         return t
+
+    def a_doua(self):
+        """A doua citire a paginilor scanate, doar când e ceva de confirmat."""
+        T = []
+        with tempfile.TemporaryDirectory() as d:
+            for n, (b, rot) in enumerate(self.doi):
+                p = os.path.join(d, f"{n}.png")
+                with open(p, "wb") as g:
+                    g.write(b)
+                T.append(self._ocr(p, rot))
+        return " ".join(T)
 
     def citate(self, h):
         self.unu, self.doi = [], []
@@ -175,7 +194,8 @@ class Cititorul(Documente):
         strat = t
         for x in self.unu:
             strat = strat.replace(x, " ")
-        q = [x for x in e["q"] if not self.unu or confirmat(x, strat + " " + " ".join(self.doi))]
+        doi = strat + " " + self.a_doua() if self.unu else ""
+        q = [x for x in e["q"] if not self.unu or confirmat(x, doi)]
         return (dict(e, q=q), "ok") if q else (None, "neconfirmat")
 
 
