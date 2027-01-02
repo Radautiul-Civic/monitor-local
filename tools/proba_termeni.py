@@ -21,7 +21,7 @@ from monitor_colector.parse import norm  # noqa: E402
 from proba_localitate import BAZA, STRICAT, Dosar, ruta  # noqa: E402
 
 DAT = "accessinfo/judete/hotarari.dat"
-PUBLICATE = ["site/assets/" + x for x in ("termeni.js", "meniu.js", "judet.js", "ziar.js", "titlu.js", "hotarari.js", "invata.js", "civic.css", "stil.css", "stil-oras.css", "acasa.js")] + ["site_accessinfo/" + x for x in ("judete/judet.html", "judete/index.php", "hotarari/index.html", "invata/index.html")]
+PUBLICATE = ["site/assets/" + x for x in ("termeni.js", "meniu.js", "judet.js", "ziar.js", "titlu.js", "hotarari.js", "invata.js", "civic.css", "stil.css", "stil-oras.css", "acasa.js", "taxe.js", "comparator.js")] + ["site_accessinfo/" + x for x in ("judete/judet.html", "judete/index.php", "hotarari/index.html", "invata/index.html", "taxe/index.html")]
 
 
 def randuri(D):

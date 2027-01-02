@@ -196,3 +196,4 @@ Portalul văzut cu ochii unui cetățean: zece localități la întâmplare, pe 
   ultimul cuvânt: un proiect nu mai trece drept vot și nu mai dă cifre (TAXE.md).
 - 2.01.2027: din 461 de hotărâri arătate la Cilieni (Olt, județ lansat), 332 erau ale comunei Giuvărăști, iar la Slobozia Conachi (Galați), 260 din 264 erau ale comunei Teliucu Inferior (Hunedoara): site-urile celor două primării trimit la ele.
   Scoase, cu regulă și teste. Proba pe toată țara (129.403 hotărâri, 1.887 de localități) nu a mai găsit alt caz mare.
+- 2.01.2027: după reparații, 24 de pagini de taxe și 24 de bani, în browser, cu datele publicate: fără probleme. Pagina vie nu s-a putut fotografia (găzduirea a cerut verificare anti-robot); nu s-a insistat.
