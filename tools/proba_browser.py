@@ -33,6 +33,28 @@ def lista_primita(k):
         b.inchide()
 
 
+def ce_scrie(b, site, v):
+    """Pe paginile de hotărâri din care n-a ieșit nimic: legăturile care nu sunt în meniul primei pagini, ca să se vadă cum sunt numite documentele."""
+    L = lambda t: {(a[0], " ".join(re.sub(r"<[^>]+>", " ", a[1]).split())) for a in re.findall(r'(?is)<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', t or "")}   # noqa: E731
+    try:
+        meniu = {a[0] for a in L(b.html(site))}
+    except Exception:   # noqa: BLE001
+        meniu = set()
+    P = sorted({x for x in v if re.search(r"hot|hcl", x.lower()) and not re.search(r"proiect|dispoz", x.lower())}, key=len)[:3]
+    for x in P:
+        try:
+            t = b.html(x)
+            N = [a for a in L(t) if a[0] not in meniu]
+            txt = " ".join(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>|<[^>]+>", " ", t).split())
+            print("   >>", k_scurt(x), len(t), "car.", len(N), "legături noi:", " | ".join(f"{curat(a[1])[:60]} -> {k_scurt(a[0])}" for a in N[:7]) or "-", "|| text:", curat(txt[len(txt) // 2:len(txt) // 2 + 160]), flush=True)
+        except Exception as e:   # noqa: BLE001
+            print("   >>", k_scurt(x), type(e).__name__, flush=True)
+
+
+def k_scurt(x):
+    return re.sub(r"^https?://[^/]+/", "", x)[-70:]
+
+
 def una(k):
     if k.startswith("http"):
         return lista_primita(k)
@@ -49,6 +71,8 @@ def una(k):
         L = r["hcl"]
         print("##", k, u["site"], "|", r["stare"][:70], "| hcl", len(L), r["hcl_pe_ani"], "| pr", len(r["proiecte"]), "pv", len(r["pv"]), "| pagini", r["pagini_citite"], int(time.time() - t0), "s",
               *([f"\n      {x[0]}/{x[1]} {x[2]} {curat(x[3])[:110]} > {x[4][:80]}" for x in L[:2] + L[len(L) // 2:len(L) // 2 + 1]] if L else ["\n      " + " ".join(x.split("/", 1)[-1][:60] for x in v[:12])]), flush=True)
+        if not L and os.environ.get("CE_SCRIE"):
+            ce_scrie(b, u["site"], v)
         return k, "are" if L else "nimic"
     except Exception as e:   # noqa: BLE001
         print("##", k, type(e).__name__, str(e)[:120], flush=True)

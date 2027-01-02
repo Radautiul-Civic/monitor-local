@@ -31,4 +31,5 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           L: ${{ inputs.localitati }}
+          CE_SCRIE: ${{ inputs.localitati }}   # la localități numite: și cum sunt scrise documentele pe paginile din care nu iese nimic
         run: python tools/proba_browser.py ${{ matrix.parte }}/5 $L
