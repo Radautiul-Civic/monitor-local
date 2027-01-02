@@ -100,6 +100,12 @@ if ($sec === 'date' && $rest === 'consiliu-noi.json') {   // cele mai noi hotăr
     foreach (isset($N['sedinte']) ? $N['sedinte'] : array() as $e) if (isset($e['s'], $e['d']) && $e['s'] === $judet && $e['d'] >= $de) { if (empty($S[$e['d']])) $S[$e['d']] = array('d' => $e['d'], 's' => $judet, 'n' => 0); if (!empty($e['ora'])) $S[$e['d']]['ora'] = $e['ora']; }
     raspuns_json(array('hcl' => array_slice($H, 0, 30), 'sedinte' => array_values($S)));
 }
+if ($sec === 'date' && $rest === 'esential.json' && !is_file($AICI . '/date/' . $judet . '/esential.json')) raspuns_json(new stdClass);
+if ($sec === 'date' && $rest === 'consiliu-esential.json') {   // ce scrie în hotărârile consiliului județean
+    $E = json_decode((string)@file_get_contents($AICI . '/date/' . $CONS . '/esential.json'), true); $R = array();
+    foreach (is_array($E) ? $E : array() as $k => $e) if (strpos($k, $judet . '/') === 0) $R[$k] = $e;
+    raspuns_json($R ? $R : new stdClass);
+}
 if ($sec === 'date' && $rest === 'articole.json' && !is_file($AICI . '/date/' . $judet . '/articole.json')) raspuns_json(new stdClass);   // niciun articol aprobat în județ
 if ($sec === 'date' && $rest === 'consilii.json') trimite($AICI . '/date/' . $CONS, 'judet.json');
 if ($sec === 'date') { if (!preg_match('~\.json$~', $rest)) lipsa(); trimite($AICI . '/date/' . $judet, $rest); }

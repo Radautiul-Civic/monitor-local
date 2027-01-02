@@ -141,5 +141,40 @@
   function potrivit(text, cerut) {   // ambele fără diacritice, cu litere mici
     return cerut.split(/\s+/).filter(Boolean).every(function (c) { if (text.indexOf(c) >= 0) return true; return LA_FEL.some(function (x) { return x[0].test(c) && x[1].test(text); }); });
   }
-  window.Ziar = { titlu: titlu, greutate: greutate, alege: alege, cauta: cauta, inseamna: inseamna, face: face, potrivit: potrivit };
+  // ---------- hotărârea din față (2.01.2027, cerută de Luca: „secțiunea 1 și 2 nu zic mare lucru”): ce scrie în ea, pe cine privește, ce înseamnă, ce poți face ----------
+  // Citatele vin din documentul primăriei, cuvânt cu cuvânt (monitor_colector/esential.py): { q: [fraze], c: 3 sumă, 2 cotă sau scutire, 1 termen }
+  var PRIVESTE = {
+    taxe: "Pe cei care plătesc taxe și impozite în localitate: pentru casă, teren, mașină sau firmă.",
+    salubritate: "Pe toate gospodăriile și firmele care plătesc gunoiul.",
+    buget: "Pe toată lumea: din buget se plătesc străzile, școlile și serviciile publice.",
+    drumuri: "Pe cei care locuiesc sau trec pe drumurile din proiect.",
+    scoli: "Pe elevi, pe părinții lor și pe profesori.",
+    sanatate: "Pe pacienți și pe cei care lucrează în unitatea medicală.",
+    apa: "Pe gospodăriile din zona lucrărilor.",
+    energie: "Pe cei care folosesc străzile sau clădirile din proiect.",
+    terenuri: "Pe vecini și pe cei care ar vrea să cumpere, să închirieze sau să folosească locul.",
+    urbanism: "Pe proprietarii și vecinii din zona planului.",
+    investitii: "Pe cei care locuiesc în zona lucrării.",
+    social: "Pe persoanele și familiile care au nevoie de sprijin.",
+    cultura: "Pe cei care merg la evenimente și pe cluburile sau asociațiile care primesc bani.",
+    ordine: "Pe toți cei care locuiesc în localitate sau trec prin ea.",
+    personal: "Pe angajați și pe cei care au treabă la instituție."
+  };
+  function temaDinFata(t) { var K = window.Teme ? window.Teme.din(t) : []; return K.indexOf("salubritate") >= 0 ? "salubritate" : K[0]; }
+  function priveste(t) { return PRIVESTE[temaDinFata(t)] || "Cui i se aplică scrie în primele articole ale documentului."; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var SUMA = /\d[\d.]*(?:,\d+)?\s?(?:de\s)?(?:(?:mii|milioane)\s(?:de\s)?)?(?:lei|euro)(?:\s(?:cu|fără)\sTVA)?(?:\s?\/\s?[a-zăâîșț]+(?:\s?\/\s?[a-zăâîșț]+)?)?|\d+(?:,\d+)?\s?%/gi;
+  function marcat(q) { return esc(q).replace(SUMA, function (x) { return "<mark>" + x + "</mark>"; }); }
+  // care merge în față: ordinea din `alege`, dar una cu explicație aprobată sau cu ceva concret în document trece înaintea uneia despre care știm doar titlul
+  function inFata(A, es, art) { var b = 0, m = 1e9; A.forEach(function (h, i) { var e = es(h), g = i - (art && art(h) ? 9 : e ? 1.5 + e.c : 0); if (g < m) { m = g; b = i; } }); return b; }
+  // o: { et, t (titlul), a (adresa), nr (rândul cu numărul și data), e (citatele), ar (articolul aprobat), brut (titlul din document), ins, face, intreaba, inst }
+  function fata(o) {
+    var Q = o.ar ? "" : o.e ? '<blockquote>' + o.e.q.map(function (q) { return "<p>„" + marcat(q.replace(/["„”“]/g, "’")) + "”</p>"; }).join("") + "</blockquote>"
+      : '<p class="gol">Încă nu am scos din document ce se schimbă, concret. Când îl deschizi, caută:</p><ul class="cau">' + cauta(o.brut).map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>";
+    if (o.ar) Q = o.ar.hot.slice(0, 2).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + ((o.ar.cifre || []).length ? '<dl class="sume">' + o.ar.cifre.slice(0, 3).map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : "");
+    return '<p class="et">' + o.et + '</p><h2 class="tit' + (o.t.length > 78 ? " lung" : "") + '"><a href="' + o.a + '">' + esc(o.t) + '</a></h2><div class="hz"><section class="act"><h3>' + (o.ar || !o.e ? "Ce s-a hotărât" : "Ce scrie în hotărâre") + '</h3><p class="nr">' + o.nr + "</p>" + Q +
+      '<p class="ac"><a class="btn" href="' + o.a + '">' + (o.ar ? "Citește tot" : "Deschide hotărârea") + '</a></p></section><dl class="pt"><div><dt>Pe cine privește</dt><dd>' + esc(priveste(o.brut)) + "</dd></div><div><dt>Ce înseamnă</dt><dd>" + o.ins + "</dd></div><div><dt>Ce poți face</dt><dd>" + o.face + "</dd></div></dl></div>" +
+      '<details class="dece"><summary>De ce vezi hotărârea asta aici?</summary><p>O alege un program, dintre cele mai noi, după trei lucruri: subiectul (taxele, gunoiul, apa, școlile și drumurile au întâietate, fiindcă privesc mai mulți oameni), cât de nouă e și dacă documentul spune ceva concret, de exemplu o sumă. Nu înseamnă că e cea mai importantă și nici că e bună sau rea.</p></details>';
+  }
+  window.Ziar = { fata: fata, inFata: inFata, priveste: priveste, marcat: marcat, titlu: titlu, greutate: greutate, alege: alege, cauta: cauta, inseamna: inseamna, face: face, potrivit: potrivit };
 })();
