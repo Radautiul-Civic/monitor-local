@@ -2,6 +2,8 @@
 
 Scrie accessinfo/judete/date/<județ>/taxe.json, la noutățile zilnice (national.scrie_noutati); pagina: site_accessinfo/taxe/, site/assets/taxe.js.
 Regulile și temeiurile: docs/EDUCATIE.md. Se spune doar ce scrie în titlu: numere din document nu se dau. „Nu am găsit” nu înseamnă „nu s-a votat”."""
+import json
+import os
 import re
 from datetime import date
 
@@ -140,6 +142,15 @@ def _randuri(m):
             [[p.get("postat") or p.get("data"), p.get("titlu"), p.get("pagina") or p.get("pdf")] for p in m.get("proiecte") or []])
 
 
+def verificate():
+    """surse/taxe/verificate.json: cifrele și voturile verificate de om."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "surse", "taxe", "verificate.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except OSError:
+        return {}
+
+
 def judet(J, rezultate, liste=None, azi=None):
     """taxe.json al unui județ. rezultate: {slug: fișa localității}; liste: {slug: liste.json al monitorului complet}, mai nou decât fișa națională.
     La București taxele le stabilește Consiliul General: liste["bucuresti"] răspunde pentru toate sectoarele."""
@@ -166,6 +177,9 @@ def judet(J, rezultate, liste=None, azi=None):
                 x["w"] = u["site"]
                 if not H and stare != "ok":
                     x["x"] = "refuz"
+        v = (verificate().get(f"{J.get('slug')}/{u['slug']}") or {}).get(str(an)) or {}
+        if x["s"] == "proiect" and v.get("z"):   # votul știut din ședință, înainte ca hotărârea să apară pe site
+            x.update(s="votat", v=v["z"])
         L[u["slug"]] = x
     return {"an": an, "actualizat": azi, "loc": L}
 

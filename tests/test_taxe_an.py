@@ -91,6 +91,18 @@ def test_ce_spune_pagina():
         assert "nu a votat" not in t and "—" not in t and "vina" not in t
 
 
+def test_votul_verificat_de_om():
+    """Rădăuți: consiliul a votat la 23.12.2026, dar pe site e încă doar proiectul. Pagina nu spune că nu am găsit votul."""
+    R = {"radauti": {"stare": "ok", "hcl": [], "proiecte": [["2026-12-21", "Proiect de hotărâre privind stabilirea impozitelor și taxelor locale pentru anul 2027", "https://x/1"]]}}
+    x = X.judet({"slug": "suceava", "uat": [{"slug": "radauti", "nume": "Rădăuți", "site": "https://x"}]}, R, None, "2027-01-02")["loc"]["radauti"]
+    assert x["s"] == "votat" and x["v"] == "2026-12-23" and x["p"]
+    if shutil.which("node"):
+        js = """global.window={};global.document={addEventListener(){},getElementById(){return null}};const A=%s;for(const f of ['titlu','civic','taxe'])require(A+f+'.js');
+        console.log(window.Taxe.raspuns(%s,2027,'2027-01-02').replace(/<[^>]+>/g,' '))""" % (json.dumps(os.path.join(RAD, "site", "assets", "")), json.dumps(x))
+        t = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        assert "sunt votate" in t and "pe 23 decembrie 2026" in t and "nu și votul" not in t
+
+
 def test_pagina_ramane_ascunsa():
     with open(os.path.join(RAD, "site_accessinfo", "taxe", "index.html"), encoding="utf-8") as f:
         t = f.read()

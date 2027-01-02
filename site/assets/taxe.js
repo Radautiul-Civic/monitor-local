@@ -33,7 +33,9 @@
   function raspuns(x, an, z) {
     var L = LEGE[an], cine = x.cg ? "Consiliul General al Capitalei" : "Consiliul local din " + esc(x.n), H = x.h || [], P = x.p || [], h = H[0], o = "";
     var inca = L && z <= L.pana, termen = L ? (inca ? " Consiliul mai poate vota până pe " + C.zi(L.pana) + "." : " Termenul de vot a fost " + C.zi(L.pana) + ".") : "";
-    if (x.s === "votat") {
+    if (x.v && P[0]) {
+      o = cap("votat", "Votate", "Da, taxele pe " + an + " sunt votate", cine + " a votat proiectul " + pe(x.v) + ". Hotărârea, cu numărul ei, nu am găsit-o încă pe site; mai jos e proiectul votat.") + doc("Proiectul votat", titlu([0, 0, 0, 0, P[0][1]]), P[0][2], "Deschide documentul");
+    } else if (x.s === "votat") {
       var b = H.filter(function (y) { return y[2] === "n"; })[0] || h, m = H.filter(function (y) { return y[2] === "m"; })[0], A = H.filter(function (y) { return y !== b; });
       o = cap("votat", "Votate", "Da, taxele pe " + an + " sunt votate", cine + " a votat hotărârea" + (b[0] ? " " + pe(b[0]) : " în " + (an - 1) + " (ziua nu apare pe site)") + (m && m !== b ? " și a modificat-o" + (m[0] ? " " + pe(m[0]) : " apoi") : "") + ". Sumele sunt în anexele ei." +
         (b[3] === "mentinute" ? " Titlul spune că taxele <b>rămân la nivelul de acum</b>." : b[3] === "indexate" ? " Titlul spune că taxele sunt <b>indexate</b>, adică mărite cu inflația." : "")) +
