@@ -47,7 +47,7 @@
     if (o && x.g) o += "<li>" + ico("gunoi") + "<div><b>Gunoiul, de persoană</b><small>taxa de salubrizare din aceeași hotărâre</small></div><p><b>" + NE.format(x.g) + " lei</b><small>pe lună</small></p></li>";
     if (!o) return "";
     return '<div class="bon"><p class="bc">' + esc(nume) + ", taxele pe " + an + "</p><ul>" + o + "</ul>" + (x.s === "vechi" ? '<p class="bt2">Sumele au în ele cei 7,3%. Vezi alături de ce s-ar putea să nu se mai aplice.</p>' : "") + (x.b ? '<p class="bt2">Dacă plătești tot anul până la 31 martie, ai o reducere de ' + x.b + "%.</p>" : "") +
-      '<p class="bs">' + (x.nr ? "Hotărârea nr. " + x.nr + (x.z ? " din " + x.z.split("-").reverse().join(".") : "") : "Hotărârea consiliului") + (x.u ? ", citită automat. " : ", cifre verificate de noi pe document.") + (url(x.u) ? '<a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank">Verifică în document</a>' : "") + "</p></div>";
+      '<p class="bs">' + (x.n ? esc(x.n) + " " : (x.nr ? "Hotărârea nr. " + x.nr + (x.z ? " din " + x.z.split("-").reverse().join(".") : "") : "Hotărârea consiliului") + ", citită automat. ") + (url(x.u) ? '<a href="' + url(x.u) + '" rel="noopener nofollow" target="_blank">Verifică în document</a>' : "") + "</p></div>";
   }
 
   // ---- ce a ales consiliul, ce a hotărât legea
@@ -61,7 +61,7 @@
     if (z.s === "vechi" && (an === 2027 || z !== x)) o += '<div class="al1"><h3>' + (z.z ? "Votată înainte să se schimbe regula" : "Are cei 7,3%") + "</h3><p>Hotărârea" + (z.z ? " din " + z.z.split("-").reverse().join(".") : "") + " mărește cu 7,3% și casa, și mașina. Din 11 decembrie 2026, aceste impozite nu mai cresc singure: cei 7,3% se puteau adăuga doar prin vot, până la 31 decembrie. " + (z.z ? "Nu știm dacă aici s-a mai votat ceva după aceea." : "Nu am putut citi data votului.") + " Întreabă la primărie.</p></div>";
     else if (z.s && (an === 2027 || z !== x)) o += '<div class="al1"><h3>' + (z.s === "da" ? "A adăugat cei 7,3% pentru 2027" : "Nu a adăugat cei 7,3% pentru 2027") + "</h3><p>" + (z.s === "da" ?
       cine + " putea păstra nivelul din 2026 la casă, teren și mașină. A ales să adauge 7,3%, cât inflația." : "Consiliile puteau adăuga 7,3% la casă, teren și mașină. " + cine + " a păstrat nivelul din 2026.") + "</p></div>";
-    if (x.ad) o += '<div class="al1"><h3>Are cote adiționale</h3><p>' + cine + " a pus un procent în plus peste unele taxe" + (x.ad > 0 ? " (până la " + procent(x.ad) + ")" : "") + ". Nu știm sigur peste care, așa că nu socotim casa și mașina. Caută în document „cotă adițională”.</p></div>";
+    if (x.ad) o += '<div class="al1"><h3>Are cote adiționale</h3><p>' + cine + " a pus un procent în plus la " + ({ c: "case", m: "mașini" }[x.ad] || "unele impozite") + ". Nu putem socoti sigur suma" + (x.ad === "c" ? " pentru casă" : x.ad === "m" ? " pentru mașină" : "") + ", așa că nu o dăm. Caută în document „cotă adițională”.</p></div>";
     return o ? '<section class="ales"><h2>Ce a hotărât consiliul</h2><div class="al2">' + o + "</div></section>" : "";
   }
 

@@ -32,5 +32,6 @@ comparație cu localități asemănătoare și anii din urmă. Sub comparator r�
 
 ## Cât de sigur e
 
-Control la 1.01.2027, pe citatul din document: cota, 95 de localități, una greșită (reparată); păstrat nivelul (fără 7,3%), 24 din 24; cu 7,3%, 18 citite toate, una greșită (reparată); mașini, 24 din 24.
-Comparația de la un an la altul a 936 de cote a scos încă nouă greșeli, aproape toate în 2022-2025; regulile lor sunt puse în cod și în tests/test_taxe_cifre.py.
+Control la 1-2.01.2027, pe citatul din document: cota, la 175 de localități, cinci greșite (limita legii luată drept cotă votată, cota firmelor, clădirea mixtă); păstrat nivelul (fără 7,3%), 24 din 24;
+cu 7,3%, 18 citite toate, una greșită; mașini, 24 din 24. La Rădăuți, citirea automată a dat exact cifrele verificate de om. Comparația de la un an la altul a 936 de cote a scos încă nouă greșeli, aproape
+toate în 2022-2025. Toate regulile lor sunt puse în cod și în tests/test_taxe_cifre.py. La anii dinainte de 2026 pot rămâne greșeli de 1-2%.

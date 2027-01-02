@@ -27,6 +27,8 @@ def test_cota_locuintelor():
     assert T.cota("prin aplicarea unei cote cuprinse între 0 . 08% - 0.2% pentru clădirile rezidențiale prin aplicarea cotei cuprinse intre 0 . 08% - 0.2% asupra valorii") is None   # doar limitele legii
     assert T.cota("Art. 457 clădiri rezidențiale 0,08% 0,1%") is None   # anul trecut și anul nou, fără să se știe care e care
     assert T.cota("Pentru clădirile rezidențiale aflate în proprietatea persoanelor juridice, cota este de 0,2%") is None
+    assert T.cota("Clădirile rezidențiale și clădirile-anexă aferente, aflate în proprietatea sau 0,08% - 0,2% 0,2% deținute de persoanele juridice") is None
+    assert T.cota("Art. 457 alin. (1) Clădiri rezidențiale PF pentru anul 2026 008%-0.2%") is None
     assert T.cota("clădiri cu destinație mixtă: când proprietarul nu declară suprafața folosită în scop rezidențial, 0,3%") is None
 
 
@@ -49,15 +51,18 @@ def test_sumele():
     assert T.sume(x, 2026, 4) == {"casa": 383, "mica": 132, "diesel": 285}
     y = {"c": 0.13, "s": "da"}
     assert T.sume(y, 2027, 4, x) == {"casa": 411, "mica": 142, "diesel": 306}
-    assert T.sume(dict(x, ad=20), 2026, 4) == {} and T.sume({"c": 0.1}, 2024, 2) == {} and T.sume({"c": 0.1}, 2027, 2) == {}
+    assert T.sume(dict(x, ad="cm"), 2026, 4) == {} and T.sume(dict(x, ad="m"), 2026, 4) == {"casa": 383} and T.sume({"c": 0.1}, 2024, 2) == {} and T.sume({"c": 0.1}, 2027, 2) == {}
     assert rang("iasi", {"slug": "iasi", "tip": "municipiu"}) == 1 and rang("suceava", {"slug": "radauti", "tip": "municipiu"}) == 2 and rang("suceava", {"slug": "salcea", "tip": "oraș"}) == 3
 
 
 def test_cotele_aditionale():
-    assert T.aditional("La impozitul pe clădiri se stabilește o cotă adițională de 20% pentru toate categoriile de clădiri.") == 20
+    assert T.aditional("La impozitul pe clădiri se stabilește o cotă adițională de 20% pentru toate categoriile de clădiri.") == "c"
     assert T.aditional("Cotele adiționale stabilite conform alin. (1) pot fi de până la 100% față de nivelurile maxime.") is None
     assert T.aditional("Nu se stabilesc cote adiționale. Impozitul pe teren se majorează cu 500% pentru terenul agricol nelucrat.") is None
-    assert T.aditional("Se mențin cotele adiționale aplicate în anul 2026.") == -1
+    assert T.aditional("Se mențin cotele adiționale aplicate în anul 2026.") == "cm"
+    assert T.aditional("Se stabilește o cotă adițională de 28% la autoturisme cu capacitatea cilindrică între 1.601 și 2.000 cm3; cota adițională de 50% la clădirile nerezidențiale.") == "m"
+    assert T.aditional("Se stabilește o cotă adițională de 10% în cazul impozitului pe mijloacele de transport prevăzute de art. 470 alin. (5) din Legea nr. 227/2015.") is None
+    assert T.aditional("Se stabilește o cotă adițională de 40% pentru clădirile persoanelor juridice.") is None
 
 
 def test_gunoiul():

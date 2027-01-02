@@ -4,7 +4,7 @@
   v    valoarea impozabilă a unei clădiri din beton sau cărămidă, cu toate instalațiile, lei/mp (art. 457 alin. (2)); perechea fără instalații e mereu 60% din ea
   m    factorul față de tabelul legii la autoturisme (art. 470): 1 = exact nivelurile din lege; doar dacă cel puțin trei rânduri din tabel se potrivesc
   s    pentru 2027: "da" / "nu", cei 7,3% adăugați la casă, teren și mașină (OUG 52/2026, art. II alin. (2))
-  ad   o cotă adițională (art. 489), în %: documentul o pune peste nivelurile din tabele, deci casa și mașina nu se pot socoti doar din c, v și m
+  ad   o cotă adițională (art. 489) la case ("c"), la mașini ("m") sau la amândouă: documentul o pune peste nivelurile din tabele, deci suma nu se poate socoti
   b    reducerea pentru plata întregului an până la 31 martie, persoane fizice, în %
   g    taxa de salubrizare pe persoană și lună, în lei (un singur nivel în document)
 
@@ -130,7 +130,7 @@ def cladire(t):
 _P = r"(?<![\d.,])([0Oo][.,]\s?\d{1,3})\s?(?:%|la suta)"
 R_INTERVAL = re.compile(r"[0o]\s?[.,]\s?0?\s?8\d?\s?[%0-9]?\s*(?:-|\u2013|\u2014|\bsi\b|\bla\b|\bpana la\b|--)\s*[0o]\s?[.,]\s?2\d?\s?[%4]?4?")
 R_ANCORA = re.compile(r"\bart\.? ?4 ?57\b|\bcladiril\w*[ ,]*rezident\w*|\bcladiri(?: cu destinatie)? rezident\w*")
-R_STOP = re.compile(r"\b4 ?58\b|nerezident|ne-rezident|\b4 ?60\b|juridic|destinatie mixta|\b4 ?59\b|\bscutir|\breducer|neingrijit")
+R_STOP = re.compile(r"\b4 ?58\b|nerezident|ne-rezident|\b4 ?60\b|juridic|proprietatea\s+sau|destinatie mixta|\b4 ?59\b|\bscutir|\breducer|neingrijit")
 R_ALTA = re.compile(r"minim|maxim|nu poate fi mai mica|adition|major|suplimentar|indexa|inflati|redu[cs]|anului? 2025|pe anul anterior")
 
 
@@ -151,7 +151,7 @@ def cota(t):
             b = re.match(r"[\s|]{0,40}" + _P, q[m.end() + c.end():e])   # două coloane alăturate (anul trecut și anul nou), cu cote diferite: nu se știe care e care
             if b and numar(b.group(1)) not in (None, v):
                 break
-            if re.search(r"(?:\bintre|\bcuprins\w*|\bp\.?j\.?)\W*$", q[max(0, a - 24):a]):   # „cuprinse între 0,08%”, cu restul intervalului stricat de scanare
+            if re.search(r"(?:\bintre|\bcuprins\w*|\bp\.?j\.?|08\s?\d?\s?%?\s?[-\u2013\u2014])\W*$", q[max(0, a - 24):a]):   # „cuprinse între 0,08%”, cu restul intervalului stricat de scanare
                 break
             if v and not R_ALTA.search(q[max(m.end(), a - 60):a]):
                 L.append((v, _citat(t, m.start(), a + c.end() - c.start())))
@@ -203,24 +203,39 @@ R_ADIT = re.compile(r"(?:cot[aei]\w*|cola) adi?tiona\w*(?P<a>[^.;%]{0,110}?)(?<!
 R_MAJOR = re.compile(r"major(?:area|eaza|ate|arii)\b(?P<a>[^.;%]{0,90}?)\bcu (?:o cota de )?(?P<n>\d{1,2})\s?%")
 
 
+R_LA = ((re.compile(r"nerezid|juridic|\b458\b|\b460\b|teren|\b465\b|firm|afisaj|reclam|\b478\b|certificat|autorizat|\b474\b|amenz|\b493\b|spectacol|\b481\b|hotel|\b484\b|neingrij|nelucrat|reevalu|substant|chimic|12 tone|marfa|alin\.? ?\(?[56]\)?"), ""),
+        (re.compile(r"mijloac\w* (?:de )?transport|\b470\b|autoturism|motocicl|tractoare|capacitate\w* cilindric|\bauto\b"), "m"),
+        (re.compile(r"(?<!ne)rezidential|\b457\b|(?:impozit\w*|taxa|/)\s?(?:pe|asupra) cladiri(?!\w* ne)|categoriile de cladiri"), "c"))
+
+
+def _la_ce(s):
+    """La ce se referă o majorare: "c" casa, "m" mașina, "" altceva; None când nu spune."""
+    s = re.sub(r"(?:mijloac\w* (?:de )?transport[^;]{0,60}?)?\b470,? alin\W{0,4}\(?[56]\b", " 12 tone ", s)   # art. 470 alin. (5) și (6): doar camioanele
+    L = {k for rx, k in R_LA if rx.search(s)}
+    return None if not L else "".join(sorted(L))
+
+
 def aditional(t):
-    """Cel mai mare procent pus peste taxele obișnuite, sau None. Citatele din lege („pot fi de până la 100%”) nu sunt hotărâri."""
+    """La ce se pune o cotă adițională: "c" (case), "m" (mașini), "cm" (amândouă ori nu se înțelege), sau None. Ce privește doar firmele, terenurile,
+    camioanele ori clădirile neîngrijite nu contează aici. Citatele din lege („pot fi de până la 100%”) nu sunt hotărâri."""
     p = re.sub(r"\s+", " ", plat(t))
-    L = []
+    L = set()
     for rx in (R_ADIT, R_MAJOR):
         for m in rx.finditer(p):
             a, n = m.group("a"), float(m.group("n").replace(",", "."))
             jur = p[max(0, m.start() - 170):m.end() + 130]
             if re.search(r"pana la|maxim|nu pot|pot fi|intre|inflati|index", a) or re.search(r"nu se (?:stabil|aplic)|fara", p[max(0, m.start() - 45):m.start()]) or not 0 < n <= 100 or abs(n - 7.3) < 0.01:
                 continue
-            if re.search(r"succesiv|intarzier|neingrij|nelucrat|paragina|parasit|nerezident|juridic|a treilea an|al treilea|handicap|supraimpoz|creant|inflati|reclam|agricol|salubr", jur if rx is R_MAJOR else jur[130:-60]):
+            if rx is R_MAJOR and (re.search(r"succesiv|intarzier|neingrij|nelucrat|paragina|parasit|a treilea an|al treilea|handicap|supraimpoz|creant|inflati|agricol|salubr", jur) or not re.search(r"impozit", p[max(0, m.start() - 120):m.end() + 90])):
                 continue
-            if rx is R_MAJOR and not re.search(r"impozit", p[max(0, m.start() - 120):m.end() + 90]):
-                continue
-            L.append(n)
+            dupa = re.split(r"[;]|\.\s(?!\(?\d)|\blit\b|\([2-9]\)\s?se ", p[m.end():m.end() + 210])[0]
+            la = _la_ce(a + dupa)
+            if la is None:
+                la = _la_ce(re.split(r"[;]", p[max(0, m.start() - 190):m.start()])[-1])
+            L |= set("cm" if la is None else la)
     if not L and re.search(r"(?:mentin\w*|raman|aplica)[^.;]{0,25}cotel\w* aditional\w*[^.;]{0,60}2026", p) and not re.search(r"cot\w* aditional\w*[^.;]{0,30}\b0 ?%", p):
-        return -1   # „se mențin cotele adiționale din 2026”: există, dar nu spune cât
-    return max(L) if L else None
+        return "cm"   # „se mențin cotele adiționale din 2026”: există, dar nu spune la ce
+    return "".join(sorted(L)) or None
 
 
 # ---- restul
@@ -330,17 +345,18 @@ CASA_MP = 100   # casă de 100 mp; 1.600 cmc Euro 6 și 1.900 cmc Euro 4 (fracț
 def sume(x, an, rang, trecut=None):
     """{"casa": lei, "mica": lei, "diesel": lei} pe an, pentru exemplele fixe; lipsește ce nu se poate socoti sigur. trecut: cifrele anului dinainte."""
     out = {}
-    if x.get("ad"):
-        return out
+    ad, adt = x.get("ad") or "", (trecut or {}).get("ad") or ""
     v = x.get("v") or (CLADIRE_2026 if an == 2026 else None)
-    if an == 2027 and not v and x.get("s") and not (trecut or {}).get("ad"):
+    if an == 2027 and not v and x.get("s") and "c" not in adt:
         v = ((trecut or {}).get("v") or CLADIRE_2026) * (1.073 if x["s"] == "da" else 1)
-    if x.get("c") and v:
+    if x.get("c") and v and "c" not in ad:
         out["casa"] = CASA_MP * v * COEF_A[rang] * x["c"] / 100
     m = x.get("m")
-    if an == 2027 and not m and x.get("s") and (trecut or {}).get("m") and not (trecut or {}).get("ad"):
+    if an == 2027 and not m and x.get("s") and (trecut or {}).get("m") and "m" not in adt:
         m = trecut["m"] * (1.073 if x["s"] == "da" else 1)
-    if m and an >= 2026:
+    if "m" in ad:
+        pass
+    elif m and an >= 2026:
         out["mica"], out["diesel"] = 8 * AUTO["m1"][3] * m, 10 * AUTO["a1"][1] * m
     elif m:
         out["mica"], out["diesel"] = 8 * 8 * m, 10 * 18 * m

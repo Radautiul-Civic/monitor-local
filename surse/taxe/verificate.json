@@ -1,7 +1,7 @@
 {
  "_": "Cifre verificate de om pe document (Ghidul pentru analize, ședința din 23.12.2026). Au întâietate față de ce se citește automat.",
  "suceava/radauti": {
-  "2026": {"c": 0.08, "v": 2677, "m": 1.0, "g": 24.1, "b": 10, "nr": 290, "z": "2025-12-18"},
-  "2027": {"c": 0.08, "v": 2872.42, "m": 1.073, "s": "da", "g": 26, "b": 10, "z": "2026-12-23"}
+  "2026": {"c": 0.08, "v": 2677, "m": 1.0, "g": 24.1, "b": 10, "nr": 290, "z": "2025-12-18", "n": "Hotărârea nr. 290 din 18.12.2025, verificată de noi."},
+  "2027": {"c": 0.08, "v": 2872.42, "m": 1.073, "s": "da", "g": 26, "b": 10, "z": "2026-12-23", "n": "Cifrele proiectului votat la 23.12.2026, verificate de noi.", "u": "https://primariaradauti.ro/proiect-99582-din-2026/"}
  }
 }

@@ -49,7 +49,7 @@ def aduna(C):
         r, trecut, ani = rang(j, u), None, {}
         for an in sorted(A, key=int):
             x = A[an]
-            y = {k: x[k] for k in ("c", "s", "b", "g", "ad", "u", "nr", "z") if x.get(k) is not None}
+            y = {k: x[k] for k in ("c", "s", "b", "g", "ad", "u", "nr", "z", "n") if x.get(k) is not None}
             y.update(sume(x, int(an), r, trecut))
             if x.get("m"):
                 y["m"] = x["m"]
