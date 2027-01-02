@@ -475,7 +475,7 @@ def intregeste(rand, azi=None):
 R_CHIRIAS = re.compile(r"/portal-administratie-publica/([a-z\-]+)/")
 _SLUGURI = {}
 # documentele altei comune, rămase pe site din șablonul firmei care l-a făcut: la Slobozia Conachi, hotărârile din 2022-2024 sunt ale comunei Teliucu Inferior (Hunedoara)
-NU_ALE_EI = {("galati", "slobozia-conachi"): re.compile(r"/dbmol/files/hotarari/|/uploads/2025/01/")}
+NU_ALE_EI = {("galati", "slobozia-conachi"): re.compile(r"/dbmol/|/uploads/2025/01/")}
 
 
 def al_altei_localitati(url, slug, judet):

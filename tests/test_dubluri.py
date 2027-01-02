@@ -34,6 +34,7 @@ def test_perechi():
 
 def test_sablonul_altei_comune_si_proiectul_scris_gresit():
     assert N.al_altei_localitati("https://primariaslobozia-conachi.ro/dbmol/files/hotarari/hcl/2023/139.pdf", "slobozia-conachi", "Galați")
+    assert N.al_altei_localitati("https://primariaslobozia-conachi.ro/dbmol/files/buget/20231027_buget.pdf", "slobozia-conachi", "Galați")
     assert not N.al_altei_localitati("https://primariaslobozia-conachi.ro/wp-content/uploads/2024/10/HCL-78-82.pdf", "slobozia-conachi", "Galați")
     r = {"slug": "hemeius", "judet": "Bacău", "hcl": [[128, 2026, "2026-11-27", "Hotărârea nr. 128/2026 privind impozitele", "https://x.ro/Proeiect-de-hotarare-nr.128-din-27.11.2026.pdf"]]}
     assert N.indreapta(r)["hcl"] == []
