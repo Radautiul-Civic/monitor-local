@@ -95,8 +95,8 @@ def concret(s):
 
 R_NUMAR = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?|\d{1,2}\.\d{1,2}\.(?:20)?\d\d")
 R_TAIAT = re.compile(r"\b(?:prevederile|prevazute?|la|de|din|cu|si|in|nr|art|alin|lit|conform|catre|pentru|al|ale)\W*$")
-R_NU = re.compile(r"^sum\w*\s+(?:prevazut|mention|aprobat)|inmatricul|\bseri[ae]\b|sasiu|\bse\s+completeaza\s+cu\s+prevederile|etichet|\bsemnez|\bmodel\w*\s*-?\s*cadru")
-R_SLAB = re.compile(r"creante\w*\s+(?:fiscale\s+)?restante|\bcurs(?:ul)?\b.{0,40}(?:euro|eur|lei)|\btva\b.{0,8}$")
+R_NU = re.compile(r"^sum\w*\s+(?:prevazut|mention|aprobat)|inmatricul|\bseri[ae]\b|sasiu|\bse\s+completeaza\s+cu\s+prevederile|etichet|\bsemnez|lei\s*/\s*me\b|calitate\s+de\s+proprietar|mai\s+sus|se\s+regasesc\s+in|\b(?:este|sunt|astfel)\W*$|\bmodel\w*\s*-?\s*cadru")
+R_SLAB = re.compile(r"creante\w*\s+(?:fiscale\s+)?restante|\bcurs(?:ul|ului)?\b.{0,40}(?:euro|eur|lei)|12\s+tone|\bcod(?:ul)?\s+(?:indicator\s+)?\d|capitol(?:ul|ului)?\s+(?:de\s+venituri|bugetar)|documentelor\s+justificative|\btva\b.{0,8}$")
 R_OM_PLATESTE = re.compile(r"/\s?(?:persoan|luna|an\b|zi|gospodar|mp|mc|m3|elev|copil)|pe\s+(?:persoana|luna|gospodarie|elev|copil)|de\s+persoana")
 
 
@@ -110,7 +110,7 @@ def _bun(s):
         return False
     litere = sum(c.isalpha() for c in s)
     ciudate = sum(1 for c in w if re.search(r"[^\w.,;:()/\-–„”\"“'’%&+°*…²]", c) or re.search(r"[a-zăâîșț]\d|[a-zăâîșț][A-ZĂÂÎȘȚ]", c))
-    return litere >= 0.55 * len(s.replace(" ", "")) and ciudate <= max(1, 0.05 * len(w)) and not (S.CUVINTE and S.stricate(s) > max(0.5, 0.04 * len(w)))
+    return litere >= 0.55 * len(s.replace(" ", "")) and ciudate <= max(1, 0.05 * len(w)) and not (S.CUVINTE and S.stricate(s) > max(0.5, 0.02 * len(w)))
 
 
 def nou(s, titlu):
@@ -139,6 +139,21 @@ def esential(text, titlu=""):
     L.sort(reverse=True)
     ales = [x for x in L if x[0] >= L[0][0] - 0.6][:2]
     return {"q": [x[3] for x in sorted(ales, key=lambda x: (-x[1], -x[2]))], "c": L[0][4]}
+
+
+def revizuieste(E, M):
+    """Citatele scrise înainte, trecute prin regulile de acum; ce nu mai trece se scoate, fără să se mai deschidă documentul."""
+    n = 0
+    for k, e in list(E.items()):
+        q = [x for x in e["q"] if _bun(x) and not R_SLAB.search(plat(x))]
+        if q != e["q"]:
+            n += 1
+            if q:
+                e["q"] = q
+            else:
+                M[k] = {"s": "fara", "d": AZI, "v": VERSIUNE, "n": 1}
+                del E[k]
+    return n
 
 
 def cifre(s):
@@ -206,13 +221,14 @@ def aduna(parte, minute, cerute=(), arata=False):
     J = [j for j in S._judetele() if not cerute or j in cerute][k - 1::n]
     pana, de_la = time.time() + minute * 60, (date.today() - timedelta(days=ZILE)).isoformat()
     vechi, pauza = (date.today() - timedelta(days=120)).isoformat(), (date.today() - timedelta(days=14)).isoformat()
-    E, M, F = {}, {}, []
+    E, M, F, scoase = {}, {}, [], 0
     with Intern() as I:
         S._cuvinte(I)
         for j in J:
             baza = f"accessinfo/judete/date/{j}/"
             E[j] = {x: y for x, y in (I.json(baza + "esential.json", None) or {}).items() if y.get("d", "") >= vechi}
             M[j] = I.json(baza + "esential-stare.json", None) or {}
+            scoase += revizuieste(E[j], M[j])
             for u in (I.json(baza + "judet.json", None) or {}).get("uat") or []:
                 if not u.get("hcl") or M[j].get("_refuz", {}).get(u["slug"], "") >= pauza:
                     continue
@@ -220,7 +236,7 @@ def aduna(parte, minute, cerute=(), arata=False):
                 H = [h for h in r.get("hcl") or [] if h[2] and de_la <= h[2] <= AZI and str(h[4]).startswith("http") and not N.numeste_persoana(h[3] or "")]
                 if H:
                     F.append((j, u["slug"], u["nume"], H))
-    print(len(F), "localități cu hotărâri din ultimele", ZILE, "de zile", flush=True)
+    print(len(F), "localități cu hotărâri din ultimele", ZILE, "de zile; citate scoase cu regulile de acum:", scoase, flush=True)
     L, cifre_, noi = threading.Lock(), {}, []
 
     def una(x):
